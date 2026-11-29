@@ -10,8 +10,12 @@ An unofficial port of [shadcn/ui](https://github.com/shadcn-ui/ui) to [Solid](ht
 
 Visit https://www.solid-ui.com to view the documentation.
 
-> [!WARNING]
-> Version 2 targets Solid 2 and still depends on beta packages. Version 1 (Solid 1, Kobalte) lives at the [`v1-final`](https://github.com/stefan-karger/solid-ui/tree/v1-final) tag.
+## Built for Solid 2.0
+
+Solid UI is built for [Solid 2.0](https://github.com/solidjs/solid) and requires `solid-js` and `@solidjs/web` at version `^2.0.0` and `tailwindcss` at `^4.3.0`. See [Installation](https://www.solid-ui.com/docs/installation) for setup, and the [migration guide](https://www.solid-ui.com/docs/migration) if you are upgrading from solidui-cli 0.7.
+
+> [!NOTE]
+> Still on Solid 1.x? Use `solidui-cli@0.7.2`, which installs the previous components for Solid 1 and Tailwind CSS 3. Their source lives at the [`v1-final`](https://github.com/stefan-karger/solid-ui/tree/v1-final) tag.
 
 ## Contributing
 

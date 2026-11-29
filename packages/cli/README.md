@@ -2,7 +2,11 @@
 
 Add [Solid UI](https://www.solid-ui.com) components to your Solid 2 app. Like shadcn/ui, the CLI copies the component source into your project, so you own and edit it. The components are built with [UI SDK](https://ui-sdk.dev) and Tailwind CSS.
 
-**Requires** Solid 2, Vite with `@solidjs/vite-plugin`, Tailwind CSS 4.3 or later and TypeScript. Projects on Solid 1 or Tailwind CSS 3 keep using `solidui-cli@0.7.2`, or follow the [migration guide](https://www.solid-ui.com/docs/migration).
+## Built for Solid 2.0
+
+Solid UI is built for Solid 2.0 and requires `solid-js` and `@solidjs/web` at version `^2.0.0` and `tailwindcss` at `^4.3.0`, with Vite, `@solidjs/vite-plugin` and TypeScript. See the [migration guide](https://www.solid-ui.com/docs/migration) if you are upgrading from solidui-cli 0.7.
+
+> **Info:** Still on Solid 1.x? Use `solidui-cli@0.7.2`, which installs the previous components for Solid 1 and Tailwind CSS 3.
 
 ## Quick start
 
