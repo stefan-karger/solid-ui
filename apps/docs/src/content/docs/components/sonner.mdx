@@ -31,21 +31,19 @@ Sonner is built on [solid-sonner](https://github.com/wobsoriano/solid-sonner) by
 npx solidui-cli@latest add sonner
 ```
 
-<Step>Add the Toaster component</Step>
+<Step>Add the Toaster to the root of your app</Step>
 
-```astro title="src/layouts/Layout.astro"
----
+```tsx title="src/App.tsx"
 import { Toaster } from "~/components/ui/sonner"
----
 
-<html lang="en">
-  <body>
-    <main>
-      <slot />
-    </main>
-    <Toaster client:load />
-  </body>
-</html>
+export default function App() {
+  return (
+    <>
+      <main>{/* Your app */}</main>
+      <Toaster />
+    </>
+  )
+}
 ```
 
 </Steps>
@@ -66,21 +64,19 @@ pnpm add solid-sonner
 
 <ComponentSource name="sonner" title="components/ui/sonner.tsx" />
 
-<Step>Add the Toaster component</Step>
+<Step>Add the Toaster to the root of your app</Step>
 
-```astro title="src/layouts/Layout.astro"
----
+```tsx title="src/App.tsx"
 import { Toaster } from "~/components/ui/sonner"
----
 
-<html lang="en">
-  <body>
-    <main>
-      <slot />
-    </main>
-    <Toaster client:load />
-  </body>
-</html>
+export default function App() {
+  return (
+    <>
+      <main>{/* Your app */}</main>
+      <Toaster />
+    </>
+  )
+}
 ```
 
 </Steps>

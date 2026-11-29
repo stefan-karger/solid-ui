@@ -25,21 +25,19 @@ component: true
 npx solidui-cli@latest add toast
 ```
 
-<Step>Add the Toaster component</Step>
+<Step>Add the Toaster to the root of your app</Step>
 
-```astro title="src/layouts/Layout.astro"
----
+```tsx title="src/App.tsx"
 import { Toaster } from "~/components/ui/toast"
----
 
-<html lang="en">
-  <body>
-    <main>
-      <slot />
-    </main>
-    <Toaster client:load />
-  </body>
-</html>
+export default function App() {
+  return (
+    <>
+      <main>{/* Your app */}</main>
+      <Toaster />
+    </>
+  )
+}
 ```
 
 </Steps>
@@ -66,21 +64,19 @@ npx solidui-cli@latest add button
 
 <ComponentSource name="toast" title="components/ui/toast.tsx" />
 
-<Step>Add the Toaster component</Step>
+<Step>Add the Toaster to the root of your app</Step>
 
-```astro title="src/layouts/Layout.astro"
----
+```tsx title="src/App.tsx"
 import { Toaster } from "~/components/ui/toast"
----
 
-<html lang="en">
-  <body>
-    <main>
-      <slot />
-    </main>
-    <Toaster client:load />
-  </body>
-</html>
+export default function App() {
+  return (
+    <>
+      <main>{/* Your app */}</main>
+      <Toaster />
+    </>
+  )
+}
 ```
 
 </Steps>
