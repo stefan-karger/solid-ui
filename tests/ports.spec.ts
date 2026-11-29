@@ -227,6 +227,42 @@ test("resizable handles change panel geometry with keys and pointer", async ({
     .toBeGreaterThan(before + 30)
 })
 
+test("alert dialog backdrop stays faded while a longer content exit ends", async ({
+  page
+}) => {
+  const preview = await example(page, "alert-dialog")
+  await preview.getByRole("button", { name: "Show Dialog" }).click()
+  const dialog = page.getByRole("alertdialog")
+  await expect(dialog).toBeVisible()
+
+  // A child exit that outlasts the backdrop's, like a button's transition
+  // that starts as the dialog closes.
+  const samples = await dialog.evaluate(async (content) => {
+    const style = document.createElement("style")
+    style.textContent =
+      "@keyframes long-exit { to { outline-color: red } } [data-ending-style] [data-long-exit] { animation: long-exit 300ms }"
+    document.head.append(style)
+    const child = document.createElement("span")
+    child.dataset.longExit = ""
+    content.append(child)
+    const overlay = document.querySelector(".cn-alert-dialog-overlay")!
+    const opacities: number[] = []
+    content
+      .querySelector<HTMLButtonElement>("[data-slot=alert-dialog-close]")!
+      .click()
+    while (overlay.isConnected) {
+      opacities.push(Number(getComputedStyle(overlay).opacity))
+      await new Promise(requestAnimationFrame)
+    }
+    style.remove()
+    return opacities
+  })
+
+  const faded = samples.findIndex((opacity) => opacity < 0.1)
+  expect(faded).toBeGreaterThan(-1)
+  expect(Math.max(...samples.slice(faded))).toBeLessThan(0.1)
+})
+
 test("drawer dismisses and restores focus", async ({ page }) => {
   const drawer = await example(page, "drawer")
   const trigger = drawer.getByRole("button", { name: "Open drawer" })
