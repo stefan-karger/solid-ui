@@ -274,7 +274,7 @@ export const ui: Registry["items"] = [
     registryDependencies: [],
     name: "button",
     type: "registry:ui",
-    dependencies: ["class-variance-authority"],
+    dependencies: ["@ui-sdk/solid", "@ui-sdk/core", "class-variance-authority"],
     files: [
       {
         path: "ui/button.tsx",
@@ -446,6 +446,7 @@ export const ui: Registry["items"] = [
   {
     name: "input",
     type: "registry:ui",
+    dependencies: ["@ui-sdk/solid", "@ui-sdk/core"],
     files: [
       {
         path: "ui/input.tsx",
@@ -498,7 +499,7 @@ export const ui: Registry["items"] = [
     ]
   },
   {
-    registryDependencies: [],
+    registryDependencies: ["dropdown-menu"],
     name: "menubar",
     type: "registry:ui",
     dependencies: ["@ui-sdk/solid", "@ui-sdk/core"],

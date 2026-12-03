@@ -102,6 +102,14 @@ test("calendar selects dates with keys and enforces unavailable days", async ({
   await expect(
     unavailable.locator('[data-slot="calendar-day"]').filter({ hasText: /^7$/ })
   ).toHaveAttribute("aria-disabled", "true")
+
+  const caption = namedExample(page, "calendar-caption")
+  await caption.scrollIntoViewIfNeeded()
+  await expect(caption).not.toHaveAttribute("ssr", "")
+  const month = caption.getByRole("combobox", { name: "Month" })
+  await month.selectOption({ label: "March" })
+  await expect(month.locator("..")).toContainText("March")
+  await expect(caption.locator('[data-value="2026-03-15"]')).toBeVisible()
 })
 
 test("attachment triggers compose with links and dialogs, and the shimmer respects reduced motion", async ({

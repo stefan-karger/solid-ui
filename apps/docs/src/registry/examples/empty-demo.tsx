@@ -42,7 +42,11 @@ export default function EmptyDemo() {
           <Button>Create project</Button>
           <Button variant="outline">Import project</Button>
         </div>
-        <Button as="a" href="#" variant="link" class="text-muted-foreground">
+        <Button
+          variant="link"
+          class="text-muted-foreground"
+          render={(part) => <a {...part} href="#" />}
+        >
           Learn more{" "}
           <svg
             width="24"

@@ -13,6 +13,8 @@ import { omit } from "solid-js"
 import { cn } from "~/lib/utils"
 import { Button } from "~/registry/ui/button"
 
+export { createCarouselController } from "@ui-sdk/solid/carousel"
+
 export function Carousel(
   props: Omit<ComponentProps<typeof SdkCarousel>, "class"> & { class?: string }
 ) {

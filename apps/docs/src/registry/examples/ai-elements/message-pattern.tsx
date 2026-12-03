@@ -119,7 +119,7 @@ export default function MessagePattern() {
             </MessageAction>
             <MessageAction
               label="Good response"
-              aria-pressed={feedback() === "like"}
+              aria-pressed={feedback() === "like" ? "true" : "false"}
               onClick={() => setFeedback(feedback() === "like" ? null : "like")}
             >
               <svg
@@ -140,7 +140,7 @@ export default function MessagePattern() {
             </MessageAction>
             <MessageAction
               label="Bad response"
-              aria-pressed={feedback() === "dislike"}
+              aria-pressed={feedback() === "dislike" ? "true" : "false"}
               onClick={() =>
                 setFeedback(feedback() === "dislike" ? null : "dislike")
               }

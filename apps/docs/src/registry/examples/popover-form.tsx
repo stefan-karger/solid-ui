@@ -30,13 +30,13 @@ export default function PopoverForm() {
             <FieldLabel for="width" class="w-1/2">
               Width
             </FieldLabel>
-            <Input id="width" value="100%" />
+            <Input id="width" defaultValue="100%" />
           </Field>
           <Field orientation="horizontal">
             <FieldLabel for="height" class="w-1/2">
               Height
             </FieldLabel>
-            <Input id="height" value="25px" />
+            <Input id="height" defaultValue="25px" />
           </Field>
         </FieldGroup>
       </PopoverContent>

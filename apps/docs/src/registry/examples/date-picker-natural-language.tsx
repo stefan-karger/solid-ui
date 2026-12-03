@@ -49,9 +49,9 @@ export default function DatePickerNaturalLanguage() {
           id="date-optional"
           value={value()}
           placeholder="Tomorrow or next week"
-          onInput={(event) => {
-            setValue(event.currentTarget.value)
-            const parsed = parseDate(event.currentTarget.value, referenceDate)
+          onValueChange={(text) => {
+            setValue(text)
+            const parsed = parseDate(text, referenceDate)
             if (parsed) setDate(isoDate(parsed))
           }}
           onKeyDown={(event) => {

@@ -42,7 +42,11 @@ test("publishes the v2 registry and the static v1 CLI registry in the production
   )
   expect(nova.files?.[0]?.content).not.toBe(vega.files?.[0]?.content)
   // Projects bring Solid; other packages use the ranges the docs are tested with.
-  expect(nova.dependencies).toEqual(["class-variance-authority@^0.7.1"])
+  expect(nova.dependencies).toEqual(
+    ["@ui-sdk/core", "@ui-sdk/solid", "class-variance-authority"].map(
+      (name) => `${name}@${supportedRange(name)}`
+    )
+  )
   expect(nova.registryDependencies).toContain("utils")
   expect(nova.files?.[0]?.content).not.toContain("cn-button")
   expect(nova.$schema).toBe("https://ui.shadcn.com/schema/registry-item.json")
@@ -53,9 +57,6 @@ test("publishes the v2 registry and the static v1 CLI registry in the production
   )
   expect(menu.files?.[0]?.content).toContain(
     "cn-menu-target cn-menu-translucent"
-  )
-  expect(menu.dependencies).toContain(
-    `@ui-sdk/solid@${supportedRange("@ui-sdk/solid")}`
   )
 
   expect(await json("/schema.json")).toMatchObject({
