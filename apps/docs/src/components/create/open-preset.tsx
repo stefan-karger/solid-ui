@@ -60,7 +60,7 @@ export function OpenPreset(props: {
           <Input
             id="create-open-preset-code"
             value={input()}
-            onInput={(event) => setInput(event.currentTarget.value)}
+            onValueChange={setInput}
             placeholder="b2Whd5Ob2 or --preset b2Whd5Ob2"
             autocapitalize="none"
             autocomplete="off"

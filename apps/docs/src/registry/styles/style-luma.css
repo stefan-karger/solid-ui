@@ -1255,6 +1255,10 @@
     @apply p-3 [--cell-radius:var(--radius-4xl)] [--cell-size:--spacing(8)];
   }
 
+  .cn-calendar-dropdown-root {
+    @apply border border-input has-focus:border-ring has-focus:ring-3 has-focus:ring-ring/30;
+  }
+
   .cn-calendar-caption-label {
     @apply h-8 pr-2 pl-3;
   }

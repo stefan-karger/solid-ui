@@ -7,14 +7,16 @@ import {
   CalendarHeading as SdkCalendarHeading,
   CalendarGrid as SdkCalendarGrid,
   CalendarWeekday as SdkCalendarWeekday,
-  CalendarDay as SdkCalendarDay
+  CalendarDay as SdkCalendarDay,
+  CalendarMonthSelect as SdkCalendarMonthSelect,
+  CalendarYearSelect as SdkCalendarYearSelect,
+  type CalendarSelectState
 } from "@ui-sdk/solid/calendar"
 import {
   CalendarWeekdays as SdkCalendarWeekdays,
   CalendarWeeks as SdkCalendarWeeks
 } from "@ui-sdk/solid/calendar"
-import { omit } from "solid-js"
-import { For } from "solid-js"
+import { For, omit, Show } from "solid-js"
 
 import { cn } from "~/lib/utils"
 
@@ -106,6 +108,67 @@ export function CalendarHeading(
   )
 }
 
+function renderCalendarSelect(
+  select: Record<string, unknown>,
+  state: CalendarSelectState
+) {
+  return (
+    <span class="cn-calendar-dropdown-root relative rounded-(--cell-radius)">
+      <select {...select} />
+      <span
+        aria-hidden="true"
+        class="cn-calendar-caption-label flex items-center gap-1 rounded-(--cell-radius) text-sm font-medium select-none [&>svg]:size-3.5 [&>svg]:text-muted-foreground"
+      >
+        {state.options.find((option) => option.value === state.value)?.label ??
+          state.value}
+        <svg
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="m6 9 6 6 6-6" />
+        </svg>
+      </span>
+    </span>
+  )
+}
+
+export function CalendarMonthSelect(
+  props: Omit<ComponentProps<typeof SdkCalendarMonthSelect>, "class"> & {
+    class?: string
+  }
+) {
+  return (
+    <SdkCalendarMonthSelect
+      aria-label="Month"
+      render={renderCalendarSelect}
+      {...props}
+      class={cn("absolute inset-0 bg-popover opacity-0", props.class)}
+    />
+  )
+}
+
+export function CalendarYearSelect(
+  props: Omit<ComponentProps<typeof SdkCalendarYearSelect>, "class"> & {
+    class?: string
+  }
+) {
+  return (
+    <SdkCalendarYearSelect
+      aria-label="Year"
+      render={renderCalendarSelect}
+      {...props}
+      class={cn("absolute inset-0 bg-popover opacity-0", props.class)}
+    />
+  )
+}
+
 export function CalendarGrid(
   props: Omit<ComponentProps<typeof SdkCalendarGrid>, "class"> & {
     class?: string
@@ -164,15 +227,27 @@ export function CalendarMonth(props: { offset?: number }) {
   )
 }
 
-export function Calendar(props: ComponentProps<typeof CalendarRoot>) {
-  const rest = omit(props, "children")
+export function Calendar(
+  props: ComponentProps<typeof CalendarRoot> & {
+    captionLayout?: "label" | "dropdown"
+  }
+) {
+  const rest = omit(props, "children", "captionLayout")
   return (
     <CalendarRoot {...rest}>
       {props.children ?? (
         <>
           <div class="flex items-center">
             <CalendarPrevious />
-            <CalendarHeading />
+            <Show
+              when={props.captionLayout === "dropdown"}
+              fallback={<CalendarHeading />}
+            >
+              <div class="flex flex-1 items-center justify-center gap-1.5">
+                <CalendarMonthSelect />
+                <CalendarYearSelect />
+              </div>
+            </Show>
             <CalendarNext />
           </div>
           <div class="flex gap-4">

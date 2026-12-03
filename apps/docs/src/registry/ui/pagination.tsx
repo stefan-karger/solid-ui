@@ -32,22 +32,28 @@ const PaginationItem = (props: PaginationItemProps) => (
   <li data-slot="pagination-item" {...props} />
 )
 
-type PaginationLinkProps = Omit<ButtonProps<"a">, "as" | "variant"> & {
-  isActive?: boolean
-}
+type PaginationLinkProps = Omit<ComponentProps<"a">, "class"> &
+  Pick<ButtonProps, "size"> & {
+    class?: string
+    isActive?: boolean
+  }
 
 const PaginationLink = (props: PaginationLinkProps) => {
-  const others = omit(props, "isActive", "size")
+  const others = omit(props, "class", "isActive", "size")
   return (
     <Button
-      as="a"
       variant={props.isActive ? "outline" : "ghost"}
       size={props.size === undefined ? "icon" : props.size}
-      aria-current={props.isActive ? "page" : undefined}
       data-slot="pagination-link"
-      data-active={props.isActive}
-      {...others}
       class={cn("cn-pagination-link", props.class)}
+      render={(part) => (
+        <a
+          {...part}
+          {...others}
+          aria-current={props.isActive ? "page" : undefined}
+          data-active={props.isActive}
+        />
+      )}
     />
   )
 }

@@ -118,7 +118,7 @@ const InputGroupText = (props: InputGroupTextProps) => (
   />
 )
 
-type InputGroupInputProps = ComponentProps<"input">
+type InputGroupInputProps = ComponentProps<typeof Input>
 
 const InputGroupInput = (props: InputGroupInputProps) => (
   <Input
