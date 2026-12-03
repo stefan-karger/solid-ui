@@ -127,9 +127,9 @@ To create a button group, use the `ButtonGroup` component. See the [Button Group
 
 <ComponentPreview name="button-group-demo" />
 
-## As Child
+## Link
 
-Use the `as` prop on `Button` to give another element button styles. This example renders a link with those styles.
+Use the `render` prop on `Button` to give a link button styles. Spread the supplied props onto the `<a>`, so it keeps its `href` and link semantics.
 
 <ComponentPreview name="button-aschild" />
 
@@ -137,11 +137,11 @@ Use the `as` prop on `Button` to give another element button styles. This exampl
 
 ### Button
 
-`Button` renders a native button by default and accepts its HTML attributes. Set `as` to choose another element or component.
+`Button` renders UI SDK's Button, a native button with `type="button"` by default that accepts its HTML attributes. Use `render` to render another element, like a link. Return a Promise from `onClick` to keep the button pending until it settles: it gets `aria-busy` and `data-pending` and ignores presses meanwhile. See the [UI SDK Button API](https://ui-sdk.dev/docs/solid/components/button) for `focusableWhenDisabled` and `pendingAnnouncement`.
 
 | Prop      | Type                                                                                 | Default     |
 | --------- | ------------------------------------------------------------------------------------ | ----------- |
 | `variant` | `"default" \| "outline" \| "ghost" \| "destructive" \| "secondary" \| "link"`        | `"default"` |
 | `size`    | `"default" \| "xs" \| "sm" \| "lg" \| "icon" \| "icon-xs" \| "icon-sm" \| "icon-lg"` | `"default"` |
-| `as`      | `ValidComponent`                                                                     | `"button"`  |
+| `render`  | `(props, state) => JSX.Element`                                                      | -           |
 | `class`   | `string`                                                                             | -           |

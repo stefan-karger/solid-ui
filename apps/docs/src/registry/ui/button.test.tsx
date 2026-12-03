@@ -18,7 +18,7 @@ it("defaults to a non-submitting button and keeps composed slots on anchors", ()
       <>
         <Button>Default</Button>
         <Button type="submit">Save</Button>
-        <AttachmentAction as="a" href="#file">
+        <AttachmentAction render={(part) => <a {...part} href="#file" />}>
           Download
         </AttachmentAction>
       </>
