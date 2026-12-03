@@ -498,7 +498,7 @@ export const ui: Registry["items"] = [
     ]
   },
   {
-    registryDependencies: [],
+    registryDependencies: ["dropdown-menu"],
     name: "menubar",
     type: "registry:ui",
     dependencies: ["@ui-sdk/solid", "@ui-sdk/core"],
