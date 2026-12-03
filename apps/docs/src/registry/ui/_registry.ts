@@ -446,6 +446,7 @@ export const ui: Registry["items"] = [
   {
     name: "input",
     type: "registry:ui",
+    dependencies: ["@ui-sdk/solid", "@ui-sdk/core"],
     files: [
       {
         path: "ui/input.tsx",

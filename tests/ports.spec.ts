@@ -170,6 +170,7 @@ test("date picker opens a native calendar and restores trigger focus", async ({
   await expect(editable).not.toHaveAttribute("ssr", "")
   const input = editable.getByRole("textbox", { name: "Subscription Date" })
   await input.fill("11/20/2026")
+  await expect(input).toHaveValue("11/20/2026")
   await input.press("Tab")
   await editable.getByRole("button", { name: "Select date" }).click()
   await expect(
