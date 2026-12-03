@@ -280,7 +280,7 @@ Formisch exposes two ways to bind a field to an element:
 - **Text inputs** (like `<Input />` and `<Textarea />`): spread `field.props` and provide `value={field.input}`. Formisch wires up `name`, `ref`, `onInput`, `onChange`, `onBlur`, and `onFocus` for you. `<Input />` controls its value, so also pass `onValueChange={field.onInput}`.
 - **Component inputs** (like `<Select />`, `<Checkbox />`, `<RadioGroup />` and `<Switch />`): read the value from `field.input` and call `field.onInput(value)` to update it.
 
-Component inputs don't report blur to Formisch on their own. The examples validate on submit, so they don't need it. For the `blur` modes, pass `onBlur={field.props.onBlur}` to a `<Checkbox />` or `<Switch />`. A `<Select />` moves focus into its popup when it opens, so a blur handler on its trigger would validate before a choice is made. Leave it out there; the select then validates on submit.
+Component inputs don't report blur to Formisch on their own. The examples validate on submit, so they don't need it. For the `blur` modes, pass `onBlur={field.props.onBlur}` to a `<Checkbox />` or `<Switch />`. A `<Select />` moves focus into its popup when it opens, and a `<RadioGroup />` moves it between its items, so a blur handler on either would validate before a choice is made. Leave it out there; they then validate on submit.
 
 ### Input
 
