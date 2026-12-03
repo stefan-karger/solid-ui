@@ -1,5 +1,36 @@
 # docs
 
+## 1.1.0
+
+### Minor Changes
+
+- [#247](https://github.com/stefan-karger/solid-ui/pull/247) [`cab2361`](https://github.com/stefan-karger/solid-ui/commit/cab236135722460fa4e1cfb9e96bcf163c0d7b7b) Thanks [@stefan-karger](https://github.com/stefan-karger)! - Button renders UI SDK's `Button`. An `onClick` that returns a Promise keeps the button pending until it settles, with `aria-busy` and `data-pending`, so a form can't submit twice; `focusableWhenDisabled` keeps a disabled button focusable. A Button that another part renders, like a dialog close or a combobox clear, keeps that part's `data-slot`.
+
+  **Breaking changes**
+
+  - `Button` and `AttachmentAction` take `render` instead of `as`: `<Button render={(part) => <a {...part} href="/login" />}>`.
+  - `ButtonProps` is no longer generic, and `aria-pressed` takes `"true"`, `"false"` or `"mixed"` instead of a boolean.
+
+- [#247](https://github.com/stefan-karger/solid-ui/pull/247) [`cab2361`](https://github.com/stefan-karger/solid-ui/commit/cab236135722460fa4e1cfb9e96bcf163c0d7b7b) Thanks [@stefan-karger](https://github.com/stefan-karger)! - Calendar takes `captionLayout="dropdown"` to show styled month and year selects in place of the heading, and exports `CalendarMonthSelect` and `CalendarYearSelect` for custom layouts. The Month and Year Selector and Date of Birth examples use it.
+
+- [#247](https://github.com/stefan-karger/solid-ui/pull/247) [`cab2361`](https://github.com/stefan-karger/solid-ui/commit/cab236135722460fa4e1cfb9e96bcf163c0d7b7b) Thanks [@stefan-karger](https://github.com/stefan-karger)! - The Carousel component exports `createCarouselController`, so a carousel can be paged from anywhere without importing from `@ui-sdk/solid/carousel`.
+
+- [#246](https://github.com/stefan-karger/solid-ui/pull/246) [`cca76b7`](https://github.com/stefan-karger/solid-ui/commit/cca76b7cc2b3c85238664becb3113551771e9cbf) Thanks [@stefan-karger](https://github.com/stefan-karger)! - A new Forms section shows how to build forms with Formisch and Valibot, with examples for inputs, textareas, selects, checkboxes, radio groups, switches, arrays and a complex form. TanStack Form follows once it supports Solid 2.
+
+  `FieldError` accepts `errors={undefined}`, so `field.errors?.map(...)` passes straight through, and a `Field` shows its invalid styles whenever `data-invalid` is present, so `data-invalid={!!field.errors}` works with Solid 2's boolean attributes.
+
+- [#247](https://github.com/stefan-karger/solid-ui/pull/247) [`cab2361`](https://github.com/stefan-karger/solid-ui/commit/cab236135722460fa4e1cfb9e96bcf163c0d7b7b) Thanks [@stefan-karger](https://github.com/stefan-karger)! - Input renders UI SDK's `Input`, which adds `onValueChange`, `defaultValue`, a `controller` and the `data-filled`, `data-disabled`, `data-readonly` and `data-required` attributes.
+
+  **Breaking changes**
+
+  - A `value` makes the input controlled: pair it with `onValueChange`, since an `onInput` handler reads the value after the input has restored it. Use `defaultValue` for a starting value the user edits.
+
+### Patch Changes
+
+- [#247](https://github.com/stefan-karger/solid-ui/pull/247) [`cab2361`](https://github.com/stefan-karger/solid-ui/commit/cab236135722460fa4e1cfb9e96bcf163c0d7b7b) Thanks [@stefan-karger](https://github.com/stefan-karger)! - Menubar builds on the Dropdown Menu components, so adding it also adds `dropdown-menu`. A Menubar label now has the muted color of a Dropdown Menu label.
+
+- [#247](https://github.com/stefan-karger/solid-ui/pull/247) [`cab2361`](https://github.com/stefan-karger/solid-ui/commit/cab236135722460fa4e1cfb9e96bcf163c0d7b7b) Thanks [@stefan-karger](https://github.com/stefan-karger)! - Components run on UI SDK 0.1.0-beta.24.
+
 ## 1.0.0
 
 ### Major Changes
