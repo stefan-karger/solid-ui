@@ -132,6 +132,9 @@ test("validates, submits and resets every Formisch example", async ({
   await expect(add).toBeDisabled()
   await array.getByRole("button", { name: "Remove email 2" }).click()
   await expect(emails).toHaveCount(4)
+  await expect(
+    array.getByRole("textbox", { name: "Email address 4", exact: true })
+  ).toBeVisible()
   // After the first submit, the added empty items are validated as well.
   await expect(emails.nth(0)).toHaveValue("ada@example.com")
   await expect(emails.nth(0)).not.toHaveAttribute("aria-invalid")

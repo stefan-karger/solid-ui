@@ -33,6 +33,8 @@ Formisch supports Solid 2 through the `@formisch/solid/v2` entry point. It requi
 import { createForm, Field, Form } from "@formisch/solid/v2"
 ```
 
+The examples show the submitted values in a toast. Add [Sonner](/docs/components/sonner/) and mount its `Toaster` once at the root of your app, or replace the `toast()` call with your own submit handling.
+
 ## Approach
 
 This form leverages Formisch for headless, schema-first form handling. We'll build our form using the `<Field />` component, which gives you **complete flexibility over the markup and styling**.
@@ -275,6 +277,8 @@ Formisch exposes two ways to bind a field to an element:
 
 - **Native HTML elements** (like `<Input />` and `<Textarea />`): spread `field.props` and provide `value={field.input}`. Formisch wires up `name`, `ref`, `onInput`, `onChange`, `onBlur`, and `onFocus` for you.
 - **Component inputs** (like `<Select />`, `<Checkbox />`, `<RadioGroup />` and `<Switch />`): read the value from `field.input` and call `field.onInput(value)` to update it.
+
+Component inputs don't report blur to Formisch on their own. The examples validate on submit, so they don't need it. For the `blur` modes, pass `onBlur={field.props.onBlur}` to a `<Checkbox />` or `<Switch />`. A `<Select />` moves focus into its popup when it opens, so a blur handler on its trigger would validate before a choice is made. Leave it out there; the select then validates on submit.
 
 ### Input
 

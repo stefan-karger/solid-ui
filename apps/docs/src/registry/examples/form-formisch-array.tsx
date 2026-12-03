@@ -111,6 +111,7 @@ export default function FormFormischArray() {
                                 <InputGroupInput
                                   {...field.props}
                                   id={`form-formisch-array-email-${index()}`}
+                                  aria-label={`Email address ${index() + 1}`}
                                   value={field.input ?? ""}
                                   aria-invalid={
                                     field.errors ? "true" : undefined
