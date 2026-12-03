@@ -1090,7 +1090,7 @@
 
   /* MARK: Toast */
   .cn-toast {
-    @apply rounded-none;
+    @apply rounded-none!;
   }
 
   /* MARK: Switch */

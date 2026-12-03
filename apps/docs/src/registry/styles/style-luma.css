@@ -1134,7 +1134,7 @@
 
   /* MARK: Toast */
   .cn-toast {
-    @apply rounded-2xl;
+    @apply rounded-2xl!;
   }
 
   /* MARK: Table */

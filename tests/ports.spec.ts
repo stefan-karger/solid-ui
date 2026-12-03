@@ -345,6 +345,38 @@ test("sonner shows themed toasts from every example in the page Toaster", async 
       return color
     })
   )
+  // Sonner's own unlayered CSS must not override the selected style.
+  await toast.hover()
+  const radius = (style: string, utility: string) =>
+    page.evaluate(
+      ([style, utility]) => {
+        const root = document.documentElement
+        for (const name of [...root.classList])
+          if (name.startsWith("style-")) root.classList.remove(name)
+        root.classList.add(`style-${style}`)
+        const probe = document.createElement("div")
+        probe.className = utility
+        document.body.append(probe)
+        const value = getComputedStyle(probe).borderTopLeftRadius
+        probe.remove()
+        return value
+      },
+      [style, utility]
+    )
+  for (const [style, utility] of [
+    ["lyra", "rounded-none"],
+    ["mira", "rounded-md"],
+    ["vega", "rounded-2xl"]
+  ]) {
+    await expect(toast).toHaveCSS(
+      "border-top-left-radius",
+      await radius(style, utility)
+    )
+  }
+  await expect(toast).toHaveCSS(
+    "font-family",
+    await page.evaluate(() => getComputedStyle(document.body).fontFamily)
+  )
   await toast.getByRole("button", { name: "Undo" }).click()
   await expect(toaster).toContainText("Event removed")
 

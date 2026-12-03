@@ -124,6 +124,8 @@ export function Toaster(props: ToasterProps) {
         }
       }}
       style={{
+        // Sonner sets a system font stack; use the app's font instead.
+        "font-family": "inherit",
         "--normal-bg": "var(--popover)",
         "--normal-text": "var(--popover-foreground)",
         "--normal-border": "var(--border)",
