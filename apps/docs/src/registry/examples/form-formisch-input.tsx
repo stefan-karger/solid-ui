@@ -84,6 +84,7 @@ export default function FormFormischInput() {
                     {...field.props}
                     id="form-formisch-input-username"
                     value={field.input ?? ""}
+                    onValueChange={field.onInput}
                     aria-invalid={field.errors ? "true" : undefined}
                     placeholder="solidui"
                     autocomplete="username"

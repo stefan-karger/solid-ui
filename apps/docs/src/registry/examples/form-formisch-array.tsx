@@ -113,6 +113,7 @@ export default function FormFormischArray() {
                                   id={`form-formisch-array-email-${index()}`}
                                   aria-label={`Email address ${index() + 1}`}
                                   value={field.input ?? ""}
+                                  onValueChange={field.onInput}
                                   aria-invalid={
                                     field.errors ? "true" : undefined
                                   }

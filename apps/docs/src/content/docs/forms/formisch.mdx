@@ -72,7 +72,7 @@ This design keeps the API flexible and consistent across all methods. You'll see
 
 Here's a basic example of a form using the `<Field />` component from Formisch and the Solid UI `<Field />` component.
 
-```tsx showLineNumbers {3-21}
+```tsx showLineNumbers {3-22}
 <Form of={form} onSubmit={handleSubmit}>
   <FieldGroup>
     <FormischField of={form} path={["title"]}>
@@ -83,6 +83,7 @@ Here's a basic example of a form using the `<Field />` component from Formisch a
             {...field.props}
             id="form-title"
             value={field.input ?? ""}
+            onValueChange={field.onInput}
             aria-invalid={field.errors ? "true" : undefined}
             placeholder="Login button not working on mobile"
             autocomplete="off"
@@ -246,7 +247,7 @@ Display errors next to the field using `<FieldError />`. Formisch returns errors
 - Add the `data-invalid` prop to the `<Field />` component.
 - Add the `aria-invalid` prop to the form control such as `<Input />`, `<SelectTrigger />`, `<Checkbox />`, etc.
 
-```tsx showLineNumbers title="form.tsx" {3,10,12}
+```tsx showLineNumbers title="form.tsx" {3,11,13}
 <FormischField of={form} path={["email"]}>
   {(field) => (
     <Field data-invalid={!!field.errors}>
@@ -255,6 +256,7 @@ Display errors next to the field using `<FieldError />`. Formisch returns errors
         {...field.props}
         id="form-email"
         value={field.input ?? ""}
+        onValueChange={field.onInput}
         type="email"
         aria-invalid={field.errors ? "true" : undefined}
       />
@@ -275,19 +277,19 @@ Display errors next to the field using `<FieldError />`. Formisch returns errors
 
 Formisch exposes two ways to bind a field to an element:
 
-- **Native HTML elements** (like `<Input />` and `<Textarea />`): spread `field.props` and provide `value={field.input}`. Formisch wires up `name`, `ref`, `onInput`, `onChange`, `onBlur`, and `onFocus` for you.
+- **Text inputs** (like `<Input />` and `<Textarea />`): spread `field.props` and provide `value={field.input}`. Formisch wires up `name`, `ref`, `onInput`, `onChange`, `onBlur`, and `onFocus` for you. `<Input />` controls its value, so also pass `onValueChange={field.onInput}`.
 - **Component inputs** (like `<Select />`, `<Checkbox />`, `<RadioGroup />` and `<Switch />`): read the value from `field.input` and call `field.onInput(value)` to update it.
 
 Component inputs don't report blur to Formisch on their own. The examples validate on submit, so they don't need it. For the `blur` modes, pass `onBlur={field.props.onBlur}` to a `<Checkbox />` or `<Switch />`. A `<Select />` moves focus into its popup when it opens, so a blur handler on its trigger would validate before a choice is made. Leave it out there; the select then validates on submit.
 
 ### Input
 
-- For input fields, spread `field.props` and provide `value={field.input}`.
+- For input fields, spread `field.props`, provide `value={field.input}` and pass `onValueChange={field.onInput}`.
 - To show errors, add the `aria-invalid` prop to the `<Input />` component and the `data-invalid` prop to the `<Field />` component.
 
 <ComponentPreview name="form-formisch-input" previewClassName="h-[500px]" />
 
-```tsx showLineNumbers title="form.tsx" {5-9}
+```tsx showLineNumbers title="form.tsx" {5-10}
 <FormischField of={form} path={["username"]}>
   {(field) => (
     <Field data-invalid={!!field.errors}>
@@ -296,6 +298,7 @@ Component inputs don't report blur to Formisch on their own. The examples valida
         {...field.props}
         id="form-username"
         value={field.input ?? ""}
+        onValueChange={field.onInput}
         aria-invalid={field.errors ? "true" : undefined}
       />
       <FieldError errors={field.errors?.map((message) => ({ message }))} />

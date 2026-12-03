@@ -92,6 +92,7 @@ export default function BugReportForm() {
                     {...field.props}
                     id="form-formisch-demo-title"
                     value={field.input ?? ""}
+                    onValueChange={field.onInput}
                     aria-invalid={field.errors ? "true" : undefined}
                     placeholder="Login button not working on mobile"
                     autocomplete="off"
