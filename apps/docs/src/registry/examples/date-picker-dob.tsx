@@ -1,16 +1,7 @@
-import {
-  CalendarMonthSelect as SdkCalendarMonthSelect,
-  CalendarYearSelect as SdkCalendarYearSelect
-} from "@ui-sdk/solid/calendar"
 import { createSignal } from "solid-js"
 
 import { Button } from "~/registry/ui/button"
-import {
-  Calendar,
-  CalendarMonth,
-  CalendarNext,
-  CalendarPrevious
-} from "~/registry/ui/calendar"
+import { Calendar } from "~/registry/ui/calendar"
 import { Field, FieldLabel } from "~/registry/ui/field"
 import { Popover, PopoverContent, PopoverTrigger } from "~/registry/ui/popover"
 
@@ -40,19 +31,12 @@ export default function DatePickerDob() {
           <Calendar
             value={date()}
             defaultMonth={date()?.slice(0, 7) ?? "2026-11"}
+            captionLayout="dropdown"
             onValueChange={(selection) => {
               setDate(typeof selection === "string" ? selection : null)
               setOpen(false)
             }}
-          >
-            <div class="flex items-center justify-between">
-              <CalendarPrevious />
-              <SdkCalendarMonthSelect aria-label="Month" />
-              <SdkCalendarYearSelect aria-label="Year" />
-              <CalendarNext />
-            </div>
-            <CalendarMonth />
-          </Calendar>
+          />
         </PopoverContent>
       </Popover>
     </Field>
