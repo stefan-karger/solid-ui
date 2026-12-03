@@ -1,5 +1,11 @@
 # docs
 
+## 1.1.1
+
+### Patch Changes
+
+- [#249](https://github.com/stefan-karger/solid-ui/pull/249) [`744455e`](https://github.com/stefan-karger/solid-ui/commit/744455ea3d271547d5bba2804f62af9671ae8983) Thanks [@stefan-karger](https://github.com/stefan-karger)! - Sonner toasts follow the selected style: each style's toast radius now wins over Sonner's own CSS, and toasts use the app's font instead of Sonner's system font stack.
+
 ## 1.1.0
 
 ### Minor Changes
