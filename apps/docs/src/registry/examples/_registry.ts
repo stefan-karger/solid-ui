@@ -2329,6 +2329,106 @@ export const examples: Registry["items"] = [
     ]
   },
   {
+    name: "form-formisch-demo",
+    type: "registry:example",
+    dependencies: ["@formisch/solid", "valibot"],
+    registryDependencies: [
+      "button",
+      "card",
+      "field",
+      "input",
+      "input-group",
+      "sonner"
+    ],
+    files: [
+      { path: "examples/form-formisch-demo.tsx", type: "registry:example" }
+    ]
+  },
+  {
+    name: "form-formisch-input",
+    type: "registry:example",
+    dependencies: ["@formisch/solid", "valibot"],
+    registryDependencies: ["button", "card", "field", "input", "sonner"],
+    files: [
+      { path: "examples/form-formisch-input.tsx", type: "registry:example" }
+    ]
+  },
+  {
+    name: "form-formisch-textarea",
+    type: "registry:example",
+    dependencies: ["@formisch/solid", "valibot"],
+    registryDependencies: ["button", "card", "field", "textarea", "sonner"],
+    files: [
+      { path: "examples/form-formisch-textarea.tsx", type: "registry:example" }
+    ]
+  },
+  {
+    name: "form-formisch-select",
+    type: "registry:example",
+    dependencies: ["@formisch/solid", "valibot"],
+    registryDependencies: ["button", "card", "field", "select", "sonner"],
+    files: [
+      { path: "examples/form-formisch-select.tsx", type: "registry:example" }
+    ]
+  },
+  {
+    name: "form-formisch-checkbox",
+    type: "registry:example",
+    dependencies: ["@formisch/solid", "valibot"],
+    registryDependencies: ["button", "card", "checkbox", "field", "sonner"],
+    files: [
+      { path: "examples/form-formisch-checkbox.tsx", type: "registry:example" }
+    ]
+  },
+  {
+    name: "form-formisch-radiogroup",
+    type: "registry:example",
+    dependencies: ["@formisch/solid", "valibot"],
+    registryDependencies: ["button", "card", "field", "radio-group", "sonner"],
+    files: [
+      {
+        path: "examples/form-formisch-radiogroup.tsx",
+        type: "registry:example"
+      }
+    ]
+  },
+  {
+    name: "form-formisch-switch",
+    type: "registry:example",
+    dependencies: ["@formisch/solid", "valibot"],
+    registryDependencies: ["button", "card", "field", "switch", "sonner"],
+    files: [
+      { path: "examples/form-formisch-switch.tsx", type: "registry:example" }
+    ]
+  },
+  {
+    name: "form-formisch-array",
+    type: "registry:example",
+    dependencies: ["@formisch/solid", "valibot"],
+    registryDependencies: ["button", "card", "field", "input-group", "sonner"],
+    files: [
+      { path: "examples/form-formisch-array.tsx", type: "registry:example" }
+    ]
+  },
+  {
+    name: "form-formisch-complex",
+    type: "registry:example",
+    dependencies: ["@formisch/solid", "valibot"],
+    registryDependencies: [
+      "button",
+      "card",
+      "checkbox",
+      "field",
+      "radio-group",
+      "select",
+      "switch",
+      "sonner"
+    ],
+    files: [
+      { path: "examples/form-formisch-complex.tsx", type: "registry:example" }
+    ]
+  },
+  {
     name: "pagination-demo",
     type: "registry:example",
     registryDependencies: ["pagination"],
