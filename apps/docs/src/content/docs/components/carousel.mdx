@@ -130,7 +130,7 @@ See the [UI SDK Carousel API](https://ui-sdk.dev/docs/solid/components/carousel)
 
 ## Controlled
 
-Use `page` and `onPageChange` to read and set the current page. `onPageChange` receives the requested page and change details whose `reason` explains the change. `onPageChangeComplete` runs once the slides come to rest. To page the carousel from elsewhere, pass a `controller` created with `createCarouselController()`.
+Use `page` and `onPageChange` to read and set the current page. `onPageChange` receives the requested page and change details whose `reason` explains the change. `onPageChangeComplete` runs once the slides come to rest. To page the carousel from elsewhere, create a controller with `createCarouselController()`, which the carousel component exports, and pass it as `controller` to `Carousel` and to a `CarouselPrevious` or `CarouselNext` placed outside it.
 
 <ComponentPreview name="carousel-api" previewClassName="sm:h-[32rem]" />
 
