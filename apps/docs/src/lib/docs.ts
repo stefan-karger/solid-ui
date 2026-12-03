@@ -38,6 +38,7 @@ const docsSections = [
   { title: "CLI", routeId: "cli" },
   { title: "Migration", routeId: "migration" },
   { title: "Components", routeId: "components" },
+  { title: "Forms", routeId: "forms" },
   { title: "AI Elements", routeId: "ai-elements" }
 ]
 
@@ -64,11 +65,11 @@ export function sortDocsPages<T extends DocsPageLike>(pages: readonly T[]) {
   const order = new Map(
     docsSections.map(({ routeId }, index) => [routeId, index])
   )
-  // AI patterns and framework guides sort with their section; component
-  // pages come last.
+  // AI patterns, framework guides and form libraries sort with their
+  // section; component pages come last.
   const sectionOrder = (id: string) =>
     order.get(id) ??
-    (/^(?:ai-elements|installation)\//.test(id)
+    (/^(?:ai-elements|forms|installation)\//.test(id)
       ? order.get(id.split("/")[0]!)!
       : order.size)
   return pages.toSorted((a, b) => {

@@ -220,8 +220,8 @@ test("lists the AI patterns in the docs and their Markdown", async ({
   await expect(
     article
       .getByRole("navigation", { name: "Page navigation", exact: true })
-      .getByRole("link", { name: "Previous page, Components" })
-  ).toHaveAttribute("href", "/docs/components/")
+      .getByRole("link", { name: "Previous page, Formisch" })
+  ).toHaveAttribute("href", "/docs/forms/formisch/")
 
   const grid = article.locator('[data-slot="ai-pattern-grid"]')
   const links = await grid

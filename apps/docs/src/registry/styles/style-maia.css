@@ -570,7 +570,7 @@
   }
 
   .cn-field {
-    @apply gap-3 data-[invalid=true]:text-destructive;
+    @apply gap-3 data-invalid:text-destructive;
   }
 
   .cn-field-content {

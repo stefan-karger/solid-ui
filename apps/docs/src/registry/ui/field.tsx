@@ -177,12 +177,14 @@ const FieldSeparator = (props: FieldSeparatorProps) => {
 type FieldErrorProps = ComponentProps<"div"> & {
   class?: string | undefined
   children?: JSX.Element
-  errors?: ReadonlyArray<
-    | {
-        message?: string
-      }
+  errors?:
+    | ReadonlyArray<
+        | {
+            message?: string
+          }
+        | undefined
+      >
     | undefined
-  >
 }
 
 const FieldError = (props: FieldErrorProps) => {

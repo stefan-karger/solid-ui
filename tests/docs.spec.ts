@@ -4,7 +4,7 @@ import { expect, test } from "@playwright/test"
 
 import { hydrateAll } from "./hydrate"
 
-const pages = ["components", "ai-elements"].flatMap((section) =>
+const pages = ["components", "forms", "ai-elements"].flatMap((section) =>
   readdirSync(`apps/docs/dist/docs/${section}`, { withFileTypes: true })
     .filter((entry) => entry.isDirectory())
     .map((entry) => `${section}/${entry.name}`)

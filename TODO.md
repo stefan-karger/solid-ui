@@ -8,6 +8,8 @@ Chart remains excluded. The upstream implementation uses React Recharts, and UI 
 
 Data Table remains deferred. The upstream guide uses TanStack Table v9, whose Solid adapter targets Solid 1.
 
+The Forms section covers Formisch. TanStack Form follows once `@tanstack/solid-form` ships a release with a `solid-js` 2 peer; the port is [TanStack/form#2464](https://github.com/TanStack/form/pull/2464). Then add the nine `form-tanstack-*` examples, `/docs/forms/tanstack-form`, and enable its card on `/docs/forms`.
+
 Further example coverage can add the remaining historical variants and optional product-specific chat integrations. The current examples exercise the exported components and their supported behavior. Do not add React, Kobalte, or Corvu compatibility layers for those variants.
 
 ## Solid 2 migration cleanup

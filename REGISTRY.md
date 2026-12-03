@@ -123,6 +123,12 @@ element chosen by `as`.
 - Sonner themes [solid-sonner](https://github.com/wobsoriano/solid-sonner)
   1.x instead of SDK parts, matching shadcn/ui's Sonner. Its docs page mounts
   one `Toaster` for all of its examples.
+- Forms follow shadcn/ui's Formisch guide on `@formisch/solid/v2`, the
+  Solid 2 entry, with Valibot. Component inputs update through
+  `field.onInput`, and `aria-invalid` is the string `"true"`: Solid 2
+  renders a boolean `true` as an empty attribute. `.cn-field` styles the
+  presence of `data-invalid` for the same reason. TanStack Form waits for a
+  Solid 2 release of `@tanstack/solid-form`.
 - Chart (Recharts) and Data Table (TanStack Table, whose Solid adapter targets
   Solid 1) are not ported yet. The Persian calendar and RTL sections are
   deferred.
