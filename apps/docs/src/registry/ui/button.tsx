@@ -5,7 +5,7 @@ import { merge, omit } from "solid-js"
 
 import { cn } from "~/lib/utils"
 const buttonVariants = cva(
-  "group/button cn-button inline-flex shrink-0 items-center justify-center whitespace-nowrap transition-all outline-none select-none disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+  "group/button cn-button inline-flex shrink-0 items-center justify-center whitespace-nowrap transition-all outline-none select-none disabled:pointer-events-none disabled:opacity-50 data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
   {
     variants: {
       variant: {
@@ -50,6 +50,8 @@ const Button = (props: ButtonProps) => {
       {...rest}
       class={cn(
         buttonVariants({ variant: props.variant, size: props.size }),
+        // A focusable disabled button keeps its pointer events for a tooltip.
+        !props.focusableWhenDisabled && "data-disabled:pointer-events-none",
         props.class
       )}
       render={(part, state) => {
