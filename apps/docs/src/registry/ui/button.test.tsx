@@ -44,9 +44,9 @@ it("styles a disabled link and keeps pointer events on a focusable one", () => {
     ),
     host
   )
-  const [link, focusable] = [...host.querySelectorAll("a")].map(
-    (element) => element.className
-  )
+  const links = [...host.querySelectorAll("a[data-disabled]")]
+  expect(links).toHaveLength(2)
+  const [link, focusable] = links.map((element) => element.className)
   expect(link).toContain("data-disabled:opacity-50")
   expect(link).toContain("data-disabled:pointer-events-none")
   expect(focusable).toContain("data-disabled:opacity-50")
