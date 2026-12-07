@@ -110,6 +110,7 @@ const SignaturePad = (props: SignaturePadProps) => {
           name={props.name}
           required={props.required}
           disabled={props.disabled}
+          readonly={props.readOnly}
           defaultValue={state.value()}
           onBeforeInput={(event) => event.preventDefault()}
         />
@@ -204,6 +205,7 @@ const SignaturePadArea = (props: SignaturePadAreaProps) => {
         onPointerUp={(event) => {
           if (event.pointerId !== pointerId) return
           pointerId = undefined
+          last = toPoint(event, event.currentTarget)
           setDraft("")
           pad.setValue(pad.value() + stroke())
         }}
