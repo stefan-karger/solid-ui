@@ -161,7 +161,7 @@ const SignaturePadArea = (props: SignaturePadAreaProps) => {
     <div
       data-slot="signature-pad-area"
       class={cn(
-        "cn-signature-pad-area relative w-full overflow-hidden",
+        "cn-signature-pad-area relative w-full overflow-hidden select-none",
         props.class
       )}
       {...others}
@@ -179,7 +179,7 @@ const SignaturePadArea = (props: SignaturePadAreaProps) => {
         data-drawer-no-drag=""
         class={cn(
           "block size-full",
-          !pad.isLocked() && "cursor-crosshair touch-none select-none"
+          !pad.isLocked() && "cursor-crosshair touch-none"
         )}
         onPointerDown={(event) => {
           if (pad.isLocked() || pointerId !== undefined || event.button !== 0)
