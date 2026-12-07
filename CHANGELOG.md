@@ -1,3 +1,14 @@
+# 2026-12-07
+
+Updated Solid, its web runtime and signals to 2.0.5 and both compiler backends to
+2.0.4, the patch released with it. Updated Astro to 7.4.14, Vite to 8.4.1,
+tailwind-merge to 3.7.3, Valibot to 1.6.0 and the root tooling. UI SDK stays on
+beta.24, its newest build. The Astro packages from PR #17891 are rebuilt with the
+dependency versions Astro 7.4.14 uses; their source and patches are unchanged. The
+official packages follow once Astro's hydration fix (withastro/astro#18923) is on npm.
+
+On Yarn 2 or later, the commands the CLI suggests use `yarn dlx` instead of `npx`.
+
 # 2026-11-25
 
 Moved the project into the Solid UI repository as v2. The v1 state is
