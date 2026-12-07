@@ -7,6 +7,8 @@ new: true
 
 <ComponentPreview name="signature-pad-demo" />
 
+<SonnerToaster />
+
 ## Installation
 
 <CodeTabs>
@@ -58,7 +60,7 @@ import {
 ```
 
 ```tsx showLineNumbers
-<SignaturePad aria-label="Signature">
+<SignaturePad>
   <SignaturePadArea>
     <SignaturePadLine />
   </SignaturePadArea>
@@ -82,8 +84,6 @@ The buttons can go anywhere inside `SignaturePad`, also on top of the area.
 
 The value is a string of SVG path data, and an empty pad is `""`. It's measured in the area's `width` and `height`, 400 by 160 by default, not in screen pixels. A signature drawn on a phone looks the same on a desktop.
 
-Store the string as it is. It can take several kilobytes, so use a text column without a short limit. A blob isn't needed. [Save and Show](#save-and-show) has an example.
-
 To show a signature without the component, use the same size as the `viewBox`:
 
 ```tsx showLineNumbers
@@ -101,12 +101,6 @@ To show a signature without the component, use the same size as the `viewBox`:
 </svg>
 ```
 
-The value comes from the browser, so check it on the server before you save it. The pad only writes `M`, `L`, `Q` and numbers:
-
-```ts
-const isSignature = /^[MLQ\d. -]+$/.test(signature)
-```
-
 ## Examples
 
 ### Undo
@@ -117,28 +111,9 @@ const isSignature = /^[MLQ\d. -]+$/.test(signature)
 
 ### Form
 
-Set `name` to submit the signature with a form, and `required` to ask for one. Resetting the form restores `defaultValue`.
+This form uses [Formisch](/docs/forms/formisch). `aria-invalid` gives the area the error colors. In a plain form, set `name` to submit the value and `required` to ask for a signature.
 
-<ComponentPreview name="signature-pad-form" previewClassName="h-[32rem]" />
-
-With [Formisch](/docs/forms/formisch), pass the field's value and change handler:
-
-```tsx showLineNumbers
-<SignaturePad
-  aria-label="Signature"
-  value={field.input ?? ""}
-  onValueChange={field.onInput}
-  aria-invalid={field.errors ? "true" : undefined}
->
-```
-
-`aria-invalid` gives the area the error colors.
-
-### Typed Alternative
-
-Not everyone can draw a signature. Offer a text field next to the pad.
-
-<ComponentPreview name="signature-pad-typed" />
+<ComponentPreview name="signature-pad-form" previewClassName="h-[600px]" />
 
 ### Save and Show
 
@@ -154,9 +129,7 @@ Draw the value on a canvas to get an image. The ink is black on a transparent ba
 
 ## Accessibility
 
-`SignaturePad` is a group. Name it with `aria-labelledby` or `aria-label`, and connect a description or an error with `aria-describedby`. Inside it, screen readers hear whether the pad is signed.
-
-Drawing needs a pointer. Add a [typed alternative](#typed-alternative) for people who use a keyboard or a screen reader.
+`SignaturePad` is a group. It's named “Signature” unless you pass `aria-label` or `aria-labelledby`. Connect a description or an error with `aria-describedby`. Inside it, screen readers hear whether the pad is signed.
 
 ## API Reference
 

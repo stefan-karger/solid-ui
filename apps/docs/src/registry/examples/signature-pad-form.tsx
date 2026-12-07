@@ -1,9 +1,25 @@
-import { createSignal } from "solid-js"
+import {
+  createForm,
+  Field as FormischField,
+  Form,
+  reset,
+  type SubmitHandler
+} from "@formisch/solid/v2"
+import { toast } from "solid-sonner"
+import * as v from "valibot"
 
 import { Button } from "~/registry/ui/button"
 import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle
+} from "~/registry/ui/card"
+import {
   Field,
-  FieldDescription,
+  FieldError,
   FieldGroup,
   FieldLabel,
   FieldTitle
@@ -16,54 +32,99 @@ import {
   SignaturePadLine
 } from "~/registry/ui/signature-pad"
 
+const FormSchema = v.object({
+  name: v.pipe(v.string(), v.nonEmpty("Please enter your full name.")),
+  signature: v.pipe(v.string(), v.nonEmpty("Please sign the agreement."))
+})
+
 export default function SignaturePadForm() {
-  const [status, setStatus] = createSignal("")
+  const form = createForm({
+    schema: FormSchema,
+    initialInput: {
+      name: "",
+      signature: ""
+    }
+  })
+
+  const handleSubmit: SubmitHandler<typeof FormSchema> = (output) => {
+    toast("You submitted the following values:", {
+      description: () => (
+        <pre class="mt-2 w-[320px] overflow-x-auto rounded-md bg-muted p-4 text-foreground">
+          <code>{JSON.stringify(output, null, 2)}</code>
+        </pre>
+      ),
+      position: "bottom-right",
+      classNames: {
+        content: "flex flex-col gap-2"
+      },
+      style: {
+        "--border-radius": "calc(var(--radius) + 4px)"
+      }
+    })
+  }
 
   return (
-    <form
-      class="w-full max-w-sm"
-      onSubmit={(event) => {
-        event.preventDefault()
-        const data = new FormData(event.currentTarget)
-        setStatus(`Signed by ${String(data.get("name"))}.`)
-      }}
-      onReset={() => setStatus("")}
-    >
-      <FieldGroup>
-        <Field>
-          <FieldLabel for="signature-pad-form-name">Full name</FieldLabel>
-          <Input
-            id="signature-pad-form-name"
-            name="name"
-            autocomplete="name"
-            required
-          />
-        </Field>
-        <Field>
-          <FieldTitle id="signature-pad-form-label">Signature</FieldTitle>
-          <SignaturePad
-            name="signature"
-            required
-            aria-labelledby="signature-pad-form-label"
-            aria-describedby="signature-pad-form-description"
-          >
-            <SignaturePadArea>
-              <SignaturePadLine />
-              <SignaturePadClear class="absolute end-1.5 top-1.5" />
-            </SignaturePadArea>
-          </SignaturePad>
-          <FieldDescription id="signature-pad-form-description">
-            By signing, you accept the rental agreement.
-          </FieldDescription>
-        </Field>
+    <Card class="w-full sm:max-w-md">
+      <CardHeader>
+        <CardTitle>Rental Agreement</CardTitle>
+        <CardDescription>Sign to accept the agreement.</CardDescription>
+      </CardHeader>
+      <CardContent>
+        <Form of={form} id="signature-pad-form" onSubmit={handleSubmit}>
+          <FieldGroup>
+            <FormischField of={form} path={["name"]}>
+              {(field) => (
+                <Field data-invalid={!!field.errors}>
+                  <FieldLabel for="signature-pad-form-name">
+                    Full Name
+                  </FieldLabel>
+                  <Input
+                    {...field.props}
+                    id="signature-pad-form-name"
+                    value={field.input ?? ""}
+                    onValueChange={field.onInput}
+                    aria-invalid={field.errors ? "true" : undefined}
+                    autocomplete="name"
+                  />
+                  <FieldError
+                    errors={field.errors?.map((message) => ({ message }))}
+                  />
+                </Field>
+              )}
+            </FormischField>
+            <FormischField of={form} path={["signature"]}>
+              {(field) => (
+                <Field data-invalid={!!field.errors}>
+                  <FieldTitle>Signature</FieldTitle>
+                  <SignaturePad
+                    value={field.input ?? ""}
+                    onValueChange={field.onInput}
+                    aria-invalid={field.errors ? "true" : undefined}
+                  >
+                    <SignaturePadArea>
+                      <SignaturePadLine />
+                      <SignaturePadClear class="absolute end-1.5 top-1.5" />
+                    </SignaturePadArea>
+                  </SignaturePad>
+                  <FieldError
+                    errors={field.errors?.map((message) => ({ message }))}
+                  />
+                </Field>
+              )}
+            </FormischField>
+          </FieldGroup>
+        </Form>
+      </CardContent>
+      <CardFooter>
         <Field orientation="horizontal">
-          <Button type="submit">Sign agreement</Button>
-          <Button type="reset" variant="outline">
+          <Button type="button" variant="outline" onClick={() => reset(form)}>
             Reset
           </Button>
-          <output class="text-sm text-muted-foreground">{status()}</output>
+          <Button type="submit" form="signature-pad-form">
+            Sign
+          </Button>
         </Field>
-      </FieldGroup>
-    </form>
+      </CardFooter>
+    </Card>
   )
 }

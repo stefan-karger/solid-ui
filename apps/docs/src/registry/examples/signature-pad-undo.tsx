@@ -8,7 +8,7 @@ import {
 
 export default function SignaturePadUndoExample() {
   return (
-    <SignaturePad aria-label="Signature" class="max-w-sm">
+    <SignaturePad class="max-w-sm">
       <SignaturePadArea>
         <SignaturePadLine />
       </SignaturePadArea>

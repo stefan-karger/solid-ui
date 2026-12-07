@@ -2740,21 +2740,18 @@ export const examples: Registry["items"] = [
   {
     name: "signature-pad-form",
     type: "registry:example",
-    registryDependencies: ["button", "field", "input", "signature-pad"],
+    dependencies: ["@formisch/solid", "valibot"],
+    registryDependencies: [
+      "button",
+      "card",
+      "field",
+      "input",
+      "signature-pad",
+      "sonner"
+    ],
     files: [
       {
         path: "examples/signature-pad-form.tsx",
-        type: "registry:example"
-      }
-    ]
-  },
-  {
-    name: "signature-pad-typed",
-    type: "registry:example",
-    registryDependencies: ["input", "signature-pad", "tabs"],
-    files: [
-      {
-        path: "examples/signature-pad-typed.tsx",
         type: "registry:example"
       }
     ]

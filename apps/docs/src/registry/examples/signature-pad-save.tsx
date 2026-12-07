@@ -20,12 +20,8 @@ export default function SignaturePadSave() {
   return (
     <FieldGroup class="max-w-sm">
       <Field>
-        <FieldTitle id="signature-pad-save-label">New signature</FieldTitle>
-        <SignaturePad
-          aria-labelledby="signature-pad-save-label"
-          value={signature()}
-          onValueChange={setSignature}
-        >
+        <FieldTitle>New signature</FieldTitle>
+        <SignaturePad value={signature()} onValueChange={setSignature}>
           <SignaturePadArea>
             <SignaturePadLine />
           </SignaturePadArea>
@@ -42,19 +38,9 @@ export default function SignaturePadSave() {
         </SignaturePad>
       </Field>
       <Field>
-        <FieldTitle id="signature-pad-saved-label">Saved signature</FieldTitle>
-        <SignaturePad
-          aria-labelledby="signature-pad-saved-label"
-          readOnly
-          value={saved()}
-        >
+        <FieldTitle>Saved signature</FieldTitle>
+        <SignaturePad aria-label="Saved signature" readOnly value={saved()}>
           <SignaturePadArea />
-          <code
-            aria-hidden="true"
-            class="truncate text-xs text-muted-foreground"
-          >
-            {saved()}
-          </code>
         </SignaturePad>
       </Field>
     </FieldGroup>

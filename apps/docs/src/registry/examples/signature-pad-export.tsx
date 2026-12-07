@@ -34,7 +34,6 @@ export default function SignaturePadExport() {
 
   return (
     <SignaturePad
-      aria-label="Signature"
       class="max-w-sm"
       value={signature()}
       onValueChange={setSignature}

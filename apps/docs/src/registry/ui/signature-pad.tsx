@@ -87,12 +87,13 @@ const SignaturePad = (props: SignaturePadProps) => {
     <SignaturePadContext value={state}>
       <div
         role="group"
+        aria-label="Signature"
         data-slot="signature-pad"
         data-empty={state.isEmpty() ? "" : undefined}
         data-disabled={props.disabled ? "" : undefined}
         data-readonly={props.readOnly ? "" : undefined}
         class={cn(
-          "group/signature-pad cn-signature-pad relative flex w-full flex-col data-disabled:opacity-50",
+          "group/signature-pad cn-signature-pad relative flex w-full flex-col text-foreground data-disabled:opacity-50",
           props.class
         )}
         {...others}
