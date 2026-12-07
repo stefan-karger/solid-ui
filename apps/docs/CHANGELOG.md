@@ -1,5 +1,15 @@
 # docs
 
+## 1.1.1
+
+### Patch Changes
+
+- [#252](https://github.com/stefan-karger/solid-ui/pull/252) [`c2b28bb`](https://github.com/stefan-karger/solid-ui/commit/c2b28bb506ddd28c8715b2d126b78395775ec781) Thanks [@stefan-karger](https://github.com/stefan-karger)! - A disabled Button that renders a link looks disabled and no longer reacts to hover. A disabled Button with `focusableWhenDisabled` is dimmed too and keeps its pointer events, so it can still show a tooltip.
+
+- [#253](https://github.com/stefan-karger/solid-ui/pull/253) [`d777b59`](https://github.com/stefan-karger/solid-ui/commit/d777b5920780184d44c2b98e28be9bc21ea48c05) Thanks [@stefan-karger](https://github.com/stefan-karger)! - Components are built and tested with Solid 2.0.5. Projects on an earlier Solid 2.0 patch don't need to update.
+
+- [#249](https://github.com/stefan-karger/solid-ui/pull/249) [`744455e`](https://github.com/stefan-karger/solid-ui/commit/744455ea3d271547d5bba2804f62af9671ae8983) Thanks [@stefan-karger](https://github.com/stefan-karger)! - Sonner toasts follow the selected style: each style's toast radius now wins over Sonner's own CSS, and toasts use the app's font instead of Sonner's system font stack.
+
 ## 1.1.0
 
 ### Minor Changes
