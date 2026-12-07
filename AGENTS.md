@@ -34,9 +34,9 @@ Record the upstream revision and intentional Solid 2 differences in `vendor/astr
 types, unit tests and builds run in parallel, then the browser tests tagged `@smoke`
 against the built docs. Run it after each step. Run a single browser spec with
 `pnpm test:e2e tests/<name>.spec.ts` after a build. Run `pnpm validate:full`, which
-runs every browser test (about a minute), once at the end
-of a plan, a larger task or a loop, and before handing back changes to the adapter,
-the themes or shared docs rendering. Tag a browser test `@smoke` in its title only
+runs every browser test (about a minute with a cached build), once at the end of a
+plan, a larger task or a loop, and before handing back changes to the adapter, the
+themes or shared docs rendering. Tag a browser test `@smoke` in its title only
 when it guards a core path in a few seconds. A browser test loads each page once:
 check every state in place rather than reloading per case.
 

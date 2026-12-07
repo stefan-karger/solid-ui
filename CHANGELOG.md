@@ -9,6 +9,14 @@ official packages follow once Astro's hydration fix (withastro/astro#18923) is o
 
 On Yarn 2 or later, the commands the CLI suggests use `yarn dlx` instead of `npx`.
 
+The test suite drops tests of UI SDK, Solid, Astro and browser behavior, style and
+copy pins, duplicates, and checks the types or the registry build already make. Unit
+tests went from 190 to 96 and browser tests from 145 to 25. The browser run takes
+42 seconds instead of 2m25s, on one CI runner instead of three. Every component and AI
+element page is still hydrated, now in five tests that also fail when hydration
+replaces server nodes. They replace the adapter fixture app and its dev and
+production servers. Playwright traces are off by default.
+
 # 2026-11-25
 
 Moved the project into the Solid UI repository as v2. The v1 state is
