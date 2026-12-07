@@ -2771,12 +2771,12 @@ export const examples: Registry["items"] = [
     ]
   },
   {
-    name: "signature-pad-read-only",
+    name: "signature-pad-save",
     type: "registry:example",
-    registryDependencies: ["signature-pad"],
+    registryDependencies: ["button", "field", "signature-pad"],
     files: [
       {
-        path: "examples/signature-pad-read-only.tsx",
+        path: "examples/signature-pad-save.tsx",
         type: "registry:example"
       }
     ]

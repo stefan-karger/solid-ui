@@ -82,7 +82,9 @@ The buttons can go anywhere inside `SignaturePad`, also on top of the area.
 
 The value is a string of SVG path data, and an empty pad is `""`. It's measured in the area's `width` and `height`, 400 by 160 by default, not in screen pixels. A signature drawn on a phone looks the same on a desktop.
 
-Store the string as it is. To show it without the component, use the same size as the `viewBox`:
+Store the string as it is. It can take several kilobytes, so use a text column without a short limit. A blob isn't needed. [Save and Show](#save-and-show) has an example.
+
+To show a signature without the component, use the same size as the `viewBox`:
 
 ```tsx showLineNumbers
 <svg
@@ -99,7 +101,11 @@ Store the string as it is. To show it without the component, use the same size a
 </svg>
 ```
 
-The value comes from the browser, so check it on the server like any other input before you put it into HTML.
+The value comes from the browser, so check it on the server before you save it. The pad only writes `M`, `L`, `Q` and numbers:
+
+```ts
+const isSignature = /^[MLQ\d. -]+$/.test(signature)
+```
 
 ## Examples
 
@@ -134,17 +140,17 @@ Not everyone can draw a signature. Offer a text field next to the pad.
 
 <ComponentPreview name="signature-pad-typed" />
 
+### Save and Show
+
+Save the string from `onValueChange` in your database, and pass it back as `value` with `readOnly` to show the signature again.
+
+<ComponentPreview name="signature-pad-save" previewClassName="h-[36rem]" />
+
 ### Export as PNG
 
 Draw the value on a canvas to get an image. The ink is black on a transparent background in light and dark mode, so it stays readable on a white document.
 
 <ComponentPreview name="signature-pad-export" />
-
-### Read Only
-
-Use `readOnly` to show a saved signature.
-
-<ComponentPreview name="signature-pad-read-only" />
 
 ## Accessibility
 
