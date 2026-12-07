@@ -1,5 +1,11 @@
 # @solid-ui/cli
 
+## 1.0.1
+
+### Patch Changes
+
+- [#253](https://github.com/stefan-karger/solid-ui/pull/253) [`d777b59`](https://github.com/stefan-karger/solid-ui/commit/d777b5920780184d44c2b98e28be9bc21ea48c05) Thanks [@stefan-karger](https://github.com/stefan-karger)! - On Yarn 2 or later, the commands the CLI suggests use `yarn dlx` instead of `npx`. New installs start at `tailwind-merge` 3.7.3, the version the components are tested with.
+
 ## 1.0.0
 
 ### Major Changes
