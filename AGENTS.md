@@ -5,8 +5,9 @@ Before using UI SDK, follow the ui-sdk skill if installed and read
 pages under `docs/components`. For a new primitive, search `docs/core.md` by heading
 and read `docs/rendering.md`.
 
-Keep `solid-js`, `@solidjs/web`, the signals package, and both compiler backends at
-`2.0.1`. The docs and pinned upstream Astro packages must use the same versions.
+Keep `solid-js`, `@solidjs/web` and the signals package at `2.0.5`, and both compiler
+backends at `2.0.4`, the patch released with it. The docs and pinned upstream Astro
+packages must use the same versions.
 Build the Astro PR packages with `pnpm astro:build`; `pnpm astro:check` verifies
 the source hashes and reproducible archives. See `vendor/astro-solid/README.md`.
 

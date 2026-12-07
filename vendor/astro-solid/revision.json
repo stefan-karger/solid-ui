@@ -10,10 +10,10 @@
       "version": "8.0.0-pr.17891.bbf9faa",
       "archive": "astrojs-solid-js-8.0.0-pr.17891.bbf9faa.tgz",
       "dependencies": {
-        "@astrojs/internal-helpers": "0.13.2",
+        "@astrojs/internal-helpers": "0.13.3",
         "@astrojs/solid-js-renderer": "0.2.0-pr.17891.bbf9faa",
         "@solidjs/vite-plugin": "3.0.1",
-        "vite": "8.3.8"
+        "vite": "8.4.1"
       }
     },
     {
@@ -22,8 +22,8 @@
       "version": "0.2.0-pr.17891.bbf9faa",
       "archive": "astrojs-solid-js-renderer-0.2.0-pr.17891.bbf9faa.tgz",
       "dependencies": {
-        "@astrojs/runtime": "0.1.1",
-        "vitefu": "1.1.3"
+        "@astrojs/runtime": "0.1.3",
+        "vitefu": "1.1.4"
       }
     }
   ],

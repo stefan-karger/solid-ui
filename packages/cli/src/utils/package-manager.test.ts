@@ -16,10 +16,20 @@ function project(files: Record<string, string>) {
 }
 
 // How the CLI was started, as npm_config_user_agent tells it.
-function ranWith(tool: "npm" | "pnpm" | "bun" | "yarn" | null) {
+const TOOL_VERSIONS = {
+  npm: "11.6.0",
+  pnpm: "10.0.0",
+  bun: "1.3.0",
+  yarn: "1.22.22"
+}
+
+function ranWith(
+  tool: keyof typeof TOOL_VERSIONS | null,
+  version = tool && TOOL_VERSIONS[tool]
+) {
   vi.stubEnv(
     "npm_config_user_agent",
-    tool ? `${tool}/1.0.0 node/v24.13.0 win32 x64` : ""
+    tool ? `${tool}/${version} node/v24.13.0 win32 x64` : ""
   )
 }
 
@@ -102,6 +112,10 @@ describe("cliCommand", () => {
     )
     ranWith("bun")
     expect(cliCommand("init", "0.7.2")).toBe("bun x solidui-cli@0.7.2 init")
+    ranWith("yarn", "4.12.0")
+    expect(cliCommand("add button")).toBe(
+      "yarn dlx solidui-cli@latest add button"
+    )
   })
 })
 

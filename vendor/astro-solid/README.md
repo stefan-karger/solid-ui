@@ -4,15 +4,18 @@ The docs import `@astrojs/solid-js` built from the official
 [Solid 2 PR #17891](https://github.com/withastro/astro/pull/17891). The old
 `@solid-ui/astro-solid2` package has been removed.
 
-Checked on 2026-11-18. Published integration 7.1.6 and renderer 0.1.2 still require
-Solid 1. The PR is open and targets Solid 2. Its head is pinned to
+Checked on 2026-12-07. The PR shipped in integration 8.0.0 and renderer 0.2.0, but
+those releases still need the patches below. The upstream fix,
+[#18923](https://github.com/withastro/astro/pull/18923), is merged but not on npm yet;
+once it is, the official packages replace this directory. Until then the PR is pinned to
 `bbf9faa205689d1cd86a0575a775c99d57785e42`, with base
 `3ac5ad3ae05ddc461bcc7748f0c55fd6da056652`. Current main was compared at
 `c7a2f1d16a08bab8c9e2d380e0991fb22a5bafc1`.
 
-The docs, test runtime, signals and both compiler backends use Solid 2.0.1.
+The docs, test runtime and signals use Solid 2.0.5. Both compiler backends use 2.0.4,
+the patch released with it.
 The Vite plugin is 3.0.1. UI SDK Core and Solid use the exact build pinned in
-`apps/docs/package.json`, whose Solid peer range must include 2.0.1. Solid
+`apps/docs/package.json`, whose Solid peer range must include 2.0.5. Solid
 and UI SDK runtime code is used as published.
 
 ## Source and packaging
