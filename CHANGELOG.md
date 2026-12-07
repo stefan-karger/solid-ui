@@ -1,5 +1,11 @@
 # 2026-12-07
 
+Added Signature Pad, a project extension without an upstream counterpart. It has a
+docs page with six examples and an API reference, and styles for all eight themes. Its
+value is SVG path data in the area's own units. The drawing uses pointer events
+instead of UI SDK's `bindDrag`, which reports at most one move per frame, and adds no
+dependency. The registry contains 65 UI components and 492 examples.
+
 Updated Solid, its web runtime and signals to 2.0.5 and both compiler backends to
 2.0.4, the patch released with it. Updated Astro to 7.4.14, Vite to 8.4.1,
 tailwind-merge to 3.7.3, Valibot to 1.6.0 and the root tooling. UI SDK stays on
