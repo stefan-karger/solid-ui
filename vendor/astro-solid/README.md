@@ -48,8 +48,8 @@ contains the client fixes below. A separate integration patch fixes bootstrap or
 
 - Sequence island startup and reset `globalThis._$HY.done` before hydrating each island. Solid 2.0.1 can leave
   it true after an earlier root finishes, causing later SDK parts to allocate client
-  IDs and recreate their server nodes. The browser tests compare node identity for
-  counters, Dialog and Combobox before and after hydration. A further test with lazy CSS
+  IDs and recreate their server nodes. `tests/docs.spec.ts` compares node identity
+  before and after hydration on every component and AI element page. A fixture with lazy CSS
   and slotted client-only content reproduced a race even with the flag reset. Startup
   waits for the root to actually render, then uses public `onHydrationEnd` and waits
   a microtask and one timer for Solid's registry cleanup. This also prevents a client-only root from
@@ -59,10 +59,11 @@ contains the client fixes below. A separate integration patch fixes bootstrap or
   bootstrap, throwing `_$HY is not defined`. The separate
   [integration patch](../../patches/@astrojs__solid-js@8.0.0-pr.17891.bbf9faa.patch)
   uses Solid's idempotent bootstrap. It applies to pages using this integration,
-  including static pages. A structural test requires the bootstrap to precede all data.
+  including static pages. `tests/docs.spec.ts` loads the
+  Label page and fails on that error.
 - Normalize client slot names using the same rule as the upstream server, including
   `named-slot` and `named_slot`. Client-only islands otherwise lose camelCase slot
-  props. Unit and real Astro fixture tests cover default and named slots.
+  props. A unit test covers default and named slots.
 
 The previous adapter's extra Loading wrapper, asset resolver,
 remount cache changes and devtools option are removed. The PR owns
@@ -78,17 +79,12 @@ sets `jsxImportSource` to `@solidjs/web`.
 
 ## Verification and replacement
 
-Tests adapt upstream `renderer.test.ts`, `solid-component.test.ts` and
-`slots-solid.test.ts` contracts. They cover renderer identity, per-request IDs,
-Proxy-safe cached probes, foreign component rejection, escaped slots, static output,
-lazy SSR and CSS delivery, handled and unhandled errors, fallback replacement,
-prop reconciliation, unmount cleanup, and independent island hydration. Browser
-tests exercise UI SDK controls in Astro dev and production, then every component
-docs page. Console errors and hydration errors fail the suite. The dev fixture disables
-Astro's development toolbar and uses one browser worker to avoid exhausting Chromium
-with concurrent requests for the unbundled SDK graph. Production and docs use four
-local workers (two on CI). The fixture tests run in `pnpm validate:full`; the fast
-loop's smoke tests cover the adapter through the production docs build.
+The tests cover only what the patches change. Upstream tests the rest of the renderer.
+`tests/docs.spec.ts` hydrates the home, Create, preset preview, Formisch, component
+and AI element pages of the production build. It fails on console errors, islands that
+don't hydrate and server nodes that hydration replaces. `pnpm validate` runs it on five
+pages, `pnpm validate:full` on all of them. `client.test.tsx` covers slot names, queued
+unmounts and cleanup.
 
 To update the PR pin, fetch its integration and renderer source at one commit,
 refresh the file hashes and package metadata in `revision.json`, rebuild, reinstall,
@@ -97,4 +93,4 @@ before retaining its patch. Keep the raw inputs unchanged.
 
 When official Solid 2 packages ship, replace the docs file dependency and renderer
 override with those releases, remove this vendor directory and the renderer patch,
-and run the same contract tests. Retain any patch only if its regression still fails.
+and run the same tests. Retain any patch only if its regression still fails.

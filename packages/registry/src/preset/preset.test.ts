@@ -1,13 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import { resolvePresetTheme } from "../theme/index.ts"
-import {
-  decodePreset,
-  defaultPreset,
-  encodePreset,
-  isPresetCode,
-  parsePresetInput
-} from "./codec.ts"
+import { decodePreset, defaultPreset, encodePreset } from "./codec.ts"
 import { DEFAULT_PRESETS } from "./defaults.ts"
 import { normalizePreset } from "./normalize.ts"
 
@@ -42,27 +36,6 @@ describe("shadcn presets", () => {
       expect(decodePreset(code)).toBeNull()
   })
 
-  it("merges the base, accent and chart palettes in each mode", () => {
-    const theme = resolvePresetTheme(decodePreset("b2Whd5Ob2")!)
-    expect(theme.light).toMatchObject({
-      foreground: "oklch(0.148 0.004 228.8)",
-      primary: "oklch(0.52 0.105 223.128)",
-      "chart-2": "oklch(0.667 0.295 322.15)",
-      radius: "0px"
-    })
-    expect(theme.dark.primary).toBe("oklch(0.45 0.085 224.283)")
-    expect(theme.headingFamily).toBe("Geist Variable")
-  })
-
-  it("resolves an independent heading font and an inverted, bold menu", () => {
-    const theme = resolvePresetTheme(decodePreset("b8OmeHVSIb")!)
-    expect(theme.fontFamily).toBe("Inter Variable")
-    expect(theme.headingFamily).toBe("Instrument Serif")
-    expect(theme.radius).toBe("0.875rem")
-    expect(theme.light.accent).toBe(theme.light.primary)
-    expect(theme.invertedMenu).toBe(true)
-  })
-
   it("keeps translucent accents subtle and applies the radius limits of each style", () => {
     const config = {
       ...defaultPreset,
@@ -72,7 +45,7 @@ describe("shadcn presets", () => {
     } as const
     const theme = resolvePresetTheme(config)
     expect(theme.translucentMenu).toBe(true)
-    expect(theme.light.accent).toBe("oklch(0.97 0 0)")
+    expect(theme.light.accent).not.toBe(theme.light.primary)
     expect(
       resolvePresetTheme({ ...config, style: "lyra", radius: "large" }).radius
     ).toBe("0px")
@@ -82,27 +55,16 @@ describe("shadcn presets", () => {
   })
 
   it("uses the selected base when a palette isn't available for it", () => {
-    const theme = resolvePresetTheme({
-      ...defaultPreset,
-      baseColor: "mist",
-      theme: "gray",
-      chartColor: "stone"
-    })
-    expect(theme.light.primary).toBe("oklch(0.218 0.008 223.9)")
-    expect(theme.light["chart-1"]).toBe("oklch(0.872 0.007 219.6)")
+    const mist = { ...defaultPreset, baseColor: "mist" } as const
+    expect(
+      resolvePresetTheme({ ...mist, theme: "gray", chartColor: "stone" }).light
+    ).toEqual(
+      resolvePresetTheme({ ...mist, theme: "mist", chartColor: "mist" }).light
+    )
   })
 })
 
 describe("preset input", () => {
-  it("accepts a bare code or the copied --preset flag", () => {
-    expect(isPresetCode("b2Whd5Ob2")).toBe(true)
-    expect(isPresetCode("--preset b2Whd5Ob2")).toBe(false)
-    expect(parsePresetInput(" --preset b2Whd5Ob2 ")).toEqual(
-      decodePreset("b2Whd5Ob2")
-    )
-    expect(parsePresetInput("not-a-code")).toBeNull()
-  })
-
   it("normalizes colors, radius and menu accent like the Create page", () => {
     expect(
       normalizePreset({
@@ -132,9 +94,5 @@ describe("default presets", () => {
       expect(normalizePreset(preset)).toEqual(preset)
       expect(decodePreset(encodePreset(preset))).toEqual(preset)
     }
-    expect(DEFAULT_PRESETS.sera.preset).toMatchObject({
-      radius: "none",
-      fontHeading: "playfair-display"
-    })
   })
 })

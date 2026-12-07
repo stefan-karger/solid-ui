@@ -135,10 +135,9 @@ element chosen by `as`.
 
 ## Verification
 
-Unit tests cover the registry catalog and source export, the preset codec, the
-shared package, the CLI, the adapter, and component logic such as filtered
-auto-highlight, Questionnaire answers, and slider thumb identity. Browser tests
-hydrate every docs preview, exercise the component flows, and check SDK
-controls in all eight styles in light/LTR and dark/RTL. They don't pin one-off
+Unit tests cover the source export, the preset codec, the shared package, the
+CLI, the adapter patches, and component logic such as Questionnaire answers and
+slider thumb identity. Browser tests hydrate every component page and exercise
+what the components add to UI SDK. They don't pin
 pixel geometry or retest SDK behavior through thin wrappers, and they don't
 claim DOM or pixel equality with Radix or Base UI.

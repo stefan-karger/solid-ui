@@ -46,7 +46,7 @@ jobs:
         run: pnpm validate
 
   browser:
-    name: Browser tests (${{ matrix.shard }}/3)
+    name: Browser tests
     # Every browser test runs on main, on manual runs (gh workflow run CI --ref
     # <branch>) and on pushes to pull requests labeled full-ci. Other pull
     # request pushes run only the @smoke subset in Validate.
@@ -55,10 +55,6 @@ jobs:
       contains(github.event.pull_request.labels.*.name, 'full-ci')
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [1, 2, 3]
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -79,8 +75,8 @@ jobs:
       - name: Install Playwright Chromium
         run: pnpm exec playwright install --with-deps chromium
 
-      - name: Build the docs and adapter fixture
-        run: pnpm build && pnpm --filter docs exec astro build --root test/fixtures/adapter
+      - name: Build the docs
+        run: pnpm build
 
       - name: Browser tests
-        run: pnpm test:e2e --shard=${{ matrix.shard }}/3
+        run: pnpm test:e2e

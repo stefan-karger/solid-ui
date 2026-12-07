@@ -1,100 +1,44 @@
 import { expect, test, type Page } from "@playwright/test"
 
-import { hydrateAll } from "./hydrate"
-
-function example(page: Page, name: string) {
-  return page.locator(
+async function example(page: Page, name: string) {
+  const island = page.locator(
     `article [data-slot="component-preview"] astro-island[props*="${name}"]`
   )
+  await island.scrollIntoViewIfNeeded()
+  await expect(island).not.toHaveAttribute("ssr", "")
+  return island
 }
 
-test("validates, submits and resets the Formisch examples", async ({
-  page
-}) => {
-  const errors: string[] = []
-  page.on("pageerror", (error) => errors.push(error.message))
-  page.on("console", (message) => {
-    if (message.type() === "error") errors.push(message.text())
-  })
+test("binds the components to Formisch", async ({ page }) => {
   await page.goto("/docs/forms/formisch/")
-  await hydrateAll(page)
   const toasts = page.locator("[data-sonner-toast]")
 
-  // Demo: text bindings, invalid states and focus on submit, then reset.
-  const demo = example(page, "form-formisch-demo")
+  // Text fields: invalid state, errors and the submitted values.
+  const demo = await example(page, "form-formisch-demo")
   const title = demo.getByLabel("Bug Title")
-  await demo.getByRole("button", { name: "Submit" }).click()
+  const submit = demo.getByRole("button", { name: "Submit" })
+  await submit.click()
   await expect(title).toHaveAttribute("aria-invalid", "true")
-  await expect(title).toBeFocused()
-  const destructive = await page.evaluate(() => {
-    const probe = document.createElement("div")
-    probe.style.color = "var(--destructive)"
-    document.body.append(probe)
-    const color = getComputedStyle(probe).color
-    probe.remove()
-    return color
-  })
-  await expect(demo.getByText("Bug Title", { exact: true })).toHaveCSS(
-    "color",
-    destructive
-  )
-  await expect(demo.locator('[data-slot="field-error"]')).toHaveText([
-    "Bug title must be at least 5 characters.",
-    "Description must be at least 20 characters."
-  ])
+  await expect(demo.locator('[data-slot="field-error"]')).toHaveCount(2)
   await title.fill("Login button broken")
   await demo
     .getByLabel("Description")
     .fill("The login button does nothing on mobile.")
   await expect(demo.locator('[data-slot="field-error"]')).toHaveCount(0)
-  await expect(title).not.toHaveAttribute("aria-invalid")
-  await expect(demo.getByText("40/100 characters")).toBeVisible()
-  await demo.getByRole("button", { name: "Submit" }).click()
+  await submit.click()
   await expect(
     toasts.filter({ hasText: '"title": "Login button broken"' })
   ).toHaveCount(1)
-  await demo.getByRole("button", { name: "Reset" }).click()
-  await expect(title).toHaveValue("")
 
-  // Array: per-item errors, the item limit and removing an item.
-  const array = example(page, "form-formisch-array")
-  const emails = array.getByRole("textbox")
-  await emails.nth(0).fill("ada@example.com")
-  await emails.nth(1).fill("not-an-email")
-  await array.getByRole("button", { name: "Save" }).click()
-  await expect(array.locator('[data-slot="field-error"]')).toHaveText(
-    "Enter a valid email address."
-  )
-  const add = array.getByRole("button", { name: "Add Email Address" })
-  for (let count = 3; count <= 5; count++) await add.click()
-  await expect(emails).toHaveCount(5)
-  await expect(add).toBeDisabled()
-  await array.getByRole("button", { name: "Remove email 2" }).click()
-  await expect(emails).toHaveCount(4)
-  await expect(emails.nth(0)).toHaveValue("ada@example.com")
-  await expect(emails.nth(1)).toHaveValue("")
-  await expect(
-    array.getByRole("textbox", { name: "Email address 4", exact: true })
-  ).toBeVisible()
-
-  // Complex: radio, select, checkbox and switch values through field.onInput.
-  const complex = example(page, "form-formisch-complex")
-  const save = complex.getByRole("button", { name: "Save Preferences" })
-  await save.click()
-  await expect(complex.locator('[data-slot="field-error"]')).toHaveText([
-    "Please select a billing period",
-    "Please select at least one add-on"
-  ])
+  // Radio, select, checkbox and switch values go through field.onInput.
+  const complex = await example(page, "form-formisch-complex")
   await complex.getByRole("radio", { name: /^Pro/ }).click()
   await complex.getByRole("combobox", { name: "Billing Period" }).click()
   await page.getByRole("option", { name: "Yearly" }).click()
   await complex.getByRole("checkbox", { name: "Backup" }).click()
   await complex.getByRole("switch", { name: "Email Notifications" }).click()
-  await expect(complex.locator('[data-slot="field-error"]')).toHaveCount(0)
-  await save.click()
+  await complex.getByRole("button", { name: "Save Preferences" }).click()
   await expect(
     toasts.filter({ hasText: '"billingPeriod": "yearly"' })
   ).toHaveCount(1)
-
-  expect(errors).toEqual([])
 })

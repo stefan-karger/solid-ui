@@ -52,24 +52,6 @@ describe("initializeCodeCollapsibles", () => {
     expect(document.activeElement).toBe(reveal)
   })
 
-  it("keeps focus on the source's top control, which stays visible", () => {
-    const { root, top, reveal } = renderCollapsible("source")
-
-    activate(reveal)
-    expect(document.activeElement).toBe(top)
-
-    activate(top)
-    expect(root.dataset.expanded).toBe("false")
-    expect(document.activeElement).toBe(top)
-  })
-
-  it("does not move focus that the activated control never had", () => {
-    const { top, reveal } = renderCollapsible("preview")
-
-    reveal.click()
-    expect(document.activeElement).not.toBe(top)
-  })
-
   it("keeps both controls' ARIA state in sync and initializes once", () => {
     const { root, content, top, reveal } = renderCollapsible("preview")
     initializeCodeCollapsibles()

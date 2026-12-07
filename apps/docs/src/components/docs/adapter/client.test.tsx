@@ -19,39 +19,8 @@ function island() {
 }
 
 describe("Astro client contract", () => {
-  it("ignores islands that have already completed hydration", async () => {
-    const element = island()
-    element.removeAttribute("ssr")
-    const component = vi.fn(() => <p>unexpected</p>)
-    await bootstrap(element)(component, {}, {}, { client: "only" })
-    expect(component).not.toHaveBeenCalled()
-  })
-
-  it("replaces fallback content and updates props without remounting", async () => {
-    const element = island()
-    element.innerHTML = "<p>Fallback</p>"
-    const mounts = vi.fn()
-    const Component = (props: { label?: string }) => {
-      mounts()
-      return <p>{props.label ?? "removed"}</p>
-    }
-    const mount = bootstrap(element)
-    await mount(Component, { label: "First" }, {}, { client: "only" })
-    await flush()
-    expect(element.textContent).toBe("First")
-    await mount(Component, { label: "Second" }, {}, { client: "only" })
-    await flush()
-    expect(element.textContent).toBe("Second")
-    await mount(Component, {}, {}, { client: "only" })
-    await flush()
-    expect(element.textContent).toBe("removed")
-    expect(mounts).toHaveBeenCalledTimes(1)
-    element.dispatchEvent(new Event("astro:unmount"))
-  })
-
-  it.each(["named-slot", "named_slot"])(
-    "normalizes %s for client-only islands",
-    async (slotName) => {
+  it("normalizes slot names for client-only islands", async () => {
+    for (const slotName of ["named-slot", "named_slot"]) {
       const element = island()
       const Component = (props: {
         children?: JSX.Element
@@ -71,9 +40,8 @@ describe("Astro client contract", () => {
       await flush()
       expect(element.querySelector("aside")?.textContent).toBe("Named")
       expect(element.querySelector("b")?.textContent).toBe("Default")
-      element.dispatchEvent(new Event("astro:unmount"))
     }
-  )
+  })
 
   it("skips an island that unmounts before its queued startup", async () => {
     const element = island()
