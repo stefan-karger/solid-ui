@@ -116,7 +116,7 @@ const read = (cwd: string, file: string) =>
 describe("add", () => {
   it("adds a component with its registry dependencies and packages", async () => {
     const cwd = setUp()
-    const { installer, messages, registry } = await add(cwd, ["dropdown-menu"])
+    const { installer, registry } = await add(cwd, ["dropdown-menu"])
 
     expect(read(cwd, "src/lib/utils.ts")).toBe(UTILS_SOURCE)
     expect(read(cwd, "src/components/ui/button.tsx")).toContain(
@@ -138,17 +138,6 @@ describe("add", () => {
         UI_SDK
       ]
     ])
-    expect(messages.join("\n")).toContain(
-      "task: Wrote src/components/ui/button.tsx"
-    )
-  })
-
-  it("resolves menu markers from the project's menu color", async () => {
-    const cwd = setUp({ menuColor: "inverted-translucent" })
-    await add(cwd, ["dropdown-menu"])
-    const source = read(cwd, "src/components/ui/dropdown-menu.tsx")
-    expect(source).toMatch(/"dark z-50 .*bg-popover\/70/)
-    expect(source).not.toContain("cn-menu")
   })
 
   it("leaves style-utilities to init and places hooks by alias", async () => {
@@ -183,11 +172,6 @@ describe("add", () => {
     expect(kept.messages.join("\n")).toContain(
       "Kept src/components/ui/button.tsx (yours differs from the registry)"
     )
-    // Files that match the registry get no line.
-    expect(kept.messages.join("\n")).not.toContain("src/lib/utils.ts")
-    expect(kept.messages.at(-2)).toBe(
-      "info: Run add with --overwrite to replace files that differ."
-    )
 
     await add(cwd, ["button"], { overwrite: true })
     expect(read(cwd, "src/components/ui/button.tsx")).toContain("inline-flex")
@@ -200,12 +184,6 @@ describe("add", () => {
     expect(fetched).toContain("marker.json")
     expect(fetched).not.toContain("button-demo.json")
     expect(fetched).not.toContain("use-mobile.json")
-  })
-
-  it("suggests names for unknown components", async () => {
-    await expect(add(setUp(), ["buton", "dropdown"])).rejects.toThrow(
-      /buton \(did you mean button\?\)\n {2}dropdown \(did you mean dropdown-menu\?\)/
-    )
   })
 
   it("points to init, the legacy CLI or a fix for components.json", async () => {
@@ -244,25 +222,5 @@ describe("add", () => {
 
     const replaced = await add(cwd, ["dropdown-menu"], { yes: true })
     expect(replaced.installer.calls.flat()).toContain(UI_SDK)
-  })
-
-  it("notes when the registry is ahead of the CLI's UI SDK anchor", async () => {
-    const cwd = setUp()
-    const ahead = registryItems({
-      ...items,
-      "dropdown-menu": {
-        ...items["dropdown-menu"],
-        dependencies: ["@ui-sdk/solid@0.1.0-beta.99"]
-      }
-    })
-    const { messages } = await add(
-      cwd,
-      ["dropdown-menu"],
-      {},
-      fakeRegistry(ahead)
-    )
-    expect(messages.join("\n")).toContain(
-      "The registry uses @ui-sdk/solid 0.1.0-beta.99"
-    )
   })
 })

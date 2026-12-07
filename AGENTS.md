@@ -33,13 +33,18 @@ Record the upstream revision and intentional Solid 2 differences in `vendor/astr
 `pnpm validate` is the fast loop (about half a minute): Astro hashes, format, lint,
 types, unit tests and builds run in parallel, then the browser tests tagged `@smoke`
 against the built docs. Run it after each step. Run a single browser spec with
-`pnpm test:e2e tests/<name>.spec.ts` after a build; set `E2E_SCOPE=docs` to skip the
-adapter fixture servers for docs specs. Run `pnpm validate:full`, which also builds
-the adapter fixture and runs every browser test (about two minutes), once at the end
-of a plan, a larger task or a loop, and before handing back changes to the adapter,
-the themes or shared docs rendering. Tag a browser test `@smoke` in its title only
+`pnpm test:e2e tests/<name>.spec.ts` after a build. Run `pnpm validate:full`, which
+runs every browser test (about a minute with a cached build), once at the end of a
+plan, a larger task or a loop, and before handing back changes to the adapter, the
+themes or shared docs rendering. Tag a browser test `@smoke` in its title only
 when it guards a core path in a few seconds. A browser test loads each page once:
-check every style or state in place rather than reloading per case.
+check every state in place rather than reloading per case.
+
+Add a test only when it catches a plausible break in this repo's own code that
+types, lint and the build miss. Don't test UI SDK, Solid, Astro or browser
+behavior, and don't pin pixels, colors, copy, class lists or versions that change
+on purpose. `tests/docs.spec.ts` already loads every component page and fails on
+console errors, islands that don't hydrate and replaced server nodes.
 
 ## solidui-cli
 

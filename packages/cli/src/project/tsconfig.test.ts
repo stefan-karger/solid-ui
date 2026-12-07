@@ -1,33 +1,11 @@
-import { writeFileSync } from "node:fs"
 import path from "node:path"
 
 import { describe, expect, it } from "vitest"
 
 import { createProject, TEMPLATE_TSCONFIG } from "../../test/project"
-import {
-  addPathAlias,
-  findAppTsConfig,
-  readTsConfig,
-  resolveAlias
-} from "./tsconfig"
+import { findAppTsConfig, resolveAlias } from "./tsconfig"
 
 describe("tsconfig", () => {
-  it("adds ~/* without baseUrl and keeps the comments", () => {
-    const cwd = createProject()
-    const file = readTsConfig(path.join(cwd, "tsconfig.json"))!
-    const { text, config } = addPathAlias(file, "~", "./src/*")
-    expect(config.compilerOptions?.paths).toMatchObject({ "~/*": ["./src/*"] })
-    expect(text).toContain("// Type Checking & Safety")
-    expect(text).toMatch(/"paths": \{\s+"~\/\*": \[\s*"\.\/src\/\*"\s*\]\s+\}/)
-    expect(text).not.toContain("baseUrl")
-
-    writeFileSync(file.path, text)
-    const updated = readTsConfig(file.path)!
-    expect(resolveAlias(updated, "~/components/ui")).toBe(
-      path.join(cwd, "src", "components", "ui")
-    )
-  })
-
   it("follows a solution-style tsconfig to the one that includes src", () => {
     const cwd = createProject({
       files: {

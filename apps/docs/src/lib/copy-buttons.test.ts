@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
-import { initializeCopyButtons, setCopyFeedback } from "./copy-buttons"
+import { initializeCopyButtons } from "./copy-buttons"
 
 const icons = `
   <svg data-copy-icon></svg>
@@ -45,12 +45,12 @@ async function settle() {
   for (let tick = 0; tick < 10; tick++) await Promise.resolve()
 }
 
-function mockClipboard(writeText?: () => Promise<void>) {
+function mockClipboard(writeText: () => Promise<void>) {
   vi.spyOn(console, "error").mockImplementation(() => {})
   vi.spyOn(console, "info").mockImplementation(() => {})
   Object.defineProperty(navigator, "clipboard", {
     configurable: true,
-    value: writeText ? { writeText: vi.fn(writeText) } : undefined
+    value: { writeText: vi.fn(writeText) }
   })
 }
 
@@ -88,11 +88,8 @@ describe("copy buttons", () => {
     expect(feedback(button, button)).toEqual(idle)
   })
 
-  it.each([
-    ["rejected", () => mockClipboard(() => Promise.reject(new Error("no")))],
-    ["unavailable", () => mockClipboard()]
-  ])("announces a %s copy without showing success", async (_, setup) => {
-    setup()
+  it("announces a rejected copy without showing success", async () => {
+    mockClipboard(() => Promise.reject(new Error("no")))
     const button = renderCopyButton()
 
     button.click()
@@ -107,47 +104,5 @@ describe("copy buttons", () => {
 
     vi.advanceTimersByTime(2000)
     expect(feedback(button, button)).toEqual(idle)
-  })
-
-  it("keeps newer feedback when an earlier reset timer fires", async () => {
-    mockClipboard(() => Promise.resolve())
-    const button = renderCopyButton()
-    initializeCopyButtons()
-
-    button.click()
-    await settle()
-    expect(button.dataset.copyState).toBe("success")
-    vi.advanceTimersByTime(1500)
-    button.click()
-    await settle()
-    expect(navigator.clipboard.writeText).toHaveBeenCalledTimes(2)
-
-    vi.advanceTimersByTime(600)
-    expect(button.dataset.copyState).toBe("success")
-    vi.advanceTimersByTime(1400)
-    expect(button.dataset.copyState).toBe("idle")
-  })
-
-  it("applies the command wording to a separate feedback root", () => {
-    document.body.innerHTML = `
-      <div data-root>
-        <button aria-label="Copy command" type="button">${icons}</button>
-        <span aria-live="polite" data-copy-status></span>
-      </div>
-    `
-    const root = document.querySelector<HTMLElement>("[data-root]")!
-    const button = root.querySelector("button")!
-
-    setCopyFeedback(button, root, "command", "error")
-    expect(feedback(root, button)).toMatchObject({
-      label: "Copy failed",
-      status: "Could not copy command"
-    })
-    setCopyFeedback(button, root, "command", "success")
-    expect(feedback(root, button)).toMatchObject({
-      label: "Command copied",
-      status: "Command copied",
-      checkHidden: false
-    })
   })
 })

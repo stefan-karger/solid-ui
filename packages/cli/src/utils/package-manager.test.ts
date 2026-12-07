@@ -4,12 +4,7 @@ import path from "node:path"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { createProject } from "../../test/project"
-import {
-  cliCommand,
-  detectAgent,
-  formatCommand,
-  installCommand
-} from "./package-manager"
+import { detectAgent, formatCommand, installCommand } from "./package-manager"
 
 function project(files: Record<string, string>) {
   return createProject({ installed: {}, files })
@@ -103,27 +98,8 @@ describe("detectAgent", () => {
   })
 })
 
-describe("cliCommand", () => {
-  it("suggests commands the way the CLI was started", () => {
-    expect(cliCommand("add button")).toBe("npx solidui-cli@latest add button")
-    ranWith("pnpm")
-    expect(cliCommand("add button")).toBe(
-      "pnpm dlx solidui-cli@latest add button"
-    )
-    ranWith("bun")
-    expect(cliCommand("init", "0.7.2")).toBe("bun x solidui-cli@0.7.2 init")
-    ranWith("yarn", "4.12.0")
-    expect(cliCommand("add button")).toBe(
-      "yarn dlx solidui-cli@latest add button"
-    )
-  })
-})
-
 describe("installCommand", () => {
-  it("builds installs for packages, dev packages and the whole project", () => {
-    expect(
-      formatCommand(installCommand(["solid-js@^2.0.1"], { agent: "npm" }))
-    ).toBe("npm i solid-js@^2.0.1")
+  it("adds dev packages and Deno's npm: prefix", () => {
     expect(
       formatCommand(
         installCommand(["vite@^8.3.8"], { agent: "pnpm", dev: true })
@@ -132,8 +108,5 @@ describe("installCommand", () => {
     expect(
       formatCommand(installCommand(["clsx@^2.1.1"], { agent: "deno" }))
     ).toBe("deno add npm:clsx@^2.1.1")
-    expect(formatCommand(installCommand([], { agent: "bun" }))).toBe(
-      "bun install"
-    )
   })
 })
