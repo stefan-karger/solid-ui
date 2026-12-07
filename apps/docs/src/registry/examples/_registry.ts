@@ -2716,6 +2716,69 @@ export const examples: Registry["items"] = [
     ]
   },
   {
+    name: "signature-pad-demo",
+    type: "registry:example",
+    registryDependencies: ["field", "signature-pad"],
+    files: [
+      {
+        path: "examples/signature-pad-demo.tsx",
+        type: "registry:example"
+      }
+    ]
+  },
+  {
+    name: "signature-pad-undo",
+    type: "registry:example",
+    registryDependencies: ["signature-pad"],
+    files: [
+      {
+        path: "examples/signature-pad-undo.tsx",
+        type: "registry:example"
+      }
+    ]
+  },
+  {
+    name: "signature-pad-form",
+    type: "registry:example",
+    dependencies: ["@formisch/solid", "valibot"],
+    registryDependencies: [
+      "button",
+      "card",
+      "field",
+      "input",
+      "signature-pad",
+      "sonner"
+    ],
+    files: [
+      {
+        path: "examples/signature-pad-form.tsx",
+        type: "registry:example"
+      }
+    ]
+  },
+  {
+    name: "signature-pad-export",
+    type: "registry:example",
+    registryDependencies: ["button", "signature-pad"],
+    files: [
+      {
+        path: "examples/signature-pad-export.tsx",
+        type: "registry:example"
+      }
+    ]
+  },
+  {
+    name: "signature-pad-save",
+    type: "registry:example",
+    registryDependencies: ["button", "field", "signature-pad"],
+    files: [
+      {
+        path: "examples/signature-pad-save.tsx",
+        type: "registry:example"
+      }
+    ]
+  },
+  {
     name: "skeleton-demo",
     type: "registry:example",
     registryDependencies: ["skeleton"],

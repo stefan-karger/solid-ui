@@ -1,0 +1,213 @@
+---
+title: Signature Pad
+description: An area to sign in with a finger, a pen or the mouse.
+component: true
+new: true
+---
+
+<ComponentPreview name="signature-pad-demo" />
+
+<SonnerToaster />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+
+<TabsContent value="cli">
+
+```bash
+npx solidui-cli@latest add signature-pad
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps class="mb-0 pt-2">
+
+<Step>Install the required Solid UI dependencies:</Step>
+
+```bash
+npx solidui-cli@latest add button
+```
+
+<Step>Copy and paste the following code into your project.</Step>
+
+<ComponentSource name="signature-pad" title="components/ui/signature-pad.tsx" />
+
+<Step>Update the import paths to match your project setup.</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx showLineNumbers
+import {
+  SignaturePad,
+  SignaturePadArea,
+  SignaturePadClear,
+  SignaturePadLine
+} from "~/components/ui/signature-pad"
+```
+
+```tsx showLineNumbers
+<SignaturePad>
+  <SignaturePadArea>
+    <SignaturePadLine />
+  </SignaturePadArea>
+  <SignaturePadClear />
+</SignaturePad>
+```
+
+## Composition
+
+```text
+SignaturePad
+├── SignaturePadArea
+│   └── SignaturePadLine
+├── SignaturePadUndo
+└── SignaturePadClear
+```
+
+The buttons can go anywhere inside `SignaturePad`, also on top of the area.
+
+## Value
+
+The value is a string of SVG path data, and an empty pad is `""`. It's measured in the area's `width` and `height`, 400 by 160 by default, not in screen pixels. A signature drawn on a phone looks the same on a desktop.
+
+To show a signature without the component, use the same size as the `viewBox`:
+
+```tsx showLineNumbers
+<svg
+  viewBox="0 0 400 160"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  role="img"
+  aria-label="Signature"
+>
+  <path d={signature} />
+</svg>
+```
+
+## Examples
+
+### Undo
+
+`SignaturePadUndo` removes the last stroke, and `SignaturePadClear` removes all of them.
+
+<ComponentPreview name="signature-pad-undo" />
+
+### Form
+
+This form uses [Formisch](/docs/forms/formisch). `aria-invalid` gives the area the error colors. In a plain form, set `name` to submit the value and `required` to ask for a signature.
+
+<ComponentPreview name="signature-pad-form" previewClassName="h-[600px]" />
+
+### Save and Show
+
+Save the string from `onValueChange` in your database, and pass it back as `value` with `readOnly` to show the signature again.
+
+<ComponentPreview name="signature-pad-save" previewClassName="h-[36rem]" />
+
+### Export as PNG
+
+Draw the value on a canvas to get an image. The ink is black on a transparent background in light and dark mode, so it stays readable on a white document.
+
+<ComponentPreview name="signature-pad-export" />
+
+## Accessibility
+
+`SignaturePad` is a group. It's named “Signature” unless you pass `aria-label` or `aria-labelledby`. Connect a description or an error with `aria-describedby`. Inside it, screen readers hear whether the pad is signed.
+
+## API Reference
+
+### SignaturePad
+
+Holds the value and submits it with a form. It also accepts the props of a `div`.
+
+| Prop            | Type                      | Default |
+| --------------- | ------------------------- | ------- |
+| `value`         | `string`                  | -       |
+| `defaultValue`  | `string`                  | `""`    |
+| `onValueChange` | `(value: string) => void` | -       |
+| `name`          | `string`                  | -       |
+| `required`      | `boolean`                 | `false` |
+| `disabled`      | `boolean`                 | `false` |
+| `readOnly`      | `boolean`                 | `false` |
+| `class`         | `string`                  | -       |
+
+`onValueChange` runs after each stroke, undo, clear and form reset that changes the value. A disabled pad isn't submitted with a form, a read-only one is.
+
+| Data attribute  | Present when            |
+| --------------- | ----------------------- |
+| `data-empty`    | The pad has no strokes. |
+| `data-disabled` | The pad is disabled.    |
+| `data-readonly` | The pad is read only.   |
+
+### SignaturePadArea
+
+The surface to draw on. It also accepts the props of a `div`.
+
+| Prop          | Type     | Default |
+| ------------- | -------- | ------- |
+| `width`       | `number` | `400`   |
+| `height`      | `number` | `160`   |
+| `strokeWidth` | `number` | `2.5`   |
+| `class`       | `string` | -       |
+
+`width` and `height` set the aspect ratio and the units of the value. The area fills its container. Keep both the same for signatures you already saved.
+
+The ink uses the text color, so `class="text-blue-700"` makes it blue. Inside a [Drawer](/docs/components/drawer), signing doesn't drag the drawer.
+
+### SignaturePadLine
+
+The dashed line to sign on. It isn't part of the value.
+
+| Prop    | Type     | Default |
+| ------- | -------- | ------- |
+| `class` | `string` | -       |
+
+### SignaturePadUndo
+
+Removes the last stroke. It accepts the [Button](/docs/components/button) props except `onClick`, and is disabled while the pad is empty, disabled or read only.
+
+| Prop       | Type                     | Default   |
+| ---------- | ------------------------ | --------- |
+| `variant`  | `ButtonProps["variant"]` | `"ghost"` |
+| `size`     | `ButtonProps["size"]`    | `"sm"`    |
+| `children` | `JSX.Element`            | `"Undo"`  |
+
+### SignaturePadClear
+
+Removes every stroke. It takes the same props as `SignaturePadUndo`.
+
+| Prop       | Type                     | Default   |
+| ---------- | ------------------------ | --------- |
+| `variant`  | `ButtonProps["variant"]` | `"ghost"` |
+| `size`     | `ButtonProps["size"]`    | `"sm"`    |
+| `children` | `JSX.Element`            | `"Clear"` |
+
+### useSignaturePad
+
+Reads and changes the pad from a component inside `SignaturePad`, for controls of your own.
+
+| Name       | Type                      | Description                                |
+| ---------- | ------------------------- | ------------------------------------------ |
+| `value`    | `() => string`            | The current value.                         |
+| `isEmpty`  | `() => boolean`           | Whether the pad has no strokes.            |
+| `isLocked` | `() => boolean`           | Whether the pad is disabled or read only.  |
+| `setValue` | `(value: string) => void` | Replaces the value, like with a saved one. |
+| `undo`     | `() => void`              | Removes the last stroke.                   |
+| `clear`    | `() => void`              | Removes every stroke.                      |
