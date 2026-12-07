@@ -1621,4 +1621,16 @@
   .cn-delta-bar-marker {
     @apply h-2 w-0.5 shrink-0 rounded-full ring-1 ring-background;
   }
+
+  .cn-signature-pad {
+    @apply gap-2;
+  }
+
+  .cn-signature-pad-area {
+    @apply rounded-md border border-input bg-input/20 transition-colors group-aria-invalid/signature-pad:border-destructive group-aria-invalid/signature-pad:ring-2 group-aria-invalid/signature-pad:ring-destructive/20 dark:bg-input/30 group-aria-invalid/signature-pad:dark:border-destructive/50 group-aria-invalid/signature-pad:dark:ring-destructive/40;
+  }
+
+  .cn-signature-pad-line {
+    @apply border-muted-foreground/40;
+  }
 }

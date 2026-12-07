@@ -2716,6 +2716,72 @@ export const examples: Registry["items"] = [
     ]
   },
   {
+    name: "signature-pad-demo",
+    type: "registry:example",
+    registryDependencies: ["field", "signature-pad"],
+    files: [
+      {
+        path: "examples/signature-pad-demo.tsx",
+        type: "registry:example"
+      }
+    ]
+  },
+  {
+    name: "signature-pad-undo",
+    type: "registry:example",
+    registryDependencies: ["signature-pad"],
+    files: [
+      {
+        path: "examples/signature-pad-undo.tsx",
+        type: "registry:example"
+      }
+    ]
+  },
+  {
+    name: "signature-pad-form",
+    type: "registry:example",
+    registryDependencies: ["button", "field", "input", "signature-pad"],
+    files: [
+      {
+        path: "examples/signature-pad-form.tsx",
+        type: "registry:example"
+      }
+    ]
+  },
+  {
+    name: "signature-pad-typed",
+    type: "registry:example",
+    registryDependencies: ["input", "signature-pad", "tabs"],
+    files: [
+      {
+        path: "examples/signature-pad-typed.tsx",
+        type: "registry:example"
+      }
+    ]
+  },
+  {
+    name: "signature-pad-export",
+    type: "registry:example",
+    registryDependencies: ["button", "signature-pad"],
+    files: [
+      {
+        path: "examples/signature-pad-export.tsx",
+        type: "registry:example"
+      }
+    ]
+  },
+  {
+    name: "signature-pad-read-only",
+    type: "registry:example",
+    registryDependencies: ["signature-pad"],
+    files: [
+      {
+        path: "examples/signature-pad-read-only.tsx",
+        type: "registry:example"
+      }
+    ]
+  },
+  {
     name: "skeleton-demo",
     type: "registry:example",
     registryDependencies: ["skeleton"],

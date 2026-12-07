@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test"
+import { expect, test, type Locator, type Page } from "@playwright/test"
 
 // What the registry components add to UI SDK, which tests its own keyboard,
 // focus and state handling.
@@ -151,4 +151,58 @@ test("questionnaire validates and preserves answers across steps", async ({
   await expect(progress).toBeHidden()
   await form.getByRole("button", { name: "Previous" }).click()
   await expect(progress).toBeChecked()
+})
+
+test("signature pad draws, undoes, submits and resets a signature", async ({
+  page
+}) => {
+  const draw = async (ink: Locator, x: number, y: number) => {
+    await ink.scrollIntoViewIfNeeded()
+    const box = (await ink.boundingBox())!
+    await page.mouse.move(box.x + box.width * x, box.y + box.height * y)
+    await page.mouse.down()
+    await page.mouse.move(
+      box.x + box.width * (x + 0.3),
+      box.y + box.height * (y + 0.2),
+      { steps: 8 }
+    )
+    await page.mouse.up()
+  }
+
+  const undo = await example(page, "signature-pad", "signature-pad-undo")
+  const ink = undo.getByRole("img")
+  const path = ink.locator("path")
+  await draw(ink, 0.25, 0.5)
+  // The value uses the 400 by 160 drawing, whatever size the pad has on screen.
+  await expect(path).toHaveAttribute(
+    "d",
+    /^M(99|100)(\.\d)? (79|80)(\.\d)?Q[^M]+$/
+  )
+  const first = (await path.getAttribute("d"))!
+  await draw(ink, 0.5, 0.2)
+  await expect(path).toHaveAttribute("d", /^M[^M]+M[^M]+$/)
+  await undo.getByRole("button", { name: "Undo" }).click()
+  await expect(path).toHaveAttribute("d", first)
+  await undo.getByRole("button", { name: "Clear" }).click()
+  await expect(ink).toHaveAccessibleName("Not signed")
+
+  const form = page.locator(
+    'astro-island[props*="examples/signature-pad-form"]'
+  )
+  await form.scrollIntoViewIfNeeded()
+  await expect(form).not.toHaveAttribute("ssr", "")
+  const input = form.locator('input[name="signature"]')
+  const submit = form.getByRole("button", { name: "Sign agreement" })
+  await form.getByLabel("Full name").fill("Ada Lovelace")
+  await submit.click()
+  await expect(input).toBeFocused()
+  await page.keyboard.type("x")
+  await expect(input).toHaveValue("")
+  await draw(form.getByRole("img"), 0.25, 0.5)
+  await expect(input).toHaveValue(/^M/)
+  await submit.click()
+  await expect(form.getByRole("status")).toHaveText("Signed by Ada Lovelace.")
+  await form.getByRole("button", { name: "Reset" }).click()
+  await expect(form.getByRole("img")).toHaveAccessibleName("Not signed")
+  await expect(input).toHaveValue("")
 })

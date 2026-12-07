@@ -624,6 +624,17 @@ export const ui: Registry["items"] = [
     ]
   },
   {
+    name: "signature-pad",
+    type: "registry:ui",
+    registryDependencies: ["button"],
+    files: [
+      {
+        path: "ui/signature-pad.tsx",
+        type: "registry:ui"
+      }
+    ]
+  },
+  {
     name: "skeleton",
     type: "registry:ui",
     files: [
