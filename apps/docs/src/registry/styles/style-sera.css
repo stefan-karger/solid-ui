@@ -1691,4 +1691,25 @@
   .cn-timeline-description {
     @apply mt-1 text-sm;
   }
+
+  /* MARK: Color Picker */
+  .cn-color-picker {
+    @apply gap-3;
+  }
+
+  .cn-color-picker-area {
+    @apply rounded-none;
+  }
+
+  .cn-color-picker-slider {
+    @apply rounded-none;
+  }
+
+  .cn-color-picker-thumb {
+    @apply rounded-none focus-visible:ring-2 focus-visible:ring-ring;
+  }
+
+  .cn-color-picker-swatch {
+    @apply size-8 rounded-none focus-visible:ring-2 focus-visible:ring-ring/30;
+  }
 }

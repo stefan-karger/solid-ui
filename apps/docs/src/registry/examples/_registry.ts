@@ -43,6 +43,54 @@ export const examples: Registry["items"] = [
     ]
   },
   {
+    name: "color-picker-demo",
+    type: "registry:example",
+    registryDependencies: ["color-picker"],
+    files: [
+      { path: "examples/color-picker-demo.tsx", type: "registry:example" }
+    ]
+  },
+  {
+    name: "color-picker-popover",
+    type: "registry:example",
+    registryDependencies: ["button", "color-picker", "popover"],
+    files: [
+      { path: "examples/color-picker-popover.tsx", type: "registry:example" }
+    ]
+  },
+  {
+    name: "color-picker-swatches",
+    type: "registry:example",
+    registryDependencies: ["color-picker"],
+    files: [
+      { path: "examples/color-picker-swatches.tsx", type: "registry:example" }
+    ]
+  },
+  {
+    name: "color-picker-channels",
+    type: "registry:example",
+    registryDependencies: ["color-picker"],
+    files: [
+      { path: "examples/color-picker-channels.tsx", type: "registry:example" }
+    ]
+  },
+  {
+    name: "color-picker-oklch",
+    type: "registry:example",
+    registryDependencies: ["color-picker"],
+    files: [
+      { path: "examples/color-picker-oklch.tsx", type: "registry:example" }
+    ]
+  },
+  {
+    name: "color-picker-disabled",
+    type: "registry:example",
+    registryDependencies: ["color-picker"],
+    files: [
+      { path: "examples/color-picker-disabled.tsx", type: "registry:example" }
+    ]
+  },
+  {
     name: "date-picker-demo",
     type: "registry:example",
     registryDependencies: ["button", "calendar", "popover"],
