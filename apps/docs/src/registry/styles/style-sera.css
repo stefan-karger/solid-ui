@@ -1657,4 +1657,29 @@
   .cn-stepper-panel {
     @apply group-data-[orientation=vertical]/stepper-item:w-full group-data-[orientation=vertical]/stepper-item:ps-[calc(var(--stepper-size)+var(--stepper-gap))] group-data-[orientation=vertical]/stepper-item:pt-3;
   }
+
+  /* MARK: Timeline */
+  .cn-timeline {
+    @apply [--timeline-gap:--spacing(8)] [--timeline-marker:--spacing(5)] has-[[data-slot=timeline-marker]:not(:empty)]:[--timeline-marker:--spacing(8)];
+  }
+
+  .cn-timeline-item {
+    @apply rounded-none outline-offset-4 focus-visible:outline-2 focus-visible:outline-ring/30;
+  }
+
+  .cn-timeline-marker {
+    @apply rounded-none text-xs font-medium [&_svg:not([class*='size-'])]:size-4;
+  }
+
+  .cn-timeline-title {
+    @apply text-xs font-semibold tracking-wider uppercase;
+  }
+
+  .cn-timeline-time {
+    @apply text-xs;
+  }
+
+  .cn-timeline-description {
+    @apply mt-1 text-sm;
+  }
 }
