@@ -53,7 +53,8 @@ const StarIcon = () => (
 
 const RatingItem = (props: RatingItemProps) => {
   const others = omit(props, "class", "children")
-  // UI SDK reads the children of an item twice, so they're created once here.
+  // Created once, since UI SDK reads an item's children twice:
+  // https://github.com/vercel-labs/ui/issues/2100
   const content = (
     <>
       {props.children ?? <StarIcon />}

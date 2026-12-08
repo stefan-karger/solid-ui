@@ -10,7 +10,14 @@ import {
   type TransferReason
 } from "@ui-sdk/core"
 import { createParts } from "@ui-sdk/solid/primitive"
-import { createMemo, omit, type Accessor } from "solid-js"
+import {
+  createContext,
+  createMemo,
+  For,
+  omit,
+  useContext,
+  type Accessor
+} from "solid-js"
 
 import { cn } from "~/lib/utils"
 
@@ -59,13 +66,13 @@ const kanban = definePrimitive({
     }
   },
   slots: (slot) => ({
-    root: slot<object, { lists: TransferLists }>({
-      state: (state, { api }) => ({ lists: api.transfer.lists(state) }),
-      attrs: (state) => ({ "data-moving": state.draft ? "" : undefined })
-    }),
-    list: slot<{ value: string }>({
+    root: slot({}),
+    list: slot<{ value: string }, { order: string[] }>({
       props: { value: "string" },
-      role: "list",
+      state: (state, { api, key }) => ({
+        order: api.transfer.lists(state)[key] ?? []
+      }),
+      attrs: () => ({ role: "list" }),
       bind: (el, { api, key }) => api.transfer.bindList(el, key)
     }),
     item: slot<{ value: string }>({
@@ -107,15 +114,11 @@ const {
 
 type WithClass<T> = Omit<T, "class"> & { class?: string }
 
+const KanbanItems = createContext<Accessor<Map<string, unknown>>>()
+
 type KanbanProps<T, Column extends string> = Omit<
   ComponentProps<typeof KanbanRoot>,
-  | "accepts"
-  | "children"
-  | "class"
-  | "columnLabel"
-  | "label"
-  | "onValueChange"
-  | "value"
+  "accepts" | "class" | "columnLabel" | "label" | "onValueChange" | "value"
 > & {
   class?: string
   value: Record<Column, T[]>
@@ -131,15 +134,12 @@ type KanbanProps<T, Column extends string> = Omit<
   getColumnLabel?: (column: Column) => string
   /** Whether a column takes an item, like one at its limit. */
   accepts?: (item: T, column: Column) => boolean
-  /** Gets the columns to show, with the moving item where it would land. */
-  children: (columns: Accessor<Record<Column, T[]>>) => JSX.Element
 }
 
 const Kanban = <T, Column extends string>(props: KanbanProps<T, Column>) => {
   const others = omit(
     props,
     "accepts",
-    "children",
     "class",
     "getColumnLabel",
     "getKey",
@@ -171,21 +171,21 @@ const Kanban = <T, Column extends string>(props: KanbanProps<T, Column>) => {
       ])
     ) as Record<Column, T[]>
   return (
-    <KanbanRoot
-      {...others}
-      value={keys()}
-      onValueChange={(lists, details) =>
-        props.onValueChange(toColumns(lists), details)
-      }
-      accepts={(key, column) =>
-        props.accepts?.(items().get(key)!, column as Column) ?? true
-      }
-      label={(key) => props.getLabel?.(items().get(key)!)}
-      columnLabel={(column) => props.getColumnLabel?.(column as Column)}
-      class={cn("cn-kanban flex overflow-x-auto", props.class)}
-    >
-      {(state) => props.children(createMemo(() => toColumns(state.lists)))}
-    </KanbanRoot>
+    <KanbanItems value={items}>
+      <KanbanRoot
+        {...others}
+        value={keys()}
+        onValueChange={(lists, details) =>
+          props.onValueChange(toColumns(lists), details)
+        }
+        accepts={(key, column) =>
+          props.accepts?.(items().get(key)!, column as Column) ?? true
+        }
+        label={(key) => props.getLabel?.(items().get(key)!)}
+        columnLabel={(column) => props.getColumnLabel?.(column as Column)}
+        class={cn("cn-kanban flex overflow-x-auto", props.class)}
+      />
+    </KanbanItems>
   )
 }
 
@@ -202,14 +202,33 @@ const KanbanColumn = (props: KanbanColumnProps) => (
   />
 )
 
-type KanbanListProps = WithClass<ComponentProps<typeof KanbanListPart>>
+type KanbanListProps<T> = Omit<
+  WithClass<ComponentProps<typeof KanbanListPart>>,
+  "children"
+> & {
+  children: (item: T) => JSX.Element
+}
 
-const KanbanList = (props: KanbanListProps) => (
-  <KanbanListPart
-    {...props}
-    class={cn("cn-kanban-list flex min-h-16 flex-1 flex-col", props.class)}
-  />
-)
+const KanbanList = <T,>(props: KanbanListProps<T>) => {
+  const others = omit(props, "class", "children")
+  const items = useContext(KanbanItems)
+  return (
+    <KanbanListPart
+      {...others}
+      class={cn("cn-kanban-list flex min-h-16 flex-1 flex-col", props.class)}
+    >
+      {(state) => (
+        <For
+          each={state.order
+            .filter((key) => items().has(key))
+            .map((key) => items().get(key) as T)}
+        >
+          {props.children}
+        </For>
+      )}
+    </KanbanListPart>
+  )
+}
 
 type KanbanItemProps = WithClass<ComponentProps<typeof KanbanItemPart>>
 
