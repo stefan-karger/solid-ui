@@ -51,10 +51,20 @@ const StarIcon = () => (
   </svg>
 )
 
-// The icon renders twice: an outline, and a filled copy clipped to the score.
-// UI SDK only hydrates the content of an item when it's a function.
 const RatingItem = (props: RatingItemProps) => {
   const others = omit(props, "class", "children")
+  // UI SDK reads the children of an item twice, so they're created once here.
+  const content = (
+    <>
+      {props.children ?? <StarIcon />}
+      <span
+        aria-hidden="true"
+        class="pointer-events-none absolute inset-0 text-primary [clip-path:inset(0_calc(100%-var(--rating-fill)*100%)_0_0)] rtl:[clip-path:inset(0_0_0_calc(100%-var(--rating-fill)*100%))] [&_svg]:fill-current"
+      >
+        {props.children ?? <StarIcon />}
+      </span>
+    </>
+  )
   return (
     <SdkRatingItem
       {...others}
@@ -63,17 +73,7 @@ const RatingItem = (props: RatingItemProps) => {
         props.class
       )}
     >
-      {() => (
-        <>
-          {props.children ?? <StarIcon />}
-          <span
-            aria-hidden="true"
-            class="pointer-events-none absolute inset-0 text-primary [clip-path:inset(0_calc(100%-var(--rating-fill)*100%)_0_0)] rtl:[clip-path:inset(0_0_0_calc(100%-var(--rating-fill)*100%))] [&_svg]:fill-current"
-          >
-            {props.children ?? <StarIcon />}
-          </span>
-        </>
-      )}
+      {content}
     </SdkRatingItem>
   )
 }
