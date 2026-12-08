@@ -1742,4 +1742,13 @@
   .cn-color-picker-swatch {
     @apply size-6 rounded-sm focus-visible:ring-2 focus-visible:ring-ring/30;
   }
+
+  /* MARK: Sortable */
+  .cn-sortable {
+    @apply gap-1.5;
+  }
+
+  .cn-sortable-handle {
+    @apply rounded-sm focus-visible:ring-2 focus-visible:ring-ring/30 [&_svg:not([class*='size-'])]:size-3.5;
+  }
 }

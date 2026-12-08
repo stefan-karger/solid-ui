@@ -300,3 +300,33 @@ test("time picker fills the field from its columns within the limits", async ({
     "30"
   )
 })
+
+test("sortable moves an item with its handle, by keyboard and pointer", async ({
+  page
+}) => {
+  const preview = await example(page, "sortable", "sortable-demo")
+  const titles = preview.locator('[data-slot="item-title"]')
+  const outline = preview.getByRole("button", {
+    name: "Move Write the outline"
+  })
+  await outline.focus()
+  await page.keyboard.press("Space")
+  await page.keyboard.press("ArrowDown")
+  await page.keyboard.press("Space")
+  await expect(titles).toHaveText([
+    "Draft the article",
+    "Write the outline",
+    "Ask for a review"
+  ])
+  await expect(outline).toBeFocused()
+
+  await outline.dragTo(preview.getByRole("listitem").last(), {
+    targetPosition: { x: 20, y: 55 },
+    steps: 5
+  })
+  await expect(titles).toHaveText([
+    "Draft the article",
+    "Ask for a review",
+    "Write the outline"
+  ])
+})
