@@ -398,6 +398,44 @@ export const examples: Registry["items"] = [
     ]
   },
   {
+    name: "timeline-demo",
+    type: "registry:example",
+    registryDependencies: ["timeline"],
+    files: [{ path: "examples/timeline-demo.tsx", type: "registry:example" }]
+  },
+  {
+    name: "timeline-status",
+    type: "registry:example",
+    registryDependencies: ["timeline"],
+    files: [{ path: "examples/timeline-status.tsx", type: "registry:example" }]
+  },
+  {
+    name: "timeline-icon",
+    type: "registry:example",
+    registryDependencies: ["timeline"],
+    files: [{ path: "examples/timeline-icon.tsx", type: "registry:example" }]
+  },
+  {
+    name: "timeline-avatar",
+    type: "registry:example",
+    registryDependencies: ["avatar", "timeline"],
+    files: [{ path: "examples/timeline-avatar.tsx", type: "registry:example" }]
+  },
+  {
+    name: "timeline-dates",
+    type: "registry:example",
+    registryDependencies: ["timeline"],
+    files: [{ path: "examples/timeline-dates.tsx", type: "registry:example" }]
+  },
+  {
+    name: "timeline-horizontal",
+    type: "registry:example",
+    registryDependencies: ["timeline"],
+    files: [
+      { path: "examples/timeline-horizontal.tsx", type: "registry:example" }
+    ]
+  },
+  {
     name: "trace-demo",
     type: "registry:example",
     registryDependencies: [
