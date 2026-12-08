@@ -1679,4 +1679,29 @@
   .cn-rating-item {
     @apply size-5 **:data-[slot=rating-radio]:rounded-md **:data-[slot=rating-radio]:focus-visible:ring-3 **:data-[slot=rating-radio]:focus-visible:ring-ring/50;
   }
+
+  /* MARK: Timeline */
+  .cn-timeline {
+    @apply [--timeline-gap:--spacing(6)] [--timeline-marker:--spacing(5)] has-[[data-slot=timeline-marker]:not(:empty)]:[--timeline-marker:--spacing(7)];
+  }
+
+  .cn-timeline-item {
+    @apply rounded-lg outline-offset-4 focus-visible:outline-3 focus-visible:outline-ring/50;
+  }
+
+  .cn-timeline-marker {
+    @apply rounded-full text-xs font-medium before:rounded-full [&_svg:not([class*='size-'])]:size-3.5;
+  }
+
+  .cn-timeline-title {
+    @apply text-sm font-medium;
+  }
+
+  .cn-timeline-time {
+    @apply text-xs;
+  }
+
+  .cn-timeline-description {
+    @apply mt-1 text-sm;
+  }
 }

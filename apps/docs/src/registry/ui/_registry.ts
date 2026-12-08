@@ -73,6 +73,12 @@ export const ui: Registry["items"] = [
     files: [{ path: "ui/stepper.tsx", type: "registry:ui" }]
   },
   {
+    name: "timeline",
+    type: "registry:ui",
+    dependencies: ["@ui-sdk/solid", "@ui-sdk/core"],
+    files: [{ path: "ui/timeline.tsx", type: "registry:ui" }]
+  },
+  {
     name: "trace",
     type: "registry:ui",
     registryDependencies: ["collapsible", "utils", "style-utilities"],

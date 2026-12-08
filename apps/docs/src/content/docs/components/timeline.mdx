@@ -1,0 +1,154 @@
+---
+title: Timeline
+description: Shows dated events in order, like an activity log, a changelog or the progress of an order.
+component: true
+new: true
+---
+
+<ComponentPreview name="timeline-demo" />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+
+<TabsContent value="cli">
+
+```bash
+npx solidui-cli@latest add timeline
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps class="mb-0 pt-2">
+
+<Step>Install the following dependencies:</Step>
+
+```bash
+npm install @ui-sdk/solid @ui-sdk/core
+```
+
+<Step>Copy and paste the following code into your project.</Step>
+
+<ComponentSource name="timeline" title="components/ui/timeline.tsx" />
+
+<Step>Update the import paths to match your project setup.</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx showLineNumbers
+import {
+  Timeline,
+  TimelineConnector,
+  TimelineDescription,
+  TimelineItem,
+  TimelineMarker,
+  TimelineTime,
+  TimelineTitle
+} from "~/components/ui/timeline"
+```
+
+```tsx showLineNumbers
+<Timeline aria-label="Activity">
+  <TimelineItem>
+    <TimelineMarker />
+    <TimelineConnector />
+    <TimelineTitle>Deployed to production</TimelineTitle>
+    <TimelineTime datetime="2026-12-08T14:32">2:32 PM</TimelineTime>
+    <TimelineDescription>Version 2.4.1 is live.</TimelineDescription>
+  </TimelineItem>
+</Timeline>
+```
+
+For steps people move through themselves, use a [Stepper](/docs/components/stepper).
+
+## Composition
+
+```text
+Timeline
+└── TimelineItem
+    ├── TimelineMarker
+    ├── TimelineConnector
+    ├── TimelineTitle
+    ├── TimelineTime
+    └── TimelineDescription
+```
+
+## Examples
+
+### Status
+
+Set `status` on each `TimelineItem` to show how far a process has come.
+
+<ComponentPreview name="timeline-status" />
+
+### Icons
+
+An empty `TimelineMarker` is a dot. With an icon, a number or an [Avatar](/docs/components/avatar) inside, every marker in the timeline grows to fit it.
+
+<ComponentPreview name="timeline-icon" />
+
+### Avatars
+
+<ComponentPreview name="timeline-avatar" />
+
+### Dates on the Side
+
+Give the timeline room with padding and place `TimelineTime` in it.
+
+<ComponentPreview name="timeline-dates" />
+
+### Horizontal
+
+<ComponentPreview name="timeline-horizontal" />
+
+## Accessibility
+
+A timeline is a list. Name it with `aria-label`. Screen readers read an event's title, then its time and description. The marker and the line are hidden from them, and only the current event is announced as such, so let the text say what matters.
+
+| Key          | Action                                                           |
+| ------------ | ---------------------------------------------------------------- |
+| `Tab`        | Moves to the current event, or the first one, then to its links. |
+| Arrow keys   | Move between events: up and down, or left and right.             |
+| `Home` `End` | Moves to the first or last event.                                |
+
+## API Reference
+
+### Timeline
+
+Holds the events. It also accepts the props of a `div`.
+
+| Prop          | Type                         | Default      |
+| ------------- | ---------------------------- | ------------ |
+| `orientation` | `"vertical" \| "horizontal"` | `"vertical"` |
+| `loop`        | `boolean`                    | `true`       |
+| `feed`        | `boolean`                    | `false`      |
+| `busy`        | `boolean`                    | `false`      |
+| `controller`  | `TimelineController`         | -            |
+
+Set `feed` for a list that loads more events as people scroll, and `busy` while it loads.
+
+### TimelineItem
+
+| Prop     | Type                                    | Default   |
+| -------- | --------------------------------------- | --------- |
+| `status` | `"complete" \| "current" \| "upcoming"` | -         |
+| `value`  | `string`                                | Generated |
+
+### TimelineTime
+
+A `time` element. Pass the machine-readable date as `datetime`.
+
+See the [UI SDK Timeline docs](https://ui-sdk.dev/docs/solid/components/timeline) for the full API.
