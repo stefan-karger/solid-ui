@@ -320,7 +320,10 @@ test("sortable moves an item with its handle, by keyboard and pointer", async ({
   ])
   await expect(outline).toBeFocused()
 
-  await outline.dragTo(preview.getByRole("listitem").last(), { steps: 5 })
+  await outline.dragTo(preview.getByRole("listitem").last(), {
+    targetPosition: { x: 20, y: 55 },
+    steps: 5
+  })
   await expect(titles).toHaveText([
     "Draft the article",
     "Ask for a review",
