@@ -155,6 +155,8 @@ Every step before the current one counts as completed. To decide that yourself, 
 <Stepper steps={["cart", "gift", "payment"]} completed={["cart"]}>
 ```
 
+With `linear`, `StepperNext` then stays disabled until the current step and the ones before it are completed.
+
 ## Accessibility
 
 The steps are a list, named “Steps” unless you pass `aria-label`. The current step has `aria-current="step"`, and completed ones are announced as “Completed”. When `StepperNext`, `StepperPrevious` or a form inside the stepper changes the step, focus moves to the new panel.
@@ -225,7 +227,7 @@ The content of a step. Panels stay mounted while they're hidden, so forms keep t
 
 ### StepperPrevious, StepperNext
 
-Go one step back or forward. They're disabled at the first and last step.
+Go one step back or forward. They're disabled at the first and last step, and `StepperNext` also while `linear` and `completed` lock the next one.
 
 | Prop       | Type                     | Default                                  |
 | ---------- | ------------------------ | ---------------------------------------- |

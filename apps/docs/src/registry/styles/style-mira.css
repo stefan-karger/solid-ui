@@ -1636,9 +1636,7 @@
 
   /* MARK: Stepper */
   .cn-stepper {
-    --stepper-size: --spacing(6);
-    --stepper-gap: --spacing(2);
-    @apply gap-4;
+    @apply gap-4 [--stepper-gap:--spacing(2)] [--stepper-size:--spacing(6)];
   }
 
   .cn-stepper-item {

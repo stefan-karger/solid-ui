@@ -135,6 +135,16 @@ export function extractStyleMap(
       .filter(Boolean)
       .join(" ")
 
+    // Only utilities reach the exported source.
+    const dropped = body
+      .replace(/\/\*[\s\S]*?\*\/|@apply[^;]*(?:;|$)|\{[^{}]*\}/g, "")
+      .match(/[\w-]+\s*:[^;{}]+;/)
+    if (dropped) {
+      throw new Error(
+        `[registry-source] Write "${dropped[0]}" in .${token} of style-${styleName}.css as a utility`
+      )
+    }
+
     if (!utilities) {
       if (!body.replace(/\/\*[\s\S]*?\*\//g, "").trim()) {
         selector.lastIndex = cursor

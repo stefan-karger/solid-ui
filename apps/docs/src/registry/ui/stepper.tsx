@@ -70,6 +70,14 @@ function isReachable(state: StepperState, step: string) {
   )
 }
 
+// Without `completed`, moving on completes the current step.
+function adjacentStep(state: StepperState, by: 1 | -1) {
+  const step = state.steps[state.steps.indexOf(state.value) + by]
+  return step !== undefined && (!state.completed || isReachable(state, step))
+    ? step
+    : undefined
+}
+
 const stepAttrs = (state: StepperState, step: string) => {
   const { completed, current } = stepState(state, step)
   return {
@@ -122,8 +130,7 @@ const stepper = definePrimitive({
       reason: "next-press" | "previous-press" | "imperative",
       event?: Event
     ) => {
-      const { steps, value } = store.get()
-      const step = steps[steps.indexOf(value) + by]
+      const step = adjacentStep(store.get(), by)
       return step !== undefined && change("value", step, { reason, event })
     }
 
@@ -230,11 +237,11 @@ const stepper = definePrimitive({
       })
     }),
     previous: slot({
-      attrs: (state) => moveAttrs(state.steps.indexOf(state.value) <= 0),
+      attrs: (state) => moveAttrs(adjacentStep(state, -1) === undefined),
       press: ({ api }, event) => api.previous(event)
     }),
     next: slot({
-      attrs: (state) => moveAttrs(state.value === state.steps.at(-1)),
+      attrs: (state) => moveAttrs(adjacentStep(state, 1) === undefined),
       press: ({ api }, event) => api.next(event)
     })
   }),

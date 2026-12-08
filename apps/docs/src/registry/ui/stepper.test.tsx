@@ -1,6 +1,6 @@
 import { render } from "@solidjs/web"
 import { settle } from "@ui-sdk/core/testing"
-import { For } from "solid-js"
+import { createSignal, For } from "solid-js"
 import { expect, it } from "vitest"
 
 import {
@@ -120,4 +120,27 @@ it("takes completed steps from the app", async () => {
   await settle()
   expect(view.completed()).toEqual([true, true, false])
   expect(view.locked()).toEqual([false, false, false])
+})
+
+it("keeps Next locked until the app completes the current step", async () => {
+  const [completed, setCompleted] = createSignal<string[]>([])
+  using view = show({
+    linear: true,
+    get completed() {
+      return completed()
+    }
+  })
+  await settle()
+  const next = view
+    .panel()
+    .querySelector<HTMLElement>("[data-slot=stepper-next]")!
+  expect(next.getAttribute("aria-disabled")).toBe("true")
+  next.click()
+  await settle()
+  expect(view.current()).toBe(0)
+  setCompleted(["cart"])
+  await settle()
+  next.click()
+  await settle()
+  expect(view.current()).toBe(1)
 })
