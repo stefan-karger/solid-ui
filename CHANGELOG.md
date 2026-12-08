@@ -2,6 +2,10 @@
 
 Added Timeline, a project extension on UI SDK's timeline, vertical or horizontal, with a
 status for each event and dots, icons or avatars on the line.
+The registry contains 70 UI components and 518 examples.
+
+Added Rating, a project extension on UI SDK's rating, with whole and half stars, partial
+fills for averages and custom icons.
 The registry contains 69 UI components and 512 examples.
 
 Signature Pad can redo, and exports PNG, JPEG, SVG and path data without a dependency.

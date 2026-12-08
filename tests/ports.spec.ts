@@ -266,3 +266,20 @@ test("stepper moves focus when Next disappears with its panel", async ({
     preview.getByRole("group", { name: "Connect a repository" })
   ).toBeFocused()
 })
+
+test("rating fills its icons up to the score in both directions", async ({
+  page
+}) => {
+  const preview = await example(page, "rating", "rating-read-only")
+  const fills = preview.locator('[data-slot="rating-item"] > span')
+  await expect(fills.nth(3)).toHaveCSS("clip-path", "inset(0px 0% 0px 0px)")
+  await expect(fills.nth(4)).toHaveCSS(
+    "clip-path",
+    /^inset\(0px 80% 0px 0px\)$/
+  )
+  await page.evaluate(() => (document.documentElement.dir = "rtl"))
+  await expect(fills.nth(4)).toHaveCSS(
+    "clip-path",
+    /^inset\(0px 0px 0px 80%\)$/
+  )
+})

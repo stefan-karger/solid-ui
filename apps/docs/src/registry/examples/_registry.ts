@@ -195,6 +195,42 @@ export const examples: Registry["items"] = [
     ]
   },
   {
+    name: "rating-demo",
+    type: "registry:example",
+    registryDependencies: ["rating"],
+    files: [{ path: "examples/rating-demo.tsx", type: "registry:example" }]
+  },
+  {
+    name: "rating-half",
+    type: "registry:example",
+    registryDependencies: ["rating"],
+    files: [{ path: "examples/rating-half.tsx", type: "registry:example" }]
+  },
+  {
+    name: "rating-read-only",
+    type: "registry:example",
+    registryDependencies: ["rating"],
+    files: [{ path: "examples/rating-read-only.tsx", type: "registry:example" }]
+  },
+  {
+    name: "rating-clear",
+    type: "registry:example",
+    registryDependencies: ["rating"],
+    files: [{ path: "examples/rating-clear.tsx", type: "registry:example" }]
+  },
+  {
+    name: "rating-icon",
+    type: "registry:example",
+    registryDependencies: ["rating"],
+    files: [{ path: "examples/rating-icon.tsx", type: "registry:example" }]
+  },
+  {
+    name: "rating-disabled",
+    type: "registry:example",
+    registryDependencies: ["rating"],
+    files: [{ path: "examples/rating-disabled.tsx", type: "registry:example" }]
+  },
+  {
     name: "resizable-demo",
     type: "registry:example",
     registryDependencies: ["resizable"],
