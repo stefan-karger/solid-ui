@@ -1,51 +1,30 @@
-import { createSignal } from "solid-js"
-
-import { Button } from "~/registry/ui/button"
 import {
   SignaturePad,
   SignaturePadArea,
   SignaturePadClear,
+  SignaturePadExport,
   SignaturePadLine
 } from "~/registry/ui/signature-pad"
 
-function toPng(signature: string) {
-  const scale = 3
-  const canvas = document.createElement("canvas")
-  canvas.width = 400 * scale
-  canvas.height = 160 * scale
-  const context = canvas.getContext("2d")!
-  context.scale(scale, scale)
-  context.lineWidth = 2.5
-  context.lineCap = "round"
-  context.lineJoin = "round"
-  context.stroke(new Path2D(signature))
-  return canvas.toDataURL("image/png")
-}
-
-export default function SignaturePadExport() {
-  const [signature, setSignature] = createSignal("")
-
-  const download = () => {
-    const link = document.createElement("a")
-    link.href = toPng(signature())
-    link.download = "signature.png"
-    link.click()
-  }
-
+export default function SignaturePadExportExample() {
   return (
-    <SignaturePad
-      class="max-w-sm"
-      value={signature()}
-      onValueChange={setSignature}
-    >
+    <SignaturePad class="max-w-sm">
       <SignaturePadArea>
         <SignaturePadLine />
+        <SignaturePadClear class="absolute end-1.5 top-1.5" />
       </SignaturePadArea>
-      <div class="flex justify-end gap-2">
-        <SignaturePadClear variant="outline" />
-        <Button size="sm" disabled={!signature()} onClick={download}>
-          Download PNG
-        </Button>
+      <div
+        role="group"
+        aria-label="Export as"
+        class="flex items-center gap-2 text-sm"
+      >
+        <span aria-hidden="true" class="me-auto text-muted-foreground">
+          Export as
+        </span>
+        <SignaturePadExport format="png" />
+        <SignaturePadExport format="jpeg" />
+        <SignaturePadExport format="svg" />
+        <SignaturePadExport format="path" />
       </div>
     </SignaturePad>
   )

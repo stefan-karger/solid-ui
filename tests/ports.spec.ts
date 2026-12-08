@@ -181,10 +181,49 @@ test("signature pad draws, undoes, submits and resets a signature", async ({
   const first = (await path.getAttribute("d"))!
   await draw(ink, 0.5, 0.2)
   await expect(path).toHaveAttribute("d", /^M[^M]+M[^M]+$/)
+  const both = (await path.getAttribute("d"))!
   await undo.getByRole("button", { name: "Undo" }).click()
   await expect(path).toHaveAttribute("d", first)
+  await page.keyboard.press("ControlOrMeta+Shift+Z")
+  await expect(path).toHaveAttribute("d", both)
   await undo.getByRole("button", { name: "Clear" }).click()
   await expect(ink).toHaveAccessibleName("Not signed")
+
+  // A pen draws while a palm rests on the pad.
+  await ink.evaluate((svg) => {
+    const box = svg.getBoundingClientRect()
+    svg.setPointerCapture = () => {}
+    const send = (type: string, pointerType: string, x: number) =>
+      svg.dispatchEvent(
+        new PointerEvent(type, {
+          bubbles: true,
+          pointerId: pointerType === "pen" ? 12 : 11,
+          pointerType,
+          clientX: box.x + box.width * x,
+          clientY: box.y + box.height / 2
+        })
+      )
+    send("pointerdown", "touch", 0.75)
+    send("pointerdown", "pen", 0.25)
+    send("pointerup", "pen", 0.5)
+    send("pointerup", "touch", 0.75)
+  })
+  await expect(path).toHaveAttribute("d", /^M(99|100)[^M]+$/)
+
+  const exported = page.locator(
+    'astro-island[props*="examples/signature-pad-export"]'
+  )
+  await exported.scrollIntoViewIfNeeded()
+  await expect(exported).not.toHaveAttribute("ssr", "")
+  await draw(exported.getByRole("img"), 0.25, 0.5)
+  for (const [name, file] of [
+    ["PNG", "signature.png"],
+    ["JPEG", "signature.jpg"]
+  ] as const) {
+    const download = page.waitForEvent("download")
+    await exported.getByRole("button", { name }).click()
+    expect((await download).suggestedFilename()).toBe(file)
+  }
 
   const form = page.locator(
     'astro-island[props*="examples/signature-pad-form"]'

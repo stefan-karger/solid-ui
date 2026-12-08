@@ -2,7 +2,13 @@ import { render } from "@solidjs/web"
 import { settle } from "@ui-sdk/core/testing"
 import { expect, it, vi } from "vitest"
 
-import { SignaturePad, SignaturePadUndo } from "./signature-pad"
+import {
+  SignaturePad,
+  SignaturePadRedo,
+  SignaturePadUndo,
+  signatureToSvg,
+  useSignaturePad
+} from "./signature-pad"
 
 it("resets to defaultValue and leaves a controlled pad to its parent", async () => {
   const saved = "M10 10L20 20M30 30L40 40"
@@ -38,4 +44,54 @@ it("resets to defaultValue and leaves a controlled pad to its parent", async () 
     dispose()
     host.remove()
   }
+})
+
+it("redoes strokes in order until the value changes", async () => {
+  const host = document.createElement("div")
+  document.body.append(host)
+  let pad!: ReturnType<typeof useSignaturePad>
+  const Probe = () => {
+    pad = useSignaturePad()
+    return null
+  }
+  const dispose = render(
+    () => (
+      <SignaturePad defaultValue="M1 1L2 2M3 3L4 4">
+        <SignaturePadUndo />
+        <SignaturePadRedo />
+        <Probe />
+      </SignaturePad>
+    ),
+    host
+  )
+  try {
+    const [undo, redo] = host.querySelectorAll("button")
+    const click = async (button: HTMLButtonElement | undefined) => {
+      button!.click()
+      await settle()
+      return pad.value()
+    }
+    await settle()
+    await click(undo)
+    expect(await click(undo)).toBe("")
+    expect(await click(redo)).toBe("M1 1L2 2")
+    expect(await click(redo)).toBe("M1 1L2 2M3 3L4 4")
+    expect(pad.canRedo()).toBe(false)
+    await click(undo)
+    pad.setValue("M5 5L6 6")
+    await settle()
+    expect(await click(redo)).toBe("M5 5L6 6")
+  } finally {
+    dispose()
+    host.remove()
+  }
+})
+
+it("crops the SVG to the visible ink and keeps markup out of it", () => {
+  // 8 of padding and half of the 2.5 stroke around 100-400 and 50-60.
+  expect(signatureToSvg("M100 50L450 60")).toContain('viewBox="90 40 320 30"')
+  expect(signatureToSvg("M100 50L450 60", { crop: false })).toContain(
+    'viewBox="0 0 400 160"'
+  )
+  expect(signatureToSvg('M1 1"/><script>')).toContain('d="M1 1/script"')
 })
