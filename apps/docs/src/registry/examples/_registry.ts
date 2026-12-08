@@ -2729,7 +2729,7 @@ export const examples: Registry["items"] = [
   {
     name: "signature-pad-undo",
     type: "registry:example",
-    registryDependencies: ["signature-pad"],
+    registryDependencies: ["kbd", "signature-pad"],
     files: [
       {
         path: "examples/signature-pad-undo.tsx",
@@ -2759,7 +2759,7 @@ export const examples: Registry["items"] = [
   {
     name: "signature-pad-export",
     type: "registry:example",
-    registryDependencies: ["button", "signature-pad"],
+    registryDependencies: ["signature-pad"],
     files: [
       {
         path: "examples/signature-pad-export.tsx",

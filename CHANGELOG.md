@@ -1,3 +1,10 @@
+# 2026-12-08
+
+Signature Pad can redo, and exports PNG, JPEG, SVG and path data without a dependency.
+Images are cropped to the signature. `signatureToSvg` and `signatureToBlob` do the same
+for a saved value. A pen takes over from a palm that touched the pad first, and the
+context menu no longer interrupts a stroke. The undo example shows keyboard shortcuts.
+
 # 2026-12-07
 
 Added Signature Pad, a project extension without an upstream counterpart. It has a

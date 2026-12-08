@@ -75,7 +75,9 @@ SignaturePad
 ├── SignaturePadArea
 │   └── SignaturePadLine
 ├── SignaturePadUndo
-└── SignaturePadClear
+├── SignaturePadRedo
+├── SignaturePadClear
+└── SignaturePadExport
 ```
 
 The buttons can go anywhere inside `SignaturePad`, also on top of the area.
@@ -103,9 +105,9 @@ To show a signature without the component, use the same size as the `viewBox`:
 
 ## Examples
 
-### Undo
+### Undo and Redo
 
-`SignaturePadUndo` removes the last stroke, and `SignaturePadClear` removes all of them.
+`SignaturePadUndo` removes the last stroke, and `SignaturePadRedo` brings it back. The keyboard shortcuts use `useSignaturePad` and UI SDK's `useShortcut`.
 
 <ComponentPreview name="signature-pad-undo" />
 
@@ -121,9 +123,9 @@ Save the string from `onValueChange` in your database, and pass it back as `valu
 
 <ComponentPreview name="signature-pad-save" previewClassName="h-[36rem]" />
 
-### Export as PNG
+### Export
 
-Draw the value on a canvas to get an image. The ink is black on a transparent background in light and dark mode, so it stays readable on a white document.
+`SignaturePadExport` downloads the signature as PNG, JPEG, SVG or path data. Images are cropped to the signature, ready to place in a PDF. The ink is black in light and dark mode, on a transparent background or, for JPEG, a white one.
 
 <ComponentPreview name="signature-pad-export" />
 
@@ -148,7 +150,7 @@ Holds the value and submits it with a form. It also accepts the props of a `div`
 | `readOnly`      | `boolean`                 | `false` |
 | `class`         | `string`                  | -       |
 
-`onValueChange` runs after each stroke, undo, clear and form reset that changes the value. A disabled pad isn't submitted with a form, a read-only one is.
+`onValueChange` runs after each stroke, undo, redo, clear and form reset that changes the value. A disabled pad isn't submitted with a form, a read-only one is.
 
 | Data attribute  | Present when            |
 | --------------- | ----------------------- |
@@ -189,6 +191,16 @@ Removes the last stroke. It accepts the [Button](/docs/components/button) props 
 | `size`     | `ButtonProps["size"]`    | `"sm"`    |
 | `children` | `JSX.Element`            | `"Undo"`  |
 
+### SignaturePadRedo
+
+Brings back the last stroke you undid, until the value changes in another way. It takes the same props as `SignaturePadUndo`, and is disabled while there is nothing to redo.
+
+| Prop       | Type                     | Default   |
+| ---------- | ------------------------ | --------- |
+| `variant`  | `ButtonProps["variant"]` | `"ghost"` |
+| `size`     | `ButtonProps["size"]`    | `"sm"`    |
+| `children` | `JSX.Element`            | `"Redo"`  |
+
 ### SignaturePadClear
 
 Removes every stroke. It takes the same props as `SignaturePadUndo`.
@@ -199,15 +211,62 @@ Removes every stroke. It takes the same props as `SignaturePadUndo`.
 | `size`     | `ButtonProps["size"]`    | `"sm"`    |
 | `children` | `JSX.Element`            | `"Clear"` |
 
+### SignaturePadExport
+
+Downloads the signature. It accepts the [Button](/docs/components/button) props except `onClick`, and also works on a read-only pad.
+
+| Prop       | Type                                    | Default           |
+| ---------- | --------------------------------------- | ----------------- |
+| `format`   | `"png" \| "jpeg" \| "svg" \| "path"`    | `"png"`           |
+| `fileName` | `string`                                | `"signature"`     |
+| `options`  | [Image options](#image-options)         | -                 |
+| `onExport` | `(blob: Blob) => void \| Promise<void>` | -                 |
+| `variant`  | `ButtonProps["variant"]`                | `"outline"`       |
+| `size`     | `ButtonProps["size"]`                   | `"sm"`            |
+| `children` | `JSX.Element`                           | The format's name |
+
+`fileName` goes without the extension. With `onExport` the button hands you the file instead of downloading it, and stays pending while an upload runs.
+
+### Image Options
+
+| Option        | Type      | Default                     |
+| ------------- | --------- | --------------------------- |
+| `crop`        | `boolean` | `true`                      |
+| `padding`     | `number`  | `8`                         |
+| `color`       | `string`  | `"#000"`                    |
+| `background`  | `string`  | Transparent, white for JPEG |
+| `scale`       | `number`  | `3`, for PNG and JPEG       |
+| `width`       | `number`  | The area's `width`          |
+| `height`      | `number`  | The area's `height`         |
+| `strokeWidth` | `number`  | The area's `strokeWidth`    |
+
+A cropped image never goes past the edge of the area, where the ink wasn't visible.
+
+### signatureToBlob and signatureToSvg
+
+Turn a saved value into a file without a pad. `signatureToBlob` takes a `format` and the image options. `signatureToSvg` returns the SVG as a string and also runs on the server.
+
+```tsx showLineNumbers
+const png = await signatureToBlob(signature, { format: "png" })
+const svg = signatureToSvg(signature)
+```
+
+Without a pad, `width`, `height` and `strokeWidth` default to 400, 160 and 2.5.
+
 ### useSignaturePad
 
 Reads and changes the pad from a component inside `SignaturePad`, for controls of your own.
 
-| Name       | Type                      | Description                                |
-| ---------- | ------------------------- | ------------------------------------------ |
-| `value`    | `() => string`            | The current value.                         |
-| `isEmpty`  | `() => boolean`           | Whether the pad has no strokes.            |
-| `isLocked` | `() => boolean`           | Whether the pad is disabled or read only.  |
-| `setValue` | `(value: string) => void` | Replaces the value, like with a saved one. |
-| `undo`     | `() => void`              | Removes the last stroke.                   |
-| `clear`    | `() => void`              | Removes every stroke.                      |
+| Name       | Type                          | Description                                      |
+| ---------- | ----------------------------- | ------------------------------------------------ |
+| `value`    | `() => string`                | The current value.                               |
+| `isEmpty`  | `() => boolean`               | Whether the pad has no strokes.                  |
+| `isLocked` | `() => boolean`               | Whether the pad is disabled or read only.        |
+| `setValue` | `(value: string) => void`     | Replaces the value, like with a saved one.       |
+| `undo`     | `() => void`                  | Removes the last stroke.                         |
+| `redo`     | `() => void`                  | Brings back the last undone stroke.              |
+| `canRedo`  | `() => boolean`               | Whether there is a stroke to redo.               |
+| `clear`    | `() => void`                  | Removes every stroke.                            |
+| `toBlob`   | `(options?) => Promise<Blob>` | The signature as a file, like `signatureToBlob`. |
+
+`undo`, `redo` and `clear` do nothing while the pad is disabled or read only.
