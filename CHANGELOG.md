@@ -4,6 +4,18 @@ Signature Pad can redo, and exports PNG, JPEG, SVG and path data without a depen
 Images are cropped to the signature. `signatureToSvg` and `signatureToBlob` do the same
 for a saved value. A pen takes over from a palm that touched the pad first, and the
 context menu no longer interrupts a stroke. The undo example shows keyboard shortcuts.
+Its form example is gone.
+
+Added Stepper, File Upload and Number Field, project extensions without an upstream
+counterpart. Each has a docs page with examples and an API reference. File Upload
+wraps UI SDK's file input and reuses Attachment, Button and the Empty styles. Number
+Field wraps UI SDK's number input and reuses Input Group. UI SDK has no stepper, so
+Stepper is a primitive of its own, built with `definePrimitive` and `createParts`, with
+styles for all eight themes. No dependency was added. The registry contains 68 UI
+components and 506 examples.
+
+`llms-full.txt` leaves out manual installation, migration prompts and table padding. It
+goes from 452k to 354k characters, so new pages fit under its 450k limit.
 
 # 2026-12-07
 

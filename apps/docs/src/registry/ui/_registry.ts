@@ -26,6 +26,12 @@ export const ui: Registry["items"] = [
     ]
   },
   {
+    name: "file-upload",
+    type: "registry:ui",
+    registryDependencies: ["attachment", "button"],
+    files: [{ path: "ui/file-upload.tsx", type: "registry:ui" }]
+  },
+  {
     name: "marker",
     type: "registry:ui",
     dependencies: ["class-variance-authority"],
@@ -47,6 +53,18 @@ export const ui: Registry["items"] = [
         type: "registry:ui"
       }
     ]
+  },
+  {
+    name: "number-field",
+    type: "registry:ui",
+    registryDependencies: ["input-group"],
+    files: [{ path: "ui/number-field.tsx", type: "registry:ui" }]
+  },
+  {
+    name: "stepper",
+    type: "registry:ui",
+    registryDependencies: ["button"],
+    files: [{ path: "ui/stepper.tsx", type: "registry:ui" }]
   },
   {
     name: "trace",

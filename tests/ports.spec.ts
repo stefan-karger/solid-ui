@@ -153,7 +153,7 @@ test("questionnaire validates and preserves answers across steps", async ({
   await expect(progress).toBeChecked()
 })
 
-test("signature pad draws, undoes, submits and resets a signature", async ({
+test("signature pad draws, undoes and exports a signature", async ({
   page
 }) => {
   const draw = async (ink: Locator, x: number, y: number) => {
@@ -224,22 +224,45 @@ test("signature pad draws, undoes, submits and resets a signature", async ({
     await exported.getByRole("button", { name }).click()
     expect((await download).suggestedFilename()).toBe(file)
   }
+})
 
-  const form = page.locator(
-    'astro-island[props*="examples/signature-pad-form"]'
+test("number field keeps its colors with a button at its bound", async ({
+  page
+}) => {
+  const demo = await example(page, "number-field", "number-field-demo")
+  const decrease = demo.getByRole("button", { name: "Decrease" })
+  await decrease.click()
+  await expect(demo.getByLabel("Guests")).toHaveValue("1")
+  await expect(decrease).toBeDisabled()
+  // Themes dim an input group that contains a natively disabled control.
+  await expect(demo.locator('[data-slot="number-input-group"]')).toHaveCSS(
+    "opacity",
+    "1"
   )
-  await form.scrollIntoViewIfNeeded()
-  await expect(form).not.toHaveAttribute("ssr", "")
-  const errors = form.locator('[data-slot="field-error"]')
-  await form.getByRole("button", { name: "Sign", exact: true }).click()
-  await expect(errors).toHaveCount(2)
-  await form.getByLabel("Full Name").fill("Ada Lovelace")
-  await draw(form.getByRole("img"), 0.25, 0.5)
-  await expect(errors).toHaveCount(0)
-  await form.getByRole("button", { name: "Sign", exact: true }).click()
-  await expect(page.locator("[data-sonner-toast]")).toContainText(
-    /"name": "Ada Lovelace",\s+"signature": "M/
-  )
-  await form.getByRole("button", { name: "Reset" }).click()
-  await expect(form.getByRole("img")).toHaveAccessibleName("Not signed")
+})
+
+test("file upload lists and removes the chosen files", async ({ page }) => {
+  const demo = await example(page, "file-upload", "file-upload-demo")
+  const file = (name: string) => ({
+    name,
+    mimeType: "application/pdf",
+    buffer: Buffer.from("pdf")
+  })
+  const items = demo.getByRole("listitem")
+  const picker = page.waitForEvent("filechooser")
+  await demo.getByRole("button", { name: "Browse Files" }).click()
+  await (await picker).setFiles([file("bill.pdf"), file("old.pdf")])
+  await expect(items).toHaveCount(2)
+  await demo.getByRole("button", { name: "Remove old.pdf" }).click()
+  await expect(items).toHaveText([/bill.pdf/])
+})
+
+test("stepper moves focus when Next disappears with its panel", async ({
+  page
+}) => {
+  const preview = await example(page, "stepper", "stepper-vertical")
+  await preview.getByRole("button", { name: "Next" }).click()
+  await expect(
+    preview.getByRole("group", { name: "Connect a repository" })
+  ).toBeFocused()
 })
