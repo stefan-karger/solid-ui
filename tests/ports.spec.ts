@@ -283,3 +283,20 @@ test("rating fills its icons up to the score in both directions", async ({
     /^inset\(0px 0px 0px 80%\)$/
   )
 })
+
+test("time picker fills the field from its columns within the limits", async ({
+  page
+}) => {
+  const preview = await example(page, "time-picker", "time-picker-range")
+  await preview.getByRole("button", { name: "Choose time" }).click()
+  await expect(preview.getByRole("option", { name: "8" })).toBeDisabled()
+  await preview.getByRole("option", { name: "9" }).click()
+  await preview.getByRole("option", { name: "45" }).click()
+  await preview.getByRole("option", { name: "PM" }).click()
+  await expect(preview.getByRole("spinbutton", { name: "hour" })).toHaveValue(
+    "05"
+  )
+  await expect(preview.getByRole("spinbutton", { name: "minute" })).toHaveValue(
+    "30"
+  )
+})

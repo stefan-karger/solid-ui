@@ -1705,4 +1705,17 @@
   .cn-timeline-description {
     @apply mt-1 text-sm;
   }
+
+  /* MARK: Time Picker */
+  .cn-time-input-segment {
+    @apply rounded-sm;
+  }
+
+  .cn-time-picker-content {
+    @apply gap-1 p-1;
+  }
+
+  .cn-time-picker-item {
+    @apply min-w-12 rounded-xl px-2 py-2 text-sm;
+  }
 }
