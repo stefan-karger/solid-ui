@@ -1,6 +1,5 @@
 import { createSignal, For } from "solid-js"
 
-import { Badge } from "~/registry/ui/badge"
 import {
   Kanban,
   KanbanColumn,
@@ -33,10 +32,7 @@ export default function KanbanHandleExample() {
       <For each={order}>
         {(column) => (
           <KanbanColumn>
-            <div class="flex items-center justify-between">
-              <h3 class="text-sm font-medium">{column}</h3>
-              <Badge variant="secondary">{board()[column].length}</Badge>
-            </div>
+            <h3 class="text-sm font-medium">{column}</h3>
             <KanbanList value={column} aria-label={column}>
               {(issue: Issue) => (
                 <KanbanItem value={issue.id} class="gap-2">
