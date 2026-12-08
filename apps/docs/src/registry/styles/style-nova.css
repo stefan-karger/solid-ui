@@ -1717,4 +1717,13 @@
   .cn-time-picker-item {
     @apply min-w-12 rounded-md px-2 py-1 text-sm;
   }
+
+  /* MARK: Sortable */
+  .cn-sortable {
+    @apply gap-2;
+  }
+
+  .cn-sortable-handle {
+    @apply rounded-md focus-visible:ring-3 focus-visible:ring-ring/50 [&_svg:not([class*='size-'])]:size-4;
+  }
 }

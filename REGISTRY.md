@@ -10,7 +10,7 @@ Solid and UI SDK versions the registry is built and tested with.
 The structural reference is shadcn/ui
 [`968d8cb`](https://github.com/shadcn-ui/ui/tree/968d8cb9dc42ae5d52e8fd356cf84596ec832a26/apps/v4/registry/bases/base/ui),
 primarily its Base UI implementation. Delta Bar, File Upload, Number Field,
-Rating, Signature Pad, Stepper, Time Picker and Timeline are project
+Rating, Signature Pad, Sortable, Stepper, Time Picker and Timeline are project
 extensions.
 
 ## Themes and shared styles

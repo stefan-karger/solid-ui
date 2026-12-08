@@ -330,6 +330,26 @@ export const examples: Registry["items"] = [
     ]
   },
   {
+    name: "sortable-demo",
+    type: "registry:example",
+    registryDependencies: ["item", "sortable"],
+    files: [{ path: "examples/sortable-demo.tsx", type: "registry:example" }]
+  },
+  {
+    name: "sortable-grid",
+    type: "registry:example",
+    registryDependencies: ["sortable"],
+    files: [{ path: "examples/sortable-grid.tsx", type: "registry:example" }]
+  },
+  {
+    name: "sortable-horizontal",
+    type: "registry:example",
+    registryDependencies: ["badge", "sortable"],
+    files: [
+      { path: "examples/sortable-horizontal.tsx", type: "registry:example" }
+    ]
+  },
+  {
     name: "stepper-demo",
     type: "registry:example",
     registryDependencies: ["stepper"],
