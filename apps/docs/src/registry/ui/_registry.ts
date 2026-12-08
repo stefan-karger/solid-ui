@@ -26,6 +26,12 @@ export const ui: Registry["items"] = [
     ]
   },
   {
+    name: "color-picker",
+    type: "registry:ui",
+    registryDependencies: ["button"],
+    files: [{ path: "ui/color-picker.tsx", type: "registry:ui" }]
+  },
+  {
     name: "file-upload",
     type: "registry:ui",
     registryDependencies: ["attachment", "button"],

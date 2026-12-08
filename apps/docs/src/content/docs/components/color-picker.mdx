@@ -1,0 +1,181 @@
+---
+title: Color Picker
+description: Lets people choose a color from an area and sliders, as text or from presets.
+component: true
+new: true
+---
+
+<ComponentPreview name="color-picker-demo" />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+
+<TabsContent value="cli">
+
+```bash
+npx solidui-cli@latest add color-picker
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps class="mb-0 pt-2">
+
+<Step>Install the required Solid UI dependencies:</Step>
+
+```bash
+npx solidui-cli@latest add button
+```
+
+<Step>Copy and paste the following code into your project.</Step>
+
+<ComponentSource name="color-picker" title="components/ui/color-picker.tsx" />
+
+<Step>Update the import paths to match your project setup.</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx showLineNumbers
+import {
+  ColorPicker,
+  ColorPickerArea,
+  ColorPickerInput,
+  ColorPickerSlider
+} from "~/components/ui/color-picker"
+```
+
+```tsx showLineNumbers
+<ColorPicker aria-label="Brand color" defaultValue="#0ea5e9">
+  <ColorPickerArea />
+  <ColorPickerSlider channel="hue" />
+  <ColorPickerInput aria-label="Hex" />
+</ColorPicker>
+```
+
+## Composition
+
+```text
+ColorPicker
+├── ColorPickerArea
+│   └── ColorPickerAreaCanvas
+├── ColorPickerSlider
+├── ColorPickerSwatch
+├── ColorPickerInput
+├── ColorPickerChannelInput
+├── ColorPickerEyeDropper
+└── ColorPickerSwatches
+    └── ColorPickerSwatchItem
+```
+
+Every part is optional and edits the same color.
+
+## Examples
+
+### Popover
+
+Put a [Popover](/docs/components/popover) inside the picker to open it from a button.
+
+<ComponentPreview name="color-picker-popover" />
+
+### Presets
+
+<ComponentPreview name="color-picker-swatches" />
+
+### Channels
+
+`space` decides which channels the parts edit. `format="hex"` keeps the value a hex color.
+
+<ComponentPreview name="color-picker-channels" />
+
+### OKLCH
+
+No gradient can draw this area, so `ColorPickerAreaCanvas` paints it. It leaves out the colors a screen can't show.
+
+<ComponentPreview name="color-picker-oklch" />
+
+### Disabled
+
+<ComponentPreview name="color-picker-disabled" />
+
+## Accessibility
+
+Name the picker with `aria-label`. The thumbs are sliders, and the one in the area is read with both of its channels. The thumbs, presets and channel inputs are named in English. Pass `aria-label` to an input or preset to name it in another language.
+
+| Key                 | Action                                               |
+| ------------------- | ---------------------------------------------------- |
+| Arrow keys          | Move a thumb one step, or ten with `Shift`.          |
+| `PageUp` `PageDown` | Move a thumb a tenth of the way.                     |
+| `Home` `End`        | Move a thumb to the start or end.                    |
+| `Enter`             | Sets the typed color, or chooses the focused preset. |
+| `Escape`            | Puts the typed text back to the color.               |
+
+## API Reference
+
+### ColorPicker
+
+Holds the color. In a form, set `name` to submit it. It also accepts the props of a `div`.
+
+| Prop            | Type                                  | Default          |
+| --------------- | ------------------------------------- | ---------------- |
+| `value`         | `string`                              | -                |
+| `defaultValue`  | `string`                              | Black            |
+| `onValueChange` | `(value: string, details) => void`    | -                |
+| `onValueCommit` | `(value: string, details) => void`    | -                |
+| `space`         | `"hsv" \| "hsl" \| "srgb" \| "oklch"` | `"hsv"`          |
+| `format`        | `"hex"` or a space                    | From the `space` |
+| `gamut`         | `"srgb" \| "p3" \| false`             | `"srgb"`         |
+| `name`          | `string`                              | -                |
+| `readOnly`      | `boolean`                             | `false`          |
+| `disabled`      | `boolean`                             | `false`          |
+| `controller`    | `ColorPickerController`               | -                |
+
+`onValueChange` runs on every step of a drag, `onValueCommit` once it ends.
+
+### ColorPickerArea
+
+| Prop | Type           | Default          |
+| ---- | -------------- | ---------------- |
+| `x`  | `ColorChannel` | From the `space` |
+| `y`  | `ColorChannel` | From the `space` |
+
+### ColorPickerSlider
+
+| Prop          | Type                         | Default          |
+| ------------- | ---------------------------- | ---------------- |
+| `channel`     | `ColorChannel`               | From the `space` |
+| `orientation` | `"horizontal" \| "vertical"` | `"horizontal"`   |
+
+### ColorPickerInput
+
+Reads any CSS color on `Enter` or when people leave it.
+
+### ColorPickerChannelInput
+
+Edits one `channel` as a number.
+
+### ColorPickerEyeDropper
+
+Picks a color from the screen. It's hidden in browsers that can't.
+
+### ColorPickerSwatch
+
+Shows the current color.
+
+### ColorPickerSwatchItem
+
+A preset. Its `value` is any CSS color.
+
+See the [UI SDK Color Picker docs](https://ui-sdk.dev/docs/solid/components/color-picker) for the full API.

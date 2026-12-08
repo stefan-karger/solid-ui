@@ -2,7 +2,11 @@
 
 Added Sortable, a project extension on UI SDK's `createReorder`, for lists, rows and grids,
 with a handle, a dragged copy and keyboard moves.
-The registry contains 72 UI components and 526 examples.
+The registry contains 73 UI components and 532 examples.
+
+Added Color Picker, a project extension on UI SDK's color picker, with an area, channel
+sliders and inputs, presets, an eyedropper and OKLCH.
+The registry contains 72 UI components and 529 examples.
 
 Added Time Picker, a project extension on UI SDK's time input and listbox, with a typed
 field, columns in a popover, minute steps and time limits.
