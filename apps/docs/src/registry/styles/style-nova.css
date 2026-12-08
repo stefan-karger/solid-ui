@@ -1738,4 +1738,25 @@
   .cn-color-picker-swatch {
     @apply size-7 rounded-md focus-visible:ring-3 focus-visible:ring-ring/50;
   }
+
+  /* MARK: Kanban */
+  .cn-kanban {
+    @apply gap-3;
+  }
+
+  .cn-kanban-column {
+    @apply gap-2.5 rounded-xl p-2.5;
+  }
+
+  .cn-kanban-list {
+    @apply gap-2;
+  }
+
+  .cn-kanban-item {
+    @apply rounded-lg p-2.5 text-sm;
+  }
+
+  .cn-kanban-handle {
+    @apply rounded-lg focus-visible:ring-3 focus-visible:ring-ring/50 [&_svg:not([class*='size-'])]:size-4;
+  }
 }

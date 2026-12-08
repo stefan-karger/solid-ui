@@ -1,0 +1,161 @@
+---
+title: Kanban
+description: A board whose cards people move between columns by dragging or with the keyboard.
+component: true
+new: true
+---
+
+<ComponentPreview name="kanban-demo" />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+
+<TabsContent value="cli">
+
+```bash
+npx solidui-cli@latest add kanban
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps class="mb-0 pt-2">
+
+<Step>Install the following dependencies:</Step>
+
+```bash
+npm install @ui-sdk/solid @ui-sdk/core
+```
+
+<Step>Copy and paste the following code into your project.</Step>
+
+<ComponentSource name="kanban" title="components/ui/kanban.tsx" />
+
+<Step>Update the import paths to match your project setup.</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx showLineNumbers
+import {
+  Kanban,
+  KanbanColumn,
+  KanbanHandle,
+  KanbanItem,
+  KanbanList
+} from "~/components/ui/kanban"
+```
+
+```tsx showLineNumbers
+const [board, setBoard] = createSignal({
+  Open: ["Write release notes"],
+  Done: ["Plan the launch"]
+})
+
+<Kanban value={board()} onValueChange={(next) => setBoard(next)}>
+  {(columns) => (
+    <For each={["Open", "Done"] as const}>
+      {(column) => (
+        <KanbanColumn>
+          <h3>{column}</h3>
+          <KanbanList value={column} aria-label={column}>
+            <For each={columns()[column]}>
+              {(task) => (
+                <KanbanItem value={task}>
+                  <KanbanHandle aria-label={`Move ${task}`} />
+                  {task}
+                </KanbanItem>
+              )}
+            </For>
+          </KanbanList>
+        </KanbanColumn>
+      )}
+    </For>
+  )}
+</Kanban>
+```
+
+The value holds the cards of each column. Render the board from `columns()`, which shows each step while a card moves. `onValueChange` runs once, when it's dropped.
+
+To sort a single list, use [Sortable](/docs/components/sortable).
+
+## Composition
+
+```text
+Kanban
+└── KanbanColumn
+    └── KanbanList
+        └── KanbanItem
+            └── KanbanHandle
+```
+
+## Examples
+
+### Handle
+
+With a separate handle, links and buttons in a card keep working. On touch screens, people can still scroll by swiping over the cards.
+
+<ComponentPreview name="kanban-handle" />
+
+### Column Limit
+
+`accepts` decides whether a column takes a card. Here, only two people fit at the desk.
+
+<ComponentPreview name="kanban-limit" />
+
+## Accessibility
+
+Each column holds a list. Name it with `aria-label`, and name every handle that has no text. Screen readers hear how to move a card, and its column and place after each step.
+
+| Key                      | Action                                                    |
+| ------------------------ | --------------------------------------------------------- |
+| `Space` or `Enter`       | Picks up the card, or drops it.                           |
+| `ArrowUp` `ArrowDown`    | Move the picked-up card in its column.                    |
+| `ArrowLeft` `ArrowRight` | Move the picked-up card to another column.                |
+| `Home` `End`             | Moves the picked-up card to the start or end.             |
+| `Escape`                 | Puts the card back. It also ends a drag with the pointer. |
+
+## API Reference
+
+### Kanban
+
+Holds the board, and has `data-moving` while a card moves. It also accepts the props of a `div`.
+
+| Prop             | Type                                   | Default  |
+| ---------------- | -------------------------------------- | -------- |
+| `value`          | `Record<Column, T[]>`                  | -        |
+| `onValueChange`  | `(value, details) => void`             | -        |
+| `getKey`         | `(item: T) => string`                  | `String` |
+| `getLabel`       | `(item: T) => string`                  | Its text |
+| `getColumnLabel` | `(column: Column) => string`           | Its key  |
+| `accepts`        | `(item: T, column: Column) => boolean` | -        |
+
+Pass `getKey` when the cards are objects. It returns the same key as the `value` of the card's `KanbanItem`, and no two cards on the board can share one. `getLabel` and `getColumnLabel` are what screen readers hear as a card moves.
+
+### KanbanColumn
+
+The box around a column's heading and list.
+
+### KanbanList
+
+Its `value` is the column's key.
+
+### KanbanItem
+
+Its `value` is the card's key. While it moves it has `data-moving`, with the pointer also `data-dragging`. The copy under the pointer has `data-drag-preview`.
+
+### KanbanHandle
+
+A button that moves the card. Set `disabled` to keep the card from being picked up.

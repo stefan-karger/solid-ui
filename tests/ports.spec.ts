@@ -300,3 +300,18 @@ test("time picker fills the field from its columns within the limits", async ({
     "30"
   )
 })
+
+test("kanban moves cards between columns up to a column's limit", async ({
+  page
+}) => {
+  const preview = await example(page, "kanban", "kanban-limit")
+  const desk = preview.getByRole("list", { name: "At the desk" })
+  await preview.getByRole("button", { name: "Ada" }).dragTo(desk, { steps: 5 })
+  await expect(desk.getByRole("listitem")).toHaveCount(2)
+
+  await preview.getByRole("button", { name: "Grace" }).focus()
+  await page.keyboard.press("Space")
+  await page.keyboard.press("ArrowRight")
+  await page.keyboard.press("Space")
+  await expect(desk.getByRole("listitem")).toHaveCount(2)
+})
