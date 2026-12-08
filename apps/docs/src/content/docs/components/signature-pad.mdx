@@ -240,6 +240,8 @@ Downloads the signature. It accepts the [Button](/docs/components/button) props 
 | `height`      | `number`  | The area's `height`         |
 | `strokeWidth` | `number`  | The area's `strokeWidth`    |
 
+A cropped image never goes past the edge of the area, where the ink wasn't visible.
+
 ### signatureToBlob and signatureToSvg
 
 Turn a saved value into a file without a pad. `signatureToBlob` takes a `format` and the image options. `signatureToSvg` returns the SVG as a string and also runs on the server.

@@ -81,6 +81,13 @@ it("redoes strokes in order until the value changes", async () => {
     pad.setValue("M5 5L6 6")
     await settle()
     expect(await click(redo)).toBe("M5 5L6 6")
+    // Back at the value of the last undo, its stroke stays gone.
+    expect(await click(undo)).toBe("")
+    pad.setValue("M7 7L8 8")
+    await settle()
+    pad.setValue("")
+    await settle()
+    expect(await click(redo)).toBe("")
   } finally {
     dispose()
     host.remove()
@@ -88,8 +95,8 @@ it("redoes strokes in order until the value changes", async () => {
 })
 
 it("crops the SVG to the visible ink and keeps markup out of it", () => {
-  // 8 of padding and half of the 2.5 stroke around 100-400 and 50-60.
-  expect(signatureToSvg("M100 50L450 60")).toContain('viewBox="90 40 320 30"')
+  // 8 of padding and half of the 2.5 stroke, up to the edge of the pad.
+  expect(signatureToSvg("M100 50L450 60")).toContain('viewBox="90 40 310 30"')
   expect(signatureToSvg("M100 50L450 60", { crop: false })).toContain(
     'viewBox="0 0 400 160"'
   )

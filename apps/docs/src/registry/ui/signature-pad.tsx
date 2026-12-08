@@ -1,6 +1,7 @@
 import type { ComponentProps } from "@solidjs/web"
 import {
   createContext,
+  createEffect,
   createSignal,
   merge,
   omit,
@@ -42,12 +43,11 @@ function getFrame(value: string, options: SignatureImageOptions) {
   if (!numbers || options.crop === false) return { x: 0, y: 0, width, height }
   const space = (options.padding ?? 8) + strokeWidth / 2
   const range = (axis: 0 | 1, size: number) => {
-    // Ink past the edge of the pad was never visible.
-    const visible = numbers
-      .filter((_, index) => index % 2 === axis)
-      .map((number) => Math.min(Math.max(number, 0), size))
-    const start = Math.floor(Math.min(...visible) - space)
-    return [start, Math.ceil(Math.max(...visible) + space) - start] as const
+    const ink = numbers.filter((_, index) => index % 2 === axis)
+    // Ink past the edge of the pad was never visible, so the image ends there.
+    const start = Math.max(Math.floor(Math.min(...ink) - space), 0)
+    const end = Math.min(Math.ceil(Math.max(...ink) + space), size)
+    return [start, end - start] as const
   }
   const [x, frameWidth] = range(0, width)
   const [y, frameHeight] = range(1, height)
@@ -179,7 +179,6 @@ const SignaturePad = (props: SignaturePadProps) => {
     setValue(next) {
       if (next === state.value()) return
       setValue(next)
-      setUndone({ value: next, strokes: [] })
       props.onValueChange?.(next)
     },
     clear() {
@@ -214,6 +213,14 @@ const SignaturePad = (props: SignaturePadProps) => {
       size = next
     }
   }
+
+  // Any other change, also one from the parent, ends the redo history. The next
+  // person to sign can't bring back the ink of the last one.
+  createEffect(state.value, (next) => {
+    setUndone((last) =>
+      last.value === next ? last : { value: next, strokes: [] }
+    )
+  })
 
   onSettled(() => {
     const form = input.form
