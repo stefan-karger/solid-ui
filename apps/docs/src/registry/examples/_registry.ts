@@ -203,6 +203,24 @@ export const examples: Registry["items"] = [
     ]
   },
   {
+    name: "kanban-demo",
+    type: "registry:example",
+    registryDependencies: ["kanban"],
+    files: [{ path: "examples/kanban-demo.tsx", type: "registry:example" }]
+  },
+  {
+    name: "kanban-handle",
+    type: "registry:example",
+    registryDependencies: ["badge", "kanban"],
+    files: [{ path: "examples/kanban-handle.tsx", type: "registry:example" }]
+  },
+  {
+    name: "kanban-limit",
+    type: "registry:example",
+    registryDependencies: ["kanban"],
+    files: [{ path: "examples/kanban-limit.tsx", type: "registry:example" }]
+  },
+  {
     name: "number-field-demo",
     type: "registry:example",
     registryDependencies: ["field", "number-field"],

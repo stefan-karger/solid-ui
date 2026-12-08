@@ -1751,4 +1751,25 @@
   .cn-sortable-handle {
     @apply rounded-xl focus-visible:ring-3 focus-visible:ring-ring/30 [&_svg:not([class*='size-'])]:size-4;
   }
+
+  /* MARK: Kanban */
+  .cn-kanban {
+    @apply gap-4;
+  }
+
+  .cn-kanban-column {
+    @apply gap-3 rounded-3xl p-3;
+  }
+
+  .cn-kanban-list {
+    @apply gap-2;
+  }
+
+  .cn-kanban-item {
+    @apply rounded-2xl p-3 text-sm;
+  }
+
+  .cn-kanban-handle {
+    @apply rounded-2xl focus-visible:ring-3 focus-visible:ring-ring/30 [&_svg:not([class*='size-'])]:size-4;
+  }
 }

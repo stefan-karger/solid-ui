@@ -38,6 +38,12 @@ export const ui: Registry["items"] = [
     files: [{ path: "ui/file-upload.tsx", type: "registry:ui" }]
   },
   {
+    name: "kanban",
+    type: "registry:ui",
+    dependencies: ["@ui-sdk/solid", "@ui-sdk/core"],
+    files: [{ path: "ui/kanban.tsx", type: "registry:ui" }]
+  },
+  {
     name: "marker",
     type: "registry:ui",
     dependencies: ["class-variance-authority"],

@@ -1,5 +1,9 @@
 # 2026-12-08
 
+Added Kanban, a project extension on UI SDK's `createTransfer`, with cards that move within
+and between columns by pointer and keyboard, handles and column limits.
+The registry contains 74 UI components and 535 examples.
+
 Added Sortable, a project extension on UI SDK's `createReorder`, for lists, rows and grids,
 with a handle, a dragged copy and keyboard moves.
 The registry contains 73 UI components and 532 examples.
