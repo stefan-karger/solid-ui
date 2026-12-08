@@ -73,6 +73,12 @@ export const ui: Registry["items"] = [
     files: [{ path: "ui/stepper.tsx", type: "registry:ui" }]
   },
   {
+    name: "time-picker",
+    type: "registry:ui",
+    registryDependencies: ["input-group", "popover"],
+    files: [{ path: "ui/time-picker.tsx", type: "registry:ui" }]
+  },
+  {
     name: "trace",
     type: "registry:ui",
     registryDependencies: ["collapsible", "utils", "style-utilities"],

@@ -1,5 +1,9 @@
 # 2026-12-08
 
+Added Time Picker, a project extension on UI SDK's time input and listbox, with a typed
+field, columns in a popover, minute steps and time limits.
+The registry contains 70 UI components and 517 examples.
+
 Added Rating, a project extension on UI SDK's rating, with whole and half stars, partial
 fills for averages and custom icons.
 The registry contains 69 UI components and 512 examples.

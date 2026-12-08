@@ -1658,4 +1658,17 @@
   .cn-rating-item {
     @apply size-5 **:data-[slot=rating-radio]:rounded-none **:data-[slot=rating-radio]:focus-visible:ring-1 **:data-[slot=rating-radio]:focus-visible:ring-ring/50;
   }
+
+  /* MARK: Time Picker */
+  .cn-time-input-segment {
+    @apply rounded-none;
+  }
+
+  .cn-time-picker-content {
+    @apply gap-1 p-1;
+  }
+
+  .cn-time-picker-item {
+    @apply min-w-12 rounded-none px-2 py-1.5 text-xs;
+  }
 }

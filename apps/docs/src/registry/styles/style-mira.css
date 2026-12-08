@@ -1683,4 +1683,17 @@
   .cn-rating-item {
     @apply size-4 **:data-[slot=rating-radio]:rounded-sm **:data-[slot=rating-radio]:focus-visible:ring-2 **:data-[slot=rating-radio]:focus-visible:ring-ring/30;
   }
+
+  /* MARK: Time Picker */
+  .cn-time-input-segment {
+    @apply rounded-sm;
+  }
+
+  .cn-time-picker-content {
+    @apply gap-1 p-1;
+  }
+
+  .cn-time-picker-item {
+    @apply min-w-12 rounded-md px-2 py-1 text-xs;
+  }
 }
