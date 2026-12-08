@@ -7,8 +7,6 @@ new: true
 
 <ComponentPreview name="number-field-demo" />
 
-<SonnerToaster />
-
 ## Installation
 
 <CodeTabs>
@@ -107,12 +105,6 @@ Wrap the label in `NumberFieldScrubArea` to change the value by dragging it.
 
 <ComponentPreview name="number-field-disabled" />
 
-### Form
-
-This form uses [Formisch](/docs/forms/formisch). An empty field is `null`. In a plain form, set `name` to submit the number without its formatting.
-
-<ComponentPreview name="number-field-form" previewClassName="h-[26rem]" />
-
 ## Accessibility
 
 Connect a label with `for` and the `id` of `NumberFieldInput`, or pass `aria-label`. The buttons stay out of the tab order, because the keyboard does the same in the input. To translate their names, “Decrease” and “Increase”, pass `aria-label`.
@@ -130,7 +122,7 @@ Connect a label with `for` and the `id` of `NumberFieldInput`, or pass `aria-lab
 
 ### NumberField
 
-Holds the value. It also accepts the props of a `div`.
+Holds the value, which is `null` while the field is empty. In a form, set `name` to submit the number without its formatting. It also accepts the props of a `div`.
 
 | Prop            | Type                                       | Default         |
 | --------------- | ------------------------------------------ | --------------- |

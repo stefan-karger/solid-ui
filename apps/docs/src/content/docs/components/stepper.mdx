@@ -7,8 +7,6 @@ new: true
 
 <ComponentPreview name="stepper-demo" />
 
-<SonnerToaster />
-
 ## Installation
 
 <CodeTabs>
@@ -141,21 +139,15 @@ Use `StepperStatus` instead of `StepperTrigger` when people can't change the ste
 
 <ComponentPreview name="stepper-status" previewClassName="h-[26rem]" />
 
-### Form
-
-Each step is its own [Formisch](/docs/forms/formisch) form, and a valid submit moves on. With `linear`, later steps stay locked until the ones before them are completed.
-
-<ComponentPreview name="stepper-form" previewClassName="h-[36rem]" />
-
 ## Completed Steps
 
-Every step before the current one counts as completed. To decide that yourself, like for steps people can skip, pass the completed values:
+With `linear`, later steps stay locked until the ones before them are completed. Every step before the current one counts as completed. To decide that yourself, like for steps people can skip, pass the completed values:
 
 ```tsx
 <Stepper steps={["cart", "gift", "payment"]} completed={["cart"]}>
 ```
 
-With `linear`, `StepperNext` then stays disabled until the current step and the ones before it are completed.
+`StepperNext` in a `linear` stepper then stays disabled until the current step and the ones before it are completed.
 
 ## Accessibility
 

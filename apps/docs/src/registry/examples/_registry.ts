@@ -133,21 +133,6 @@ export const examples: Registry["items"] = [
     ]
   },
   {
-    name: "file-upload-form",
-    type: "registry:example",
-    dependencies: ["@formisch/solid", "valibot"],
-    registryDependencies: [
-      "attachment",
-      "button",
-      "card",
-      "empty",
-      "field",
-      "file-upload",
-      "sonner"
-    ],
-    files: [{ path: "examples/file-upload-form.tsx", type: "registry:example" }]
-  },
-  {
     name: "input-otp-demo",
     type: "registry:example",
     registryDependencies: ["input-otp"],
@@ -207,15 +192,6 @@ export const examples: Registry["items"] = [
     registryDependencies: ["field", "number-field"],
     files: [
       { path: "examples/number-field-disabled.tsx", type: "registry:example" }
-    ]
-  },
-  {
-    name: "number-field-form",
-    type: "registry:example",
-    dependencies: ["@formisch/solid", "valibot"],
-    registryDependencies: ["button", "card", "field", "number-field", "sonner"],
-    files: [
-      { path: "examples/number-field-form.tsx", type: "registry:example" }
     ]
   },
   {
@@ -346,20 +322,6 @@ export const examples: Registry["items"] = [
     type: "registry:example",
     registryDependencies: ["stepper"],
     files: [{ path: "examples/stepper-status.tsx", type: "registry:example" }]
-  },
-  {
-    name: "stepper-form",
-    type: "registry:example",
-    dependencies: ["@formisch/solid", "valibot"],
-    registryDependencies: [
-      "button",
-      "card",
-      "field",
-      "input",
-      "sonner",
-      "stepper"
-    ],
-    files: [{ path: "examples/stepper-form.tsx", type: "registry:example" }]
   },
   {
     name: "trace-demo",
@@ -2887,25 +2849,6 @@ export const examples: Registry["items"] = [
     files: [
       {
         path: "examples/signature-pad-undo.tsx",
-        type: "registry:example"
-      }
-    ]
-  },
-  {
-    name: "signature-pad-form",
-    type: "registry:example",
-    dependencies: ["@formisch/solid", "valibot"],
-    registryDependencies: [
-      "button",
-      "card",
-      "field",
-      "input",
-      "signature-pad",
-      "sonner"
-    ],
-    files: [
-      {
-        path: "examples/signature-pad-form.tsx",
         type: "registry:example"
       }
     ]

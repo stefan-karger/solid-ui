@@ -7,8 +7,6 @@ new: true
 
 <ComponentPreview name="file-upload-demo" previewClassName="h-[30rem]" />
 
-<SonnerToaster />
-
 ## Installation
 
 <CodeTabs>
@@ -143,12 +141,6 @@ Start the upload in a component inside the item. It runs once for each file, and
 
 <ComponentPreview name="file-upload-progress" previewClassName="h-[30rem]" />
 
-### Form
-
-This form uses [Formisch](/docs/forms/formisch) and checks the files with Valibot. In a plain form, set `name` to submit them and `required` to ask for one.
-
-<ComponentPreview name="file-upload-form" previewClassName="h-[42rem]" />
-
 ## Accessibility
 
 Keep a `FileUploadTrigger` in or next to the drop zone for people who can't drag. Name the list with `aria-label`. Added, removed and rejected files are announced to screen readers; change the message with `announcement`.
@@ -164,7 +156,7 @@ Keep a `FileUploadTrigger` in or next to the drop zone for people who can't drag
 
 ### FileUpload
 
-Holds the files and checks them. It also accepts the props of a `div`.
+Holds the files and checks them. In a form, set `name` to submit them and `required` to ask for one. It also accepts the props of a `div`.
 
 | Prop            | Type                                           | Default |
 | --------------- | ---------------------------------------------- | ------- |
