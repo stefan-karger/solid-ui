@@ -1616,4 +1616,47 @@
   .cn-signature-pad-line {
     @apply border-muted-foreground/40;
   }
+
+  /* MARK: Stepper */
+  .cn-stepper {
+    --stepper-size: --spacing(8);
+    --stepper-gap: --spacing(3);
+    @apply gap-6;
+  }
+
+  .cn-stepper-item {
+    @apply data-[orientation=vertical]:not-last:pb-6;
+  }
+
+  .cn-stepper-step {
+    @apply gap-(--stepper-gap);
+  }
+
+  .cn-stepper-trigger {
+    @apply rounded-none focus-visible:ring-2 focus-visible:ring-ring/30;
+  }
+
+  .cn-stepper-indicator {
+    @apply size-(--stepper-size) rounded-none text-xs font-medium [&_svg:not([class*='size-'])]:size-4;
+  }
+
+  .cn-stepper-content {
+    @apply min-h-(--stepper-size) justify-center gap-0.5;
+  }
+
+  .cn-stepper-title {
+    @apply text-xs font-semibold tracking-wider uppercase;
+  }
+
+  .cn-stepper-description {
+    @apply text-sm;
+  }
+
+  .cn-stepper-separator {
+    @apply group-data-[orientation=horizontal]/stepper-item:mx-3 group-data-[orientation=vertical]/stepper-item:start-[calc(var(--stepper-size)/2)] group-data-[orientation=vertical]/stepper-item:top-[calc(var(--stepper-size)+--spacing(1.5))] group-data-[orientation=vertical]/stepper-item:bottom-1.5;
+  }
+
+  .cn-stepper-panel {
+    @apply group-data-[orientation=vertical]/stepper-item:w-full group-data-[orientation=vertical]/stepper-item:ps-[calc(var(--stepper-size)+var(--stepper-gap))] group-data-[orientation=vertical]/stepper-item:pt-3;
+  }
 }

@@ -243,3 +243,80 @@ test("signature pad draws, undoes, submits and resets a signature", async ({
   await form.getByRole("button", { name: "Reset" }).click()
   await expect(form.getByRole("img")).toHaveAccessibleName("Not signed")
 })
+
+test("number field steps to its bounds and submits through a form", async ({
+  page
+}) => {
+  const demo = await example(page, "number-field", "number-field-demo")
+  const guests = demo.getByLabel("Guests")
+  const decrease = demo.getByRole("button", { name: "Decrease" })
+  await decrease.click()
+  await expect(guests).toHaveValue("1")
+  await expect(decrease).toBeDisabled()
+  // Themes dim an input group that contains a natively disabled control.
+  await expect(demo.locator('[data-slot="number-input-group"]')).toHaveCSS(
+    "opacity",
+    "1"
+  )
+
+  const form = page.locator(
+    'astro-island[props*="examples/number-field-form.tsx"]'
+  )
+  await form.scrollIntoViewIfNeeded()
+  await expect(form).not.toHaveAttribute("ssr", "")
+  const error = form.locator('[data-slot="field-error"]')
+  await form.getByRole("button", { name: "Continue" }).click()
+  await expect(error).toHaveText("Enter the number of seats.")
+  await form.getByLabel("Seats").fill("5")
+  await expect(error).toHaveCount(0)
+  await form.getByRole("button", { name: "Increase" }).click()
+  await form.getByRole("button", { name: "Continue" }).click()
+  await expect(page.locator("[data-sonner-toast]")).toContainText('"seats": 6')
+  await form.getByRole("button", { name: "Reset" }).click()
+  await expect(form.getByLabel("Seats")).toHaveValue("")
+})
+
+test("file upload lists, removes and submits files through a form", async ({
+  page
+}) => {
+  const form = await example(page, "file-upload", "examples/file-upload-form")
+  const file = (name: string) => ({
+    name,
+    mimeType: "application/pdf",
+    buffer: Buffer.from("pdf")
+  })
+  const items = form.getByRole("listitem")
+  const error = form.locator('[data-slot="field-error"]')
+  await form.getByRole("button", { name: "Submit" }).click()
+  await expect(error).toHaveText("Add at least one document.")
+
+  const picker = page.waitForEvent("filechooser")
+  await form.getByText("Documents", { exact: true }).click()
+  await (await picker).setFiles([file("bill.pdf"), file("old.pdf")])
+  await expect(items).toHaveCount(2)
+  await expect(error).toHaveCount(0)
+  await form.getByRole("button", { name: "Remove old.pdf" }).click()
+  await expect(items).toHaveText([/bill\.pdf/])
+  await form.getByRole("button", { name: "Submit" }).click()
+  await expect(page.locator("[data-sonner-toast]")).toContainText("bill.pdf")
+  await form.getByRole("button", { name: "Reset" }).click()
+  await expect(items).toHaveCount(0)
+})
+
+test("stepper form moves focus with the step and keeps its values", async ({
+  page
+}) => {
+  const form = await example(page, "stepper", "examples/stepper-form")
+  const company = form.getByRole("button", { name: "Company" })
+  await expect(company).toBeDisabled()
+  await form.getByLabel("Name").fill("Ada Lovelace")
+  await form.getByLabel("Email").fill("ada")
+  await page.keyboard.press("Enter")
+  await expect(form.locator('[data-slot="field-error"]')).toHaveCount(1)
+  await form.getByLabel("Email").fill("ada@example.com")
+  await page.keyboard.press("Enter")
+  await expect(form.getByRole("group", { name: "Company" })).toBeFocused()
+  await form.getByRole("button", { name: "Back" }).click()
+  await expect(form.getByRole("group", { name: "Account" })).toBeFocused()
+  await expect(form.getByLabel("Name")).toHaveValue("Ada Lovelace")
+})

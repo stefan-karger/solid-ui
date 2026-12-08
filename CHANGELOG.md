@@ -5,6 +5,14 @@ Images are cropped to the signature. `signatureToSvg` and `signatureToBlob` do t
 for a saved value. A pen takes over from a palm that touched the pad first, and the
 context menu no longer interrupts a stroke. The undo example shows keyboard shortcuts.
 
+Added Stepper, File Upload and Number Field, project extensions without an upstream
+counterpart. Each has a docs page with examples and an API reference. File Upload
+wraps UI SDK's file input and reuses Attachment, Button and the Empty styles. Number
+Field wraps UI SDK's number input and reuses Input Group. UI SDK has no stepper, so
+Stepper is a primitive of its own, built with `definePrimitive` and `createParts`, with
+styles for all eight themes. No dependency was added. The registry contains 68 UI
+components and 510 examples.
+
 # 2026-12-07
 
 Added Signature Pad, a project extension without an upstream counterpart. It has a

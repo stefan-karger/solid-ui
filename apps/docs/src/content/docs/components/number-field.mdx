@@ -1,0 +1,183 @@
+---
+title: Number Field
+description: A number input with buttons, keyboard steps and locale formatting.
+component: true
+new: true
+---
+
+<ComponentPreview name="number-field-demo" />
+
+<SonnerToaster />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+
+<TabsContent value="cli">
+
+```bash
+npx solidui-cli@latest add number-field
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps class="mb-0 pt-2">
+
+<Step>Install the required Solid UI dependencies:</Step>
+
+```bash
+npx solidui-cli@latest add input-group
+```
+
+<Step>Copy and paste the following code into your project.</Step>
+
+<ComponentSource name="number-field" title="components/ui/number-field.tsx" />
+
+<Step>Update the import paths to match your project setup.</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx showLineNumbers
+import {
+  NumberField,
+  NumberFieldDecrement,
+  NumberFieldGroup,
+  NumberFieldIncrement,
+  NumberFieldInput
+} from "~/components/ui/number-field"
+```
+
+```tsx showLineNumbers
+<NumberField defaultValue={2} min={1} max={8}>
+  <NumberFieldGroup>
+    <NumberFieldDecrement />
+    <NumberFieldInput aria-label="Guests" />
+    <NumberFieldIncrement />
+  </NumberFieldGroup>
+</NumberField>
+```
+
+## Composition
+
+```text
+NumberField
+├── NumberFieldScrubArea
+└── NumberFieldGroup
+    ├── NumberFieldDecrement
+    ├── NumberFieldInput
+    └── NumberFieldIncrement
+```
+
+`NumberFieldGroup` is an [Input Group](/docs/components/input-group), so its addons work here too. For a phone number, a card number or a code, use an [Input](/docs/components/input): they're digits, not amounts.
+
+## Examples
+
+### Buttons at the End
+
+Pass `align="inline-end"` to `NumberFieldDecrement` and place it after the input.
+
+<ComponentPreview name="number-field-align" />
+
+### Format
+
+`format` takes `Intl.NumberFormat` options, for a currency, a percentage or a unit. The value stays a plain number, and 15% is `0.15`. People can type the number the way `locale` writes it.
+
+<ComponentPreview name="number-field-format" previewClassName="h-[24rem]" />
+
+### Scrub
+
+Wrap the label in `NumberFieldScrubArea` to change the value by dragging it.
+
+<ComponentPreview name="number-field-scrub" />
+
+### Disabled
+
+<ComponentPreview name="number-field-disabled" />
+
+### Form
+
+This form uses [Formisch](/docs/forms/formisch). An empty field is `null`. In a plain form, set `name` to submit the number without its formatting.
+
+<ComponentPreview name="number-field-form" previewClassName="h-[26rem]" />
+
+## Accessibility
+
+Connect a label with `for` and the `id` of `NumberFieldInput`, or pass `aria-label`. The buttons stay out of the tab order, because the keyboard does the same in the input. To translate their names, “Decrease” and “Increase”, pass `aria-label`.
+
+| Key                    | Action                   |
+| ---------------------- | ------------------------ |
+| `Arrow Up`             | Adds one `step`.         |
+| `Arrow Down`           | Subtracts one `step`.    |
+| `Shift` + arrow        | Moves by `largeStep`.    |
+| `Alt` + arrow          | Moves by `smallStep`.    |
+| `Page Up`, `Page Down` | Moves by `largeStep`.    |
+| `Home`, `End`          | Moves to `min` or `max`. |
+
+## API Reference
+
+### NumberField
+
+Holds the value. It also accepts the props of a `div`.
+
+| Prop            | Type                                       | Default         |
+| --------------- | ------------------------------------------ | --------------- |
+| `value`         | `number \| null`                           | -               |
+| `defaultValue`  | `number \| null`                           | `null`          |
+| `onValueChange` | `(value: number \| null, details) => void` | -               |
+| `onValueCommit` | `(value: number \| null, details) => void` | -               |
+| `min`           | `number`                                   | -               |
+| `max`           | `number`                                   | -               |
+| `step`          | `number`                                   | `1`             |
+| `largeStep`     | `number`                                   | `10`            |
+| `smallStep`     | `number`                                   | `0.1`           |
+| `format`        | `Intl.NumberFormatOptions`                 | -               |
+| `locale`        | `string`                                   | The page's lang |
+| `wheel`         | `boolean`                                  | `false`         |
+| `name`          | `string`                                   | -               |
+| `required`      | `boolean`                                  | `false`         |
+| `disabled`      | `boolean`                                  | `false`         |
+| `readOnly`      | `boolean`                                  | `false`         |
+
+`onValueChange` runs while someone types or steps. Use `onValueCommit` to save: it runs once they finish. A typed number outside `min` and `max` moves to the nearest one when the field loses focus.
+
+### NumberFieldGroup
+
+The border around the input and its buttons. It accepts the props of [InputGroup](/docs/components/input-group).
+
+### NumberFieldInput
+
+The text input. It accepts the props of an `input`.
+
+### NumberFieldDecrement, NumberFieldIncrement
+
+Step the value by one `step`, and keep going while pressed. They're disabled at `min` and `max`.
+
+| Prop       | Type                             | Default                                           |
+| ---------- | -------------------------------- | ------------------------------------------------- |
+| `align`    | `"inline-start" \| "inline-end"` | `"inline-start"` to decrease, else `"inline-end"` |
+| `children` | `JSX.Element`                    | A minus or plus icon                              |
+| `disabled` | `boolean`                        | `false`                                           |
+
+### NumberFieldScrubArea
+
+Changes the value while it's dragged.
+
+| Prop            | Type                         | Default        |
+| --------------- | ---------------------------- | -------------- |
+| `orientation`   | `"horizontal" \| "vertical"` | `"horizontal"` |
+| `pixelsPerStep` | `number`                     | `2`            |
+
+See the [UI SDK Number Input docs](https://ui-sdk.dev/docs/solid/components/number-input) for the full API.

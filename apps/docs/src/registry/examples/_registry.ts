@@ -87,6 +87,67 @@ export const examples: Registry["items"] = [
     ]
   },
   {
+    name: "file-upload-demo",
+    type: "registry:example",
+    registryDependencies: ["attachment", "empty", "file-upload"],
+    files: [{ path: "examples/file-upload-demo.tsx", type: "registry:example" }]
+  },
+  {
+    name: "file-upload-button",
+    type: "registry:example",
+    registryDependencies: ["field", "file-upload"],
+    files: [
+      { path: "examples/file-upload-button.tsx", type: "registry:example" }
+    ]
+  },
+  {
+    name: "file-upload-avatar",
+    type: "registry:example",
+    registryDependencies: ["avatar", "button", "file-upload"],
+    files: [
+      { path: "examples/file-upload-avatar.tsx", type: "registry:example" }
+    ]
+  },
+  {
+    name: "file-upload-images",
+    type: "registry:example",
+    registryDependencies: ["attachment", "empty", "file-upload"],
+    files: [
+      { path: "examples/file-upload-images.tsx", type: "registry:example" }
+    ]
+  },
+  {
+    name: "file-upload-limits",
+    type: "registry:example",
+    registryDependencies: ["attachment", "empty", "field", "file-upload"],
+    files: [
+      { path: "examples/file-upload-limits.tsx", type: "registry:example" }
+    ]
+  },
+  {
+    name: "file-upload-progress",
+    type: "registry:example",
+    registryDependencies: ["attachment", "empty", "file-upload", "progress"],
+    files: [
+      { path: "examples/file-upload-progress.tsx", type: "registry:example" }
+    ]
+  },
+  {
+    name: "file-upload-form",
+    type: "registry:example",
+    dependencies: ["@formisch/solid", "valibot"],
+    registryDependencies: [
+      "attachment",
+      "button",
+      "card",
+      "empty",
+      "field",
+      "file-upload",
+      "sonner"
+    ],
+    files: [{ path: "examples/file-upload-form.tsx", type: "registry:example" }]
+  },
+  {
     name: "input-otp-demo",
     type: "registry:example",
     registryDependencies: ["input-otp"],
@@ -106,6 +167,55 @@ export const examples: Registry["items"] = [
         path: "examples/input-otp-disabled.tsx",
         type: "registry:example"
       }
+    ]
+  },
+  {
+    name: "number-field-demo",
+    type: "registry:example",
+    registryDependencies: ["field", "number-field"],
+    files: [
+      { path: "examples/number-field-demo.tsx", type: "registry:example" }
+    ]
+  },
+  {
+    name: "number-field-align",
+    type: "registry:example",
+    registryDependencies: ["field", "number-field"],
+    files: [
+      { path: "examples/number-field-align.tsx", type: "registry:example" }
+    ]
+  },
+  {
+    name: "number-field-format",
+    type: "registry:example",
+    registryDependencies: ["field", "number-field"],
+    files: [
+      { path: "examples/number-field-format.tsx", type: "registry:example" }
+    ]
+  },
+  {
+    name: "number-field-scrub",
+    type: "registry:example",
+    registryDependencies: ["field", "number-field"],
+    files: [
+      { path: "examples/number-field-scrub.tsx", type: "registry:example" }
+    ]
+  },
+  {
+    name: "number-field-disabled",
+    type: "registry:example",
+    registryDependencies: ["field", "number-field"],
+    files: [
+      { path: "examples/number-field-disabled.tsx", type: "registry:example" }
+    ]
+  },
+  {
+    name: "number-field-form",
+    type: "registry:example",
+    dependencies: ["@formisch/solid", "valibot"],
+    registryDependencies: ["button", "card", "field", "number-field", "sonner"],
+    files: [
+      { path: "examples/number-field-form.tsx", type: "registry:example" }
     ]
   },
   {
@@ -206,6 +316,50 @@ export const examples: Registry["items"] = [
         type: "registry:example"
       }
     ]
+  },
+  {
+    name: "stepper-demo",
+    type: "registry:example",
+    registryDependencies: ["stepper"],
+    files: [{ path: "examples/stepper-demo.tsx", type: "registry:example" }]
+  },
+  {
+    name: "stepper-vertical",
+    type: "registry:example",
+    registryDependencies: ["stepper"],
+    files: [{ path: "examples/stepper-vertical.tsx", type: "registry:example" }]
+  },
+  {
+    name: "stepper-icons",
+    type: "registry:example",
+    registryDependencies: ["stepper"],
+    files: [{ path: "examples/stepper-icons.tsx", type: "registry:example" }]
+  },
+  {
+    name: "stepper-labels",
+    type: "registry:example",
+    registryDependencies: ["stepper"],
+    files: [{ path: "examples/stepper-labels.tsx", type: "registry:example" }]
+  },
+  {
+    name: "stepper-status",
+    type: "registry:example",
+    registryDependencies: ["stepper"],
+    files: [{ path: "examples/stepper-status.tsx", type: "registry:example" }]
+  },
+  {
+    name: "stepper-form",
+    type: "registry:example",
+    dependencies: ["@formisch/solid", "valibot"],
+    registryDependencies: [
+      "button",
+      "card",
+      "field",
+      "input",
+      "sonner",
+      "stepper"
+    ],
+    files: [{ path: "examples/stepper-form.tsx", type: "registry:example" }]
   },
   {
     name: "trace-demo",
