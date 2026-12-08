@@ -14,6 +14,9 @@ Stepper is a primitive of its own, built with `definePrimitive` and `createParts
 styles for all eight themes. No dependency was added. The registry contains 68 UI
 components and 506 examples.
 
+`llms-full.txt` leaves out manual installation, migration prompts and table padding. It
+goes from 452k to 354k characters, so new pages fit under its 450k limit.
+
 # 2026-12-07
 
 Added Signature Pad, a project extension without an upstream counterpart. It has a
