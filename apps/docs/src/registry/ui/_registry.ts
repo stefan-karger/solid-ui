@@ -79,6 +79,12 @@ export const ui: Registry["items"] = [
     files: [{ path: "ui/rating.tsx", type: "registry:ui" }]
   },
   {
+    name: "sortable",
+    type: "registry:ui",
+    dependencies: ["@ui-sdk/solid", "@ui-sdk/core"],
+    files: [{ path: "ui/sortable.tsx", type: "registry:ui" }]
+  },
+  {
     name: "stepper",
     type: "registry:ui",
     registryDependencies: ["button"],

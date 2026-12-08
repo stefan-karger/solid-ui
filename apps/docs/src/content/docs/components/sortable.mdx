@@ -1,0 +1,131 @@
+---
+title: Sortable
+description: Lets people put a list or grid in order by dragging or with the keyboard.
+component: true
+new: true
+---
+
+<ComponentPreview name="sortable-demo" />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+
+<TabsContent value="cli">
+
+```bash
+npx solidui-cli@latest add sortable
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps class="mb-0 pt-2">
+
+<Step>Install the following dependencies:</Step>
+
+```bash
+npm install @ui-sdk/solid @ui-sdk/core
+```
+
+<Step>Copy and paste the following code into your project.</Step>
+
+<ComponentSource name="sortable" title="components/ui/sortable.tsx" />
+
+<Step>Update the import paths to match your project setup.</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx showLineNumbers
+import {
+  Sortable,
+  SortableHandle,
+  SortableItem
+} from "~/components/ui/sortable"
+```
+
+```tsx showLineNumbers
+const [cities, setCities] = createSignal(["Lisbon", "Oslo", "Kyoto"])
+
+<Sortable
+  aria-label="Cities"
+  value={cities()}
+  onValueChange={(next) => setCities(next)}
+>
+  {(city) => (
+    <SortableItem value={city}>
+      <SortableHandle aria-label={`Move ${city}`} />
+      {city}
+    </SortableItem>
+  )}
+</Sortable>
+```
+
+The list shows each step while an item moves. `onValueChange` runs once, when it's dropped.
+
+## Composition
+
+```text
+Sortable
+└── SortableItem
+    └── SortableHandle
+```
+
+## Examples
+
+### Grid
+
+Put the content of an item inside `SortableHandle` to drag it by any part. Keep buttons and links outside the handle.
+
+<ComponentPreview name="sortable-grid" />
+
+### Horizontal
+
+<ComponentPreview name="sortable-horizontal" />
+
+## Accessibility
+
+A sortable is a list, and each handle is a button. Name the list and every handle that has no text. Screen readers hear how to move an item, and where it is after each step.
+
+| Key                | Action                                                    |
+| ------------------ | --------------------------------------------------------- |
+| `Space` or `Enter` | Picks up the item, or drops it.                           |
+| Arrow keys         | Move the picked-up item.                                  |
+| `Home` `End`       | Moves the picked-up item to the start or end.             |
+| `Escape`           | Puts the item back. It also ends a drag with the pointer. |
+
+## API Reference
+
+### Sortable
+
+Renders its children once for each item. It also accepts the props of a `div`.
+
+| Prop            | Type                                   | Default      |
+| --------------- | -------------------------------------- | ------------ |
+| `value`         | `T[]`                                  | -            |
+| `onValueChange` | `(value: T[], details) => void`        | -            |
+| `getKey`        | `(item: T) => string`                  | `String`     |
+| `getLabel`      | `(item: T) => string`                  | Its text     |
+| `orientation`   | `"vertical" \| "horizontal" \| "grid"` | `"vertical"` |
+
+Pass `getKey` when the items are objects. It returns the same key as the `value` of the item's `SortableItem`. `getLabel` is what screen readers call an item as it moves.
+
+### SortableItem
+
+Its `value` is the item's key. While it moves it has `data-moving`, with the pointer also `data-dragging`. The copy under the pointer has `data-drag-preview`.
+
+### SortableHandle
+
+A button that moves the item. Set `disabled` to keep the item from being picked up.
