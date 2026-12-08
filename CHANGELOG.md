@@ -1,5 +1,9 @@
 # 2026-12-08
 
+Added Rating, a project extension on UI SDK's rating, with whole and half stars, partial
+fills for averages and custom icons.
+The registry contains 69 UI components and 512 examples.
+
 Signature Pad can redo, and exports PNG, JPEG, SVG and path data without a dependency.
 Images are cropped to the signature. `signatureToSvg` and `signatureToBlob` do the same
 for a saved value. A pen takes over from a palm that touched the pad first, and the
