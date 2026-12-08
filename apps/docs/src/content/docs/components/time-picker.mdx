@@ -1,0 +1,129 @@
+---
+title: Time Picker
+description: Lets people type a time or choose it from a list of hours and minutes.
+component: true
+new: true
+---
+
+<ComponentPreview name="time-picker-demo" />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+
+<TabsContent value="cli">
+
+```bash
+npx solidui-cli@latest add time-picker
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps class="mb-0 pt-2">
+
+<Step>Install the required Solid UI dependencies:</Step>
+
+```bash
+npx solidui-cli@latest add input-group popover
+```
+
+<Step>Copy and paste the following code into your project.</Step>
+
+<ComponentSource name="time-picker" title="components/ui/time-picker.tsx" />
+
+<Step>Update the import paths to match your project setup.</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx showLineNumbers
+import { TimePicker } from "~/components/ui/time-picker"
+```
+
+```tsx showLineNumbers
+<TimePicker aria-label="Meeting time" defaultValue="09:30" />
+```
+
+The value is a 24-hour time like `"14:30"`, whatever clock the picker shows.
+
+## Examples
+
+### 24-Hour Clock
+
+The picker uses the clock of the page's language. Set `hourCycle` to `12` or `24` to choose one.
+
+<ComponentPreview name="time-picker-24-hour" />
+
+### Limits and Steps
+
+`min` and `max` limit the times to choose from, and `minuteStep` sets the minutes in the list. People can still type any minute. A typed time outside the limits is invalid.
+
+<ComponentPreview name="time-picker-range" />
+
+### Input Only
+
+`TimeInput` is the field without the list. Set `granularity="second"` to add seconds.
+
+<ComponentPreview name="time-picker-input" />
+
+### Disabled
+
+<ComponentPreview name="time-picker-disabled" />
+
+## Accessibility
+
+Each part of the time is a spin button, and each column of the list is a listbox. Name the picker with `aria-label`, or with `aria-labelledby` and a `FieldTitle`.
+
+| Key                      | Action                                         |
+| ------------------------ | ---------------------------------------------- |
+| `0` – `9`                | Fill the focused part, then move to the next.  |
+| `ArrowUp` `ArrowDown`    | Step the part, or choose the next time listed. |
+| `ArrowLeft` `ArrowRight` | Move between the parts of the field.           |
+| `Backspace`              | Empties the part.                              |
+| `Escape`                 | Closes the list.                               |
+
+## API Reference
+
+### TimePicker
+
+In a form, set `name` to submit the time and `required` to ask for one. It also accepts the props of a `div`.
+
+| Prop            | Type                                       | Default         |
+| --------------- | ------------------------------------------ | --------------- |
+| `value`         | `string \| null`                           | -               |
+| `defaultValue`  | `string \| null`                           | `null`          |
+| `onValueChange` | `(value: string \| null, details) => void` | -               |
+| `hourCycle`     | `12 \| 24`                                 | From the locale |
+| `locale`        | `string`                                   | The page's      |
+| `minuteStep`    | `number`                                   | `5`             |
+| `min`           | `string`                                   | -               |
+| `max`           | `string`                                   | -               |
+| `name`          | `string`                                   | -               |
+| `required`      | `boolean`                                  | `false`         |
+| `readOnly`      | `boolean`                                  | `false`         |
+| `disabled`      | `boolean`                                  | `false`         |
+| `controller`    | `TimeInputController`                      | -               |
+
+`onValueChange` runs once every part is filled, and with `null` when one is emptied.
+
+### TimeInput
+
+Takes the same props except `minuteStep`, and these. Its children are [Input Group](/docs/components/input-group) addons.
+
+| Prop          | Type                             | Default    |
+| ------------- | -------------------------------- | ---------- |
+| `granularity` | `"hour" \| "minute" \| "second"` | `"minute"` |
+
+See the [UI SDK Time Input docs](https://ui-sdk.dev/docs/solid/components/time-input) for the full API.

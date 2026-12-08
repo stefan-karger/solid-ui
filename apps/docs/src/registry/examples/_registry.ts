@@ -408,6 +408,44 @@ export const examples: Registry["items"] = [
     files: [{ path: "examples/stepper-status.tsx", type: "registry:example" }]
   },
   {
+    name: "time-picker-demo",
+    type: "registry:example",
+    registryDependencies: ["field", "time-picker"],
+    files: [{ path: "examples/time-picker-demo.tsx", type: "registry:example" }]
+  },
+  {
+    name: "time-picker-24-hour",
+    type: "registry:example",
+    registryDependencies: ["time-picker"],
+    files: [
+      { path: "examples/time-picker-24-hour.tsx", type: "registry:example" }
+    ]
+  },
+  {
+    name: "time-picker-range",
+    type: "registry:example",
+    registryDependencies: ["field", "time-picker"],
+    files: [
+      { path: "examples/time-picker-range.tsx", type: "registry:example" }
+    ]
+  },
+  {
+    name: "time-picker-input",
+    type: "registry:example",
+    registryDependencies: ["time-picker"],
+    files: [
+      { path: "examples/time-picker-input.tsx", type: "registry:example" }
+    ]
+  },
+  {
+    name: "time-picker-disabled",
+    type: "registry:example",
+    registryDependencies: ["time-picker"],
+    files: [
+      { path: "examples/time-picker-disabled.tsx", type: "registry:example" }
+    ]
+  },
+  {
     name: "timeline-demo",
     type: "registry:example",
     registryDependencies: ["timeline"],

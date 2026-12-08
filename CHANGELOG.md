@@ -2,7 +2,11 @@
 
 Added Color Picker, a project extension on UI SDK's color picker, with an area, channel
 sliders and inputs, presets, an eyedropper and OKLCH.
-The registry contains 71 UI components and 524 examples.
+The registry contains 72 UI components and 529 examples.
+
+Added Time Picker, a project extension on UI SDK's time input and listbox, with a typed
+field, columns in a popover, minute steps and time limits.
+The registry contains 71 UI components and 523 examples.
 
 Added Timeline, a project extension on UI SDK's timeline, vertical or horizontal, with a
 status for each event and dots, icons or avatars on the line.

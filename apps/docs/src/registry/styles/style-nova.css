@@ -1705,6 +1705,19 @@
     @apply mt-1 text-sm;
   }
 
+  /* MARK: Time Picker */
+  .cn-time-input-segment {
+    @apply rounded-sm;
+  }
+
+  .cn-time-picker-content {
+    @apply gap-1 p-1;
+  }
+
+  .cn-time-picker-item {
+    @apply min-w-12 rounded-md px-2 py-1 text-sm;
+  }
+
   /* MARK: Color Picker */
   .cn-color-picker {
     @apply gap-3;
