@@ -1721,4 +1721,25 @@
   .cn-time-picker-item {
     @apply min-w-12 rounded-xl px-2 py-1.5 text-sm;
   }
+
+  /* MARK: Color Picker */
+  .cn-color-picker {
+    @apply gap-3;
+  }
+
+  .cn-color-picker-area {
+    @apply rounded-2xl;
+  }
+
+  .cn-color-picker-slider {
+    @apply rounded-full;
+  }
+
+  .cn-color-picker-thumb {
+    @apply rounded-full focus-visible:ring-3 focus-visible:ring-ring;
+  }
+
+  .cn-color-picker-swatch {
+    @apply size-7 rounded-full focus-visible:ring-3 focus-visible:ring-ring/30;
+  }
 }
