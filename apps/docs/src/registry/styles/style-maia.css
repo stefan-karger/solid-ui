@@ -1671,4 +1671,13 @@
   .cn-stepper-panel {
     @apply group-data-[orientation=vertical]/stepper-item:w-full group-data-[orientation=vertical]/stepper-item:ps-[calc(var(--stepper-size)+var(--stepper-gap))] group-data-[orientation=vertical]/stepper-item:pt-3;
   }
+
+  /* MARK: Rating */
+  .cn-rating {
+    @apply gap-0.5;
+  }
+
+  .cn-rating-item {
+    @apply size-5 **:data-[slot=rating-radio]:rounded-md **:data-[slot=rating-radio]:focus-visible:ring-[3px] **:data-[slot=rating-radio]:focus-visible:ring-ring/50;
+  }
 }

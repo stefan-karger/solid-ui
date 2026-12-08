@@ -1,0 +1,140 @@
+---
+title: Rating
+description: Collects a score from a row of stars, or shows an average.
+component: true
+new: true
+---
+
+<ComponentPreview name="rating-demo" />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+
+<TabsContent value="cli">
+
+```bash
+npx solidui-cli@latest add rating
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps class="mb-0 pt-2">
+
+<Step>Install the following dependencies:</Step>
+
+```bash
+npm install @ui-sdk/solid @ui-sdk/core
+```
+
+<Step>Copy and paste the following code into your project.</Step>
+
+<ComponentSource name="rating" title="components/ui/rating.tsx" />
+
+<Step>Update the import paths to match your project setup.</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx showLineNumbers
+import { Rating } from "~/components/ui/rating"
+```
+
+```tsx showLineNumbers
+<Rating aria-label="Rate your stay" defaultValue={3} />
+```
+
+## Composition
+
+```text
+Rating
+└── RatingItem
+```
+
+`Rating` renders its children once for each star. Without children, it uses a `RatingItem` with a star.
+
+## Examples
+
+### Half Stars
+
+Set `step={0.5}` to split each star in two.
+
+<ComponentPreview name="rating-half" />
+
+### Read-Only
+
+`readOnly` shows any score, like an average. Name it with `getValueLabel`, so screen readers hear the score.
+
+<ComponentPreview name="rating-read-only" />
+
+### Clearable
+
+With `deselectable`, pressing the chosen star again clears the score.
+
+<ComponentPreview name="rating-clear" />
+
+### Icon and Size
+
+Pass an icon to `RatingItem` and set its size with `class`. The icon is drawn as an outline and filled up to the score.
+
+<ComponentPreview name="rating-icon" />
+
+### Disabled
+
+<ComponentPreview name="rating-disabled" />
+
+## Accessibility
+
+A rating is a radio group with a radio for each score. Name it with `aria-label` or `aria-labelledby`. The scores are named “1 star”, “2 stars” and so on. Translate them with `getValueLabel`. A read-only rating is an image.
+
+| Key        | Action                                                      |
+| ---------- | ----------------------------------------------------------- |
+| `Tab`      | Moves to the chosen star, or the first one.                 |
+| Arrow keys | Choose the next or previous score.                          |
+| `Space`    | Chooses the focused star, or clears it with `deselectable`. |
+
+## API Reference
+
+### Rating
+
+Holds the score. In a form, set `name` to submit it and `required` to ask for one. It also accepts the props of a `div`.
+
+| Prop            | Type                                       | Default             |
+| --------------- | ------------------------------------------ | ------------------- |
+| `value`         | `number \| null`                           | -                   |
+| `defaultValue`  | `number \| null`                           | `null`              |
+| `onValueChange` | `(value: number \| null, details) => void` | -                   |
+| `max`           | `number`                                   | `5`                 |
+| `step`          | `number`                                   | `1`                 |
+| `deselectable`  | `boolean`                                  | `false`             |
+| `loop`          | `boolean`                                  | `false`             |
+| `getValueLabel` | `(value: number, max: number) => string`   | “1 star”, “2 stars” |
+| `name`          | `string`                                   | -                   |
+| `required`      | `boolean`                                  | `false`             |
+| `readOnly`      | `boolean`                                  | `false`             |
+| `disabled`      | `boolean`                                  | `false`             |
+| `controller`    | `RatingController`                         | -                   |
+
+### RatingItem
+
+One star. Pass an icon as children to replace the star.
+
+| Data attribute     | Present when                                  |
+| ------------------ | --------------------------------------------- |
+| `data-filled`      | The score covers the whole star.              |
+| `data-partial`     | The score ends partway through the star.      |
+| `data-highlighted` | The pointer previews a score that reaches it. |
+
+See the [UI SDK Rating docs](https://ui-sdk.dev/docs/solid/components/rating) for the full API.
