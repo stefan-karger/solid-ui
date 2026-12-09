@@ -10,6 +10,54 @@ export const examples: Registry["items"] = [
     ]
   },
   {
+    name: "autocomplete-demo",
+    type: "registry:example",
+    registryDependencies: ["autocomplete", "field"],
+    files: [
+      { path: "examples/autocomplete-demo.tsx", type: "registry:example" }
+    ]
+  },
+  {
+    name: "autocomplete-highlight",
+    type: "registry:example",
+    registryDependencies: ["autocomplete"],
+    files: [
+      { path: "examples/autocomplete-highlight.tsx", type: "registry:example" }
+    ]
+  },
+  {
+    name: "autocomplete-inline",
+    type: "registry:example",
+    registryDependencies: ["autocomplete"],
+    files: [
+      { path: "examples/autocomplete-inline.tsx", type: "registry:example" }
+    ]
+  },
+  {
+    name: "autocomplete-groups",
+    type: "registry:example",
+    registryDependencies: ["autocomplete"],
+    files: [
+      { path: "examples/autocomplete-groups.tsx", type: "registry:example" }
+    ]
+  },
+  {
+    name: "autocomplete-async",
+    type: "registry:example",
+    registryDependencies: ["autocomplete"],
+    files: [
+      { path: "examples/autocomplete-async.tsx", type: "registry:example" }
+    ]
+  },
+  {
+    name: "autocomplete-buttons",
+    type: "registry:example",
+    registryDependencies: ["autocomplete"],
+    files: [
+      { path: "examples/autocomplete-buttons.tsx", type: "registry:example" }
+    ]
+  },
+  {
     name: "calendar-demo",
     type: "registry:example",
     registryDependencies: ["calendar"],

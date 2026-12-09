@@ -1,3 +1,9 @@
+# 2026-12-09
+
+Added Autocomplete, a project extension on UI SDK's autocomplete, with grouped suggestions,
+match highlighting, inline completion and suggestions loaded while typing.
+The registry contains 75 UI components and 541 examples.
+
 # 2026-12-08
 
 Added Kanban, a project extension on UI SDK's `createTransfer`, with cards that move within
