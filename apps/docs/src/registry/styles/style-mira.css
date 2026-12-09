@@ -1772,4 +1772,37 @@
   .cn-kanban-handle {
     @apply rounded-md focus-visible:ring-2 focus-visible:ring-ring/30 [&_svg:not([class*='size-'])]:size-3.5;
   }
+
+  /* MARK: Autocomplete */
+  .cn-autocomplete-content {
+    @apply max-h-72 min-w-32 overflow-hidden rounded-lg bg-popover text-popover-foreground shadow-md ring-1 ring-foreground/10 duration-100 data-ending-style:animate-out data-ending-style:fade-out-0 data-ending-style:zoom-out-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 *:data-[slot=input-group]:m-1 *:data-[slot=input-group]:mb-0 *:data-[slot=input-group]:h-7 *:data-[slot=input-group]:border-none *:data-[slot=input-group]:bg-input/20 *:data-[slot=input-group]:shadow-none dark:bg-popover data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95;
+  }
+
+  .cn-autocomplete-list {
+    @apply no-scrollbar max-h-[min(calc(--spacing(72)---spacing(9)),calc(var(--available-height)---spacing(9)))] scroll-py-1 overflow-y-auto p-1 group-has-[[data-slot=autocomplete-empty][data-empty]]/autocomplete-content:p-0;
+  }
+
+  .cn-autocomplete-item {
+    @apply min-h-7 gap-2 rounded-md px-2 py-1 text-xs/relaxed data-highlighted:bg-accent data-highlighted:text-accent-foreground not-data-[variant=destructive]:data-highlighted:**:text-accent-foreground [&_svg:not([class*='size-'])]:size-3.5;
+  }
+
+  .cn-autocomplete-label {
+    @apply px-2 py-1.5 text-xs text-muted-foreground;
+  }
+
+  .cn-autocomplete-separator {
+    @apply -mx-1 my-1 h-px bg-border/50;
+  }
+
+  .cn-autocomplete-empty {
+    @apply hidden w-full justify-center py-2 text-center text-xs/relaxed text-muted-foreground data-empty:flex;
+  }
+
+  .cn-autocomplete-button {
+    @apply [&_svg:not([class*='size-'])]:size-3.5;
+  }
+
+  .cn-autocomplete-button-icon {
+    @apply size-3.5 text-muted-foreground;
+  }
 }
