@@ -1,0 +1,16 @@
+// Cloudflare Workers static assets: the docs are a static Astro build, and
+// requests to static assets are free and unlimited. Deployed by
+// .github/workflows/deploy.yml.
+{
+  "name": "solid-ui",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist"
+  },
+  // The solid-ui.com zone must be on Cloudflare. The apex redirects to www
+  // through a Redirect Rule in the dashboard.
+  "routes": [{ "pattern": "www.solid-ui.com", "custom_domain": true }],
+  // Only www serves production; pull requests get version URLs on workers.dev.
+  "workers_dev": false,
+  "preview_urls": true
+}
