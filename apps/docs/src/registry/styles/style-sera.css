@@ -1755,4 +1755,9 @@
   .cn-kanban-handle {
     @apply rounded-none focus-visible:ring-2 focus-visible:ring-ring/30 [&_svg:not([class*='size-'])]:size-4;
   }
+
+  /* MARK: Tree */
+  .cn-tree-label {
+    @apply gap-2.5 rounded-none py-2 ps-[calc(var(--tree-level)*1.5rem-0.75rem)] pe-3 text-sm [&_svg:not([class*='size-'])]:size-3.5;
+  }
 }

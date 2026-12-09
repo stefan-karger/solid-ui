@@ -353,3 +353,41 @@ test("kanban moves cards between columns up to a column's limit", async ({
   await expect(desk.getByRole("listitem")).toHaveText(["Linus"])
   await expect(ada).toBeFocused()
 })
+
+test("tree turns, spins and lines up its indicators and checkboxes", async ({
+  page
+}) => {
+  const lazy = await example(page, "tree", "tree-lazy")
+  const users = lazy.getByRole("treeitem", { name: "users" })
+  const icons = users
+    .locator('[data-slot="tree-indicator"]')
+    .first()
+    .locator("svg")
+  await users.getByText("users", { exact: true }).click()
+  await expect(icons.last()).toBeVisible()
+  await expect(icons.first()).toBeHidden()
+  const id = users.getByRole("treeitem", { name: "id" })
+  await expect(id).toBeVisible()
+  await expect(icons.first()).toBeVisible()
+  await expect(id.locator('[data-slot="tree-indicator"]')).toHaveCSS(
+    "visibility",
+    "hidden"
+  )
+
+  const checks = page.locator(
+    'article [data-slot="component-preview"] astro-island[props*="tree-checkboxes"]'
+  )
+  await checks.scrollIntoViewIfNeeded()
+  await expect(checks).not.toHaveAttribute("ssr", "")
+  const projects = checks.getByRole("treeitem", {
+    name: "Projects",
+    exact: true
+  })
+  const box = projects.locator('[data-slot="tree-checkbox"]').first()
+  await expect(projects).toHaveAttribute("aria-checked", "mixed")
+  await expect(box.locator("svg").last()).toBeVisible()
+  await box.click()
+  await expect(projects).toHaveAttribute("aria-checked", "true")
+  await expect(box.locator("svg").first()).toBeVisible()
+  await expect(box.locator("svg").last()).toBeHidden()
+})

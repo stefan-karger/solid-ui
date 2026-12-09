@@ -1,3 +1,9 @@
+# 2026-12-09
+
+Added Tree, a project extension on UI SDK's tree, with single and multiple selection,
+checkboxes, navigation links and children loaded when a branch opens.
+The registry contains 75 UI components and 540 examples.
+
 # 2026-12-08
 
 Added Kanban, a project extension on UI SDK's `createTransfer`, with cards that move within

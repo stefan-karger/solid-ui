@@ -4193,6 +4193,36 @@ export const examples: Registry["items"] = [
     files: [{ path: "examples/trace-turn.tsx", type: "registry:example" }]
   },
   {
+    name: "tree-demo",
+    type: "registry:example",
+    registryDependencies: ["tree"],
+    files: [{ path: "examples/tree-demo.tsx", type: "registry:example" }]
+  },
+  {
+    name: "tree-checkboxes",
+    type: "registry:example",
+    registryDependencies: ["tree"],
+    files: [{ path: "examples/tree-checkboxes.tsx", type: "registry:example" }]
+  },
+  {
+    name: "tree-multiple",
+    type: "registry:example",
+    registryDependencies: ["tree"],
+    files: [{ path: "examples/tree-multiple.tsx", type: "registry:example" }]
+  },
+  {
+    name: "tree-links",
+    type: "registry:example",
+    registryDependencies: ["tree"],
+    files: [{ path: "examples/tree-links.tsx", type: "registry:example" }]
+  },
+  {
+    name: "tree-lazy",
+    type: "registry:example",
+    registryDependencies: ["tree"],
+    files: [{ path: "examples/tree-lazy.tsx", type: "registry:example" }]
+  },
+  {
     name: "typography-blockquote",
     type: "registry:example",
     registryDependencies: [],
