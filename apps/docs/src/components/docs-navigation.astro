@@ -3,6 +3,7 @@ import type { DocsNavigationGroup } from "~/lib/docs"
 
 type Props = { navigation: DocsNavigationGroup[]; currentPath: string }
 const { navigation, currentPath } = Astro.props
+const currentHref = `${currentPath}/`
 ---
 
 <nav aria-label="Documentation" class="grid gap-6 px-3 pb-10 text-sm">
@@ -16,11 +17,10 @@ const { navigation, currentPath } = Astro.props
           <li>
             <a
               href={link.href}
-              aria-current={currentPath === link.href ? "page" : undefined}
+              aria-current={currentHref === link.href ? "page" : undefined}
               data-active={
-                currentPath === link.href ||
-                (link.href !== "/docs" &&
-                  currentPath.startsWith(`${link.href}/`))
+                currentHref === link.href ||
+                (link.href !== "/docs/" && currentHref.startsWith(link.href))
                   ? ""
                   : undefined
               }

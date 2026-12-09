@@ -72,7 +72,7 @@ const highlightedCode = source
   ? await highlightCode(source.code, source.language)
   : undefined
 const blockPreviewClassName = previewClassName ?? "aspect-[4/2.5] min-h-[24rem]"
-const blockHref = `/view/${encodeURIComponent(name)}`
+const blockHref = `/view/${encodeURIComponent(name)}/`
 ---
 
 {isBlock ? (

@@ -105,7 +105,7 @@ FileUpload
         └── FileUploadItemRemove
 ```
 
-`FileUploadItem` is an [Attachment](/docs/components/attachment), so its parts go inside. The drop zone looks like an [Empty](/docs/components/empty) and takes its parts. For a plain file input without a list, use an [Input](/docs/components/input#file) with `type="file"`.
+`FileUploadItem` is an [Attachment](/docs/components/attachment/), so its parts go inside. The drop zone looks like an [Empty](/docs/components/empty/) and takes its parts. For a plain file input without a list, use an [Input](/docs/components/input/#file) with `type="file"`.
 
 `FileUpload` holds the files. Sending them to your server is up to your app.
 
@@ -180,7 +180,7 @@ Sizes are in bytes. Each rejection has its `file` and `reasons`, such as `"file-
 
 ### FileUploadTrigger
 
-Opens the file picker. It accepts the [Button](/docs/components/button) props.
+Opens the file picker. It accepts the [Button](/docs/components/button/) props.
 
 | Prop      | Type                     | Default     |
 | --------- | ------------------------ | ----------- |
@@ -211,7 +211,7 @@ Renders its children once for each file, and nothing is shown while it's empty.
 
 ### FileUploadItem
 
-One file. Its children can be a function that gets `file` and `index`. It accepts the [Attachment](/docs/components/attachment) props.
+One file. Its children can be a function that gets `file` and `index`. It accepts the [Attachment](/docs/components/attachment/) props.
 
 | Prop          | Type                                                         | Default        |
 | ------------- | ------------------------------------------------------------ | -------------- |
@@ -221,7 +221,7 @@ One file. Its children can be a function that gets `file` and `index`. It accept
 
 ### FileUploadItemRemove
 
-Removes its file. It accepts the [Button](/docs/components/button) props and is named “Remove” and the file name.
+Removes its file. It accepts the [Button](/docs/components/button/) props and is named “Remove” and the file name.
 
 ### FileUploadImage
 

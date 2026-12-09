@@ -12,9 +12,9 @@ import {
 
 const mainLinks = [
   { title: "Home", href: "/" },
-  { title: "Docs", href: "/docs/installation" },
-  { title: "Components", href: "/docs/components" },
-  { title: "Create", href: "/create" }
+  { title: "Docs", href: "/docs/installation/" },
+  { title: "Components", href: "/docs/components/" },
+  { title: "Create", href: "/create/" }
 ]
 
 export default function DocsMobileNav(props: {
@@ -22,11 +22,12 @@ export default function DocsMobileNav(props: {
   currentPath: string
 }) {
   const [open, setOpen] = createSignal(false)
+  const currentHref = () => props.currentPath.replace(/\/?$/, "/")
   const groups = () => [
     { title: "Menu", links: mainLinks },
     ...props.navigation.map((group) => ({
       title: group.title,
-      links: group.links.filter((link) => link.href !== "/docs/components")
+      links: group.links.filter((link) => link.href !== "/docs/components/")
     }))
   ]
 
@@ -82,7 +83,7 @@ export default function DocsMobileNav(props: {
                     <a
                       href={link.href}
                       aria-current={
-                        props.currentPath === link.href ? "page" : undefined
+                        currentHref() === link.href ? "page" : undefined
                       }
                       class="w-fit rounded-sm text-xl leading-snug font-medium tracking-tight hover:text-primary aria-[current=page]:text-primary sm:text-2xl"
                       onClick={() => setOpen(false)}
