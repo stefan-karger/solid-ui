@@ -363,12 +363,19 @@ test("tree turns, spins and lines up its indicators and checkboxes", async ({
     .locator('[data-slot="tree-indicator"]')
     .first()
     .locator("svg")
+  await expect(icons.first()).toHaveCSS("rotate", "none")
   await users.getByText("users", { exact: true }).click()
   await expect(icons.last()).toBeVisible()
   await expect(icons.first()).toBeHidden()
   const id = users.getByRole("treeitem", { name: "id" })
   await expect(id).toBeVisible()
   await expect(icons.first()).toBeVisible()
+  await expect(icons.first()).toHaveCSS("rotate", "90deg")
+  await lazy.evaluate((island) =>
+    island.closest("[dir]")?.setAttribute("dir", "rtl")
+  )
+  await expect(icons.first()).toHaveCSS("rotate", "-90deg")
+  await expect(icons.first()).toHaveCSS("scale", "-1 1")
   await expect(id.locator('[data-slot="tree-indicator"]')).toHaveCSS(
     "visibility",
     "hidden"
