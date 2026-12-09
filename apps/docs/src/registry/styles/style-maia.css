@@ -1802,4 +1802,9 @@
   .cn-autocomplete-button-icon {
     @apply size-4 text-muted-foreground;
   }
+
+  /* MARK: Tree */
+  .cn-tree-label {
+    @apply gap-2.5 rounded-xl py-2 ps-[calc(var(--tree-level)*1.625rem-0.875rem)] pe-3 text-sm [&_svg:not([class*='size-'])]:size-4;
+  }
 }

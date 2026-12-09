@@ -817,5 +817,11 @@ export const ui: Registry["items"] = [
         type: "registry:ui"
       }
     ]
+  },
+  {
+    name: "tree",
+    type: "registry:ui",
+    dependencies: ["@ui-sdk/solid", "@ui-sdk/core"],
+    files: [{ path: "ui/tree.tsx", type: "registry:ui" }]
   }
 ]

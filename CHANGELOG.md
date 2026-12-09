@@ -1,5 +1,9 @@
 # 2026-12-09
 
+Added Tree, a project extension on UI SDK's tree, with single and multiple selection,
+checkboxes, navigation links and children loaded when a branch opens.
+The registry contains 76 UI components and 546 examples.
+
 Added Autocomplete, a project extension on UI SDK's autocomplete, with grouped suggestions,
 match highlighting, inline completion and suggestions loaded while typing.
 The registry contains 75 UI components and 541 examples.
