@@ -391,3 +391,23 @@ test("tree turns, spins and lines up its indicators and checkboxes", async ({
   await expect(box.locator("svg").first()).toBeVisible()
   await expect(box.locator("svg").last()).toBeHidden()
 })
+
+test("autocomplete fills in a suggestion and keeps any other text", async ({
+  page
+}) => {
+  const preview = await example(page, "autocomplete", "autocomplete-demo")
+  const input = preview.getByRole("combobox", { name: "Job title" })
+  await input.pressSequentially("prod")
+  await expect(page.getByRole("option")).toHaveText([
+    "Product Designer",
+    "Product Manager"
+  ])
+  await page.keyboard.press("ArrowDown")
+  await page.keyboard.press("Enter")
+  await expect(input).toHaveValue("Product Designer")
+  await expect(page.getByRole("option")).toHaveCount(0)
+
+  await input.fill("Chief of Staff")
+  await page.keyboard.press("Escape")
+  await expect(input).toHaveValue("Chief of Staff")
+})
