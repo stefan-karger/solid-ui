@@ -28,43 +28,39 @@ const isPreview = variant === "preview"
     <slot />
   </div>
 
-  <div
-    class={cn(
-      // The bar covers the copy button below it, so only Expand takes clicks.
-      "pointer-events-none absolute z-20 items-center",
-      isPreview ? "top-3 right-4" : "top-1.5 right-2"
-    )}
-    data-code-control
-    data-code-top-control
-  >
-    <button
-      class={cn(
-        buttonVariants({ variant: "ghost", size: "sm" }),
-        "pointer-events-auto text-muted-foreground hover:text-foreground",
-        isPreview && "bg-code"
-      )}
-      data-code-toggle
-      data-code-top-toggle
-      type="button"
+  {/* An opened preview keeps its code open, so only a source block collapses.
+      The bar covers the copy button below it, so only Expand takes clicks. */}
+  {!isPreview && (
+    <div
+      class="pointer-events-none absolute top-1.5 right-2 z-20 items-center"
+      data-code-control
+      data-code-top-control
     >
-      <span data-code-label-collapsed>Expand</span>
-      <span data-code-label-expanded hidden>
-        Collapse
-      </span>
-    </button>
-    {!isPreview && (
+      <button
+        class={cn(
+          buttonVariants({ variant: "ghost", size: "sm" }),
+          "pointer-events-auto text-muted-foreground hover:text-foreground"
+        )}
+        data-code-toggle
+        data-code-top-toggle
+        type="button"
+      >
+        <span data-code-label-collapsed>Expand</span>
+        <span data-code-label-expanded hidden>
+          Collapse
+        </span>
+      </button>
       <span aria-hidden="true" class="mx-1.5 h-4 w-px bg-border" />
-    )}
-    {/* Holds the copy button's place, which is as wide as the style makes it. */}
-    <span
-      aria-hidden="true"
-      class={cn(
-        buttonVariants({ variant: "ghost", size: "icon-sm" }),
-        "invisible",
-        isPreview && "ml-2"
-      )}
-    />
-  </div>
+      {/* Holds the copy button's place, which is as wide as the style makes it. */}
+      <span
+        aria-hidden="true"
+        class={cn(
+          buttonVariants({ variant: "ghost", size: "icon-sm" }),
+          "invisible"
+        )}
+      />
+    </div>
+  )}
 
   <div
     class={cn(
@@ -89,12 +85,7 @@ const isPreview = variant === "preview"
       data-code-reveal-toggle
       type="button"
     >
-      <span data-code-label-collapsed>
-        {isPreview ? "View Code" : "Expand"}
-      </span>
-      <span data-code-label-expanded hidden>
-        Collapse
-      </span>
+      {isPreview ? "View Code" : "Expand"}
     </button>
   </div>
 </div>
