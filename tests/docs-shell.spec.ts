@@ -204,6 +204,43 @@ test("persists style and color mode and offers matching registry source @smoke",
   await expect(toggle).toHaveAttribute("aria-pressed", "true")
 })
 
+test("sizes and rounds the docs header controls with the chosen style", async ({
+  page
+}) => {
+  await page.goto("/docs/components/button/")
+  await expect(
+    page.locator("[data-docs-header] astro-island[ssr]")
+  ).toHaveCount(0)
+  await expect(
+    page.locator("[data-docs-copy-page] astro-island[ssr]")
+  ).toHaveCount(0)
+  const controls = [
+    page.getByRole("button", { name: "Search documentation" }),
+    page.getByRole("link", { name: /^Solid UI on GitHub/ }),
+    page.getByRole("button", { name: "Toggle theme" }),
+    page.getByRole("button", { name: "Copy Page", exact: true }),
+    page.getByRole("button", { name: "Copy Page options" }),
+    page.getByRole("link", { name: /^Next page/ }).first()
+  ]
+  async function setStyle(style: string) {
+    await page.evaluate((next) => {
+      const root = document.documentElement
+      for (const name of [...root.classList])
+        if (name.startsWith("style-")) root.classList.remove(name)
+      root.classList.add(`style-${next}`)
+    }, style)
+  }
+
+  // Lyra squares every button.
+  await setStyle("lyra")
+  for (const control of controls)
+    await expect(control).toHaveCSS("border-top-left-radius", "0px")
+  // Mira's small buttons are 24px tall.
+  await setStyle("mira")
+  for (const control of controls)
+    await expect(control).toHaveCSS("height", "24px")
+})
+
 test("fits a phone and opens the mobile navigation", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 })
   for (const path of ["/create/", "/preview", "/docs/components/button/"]) {

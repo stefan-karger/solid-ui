@@ -33,8 +33,9 @@ export default function DocsSearch(props: {
         render={(part) => (
           <Button
             {...part}
-            variant="outline"
-            class="extend-touch-target relative h-8 min-w-0 shrink justify-start rounded-lg border-none bg-muted px-3 text-sm text-foreground shadow-none transition-colors hover:bg-muted/50 max-sm:hidden md:w-48 md:shrink-0 lg:w-40 xl:w-64 dark:bg-card"
+            variant="secondary"
+            size="sm"
+            class="extend-touch-target relative min-w-0 shrink justify-start bg-muted text-foreground hover:bg-muted/50 max-sm:hidden md:w-48 md:shrink-0 lg:w-40 xl:w-64 dark:bg-card"
           />
         )}
       >
@@ -46,7 +47,7 @@ export default function DocsSearch(props: {
       <DialogContent
         initialFocus="[data-slot=command-input]"
         showCloseButton={false}
-        class="top-[15svh] flex w-[calc(100%-2rem)] max-w-lg translate-y-0 flex-col gap-0 overflow-hidden rounded-xl border-none bg-clip-padding p-0 shadow-2xl ring-4 ring-border/80 dark:ring-border"
+        class="top-[15svh] flex w-[calc(100%-2rem)] max-w-lg translate-y-0 flex-col gap-0 overflow-hidden p-0"
       >
         <DialogHeader class="sr-only">
           <DialogTitle>Search documentation</DialogTitle>
@@ -117,7 +118,7 @@ export default function DocsSearch(props: {
           data-slot="dialog-footer"
           class="flex h-10 shrink-0 items-center gap-2 border-t border-border bg-muted/70 px-4 text-xs font-medium text-muted-foreground"
         >
-          <Kbd class="size-5 min-w-5 rounded-sm border border-border bg-background p-0">
+          <Kbd class="bg-background">
             <svg
               width="24"
               height="24"

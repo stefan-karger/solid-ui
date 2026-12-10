@@ -91,7 +91,7 @@ export default function DocsAppearance(props: { defaultStyle?: DocsStyle }) {
             {...part}
             variant="ghost"
             size="icon-sm"
-            class="extend-touch-target size-8 shrink-0"
+            class="extend-touch-target"
           />
         )}
       >
