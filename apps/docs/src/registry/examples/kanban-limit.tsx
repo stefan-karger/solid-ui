@@ -26,26 +26,22 @@ export default function KanbanLimit() {
       }
       class="w-full max-w-lg"
     >
-      {(columns) => (
-        <For each={order}>
-          {(column) => (
-            <KanbanColumn>
-              <h3 class="text-sm font-medium">{column}</h3>
-              <KanbanList value={column} aria-label={column}>
-                <For each={columns()[column]}>
-                  {(person) => (
-                    <KanbanItem value={person} class="p-0">
-                      <KanbanHandle class="w-full p-2.5 text-start">
-                        {person}
-                      </KanbanHandle>
-                    </KanbanItem>
-                  )}
-                </For>
-              </KanbanList>
-            </KanbanColumn>
-          )}
-        </For>
-      )}
+      <For each={order}>
+        {(column) => (
+          <KanbanColumn>
+            <h3 class="text-sm font-medium">{column}</h3>
+            <KanbanList value={column} aria-label={column}>
+              {(person: string) => (
+                <KanbanItem value={person} class="p-0">
+                  <KanbanHandle class="w-full p-2.5 text-start">
+                    {person}
+                  </KanbanHandle>
+                </KanbanItem>
+              )}
+            </KanbanList>
+          </KanbanColumn>
+        )}
+      </For>
     </Kanban>
   )
 }
