@@ -28,7 +28,6 @@ function run(name: string, command: string, quiet = true) {
 // None of these steps reads another's output. The docs build and `astro check`
 // both regenerate the same Astro types, so their overlap is harmless.
 const results = await Promise.all([
-  run("astro:check", "pnpm astro:check"),
   run("format:check", "pnpm format:check"),
   run("lint", "pnpm lint"),
   run("check", "pnpm check"),

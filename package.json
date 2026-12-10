@@ -8,8 +8,6 @@
   },
   "type": "module",
   "scripts": {
-    "astro:build": "node scripts/build-astro-solid.ts",
-    "astro:check": "node scripts/build-astro-solid.ts --check",
     "build": "turbo run build",
     "build:cli": "turbo run build --filter=solidui-cli",
     "build:docs": "turbo run build --filter=docs",

@@ -14,16 +14,15 @@ This repository is a monorepo.
 
 ## Structure
 
-| Path                              | Purpose                                            |
-| --------------------------------- | -------------------------------------------------- |
-| `apps/docs`                       | Documentation site and component registry          |
-| `apps/docs/src/registry/ui`       | Component source                                   |
-| `apps/docs/src/registry/examples` | Live component examples                            |
-| `apps/docs/src/registry/styles`   | Theme CSS for every style                          |
-| `apps/docs/src/content/docs`      | MDX documentation                                  |
-| `packages/cli`                    | The `solidui-cli` package                          |
-| `packages/registry`               | Code the docs and CLI share                        |
-| `vendor/astro-solid`              | Pinned Astro Solid 2 integration until it releases |
+| Path                              | Purpose                                   |
+| --------------------------------- | ----------------------------------------- |
+| `apps/docs`                       | Documentation site and component registry |
+| `apps/docs/src/registry/ui`       | Component source                          |
+| `apps/docs/src/registry/examples` | Live component examples                   |
+| `apps/docs/src/registry/styles`   | Theme CSS for every style                 |
+| `apps/docs/src/content/docs`      | MDX documentation                         |
+| `packages/cli`                    | The `solidui-cli` package                 |
+| `packages/registry`               | Code the docs and CLI share               |
 
 [REGISTRY.md](./REGISTRY.md) describes the registry format, the shared package and the CLI.
 
@@ -84,10 +83,6 @@ pnpm --filter solidui-cli build
 pnpm --filter docs dev
 SOLID_UI_REGISTRY_URL=http://localhost:4321 node <path-to-solid-ui>/packages/cli/dist/index.js init
 ```
-
-## Astro integration
-
-The docs use reproducible builds of Astro's official Solid 2 pull request. Read [vendor/astro-solid/README.md](./vendor/astro-solid/README.md) before changing it, add a failing regression test before a fix, and run `pnpm validate:full`.
 
 ## Testing
 

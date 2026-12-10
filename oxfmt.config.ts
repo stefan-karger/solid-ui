@@ -18,7 +18,6 @@ export default defineConfig({
     stylesheet: "./apps/docs/src/styles/global.css"
   },
   ignorePatterns: [
-    "vendor/astro-solid/upstream/**",
     // Frozen v1 registry for solidui-cli 0.7, published byte for byte.
     "apps/docs/public/registry/**",
     "**/node_modules/**",
