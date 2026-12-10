@@ -95,6 +95,24 @@ test("copies a page and serves its Markdown with the source code", async ({
     'title: "Button"'
   )
 
+  // The Expand bar sits next to the copy button of an open preview and of a
+  // source block, and must leave it clickable.
+  const preview = page.locator("[data-slot=component-preview]").first()
+  await preview.getByRole("button", { name: "View Code" }).click()
+  await preview.getByRole("button", { name: "Copy code" }).click()
+  await expect(
+    preview.getByRole("button", { name: "Code copied" })
+  ).toBeVisible()
+  await page.getByRole("tab", { name: "Manual", exact: true }).first().click()
+  const source = page.locator("[data-code-collapsible][data-variant=source]")
+  await source.getByRole("button", { name: "Copy code" }).first().click()
+  await expect(
+    source.getByRole("button", { name: "Code copied" }).first()
+  ).toBeVisible()
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(
+    "buttonVariants"
+  )
+
   const markdown = await (
     await request.get("/docs/components/button.md")
   ).text()

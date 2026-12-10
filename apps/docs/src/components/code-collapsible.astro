@@ -30,7 +30,8 @@ const isPreview = variant === "preview"
 
   <div
     class={cn(
-      "absolute z-20 items-center",
+      // The bar covers the copy button below it, so only Expand takes clicks.
+      "pointer-events-none absolute z-20 items-center",
       isPreview ? "top-3 right-4" : "top-1.5 right-2"
     )}
     data-code-control
@@ -39,7 +40,7 @@ const isPreview = variant === "preview"
     <button
       class={cn(
         buttonVariants({ variant: "ghost", size: "sm" }),
-        "text-muted-foreground hover:text-foreground",
+        "pointer-events-auto text-muted-foreground hover:text-foreground",
         isPreview && "bg-code"
       )}
       data-code-toggle
