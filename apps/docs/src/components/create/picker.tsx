@@ -2,14 +2,7 @@
 // Picker parts follow shadcn/ui 055aa6b, apps/v4/app/(app)/(create)/components/picker.tsx (MIT).
 // The neutral overlay colors are swapped for the docs site's dark Solid palette.
 import { type ComponentProps } from "@solidjs/web"
-import {
-  MenuContent as SdkMenuContent,
-  MenuGroupLabel as SdkMenuGroupLabel,
-  MenuItemIndicator as SdkMenuItemIndicator,
-  MenuRadioItem as SdkMenuRadioItem,
-  MenuSeparator as SdkMenuSeparator,
-  MenuTrigger as SdkMenuTrigger
-} from "@ui-sdk/solid/menu"
+import * as MenuPrimitive from "@ui-sdk/solid/menu"
 import { merge, omit } from "solid-js"
 
 import { cn } from "~/lib/utils"
@@ -17,10 +10,10 @@ import { cn } from "~/lib/utils"
 type WithClass<T> = Omit<T, "class"> & { class?: string | undefined }
 
 function PickerTrigger(
-  props: WithClass<ComponentProps<typeof SdkMenuTrigger>>
+  props: WithClass<ComponentProps<typeof MenuPrimitive.MenuTrigger>>
 ) {
   return (
-    <SdkMenuTrigger
+    <MenuPrimitive.MenuTrigger
       {...props}
       class={cn(
         "relative w-36 shrink-0 cursor-default touch-manipulation rounded-xl p-3 text-start ring-1 ring-foreground/10 select-none hover:bg-secondary/70 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50 md:w-full md:rounded-lg md:px-2.5 md:py-2 data-open:bg-secondary/70",
@@ -31,7 +24,7 @@ function PickerTrigger(
 }
 
 function PickerContent(
-  rawProps: WithClass<ComponentProps<typeof SdkMenuContent>>
+  rawProps: WithClass<ComponentProps<typeof MenuPrimitive.MenuContent>>
 ) {
   const props = merge(
     { align: "start", side: "bottom", sideOffset: 20 } as const,
@@ -39,7 +32,7 @@ function PickerContent(
   )
   const others = omit(props, "class")
   return (
-    <SdkMenuContent
+    <MenuPrimitive.MenuContent
       {...others}
       class={cn(
         // The popup renders inside the dark panel, so `html.dark` tells the site mode apart.
@@ -51,10 +44,10 @@ function PickerContent(
 }
 
 function PickerLabel(
-  props: WithClass<ComponentProps<typeof SdkMenuGroupLabel>>
+  props: WithClass<ComponentProps<typeof MenuPrimitive.MenuGroupLabel>>
 ) {
   return (
-    <SdkMenuGroupLabel
+    <MenuPrimitive.MenuGroupLabel
       {...props}
       class={cn(
         "px-2 py-1.5 text-xs font-medium text-muted-foreground",
@@ -65,11 +58,11 @@ function PickerLabel(
 }
 
 function PickerRadioItem(
-  props: WithClass<ComponentProps<typeof SdkMenuRadioItem>>
+  props: WithClass<ComponentProps<typeof MenuPrimitive.MenuRadioItem>>
 ) {
   const others = omit(props, "class", "children")
   return (
-    <SdkMenuRadioItem
+    <MenuPrimitive.MenuRadioItem
       {...others}
       class={cn(
         "relative flex cursor-default items-center gap-2 rounded-lg py-1.5 pr-8 pl-2 text-sm font-medium text-foreground outline-hidden select-none data-highlighted:bg-primary/20 pointer-coarse:gap-3 pointer-coarse:py-2.5 pointer-coarse:pl-3 pointer-coarse:text-base data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
@@ -77,7 +70,7 @@ function PickerRadioItem(
       )}
     >
       <span class="pointer-events-none absolute right-2 flex items-center justify-center text-accent-foreground">
-        <SdkMenuItemIndicator>
+        <MenuPrimitive.MenuItemIndicator>
           <svg
             width="24"
             height="24"
@@ -92,18 +85,18 @@ function PickerRadioItem(
           >
             <path d="M20 6 9 17l-5-5" />
           </svg>
-        </SdkMenuItemIndicator>
+        </MenuPrimitive.MenuItemIndicator>
       </span>
       {props.children}
-    </SdkMenuRadioItem>
+    </MenuPrimitive.MenuRadioItem>
   )
 }
 
 function PickerSeparator(
-  props: WithClass<ComponentProps<typeof SdkMenuSeparator>>
+  props: WithClass<ComponentProps<typeof MenuPrimitive.MenuSeparator>>
 ) {
   return (
-    <SdkMenuSeparator
+    <MenuPrimitive.MenuSeparator
       {...props}
       class={cn("-mx-1.5 my-1.5 h-px bg-border", props.class)}
     />

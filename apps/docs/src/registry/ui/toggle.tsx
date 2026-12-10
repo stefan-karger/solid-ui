@@ -1,5 +1,5 @@
 import { type ComponentProps } from "@solidjs/web"
-import { Toggle as SdkToggle } from "@ui-sdk/solid/toggle"
+import * as TogglePrimitive from "@ui-sdk/solid/toggle"
 import { cva, type VariantProps } from "class-variance-authority"
 import { omit } from "solid-js"
 
@@ -24,14 +24,17 @@ const toggleVariants = cva(
     }
   }
 )
-type ToggleProps = (Omit<ComponentProps<typeof SdkToggle>, "class"> & {
+type ToggleProps = (Omit<
+  ComponentProps<typeof TogglePrimitive.Toggle>,
+  "class"
+> & {
   class?: string
 }) &
   VariantProps<typeof toggleVariants>
 const Toggle = (props: ToggleProps) => {
   const others = omit(props, "variant", "size", "class")
   return (
-    <SdkToggle
+    <TogglePrimitive.Toggle
       class={cn(
         toggleVariants({ variant: props.variant, size: props.size }),
         props.class

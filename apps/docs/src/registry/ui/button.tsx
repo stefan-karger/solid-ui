@@ -1,5 +1,5 @@
 import { type ComponentProps } from "@solidjs/web"
-import { Button as SdkButton } from "@ui-sdk/solid/button"
+import * as ButtonPrimitive from "@ui-sdk/solid/button"
 import { cva, type VariantProps } from "class-variance-authority"
 import { merge, omit } from "solid-js"
 
@@ -33,7 +33,10 @@ const buttonVariants = cva(
     }
   }
 )
-type ButtonProps = Omit<ComponentProps<typeof SdkButton>, "class"> &
+type ButtonProps = Omit<
+  ComponentProps<typeof ButtonPrimitive.Button>,
+  "class"
+> &
   VariantProps<typeof buttonVariants> & {
     class?: string
   }
@@ -44,7 +47,7 @@ type ButtonProps = Omit<ComponentProps<typeof SdkButton>, "class"> &
 const Button = (props: ButtonProps) => {
   const rest = omit(props, "class", "variant", "size", "render")
   return (
-    <SdkButton
+    <ButtonPrimitive.Button
       data-variant={props.variant ?? "default"}
       data-size={props.size ?? "default"}
       {...rest}

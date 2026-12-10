@@ -1,26 +1,21 @@
-type TooltipProps = ComponentProps<typeof SdkTooltip>
+type TooltipProps = ComponentProps<typeof TooltipPrimitive.Tooltip>
 import { type ComponentProps } from "@solidjs/web"
-import {
-  Tooltip as SdkTooltip,
-  TooltipTrigger as SdkTooltipTrigger,
-  TooltipContent as SdkTooltipContent,
-  TooltipArrow as SdkTooltipArrow
-} from "@ui-sdk/solid/tooltip"
+import * as TooltipPrimitive from "@ui-sdk/solid/tooltip"
 import { omit } from "solid-js"
 
 import { cn } from "~/lib/utils"
-const Tooltip = (props: TooltipProps) => <SdkTooltip {...props} />
+const Tooltip = (props: TooltipProps) => <TooltipPrimitive.Tooltip {...props} />
 type TooltipTriggerProps = Omit<
-  ComponentProps<typeof SdkTooltipTrigger>,
+  ComponentProps<typeof TooltipPrimitive.TooltipTrigger>,
   "class"
 > & {
   class?: string
 }
 const TooltipTrigger = (props: TooltipTriggerProps) => (
-  <SdkTooltipTrigger {...props} />
+  <TooltipPrimitive.TooltipTrigger {...props} />
 )
 type TooltipContentProps = Omit<
-  ComponentProps<typeof SdkTooltipContent>,
+  ComponentProps<typeof TooltipPrimitive.TooltipContent>,
   "class"
 > & {
   class?: string
@@ -29,7 +24,7 @@ const TooltipContent = (props: TooltipContentProps) => {
   const others = omit(props, "class", "children")
   return (
     <>
-      <SdkTooltipContent
+      <TooltipPrimitive.TooltipContent
         class={cn(
           "cn-tooltip-content z-50 w-fit max-w-xs origin-(--transform-origin) bg-foreground text-background",
           props.class
@@ -37,8 +32,8 @@ const TooltipContent = (props: TooltipContentProps) => {
         {...others}
       >
         {props.children}
-        <SdkTooltipArrow class="cn-tooltip-arrow z-50 bg-foreground fill-foreground" />
-      </SdkTooltipContent>
+        <TooltipPrimitive.TooltipArrow class="cn-tooltip-arrow z-50 bg-foreground fill-foreground" />
+      </TooltipPrimitive.TooltipContent>
     </>
   )
 }

@@ -1,44 +1,31 @@
 // Inline SVG icons from Lucide (https://lucide.dev), ISC License, Copyright (c) Lucide Icons and Contributors.
 import { type ComponentProps } from "@solidjs/web"
-import {
-  Menu as SdkMenu,
-  MenuTrigger as SdkMenuTrigger,
-  MenuContent as SdkMenuContent,
-  MenuGroup as SdkMenuGroup,
-  MenuGroupLabel as SdkMenuGroupLabel,
-  MenuItem as SdkMenuItem,
-  MenuSub as SdkMenuSub,
-  MenuSubTrigger as SdkMenuSubTrigger,
-  MenuSubContent as SdkMenuSubContent,
-  MenuCheckboxItem as SdkMenuCheckboxItem,
-  MenuItemIndicator as SdkMenuItemIndicator,
-  MenuRadioGroup as SdkMenuRadioGroup,
-  MenuRadioItem as SdkMenuRadioItem,
-  MenuSeparator as SdkMenuSeparator
-} from "@ui-sdk/solid/menu"
+import * as MenuPrimitive from "@ui-sdk/solid/menu"
 import { createUniqueId, merge, omit } from "solid-js"
 
 import { cn } from "~/lib/utils"
-type DropdownMenuProps = ComponentProps<typeof SdkMenu>
-const DropdownMenu = (props: DropdownMenuProps) => <SdkMenu {...props} />
+type DropdownMenuProps = ComponentProps<typeof MenuPrimitive.Menu>
+const DropdownMenu = (props: DropdownMenuProps) => (
+  <MenuPrimitive.Menu {...props} />
+)
 type DropdownMenuTriggerProps = Omit<
-  ComponentProps<typeof SdkMenuTrigger>,
+  ComponentProps<typeof MenuPrimitive.MenuTrigger>,
   "class"
 > & {
   class?: string
 }
 const DropdownMenuTrigger = (props: DropdownMenuTriggerProps) => (
-  <SdkMenuTrigger {...props} class={props.class} />
+  <MenuPrimitive.MenuTrigger {...props} class={props.class} />
 )
 type DropdownMenuContentProps = Omit<
-  ComponentProps<typeof SdkMenuContent>,
+  ComponentProps<typeof MenuPrimitive.MenuContent>,
   "class"
 > & {
   class?: string
 }
 const DropdownMenuContent = (props: DropdownMenuContentProps) => (
   <>
-    <SdkMenuContent
+    <MenuPrimitive.MenuContent
       {...props}
       class={cn(
         "cn-dropdown-menu-content cn-menu-target cn-menu-translucent z-50 max-h-(--available-height) min-w-32 origin-(--transform-origin) overflow-x-hidden overflow-y-auto outline-none data-closed:overflow-hidden",
@@ -48,16 +35,16 @@ const DropdownMenuContent = (props: DropdownMenuContentProps) => (
   </>
 )
 type DropdownMenuGroupProps = Omit<
-  ComponentProps<typeof SdkMenuGroup>,
+  ComponentProps<typeof MenuPrimitive.MenuGroup>,
   "class"
 > & {
   class?: string
 }
 const DropdownMenuGroup = (props: DropdownMenuGroupProps) => (
-  <SdkMenuGroup {...props} class={props.class} />
+  <MenuPrimitive.MenuGroup {...props} class={props.class} />
 )
 type DropdownMenuLabelProps = (Omit<
-  ComponentProps<typeof SdkMenuGroupLabel>,
+  ComponentProps<typeof MenuPrimitive.MenuGroupLabel>,
   "class"
 > & {
   class?: string
@@ -67,7 +54,7 @@ type DropdownMenuLabelProps = (Omit<
 const DropdownMenuLabel = (props: DropdownMenuLabelProps) => {
   const others = omit(props, "class", "inset")
   return (
-    <SdkMenuGroupLabel
+    <MenuPrimitive.MenuGroupLabel
       data-inset={props.inset}
       class={cn("cn-dropdown-menu-label data-inset:pl-8", props.class)}
       {...others}
@@ -75,7 +62,7 @@ const DropdownMenuLabel = (props: DropdownMenuLabelProps) => {
   )
 }
 type DropdownMenuItemProps = (Omit<
-  ComponentProps<typeof SdkMenuItem>,
+  ComponentProps<typeof MenuPrimitive.MenuItem>,
   "class"
 > & {
   class?: string
@@ -90,7 +77,7 @@ const DropdownMenuItem = (rawProps: DropdownMenuItemProps) => {
   ) as DropdownMenuItemProps
   const others = omit(rawProps, "class", "inset", "variant")
   return (
-    <SdkMenuItem
+    <MenuPrimitive.MenuItem
       data-inset={local.inset}
       data-variant={local.variant}
       class={cn(
@@ -101,12 +88,12 @@ const DropdownMenuItem = (rawProps: DropdownMenuItemProps) => {
     />
   )
 }
-type DropdownMenuSubProps = ComponentProps<typeof SdkMenuSub>
+type DropdownMenuSubProps = ComponentProps<typeof MenuPrimitive.MenuSub>
 const DropdownMenuSub = (props: DropdownMenuSubProps) => (
-  <SdkMenuSub {...props} />
+  <MenuPrimitive.MenuSub {...props} />
 )
 type DropdownMenuSubTriggerProps = (Omit<
-  ComponentProps<typeof SdkMenuSubTrigger>,
+  ComponentProps<typeof MenuPrimitive.MenuSubTrigger>,
   "class"
 > & {
   class?: string
@@ -116,7 +103,7 @@ type DropdownMenuSubTriggerProps = (Omit<
 const DropdownMenuSubTrigger = (props: DropdownMenuSubTriggerProps) => {
   const others = omit(props, "class", "inset", "children")
   return (
-    <SdkMenuSubTrigger
+    <MenuPrimitive.MenuSubTrigger
       data-inset={props.inset}
       class={cn(
         "cn-dropdown-menu-sub-trigger flex cursor-default items-center outline-hidden select-none data-inset:pl-8 [&_svg]:pointer-events-none [&_svg]:shrink-0",
@@ -139,18 +126,18 @@ const DropdownMenuSubTrigger = (props: DropdownMenuSubTriggerProps) => {
       >
         <path d="m9 18 6-6-6-6" />
       </svg>
-    </SdkMenuSubTrigger>
+    </MenuPrimitive.MenuSubTrigger>
   )
 }
 type DropdownMenuSubContentProps = Omit<
-  ComponentProps<typeof SdkMenuSubContent>,
+  ComponentProps<typeof MenuPrimitive.MenuSubContent>,
   "class"
 > & {
   class?: string
 }
 const DropdownMenuSubContent = (props: DropdownMenuSubContentProps) => (
   <>
-    <SdkMenuSubContent
+    <MenuPrimitive.MenuSubContent
       {...props}
       class={cn(
         "cn-dropdown-menu-sub-content cn-menu-target cn-menu-translucent z-50 max-h-(--available-height) min-w-32 origin-(--transform-origin) overflow-x-hidden overflow-y-auto outline-none data-closed:overflow-hidden",
@@ -160,7 +147,7 @@ const DropdownMenuSubContent = (props: DropdownMenuSubContentProps) => (
   </>
 )
 type DropdownMenuCheckboxItemProps = Omit<
-  Omit<ComponentProps<typeof SdkMenuCheckboxItem>, "value"> & {
+  Omit<ComponentProps<typeof MenuPrimitive.MenuCheckboxItem>, "value"> & {
     value?: string
   },
   "class"
@@ -171,7 +158,7 @@ const DropdownMenuCheckboxItem = (props: DropdownMenuCheckboxItemProps) => {
   const others = omit(props, "class", "children", "value")
   const value = createUniqueId()
   return (
-    <SdkMenuCheckboxItem
+    <MenuPrimitive.MenuCheckboxItem
       value={props.value ?? value}
       class={cn(
         "cn-dropdown-menu-checkbox-item relative flex cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
@@ -180,7 +167,7 @@ const DropdownMenuCheckboxItem = (props: DropdownMenuCheckboxItemProps) => {
       {...others}
     >
       <span class="cn-dropdown-menu-item-indicator pointer-events-none">
-        <SdkMenuItemIndicator>
+        <MenuPrimitive.MenuItemIndicator>
           <svg
             width="24"
             height="24"
@@ -194,23 +181,23 @@ const DropdownMenuCheckboxItem = (props: DropdownMenuCheckboxItemProps) => {
           >
             <path d="M20 6 9 17l-5-5" />
           </svg>
-        </SdkMenuItemIndicator>
+        </MenuPrimitive.MenuItemIndicator>
       </span>
       {props.children}
-    </SdkMenuCheckboxItem>
+    </MenuPrimitive.MenuCheckboxItem>
   )
 }
 type DropdownMenuRadioGroupProps = Omit<
-  ComponentProps<typeof SdkMenuRadioGroup>,
+  ComponentProps<typeof MenuPrimitive.MenuRadioGroup>,
   "class"
 > & {
   class?: string
 }
 const DropdownMenuRadioGroup = (props: DropdownMenuRadioGroupProps) => (
-  <SdkMenuRadioGroup {...props} class={props.class} />
+  <MenuPrimitive.MenuRadioGroup {...props} class={props.class} />
 )
 type DropdownMenuRadioItemProps = Omit<
-  ComponentProps<typeof SdkMenuRadioItem>,
+  ComponentProps<typeof MenuPrimitive.MenuRadioItem>,
   "class"
 > & {
   class?: string
@@ -218,7 +205,7 @@ type DropdownMenuRadioItemProps = Omit<
 const DropdownMenuRadioItem = (props: DropdownMenuRadioItemProps) => {
   const others = omit(props, "class", "children")
   return (
-    <SdkMenuRadioItem
+    <MenuPrimitive.MenuRadioItem
       class={cn(
         "cn-dropdown-menu-radio-item relative flex cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
         props.class
@@ -226,7 +213,7 @@ const DropdownMenuRadioItem = (props: DropdownMenuRadioItemProps) => {
       {...others}
     >
       <span class="cn-dropdown-menu-item-indicator pointer-events-none">
-        <SdkMenuItemIndicator>
+        <MenuPrimitive.MenuItemIndicator>
           <svg
             width="24"
             height="24"
@@ -240,20 +227,20 @@ const DropdownMenuRadioItem = (props: DropdownMenuRadioItemProps) => {
           >
             <path d="M20 6 9 17l-5-5" />
           </svg>
-        </SdkMenuItemIndicator>
+        </MenuPrimitive.MenuItemIndicator>
       </span>
       {props.children}
-    </SdkMenuRadioItem>
+    </MenuPrimitive.MenuRadioItem>
   )
 }
 type DropdownMenuSeparatorProps = Omit<
-  ComponentProps<typeof SdkMenuSeparator>,
+  ComponentProps<typeof MenuPrimitive.MenuSeparator>,
   "class"
 > & {
   class?: string
 }
 const DropdownMenuSeparator = (props: DropdownMenuSeparatorProps) => (
-  <SdkMenuSeparator
+  <MenuPrimitive.MenuSeparator
     {...props}
     class={cn("cn-dropdown-menu-separator", props.class)}
   />

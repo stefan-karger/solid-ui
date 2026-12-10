@@ -1,20 +1,6 @@
 // Inline SVG icons from Lucide (https://lucide.dev), ISC License, Copyright (c) Lucide Icons and Contributors.
 import type { ComponentProps, JSX } from "@solidjs/web"
-import {
-  Autocomplete as SdkAutocomplete,
-  AutocompleteClear as SdkAutocompleteClear,
-  AutocompleteContent as SdkAutocompleteContent,
-  AutocompleteEmpty as SdkAutocompleteEmpty,
-  AutocompleteGroup as SdkAutocompleteGroup,
-  AutocompleteGroupLabel as SdkAutocompleteGroupLabel,
-  AutocompleteInput as SdkAutocompleteInput,
-  AutocompleteItem as SdkAutocompleteItem,
-  AutocompleteItemText as SdkAutocompleteItemText,
-  AutocompleteList as SdkAutocompleteList,
-  AutocompleteSeparator as SdkAutocompleteSeparator,
-  AutocompleteStatus as SdkAutocompleteStatus,
-  AutocompleteTrigger as SdkAutocompleteTrigger
-} from "@ui-sdk/solid/autocomplete"
+import * as AutocompletePrimitive from "@ui-sdk/solid/autocomplete"
 import { omit, Show } from "solid-js"
 
 import { cn } from "~/lib/utils"
@@ -26,10 +12,10 @@ import {
 
 type WithClass<T> = Omit<T, "class"> & { class?: string }
 
-const Autocomplete = SdkAutocomplete
+const Autocomplete = AutocompletePrimitive.Autocomplete
 
 type AutocompleteInputProps = WithClass<
-  ComponentProps<typeof SdkAutocompleteInput>
+  ComponentProps<typeof AutocompletePrimitive.AutocompleteInput>
 > & {
   /** Addons for the input group around the field. */
   children?: JSX.Element
@@ -41,7 +27,7 @@ const AutocompleteInput = (props: AutocompleteInputProps) => {
   const others = omit(props, "class", "children", "showTrigger", "showClear")
   return (
     <InputGroup class={cn("cn-autocomplete-input w-auto", props.class)}>
-      <SdkAutocompleteInput
+      <AutocompletePrimitive.AutocompleteInput
         {...others}
         data-ui="input-group-control"
         class="cn-input cn-input-group-input w-full min-w-0 flex-1 outline-none placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50"
@@ -62,11 +48,14 @@ const AutocompleteInput = (props: AutocompleteInputProps) => {
 }
 
 type AutocompleteTriggerProps = WithClass<
-  Omit<ComponentProps<typeof SdkAutocompleteTrigger>, "render">
+  Omit<
+    ComponentProps<typeof AutocompletePrimitive.AutocompleteTrigger>,
+    "render"
+  >
 >
 
 const AutocompleteTrigger = (props: AutocompleteTriggerProps) => (
-  <SdkAutocompleteTrigger
+  <AutocompletePrimitive.AutocompleteTrigger
     aria-label="Show suggestions"
     {...props}
     render={(part) => (
@@ -90,15 +79,15 @@ const AutocompleteTrigger = (props: AutocompleteTriggerProps) => (
         <path d="m6 9 6 6 6-6" />
       </svg>
     )}
-  </SdkAutocompleteTrigger>
+  </AutocompletePrimitive.AutocompleteTrigger>
 )
 
 type AutocompleteClearProps = WithClass<
-  Omit<ComponentProps<typeof SdkAutocompleteClear>, "render">
+  Omit<ComponentProps<typeof AutocompletePrimitive.AutocompleteClear>, "render">
 >
 
 const AutocompleteClear = (props: AutocompleteClearProps) => (
-  <SdkAutocompleteClear
+  <AutocompletePrimitive.AutocompleteClear
     aria-label="Clear"
     {...props}
     render={(part) => (
@@ -123,15 +112,15 @@ const AutocompleteClear = (props: AutocompleteClearProps) => (
         <path d="m6 6 12 12" />
       </svg>
     )}
-  </SdkAutocompleteClear>
+  </AutocompletePrimitive.AutocompleteClear>
 )
 
 type AutocompleteContentProps = WithClass<
-  ComponentProps<typeof SdkAutocompleteContent>
+  ComponentProps<typeof AutocompletePrimitive.AutocompleteContent>
 >
 
 const AutocompleteContent = (props: AutocompleteContentProps) => (
-  <SdkAutocompleteContent
+  <AutocompletePrimitive.AutocompleteContent
     sideOffset={6}
     align="start"
     {...props}
@@ -143,11 +132,11 @@ const AutocompleteContent = (props: AutocompleteContentProps) => (
 )
 
 type AutocompleteListProps = WithClass<
-  ComponentProps<typeof SdkAutocompleteList>
+  ComponentProps<typeof AutocompletePrimitive.AutocompleteList>
 >
 
 const AutocompleteList = (props: AutocompleteListProps) => (
-  <SdkAutocompleteList
+  <AutocompletePrimitive.AutocompleteList
     {...props}
     class={cn(
       "cn-autocomplete-list overflow-y-auto overscroll-contain",
@@ -157,11 +146,11 @@ const AutocompleteList = (props: AutocompleteListProps) => (
 )
 
 type AutocompleteItemProps = WithClass<
-  ComponentProps<typeof SdkAutocompleteItem>
+  ComponentProps<typeof AutocompletePrimitive.AutocompleteItem>
 >
 
 const AutocompleteItem = (props: AutocompleteItemProps) => (
-  <SdkAutocompleteItem
+  <AutocompletePrimitive.AutocompleteItem
     {...props}
     class={cn(
       "cn-autocomplete-item relative flex w-full cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
@@ -171,11 +160,11 @@ const AutocompleteItem = (props: AutocompleteItemProps) => (
 )
 
 type AutocompleteItemTextProps = WithClass<
-  ComponentProps<typeof SdkAutocompleteItemText>
+  ComponentProps<typeof AutocompletePrimitive.AutocompleteItemText>
 >
 
 const AutocompleteItemText = (props: AutocompleteItemTextProps) => (
-  <SdkAutocompleteItemText
+  <AutocompletePrimitive.AutocompleteItemText
     {...props}
     class={cn(
       "min-w-0 truncate **:[mark]:bg-transparent **:[mark]:font-semibold **:[mark]:text-current",
@@ -185,55 +174,55 @@ const AutocompleteItemText = (props: AutocompleteItemTextProps) => (
 )
 
 type AutocompleteGroupProps = WithClass<
-  ComponentProps<typeof SdkAutocompleteGroup>
+  ComponentProps<typeof AutocompletePrimitive.AutocompleteGroup>
 >
 
 const AutocompleteGroup = (props: AutocompleteGroupProps) => (
-  <SdkAutocompleteGroup
+  <AutocompletePrimitive.AutocompleteGroup
     {...props}
     class={cn("cn-autocomplete-group", props.class)}
   />
 )
 
 type AutocompleteLabelProps = WithClass<
-  ComponentProps<typeof SdkAutocompleteGroupLabel>
+  ComponentProps<typeof AutocompletePrimitive.AutocompleteGroupLabel>
 >
 
 const AutocompleteLabel = (props: AutocompleteLabelProps) => (
-  <SdkAutocompleteGroupLabel
+  <AutocompletePrimitive.AutocompleteGroupLabel
     {...props}
     class={cn("cn-autocomplete-label", props.class)}
   />
 )
 
 type AutocompleteSeparatorProps = WithClass<
-  ComponentProps<typeof SdkAutocompleteSeparator>
+  ComponentProps<typeof AutocompletePrimitive.AutocompleteSeparator>
 >
 
 const AutocompleteSeparator = (props: AutocompleteSeparatorProps) => (
-  <SdkAutocompleteSeparator
+  <AutocompletePrimitive.AutocompleteSeparator
     {...props}
     class={cn("cn-autocomplete-separator", props.class)}
   />
 )
 
 type AutocompleteEmptyProps = WithClass<
-  ComponentProps<typeof SdkAutocompleteEmpty>
+  ComponentProps<typeof AutocompletePrimitive.AutocompleteEmpty>
 >
 
 const AutocompleteEmpty = (props: AutocompleteEmptyProps) => (
-  <SdkAutocompleteEmpty
+  <AutocompletePrimitive.AutocompleteEmpty
     {...props}
     class={cn("cn-autocomplete-empty", props.class)}
   />
 )
 
 type AutocompleteStatusProps = WithClass<
-  ComponentProps<typeof SdkAutocompleteStatus>
+  ComponentProps<typeof AutocompletePrimitive.AutocompleteStatus>
 >
 
 const AutocompleteStatus = (props: AutocompleteStatusProps) => (
-  <SdkAutocompleteStatus
+  <AutocompletePrimitive.AutocompleteStatus
     {...props}
     class={cn("cn-autocomplete-status", props.class)}
   />

@@ -1,47 +1,46 @@
 // Inline SVG icons from Lucide (https://lucide.dev), ISC License, Copyright (c) Lucide Icons and Contributors.
 import { type ComponentProps } from "@solidjs/web"
-import {
-  Dialog as SdkDialog,
-  DialogTrigger as SdkDialogTrigger,
-  DialogClose as SdkDialogClose,
-  DialogBackdrop as SdkDialogBackdrop,
-  DialogContent as SdkDialogContent,
-  DialogTitle as SdkDialogTitle,
-  DialogDescription as SdkDialogDescription
-} from "@ui-sdk/solid/dialog"
+import * as DialogPrimitive from "@ui-sdk/solid/dialog"
 import { omit, Show, type Component } from "solid-js"
 
 import { cn } from "~/lib/utils"
 import { Button } from "~/registry/ui/button"
-type DialogProps = ComponentProps<typeof SdkDialog>
-const Dialog: Component<DialogProps> = (props) => <SdkDialog {...props} />
+type DialogProps = ComponentProps<typeof DialogPrimitive.Dialog>
+const Dialog: Component<DialogProps> = (props) => (
+  <DialogPrimitive.Dialog {...props} />
+)
 type DialogTriggerProps = Omit<
-  ComponentProps<typeof SdkDialogTrigger>,
+  ComponentProps<typeof DialogPrimitive.DialogTrigger>,
   "class"
 > & {
   class?: string
 }
 const DialogTrigger = (props: DialogTriggerProps) => (
-  <SdkDialogTrigger {...props} />
+  <DialogPrimitive.DialogTrigger {...props} />
 )
-type DialogCloseProps = Omit<ComponentProps<typeof SdkDialogClose>, "class"> & {
+type DialogCloseProps = Omit<
+  ComponentProps<typeof DialogPrimitive.DialogClose>,
+  "class"
+> & {
   class?: string
 }
-const DialogClose = (props: DialogCloseProps) => <SdkDialogClose {...props} />
+const DialogClose = (props: DialogCloseProps) => (
+  <DialogPrimitive.DialogClose {...props} />
+)
 type DialogOverlayProps = Omit<
-  ComponentProps<typeof SdkDialogBackdrop>,
+  ComponentProps<typeof DialogPrimitive.DialogBackdrop>,
   "class"
 > & {
   class?: string
 }
 const DialogOverlay = (props: DialogOverlayProps) => (
-  <SdkDialogBackdrop
+  <DialogPrimitive.DialogBackdrop
     {...props}
     class={cn("cn-dialog-overlay fixed inset-0 isolate z-50", props.class)}
   />
 )
 type DialogContentProps = (Omit<
-  ComponentProps<typeof SdkDialogContent>,
+  ComponentProps<typeof DialogPrimitive.DialogContent>,
   "class"
 > & {
   class?: string
@@ -53,7 +52,7 @@ const DialogContent = (props: DialogContentProps) => {
   return (
     <>
       <DialogOverlay />
-      <SdkDialogContent
+      <DialogPrimitive.DialogContent
         {...others}
         class={cn(
           "cn-dialog-content fixed top-1/2 left-1/2 z-50 w-full -translate-x-1/2 -translate-y-1/2 outline-none",
@@ -62,7 +61,7 @@ const DialogContent = (props: DialogContentProps) => {
       >
         {props.children}
         <Show when={props.showCloseButton !== false}>
-          <SdkDialogClose
+          <DialogPrimitive.DialogClose
             render={(partProps) => (
               <Button {...partProps} variant="ghost" size="icon-sm" />
             )}
@@ -84,9 +83,9 @@ const DialogContent = (props: DialogContentProps) => {
               <path d="m6 6 12 12" />
             </svg>
             <span class="sr-only">Close</span>
-          </SdkDialogClose>
+          </DialogPrimitive.DialogClose>
         </Show>
-      </SdkDialogContent>
+      </DialogPrimitive.DialogContent>
     </>
   )
 }
@@ -116,29 +115,35 @@ const DialogFooter = (props: DialogFooterProps) => {
     >
       {props.children}
       <Show when={props.showCloseButton}>
-        <SdkDialogClose
+        <DialogPrimitive.DialogClose
           render={(partProps) => <Button {...partProps} variant="outline" />}
         >
           Close
-        </SdkDialogClose>
+        </DialogPrimitive.DialogClose>
       </Show>
     </div>
   )
 }
-type DialogTitleProps = Omit<ComponentProps<typeof SdkDialogTitle>, "class"> & {
+type DialogTitleProps = Omit<
+  ComponentProps<typeof DialogPrimitive.DialogTitle>,
+  "class"
+> & {
   class?: string
 }
 const DialogTitle = (props: DialogTitleProps) => (
-  <SdkDialogTitle {...props} class={cn("cn-dialog-title", props.class)} />
+  <DialogPrimitive.DialogTitle
+    {...props}
+    class={cn("cn-dialog-title", props.class)}
+  />
 )
 type DialogDescriptionProps = Omit<
-  ComponentProps<typeof SdkDialogDescription>,
+  ComponentProps<typeof DialogPrimitive.DialogDescription>,
   "class"
 > & {
   class?: string
 }
 const DialogDescription = (props: DialogDescriptionProps) => (
-  <SdkDialogDescription
+  <DialogPrimitive.DialogDescription
     {...props}
     class={cn("cn-dialog-description", props.class)}
   />

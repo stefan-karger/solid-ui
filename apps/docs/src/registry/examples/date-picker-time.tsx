@@ -1,8 +1,5 @@
 // Inline SVG icons from Lucide (https://lucide.dev), ISC License, Copyright (c) Lucide Icons and Contributors.
-import {
-  CalendarMonthSelect as SdkCalendarMonthSelect,
-  CalendarYearSelect as SdkCalendarYearSelect
-} from "@ui-sdk/solid/calendar"
+import * as CalendarPrimitive from "@ui-sdk/solid/calendar"
 import { createSignal } from "solid-js"
 
 import { Button } from "~/registry/ui/button"
@@ -66,8 +63,8 @@ export default function DatePickerTime() {
             >
               <div class="flex items-center justify-between">
                 <CalendarPrevious />
-                <SdkCalendarMonthSelect aria-label="Month" />
-                <SdkCalendarYearSelect aria-label="Year" />
+                <CalendarPrimitive.CalendarMonthSelect aria-label="Month" />
+                <CalendarPrimitive.CalendarYearSelect aria-label="Year" />
                 <CalendarNext />
               </div>
               <CalendarMonth />

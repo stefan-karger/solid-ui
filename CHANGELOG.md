@@ -1,3 +1,9 @@
+# 2026-12-10
+
+Components import each UI SDK part module as a namespace (`import * as DialogPrimitive`),
+like shadcn/ui's UI SDK base, instead of aliasing every part as `SdkXxx`. The bundle
+stays the same size.
+
 # 2026-12-09
 
 Added Tree, a project extension on UI SDK's tree, with single and multiple selection,
