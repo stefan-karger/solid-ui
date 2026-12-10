@@ -1,8 +1,5 @@
 import { type ComponentProps, type JSX } from "@solidjs/web"
-import {
-  Toggle as SdkToggle,
-  ToggleGroup as SdkToggleGroup
-} from "@ui-sdk/solid/toggle"
+import * as TogglePrimitive from "@ui-sdk/solid/toggle"
 import type { VariantProps } from "class-variance-authority"
 import { createContext, merge, omit, useContext } from "solid-js"
 
@@ -19,7 +16,7 @@ const ToggleGroupContext = createContext<ToggleGroupContextValue>({
   orientation: "horizontal"
 })
 type ToggleGroupProps = (Omit<
-  ComponentProps<typeof SdkToggleGroup>,
+  ComponentProps<typeof TogglePrimitive.ToggleGroup>,
   "class" | "children"
 > & {
   children?: JSX.Element
@@ -47,7 +44,7 @@ const ToggleGroup = (rawProps: ToggleGroupProps) => {
     "orientation"
   )
   return (
-    <SdkToggleGroup
+    <TogglePrimitive.ToggleGroup
       class={cn(
         "group/toggle-group cn-toggle-group flex w-fit flex-row items-center gap-[--spacing(var(--gap))] data-[orientation=vertical]:flex-col data-[orientation=vertical]:items-stretch",
         local.class
@@ -62,11 +59,11 @@ const ToggleGroup = (rawProps: ToggleGroupProps) => {
       {...others}
     >
       <ToggleGroupContext value={local}>{local.children}</ToggleGroupContext>
-    </SdkToggleGroup>
+    </TogglePrimitive.ToggleGroup>
   )
 }
 type ToggleGroupItemComponentProps = (Omit<
-  ComponentProps<typeof SdkToggle> & {
+  ComponentProps<typeof TogglePrimitive.Toggle> & {
     value: string
   },
   "class"
@@ -82,7 +79,7 @@ const ToggleGroupItem = (rawProps: ToggleGroupItemComponentProps) => {
   const others = omit(rawProps, "class", "children", "variant", "size")
   const context = useContext(ToggleGroupContext)
   return (
-    <SdkToggle
+    <TogglePrimitive.Toggle
       class={cn(
         "cn-toggle-group-item shrink-0 focus:z-10 focus-visible:z-10 group-data-[orientation=horizontal]/toggle-group:data-[spacing=0]:data-[variant=outline]:border-l-0 group-data-[orientation=vertical]/toggle-group:data-[spacing=0]:data-[variant=outline]:border-t-0 group-data-[orientation=horizontal]/toggle-group:data-[spacing=0]:data-[variant=outline]:first:border-l group-data-[orientation=vertical]/toggle-group:data-[spacing=0]:data-[variant=outline]:first:border-t",
         toggleVariants({
@@ -98,7 +95,7 @@ const ToggleGroupItem = (rawProps: ToggleGroupItemComponentProps) => {
       {...others}
     >
       {local.children}
-    </SdkToggle>
+    </TogglePrimitive.Toggle>
   )
 }
 export { ToggleGroup, ToggleGroupItem, type ToggleGroupProps }

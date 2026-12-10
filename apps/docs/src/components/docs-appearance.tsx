@@ -1,4 +1,4 @@
-import { Toggle as SdkToggle } from "@ui-sdk/solid/toggle"
+import * as TogglePrimitive from "@ui-sdk/solid/toggle"
 import { createEffect, createSignal, For, onCleanup } from "solid-js"
 
 import {
@@ -67,7 +67,7 @@ export default function DocsAppearance() {
           </For>
         </SelectContent>
       </Select>
-      <SdkToggle
+      <TogglePrimitive.Toggle
         aria-label="Toggle theme"
         pressed={mode() === "dark"}
         onPressedChange={(pressed) => {
@@ -97,7 +97,7 @@ export default function DocsAppearance() {
           <circle cx="12" cy="12" r="9" />
           <path d="M12 3v18m0-12 4.65-4.65M12 14.3l7.37-7.37M12 19.6l8.85-8.85" />
         </svg>
-      </SdkToggle>
+      </TogglePrimitive.Toggle>
     </div>
   )
 }

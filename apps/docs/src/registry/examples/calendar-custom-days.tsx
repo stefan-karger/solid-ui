@@ -1,7 +1,4 @@
-import {
-  CalendarWeeks as SdkCalendarWeeks,
-  CalendarWeekdays as SdkCalendarWeekdays
-} from "@ui-sdk/solid/calendar"
+import * as CalendarPrimitive from "@ui-sdk/solid/calendar"
 
 import {
   Calendar,
@@ -31,17 +28,17 @@ export default function CalendarCustomDays() {
         <CalendarNext />
       </div>
       <CalendarGrid>
-        <SdkCalendarWeekdays>
+        <CalendarPrimitive.CalendarWeekdays>
           {(index) => <CalendarWeekday index={index} />}
-        </SdkCalendarWeekdays>
-        <SdkCalendarWeeks>
+        </CalendarPrimitive.CalendarWeekdays>
+        <CalendarPrimitive.CalendarWeeks>
           {(cell) => (
             <CalendarDayButton
               value={cell.date}
               class={isWeekend(cell.date) ? "text-destructive" : ""}
             />
           )}
-        </SdkCalendarWeeks>
+        </CalendarPrimitive.CalendarWeeks>
       </CalendarGrid>
     </Calendar>
   )

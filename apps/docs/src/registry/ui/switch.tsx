@@ -1,19 +1,19 @@
 import type { ComponentProps } from "@solidjs/web"
-import {
-  Switch as SdkSwitch,
-  SwitchThumb as SdkSwitchThumb
-} from "@ui-sdk/solid/switch"
+import * as SwitchPrimitive from "@ui-sdk/solid/switch"
 import { omit } from "solid-js"
 
 import { cn } from "~/lib/utils"
-type SwitchProps = Omit<ComponentProps<typeof SdkSwitch>, "class"> & {
+type SwitchProps = Omit<
+  ComponentProps<typeof SwitchPrimitive.Switch>,
+  "class"
+> & {
   class?: string
   size?: "sm" | "default"
 }
 const Switch = (props: SwitchProps) => {
   const rest = omit(props, "class", "children", "size")
   return (
-    <SdkSwitch
+    <SwitchPrimitive.Switch
       {...rest}
       data-size={props.size ?? "default"}
       class={cn(
@@ -21,12 +21,12 @@ const Switch = (props: SwitchProps) => {
         props.class
       )}
     >
-      <SdkSwitchThumb
+      <SwitchPrimitive.SwitchThumb
         class={cn(
           "cn-switch-thumb pointer-events-none block rounded-[inherit] ring-0 transition-transform"
         )}
       />
-    </SdkSwitch>
+    </SwitchPrimitive.Switch>
   )
 }
 export { Switch, type SwitchProps }

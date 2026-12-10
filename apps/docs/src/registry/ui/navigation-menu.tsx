@@ -1,21 +1,12 @@
 // Inline SVG icons from Lucide (https://lucide.dev), ISC License, Copyright (c) Lucide Icons and Contributors.
 import { type ComponentProps } from "@solidjs/web"
-import {
-  NavigationMenu as SdkNavigationMenu,
-  NavigationMenuContent as SdkNavigationMenuContent,
-  NavigationMenuLink as SdkNavigationMenuLink,
-  NavigationMenuItem as SdkNavigationMenuItem,
-  NavigationMenuList as SdkNavigationMenuList,
-  NavigationMenuTrigger as SdkNavigationMenuTrigger,
-  NavigationMenuViewport as SdkNavigationMenuViewport,
-  NavigationMenuIndicator as SdkNavigationMenuIndicator
-} from "@ui-sdk/solid/navigation-menu"
+import * as NavigationMenuPrimitive from "@ui-sdk/solid/navigation-menu"
 import { cva } from "class-variance-authority"
 import { merge, omit } from "solid-js"
 
 import { cn } from "~/lib/utils"
 type NavigationMenuProps = (Omit<
-  ComponentProps<typeof SdkNavigationMenu>,
+  ComponentProps<typeof NavigationMenuPrimitive.NavigationMenu>,
   "class"
 > & {
   class?: string
@@ -26,7 +17,7 @@ const NavigationMenu = (props: NavigationMenuProps) => {
   const local = merge({ viewport: true }, props) as NavigationMenuProps
   const others = omit(props, "class", "children", "viewport")
   return (
-    <SdkNavigationMenu
+    <NavigationMenuPrimitive.NavigationMenu
       data-viewport={local.viewport}
       class={cn(
         "cn-navigation-menu group/navigation-menu relative flex max-w-max flex-1 items-center justify-center",
@@ -36,12 +27,14 @@ const NavigationMenu = (props: NavigationMenuProps) => {
     >
       {local.children}
       {local.viewport && <NavigationMenuViewport />}
-    </SdkNavigationMenu>
+    </NavigationMenuPrimitive.NavigationMenu>
   )
 }
-type NavigationMenuListProps = ComponentProps<typeof SdkNavigationMenuList>
+type NavigationMenuListProps = ComponentProps<
+  typeof NavigationMenuPrimitive.NavigationMenuList
+>
 const NavigationMenuList = (props: NavigationMenuListProps) => (
-  <SdkNavigationMenuList
+  <NavigationMenuPrimitive.NavigationMenuList
     {...props}
     class={cn(
       "cn-navigation-menu-list group flex flex-1 list-none items-center justify-center",
@@ -49,9 +42,11 @@ const NavigationMenuList = (props: NavigationMenuListProps) => (
     )}
   />
 )
-type NavigationMenuItemProps = ComponentProps<typeof SdkNavigationMenuItem>
+type NavigationMenuItemProps = ComponentProps<
+  typeof NavigationMenuPrimitive.NavigationMenuItem
+>
 const NavigationMenuItem = (props: NavigationMenuItemProps) => (
-  <SdkNavigationMenuItem
+  <NavigationMenuPrimitive.NavigationMenuItem
     {...props}
     class={cn("cn-navigation-menu-item relative", props.class)}
   />
@@ -60,7 +55,7 @@ const navigationMenuTriggerStyle = cva(
   "cn-navigation-menu-trigger group/navigation-menu-trigger relative z-0 inline-flex h-9 w-max items-center justify-center outline-none focus-visible:z-10 disabled:pointer-events-none data-open:z-10"
 )
 type NavigationMenuTriggerProps = (Omit<
-  ComponentProps<typeof SdkNavigationMenuTrigger>,
+  ComponentProps<typeof NavigationMenuPrimitive.NavigationMenuTrigger>,
   "class"
 > & {
   class?: string
@@ -76,7 +71,7 @@ const NavigationMenuTrigger = (props: NavigationMenuTriggerProps) => {
     return !("href" in (others as Record<string, unknown>))
   }
   return (
-    <SdkNavigationMenuTrigger
+    <NavigationMenuPrimitive.NavigationMenuTrigger
       class={cn(navigationMenuTriggerStyle(), "group", props.class)}
       {...others}
     >
@@ -97,18 +92,18 @@ const NavigationMenuTrigger = (props: NavigationMenuTriggerProps) => {
           <path d="m6 9 6 6 6-6" />
         </svg>
       )}
-    </SdkNavigationMenuTrigger>
+    </NavigationMenuPrimitive.NavigationMenuTrigger>
   )
 }
 type NavigationMenuContentProps = Omit<
-  ComponentProps<typeof SdkNavigationMenuContent>,
+  ComponentProps<typeof NavigationMenuPrimitive.NavigationMenuContent>,
   "class"
 > & {
   class?: string
 }
 const NavigationMenuContent = (props: NavigationMenuContentProps) => (
   <>
-    <SdkNavigationMenuContent
+    <NavigationMenuPrimitive.NavigationMenuContent
       {...props}
       class={cn(
         "cn-navigation-menu-content top-0 left-0 w-full group-data-[viewport=false]/navigation-menu:top-full group-data-[viewport=false]/navigation-menu:mt-1.5 group-data-[viewport=false]/navigation-menu:overflow-hidden **:data-[slot=navigation-menu-link]:focus:ring-0 **:data-[slot=navigation-menu-link]:focus:outline-none md:absolute md:w-auto",
@@ -118,10 +113,10 @@ const NavigationMenuContent = (props: NavigationMenuContentProps) => (
   </>
 )
 type NavigationMenuViewportProps = ComponentProps<
-  typeof SdkNavigationMenuViewport
+  typeof NavigationMenuPrimitive.NavigationMenuViewport
 >
 const NavigationMenuViewport = (props: NavigationMenuViewportProps) => (
-  <SdkNavigationMenuViewport
+  <NavigationMenuPrimitive.NavigationMenuViewport
     {...props}
     class={cn(
       "cn-navigation-menu-viewport h-(--viewport-height) w-(--viewport-width) max-w-(--available-width) origin-(--transform-origin) overflow-hidden",
@@ -130,25 +125,25 @@ const NavigationMenuViewport = (props: NavigationMenuViewportProps) => (
   />
 )
 type NavigationMenuLinkProps = Omit<
-  ComponentProps<typeof SdkNavigationMenuLink>,
+  ComponentProps<typeof NavigationMenuPrimitive.NavigationMenuLink>,
   "class"
 > & {
   class?: string
 }
 const NavigationMenuLink = (props: NavigationMenuLinkProps) => (
-  <SdkNavigationMenuLink
+  <NavigationMenuPrimitive.NavigationMenuLink
     {...props}
     class={cn("cn-navigation-menu-link", props.class)}
   />
 )
 type NavigationMenuIndicatorProps = Omit<
-  ComponentProps<typeof SdkNavigationMenuIndicator>,
+  ComponentProps<typeof NavigationMenuPrimitive.NavigationMenuIndicator>,
   "class"
 > & {
   class?: string
 }
 const NavigationMenuIndicator = (props: NavigationMenuIndicatorProps) => (
-  <SdkNavigationMenuIndicator
+  <NavigationMenuPrimitive.NavigationMenuIndicator
     {...props}
     class={cn(
       "cn-navigation-menu-indicator absolute top-full left-(--active-item-left) z-1 flex h-1.5 w-(--active-item-width) items-end justify-center overflow-hidden not-data-visible:hidden",
@@ -156,7 +151,7 @@ const NavigationMenuIndicator = (props: NavigationMenuIndicatorProps) => (
     )}
   >
     <div class="cn-navigation-menu-indicator-arrow relative top-[60%] h-2 w-2 rotate-45" />
-  </SdkNavigationMenuIndicator>
+  </NavigationMenuPrimitive.NavigationMenuIndicator>
 )
 export {
   NavigationMenu,

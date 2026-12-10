@@ -1,17 +1,6 @@
 // Inline SVG icons from Lucide (https://lucide.dev), ISC License, Copyright (c) Lucide Icons and Contributors.
 import type { ComponentProps, JSX } from "@solidjs/web"
-import {
-  Command as SdkCommand,
-  CommandInput as SdkCommandInput,
-  CommandList as SdkCommandList,
-  CommandEmpty as SdkCommandEmpty,
-  CommandGroup as SdkCommandGroup,
-  CommandGroupLabel as SdkCommandGroupLabel,
-  CommandSeparator as SdkCommandSeparator,
-  CommandItem as SdkCommandItem,
-  CommandShortcut as SdkCommandShortcut,
-  CommandItemText as SdkCommandItemText
-} from "@ui-sdk/solid/command"
+import * as CommandPrimitive from "@ui-sdk/solid/command"
 import { omit } from "solid-js"
 
 import { cn } from "~/lib/utils"
@@ -24,12 +13,15 @@ import {
 } from "~/registry/ui/dialog"
 import { InputGroup, InputGroupAddon } from "~/registry/ui/input-group"
 const Command = (
-  props: Omit<ComponentProps<typeof SdkCommand>, "class" | "children"> & {
+  props: Omit<
+    ComponentProps<typeof CommandPrimitive.Command>,
+    "class" | "children"
+  > & {
     class?: string
     children?: JSX.Element
   }
 ) => (
-  <SdkCommand
+  <CommandPrimitive.Command
     {...props}
     class={cn(
       "cn-command flex size-full flex-col overflow-hidden",
@@ -38,14 +30,17 @@ const Command = (
   />
 )
 const CommandInput = (
-  props: Omit<ComponentProps<typeof SdkCommandInput>, "class" | "children"> & {
+  props: Omit<
+    ComponentProps<typeof CommandPrimitive.CommandInput>,
+    "class" | "children"
+  > & {
     class?: string
     children?: JSX.Element
   }
 ) => (
   <div data-ui="command-input-wrapper" class="cn-command-input-wrapper">
     <InputGroup class="cn-command-input-group">
-      <SdkCommandInput
+      <CommandPrimitive.CommandInput
         aria-label="Search commands"
         data-ui="input-group-control"
         {...props}
@@ -76,69 +71,86 @@ const CommandInput = (
   </div>
 )
 const CommandList = (
-  props: Omit<ComponentProps<typeof SdkCommandList>, "class" | "children"> & {
-    class?: string
-    children?: JSX.Element
-  }
-) => (
-  <SdkCommandList
-    {...props}
-    class={cn("cn-command-list overflow-x-hidden overflow-y-auto", props.class)}
-  />
-)
-const CommandEmpty = (
-  props: Omit<ComponentProps<typeof SdkCommandEmpty>, "class" | "children"> & {
-    class?: string
-    children?: JSX.Element
-  }
-) => (
-  <SdkCommandEmpty
-    {...props}
-    class={cn("cn-command-empty empty:hidden", props.class)}
-  />
-)
-const CommandGroup = (
-  props: Omit<ComponentProps<typeof SdkCommandGroup>, "class" | "children"> & {
-    class?: string
-    children?: JSX.Element
-  }
-) => <SdkCommandGroup {...props} class={cn("cn-command-group", props.class)} />
-const CommandGroupLabel = SdkCommandGroupLabel
-const CommandSeparator = (
   props: Omit<
-    ComponentProps<typeof SdkCommandSeparator>,
+    ComponentProps<typeof CommandPrimitive.CommandList>,
     "class" | "children"
   > & {
     class?: string
     children?: JSX.Element
   }
 ) => (
-  <SdkCommandSeparator
+  <CommandPrimitive.CommandList
+    {...props}
+    class={cn("cn-command-list overflow-x-hidden overflow-y-auto", props.class)}
+  />
+)
+const CommandEmpty = (
+  props: Omit<
+    ComponentProps<typeof CommandPrimitive.CommandEmpty>,
+    "class" | "children"
+  > & {
+    class?: string
+    children?: JSX.Element
+  }
+) => (
+  <CommandPrimitive.CommandEmpty
+    {...props}
+    class={cn("cn-command-empty empty:hidden", props.class)}
+  />
+)
+const CommandGroup = (
+  props: Omit<
+    ComponentProps<typeof CommandPrimitive.CommandGroup>,
+    "class" | "children"
+  > & {
+    class?: string
+    children?: JSX.Element
+  }
+) => (
+  <CommandPrimitive.CommandGroup
+    {...props}
+    class={cn("cn-command-group", props.class)}
+  />
+)
+const CommandGroupLabel = CommandPrimitive.CommandGroupLabel
+const CommandSeparator = (
+  props: Omit<
+    ComponentProps<typeof CommandPrimitive.CommandSeparator>,
+    "class" | "children"
+  > & {
+    class?: string
+    children?: JSX.Element
+  }
+) => (
+  <CommandPrimitive.CommandSeparator
     {...props}
     class={cn("cn-command-separator", props.class)}
   />
 )
 const CommandShortcut = (
   props: Omit<
-    ComponentProps<typeof SdkCommandShortcut>,
+    ComponentProps<typeof CommandPrimitive.CommandShortcut>,
     "class" | "children"
   > & {
     class?: string
     children?: JSX.Element
   }
 ) => (
-  <SdkCommandShortcut
+  <CommandPrimitive.CommandShortcut
     {...props}
     class={cn("cn-command-shortcut", props.class)}
   />
 )
 const CommandItem = (
-  props: Omit<ComponentProps<typeof SdkCommandItem>, "class" | "children"> & {
+  props: Omit<
+    ComponentProps<typeof CommandPrimitive.CommandItem>,
+    "class" | "children"
+  > & {
     class?: string
     children?: JSX.Element
   }
 ) => (
-  <SdkCommandItem
+  <CommandPrimitive.CommandItem
     {...props}
     class={cn(
       "cn-command-item group/command-item relative flex cursor-default items-center outline-none select-none data-disabled:pointer-events-none data-disabled:opacity-50",
@@ -146,7 +158,7 @@ const CommandItem = (
     )}
   />
 )
-const CommandItemLabel = SdkCommandItemText
+const CommandItemLabel = CommandPrimitive.CommandItemText
 const CommandItemDescription = (props: ComponentProps<"span">) => (
   <span {...props} />
 )

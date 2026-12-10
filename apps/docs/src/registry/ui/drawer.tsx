@@ -1,34 +1,28 @@
 import type { ComponentProps } from "@solidjs/web"
-import {
-  Drawer as SdkDrawer,
-  DrawerTrigger as SdkDrawerTrigger,
-  DrawerClose as SdkDrawerClose,
-  DrawerContent as SdkDrawerContent,
-  DrawerBackdrop as SdkDrawerBackdrop,
-  DrawerHandle as SdkDrawerHandle,
-  DrawerTitle as SdkDrawerTitle,
-  DrawerDescription as SdkDrawerDescription
-} from "@ui-sdk/solid/drawer"
+import * as DrawerPrimitive from "@ui-sdk/solid/drawer"
 
 import { cn } from "~/lib/utils"
 
-export const Drawer = SdkDrawer
-export const DrawerTrigger = SdkDrawerTrigger
-export const DrawerClose = SdkDrawerClose
+export const Drawer = DrawerPrimitive.Drawer
+export const DrawerTrigger = DrawerPrimitive.DrawerTrigger
+export const DrawerClose = DrawerPrimitive.DrawerClose
 export function DrawerOverlay(
-  props: Omit<ComponentProps<typeof SdkDrawerBackdrop>, "class"> & {
+  props: Omit<
+    ComponentProps<typeof DrawerPrimitive.DrawerBackdrop>,
+    "class"
+  > & {
     class?: string
   }
 ) {
   return (
-    <SdkDrawerBackdrop
+    <DrawerPrimitive.DrawerBackdrop
       {...props}
       class={cn("cn-drawer-overlay", props.class)}
     />
   )
 }
 export function DrawerContent(
-  props: Omit<ComponentProps<typeof SdkDrawerContent>, "class"> & {
+  props: Omit<ComponentProps<typeof DrawerPrimitive.DrawerContent>, "class"> & {
     class?: string
   }
 ) {
@@ -36,7 +30,7 @@ export function DrawerContent(
   return (
     <>
       <DrawerOverlay />
-      <SdkDrawerContent
+      <DrawerPrimitive.DrawerContent
         {...props}
         class={cn(
           "cn-drawer-content flex max-h-[90svh] flex-col data-[side=left]:max-w-sm data-[side=right]:max-w-sm",
@@ -47,12 +41,12 @@ export function DrawerContent(
   )
 }
 export function DrawerHandle(
-  props: Omit<ComponentProps<typeof SdkDrawerHandle>, "class"> & {
+  props: Omit<ComponentProps<typeof DrawerPrimitive.DrawerHandle>, "class"> & {
     class?: string
   }
 ) {
   return (
-    <SdkDrawerHandle
+    <DrawerPrimitive.DrawerHandle
       aria-label="Resize drawer"
       {...props}
       class={cn(
@@ -63,21 +57,27 @@ export function DrawerHandle(
   )
 }
 export function DrawerTitle(
-  props: Omit<ComponentProps<typeof SdkDrawerTitle>, "class"> & {
+  props: Omit<ComponentProps<typeof DrawerPrimitive.DrawerTitle>, "class"> & {
     class?: string
   }
 ) {
   return (
-    <SdkDrawerTitle {...props} class={cn("cn-drawer-title", props.class)} />
+    <DrawerPrimitive.DrawerTitle
+      {...props}
+      class={cn("cn-drawer-title", props.class)}
+    />
   )
 }
 export function DrawerDescription(
-  props: Omit<ComponentProps<typeof SdkDrawerDescription>, "class"> & {
+  props: Omit<
+    ComponentProps<typeof DrawerPrimitive.DrawerDescription>,
+    "class"
+  > & {
     class?: string
   }
 ) {
   return (
-    <SdkDrawerDescription
+    <DrawerPrimitive.DrawerDescription
       {...props}
       class={cn("cn-drawer-description", props.class)}
     />

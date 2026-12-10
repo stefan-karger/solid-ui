@@ -1,47 +1,46 @@
 // Inline SVG icons from Lucide (https://lucide.dev), ISC License, Copyright (c) Lucide Icons and Contributors.
 import { type ComponentProps } from "@solidjs/web"
-import {
-  Dialog as SdkDialog,
-  DialogTrigger as SdkDialogTrigger,
-  DialogClose as SdkDialogClose,
-  DialogBackdrop as SdkDialogBackdrop,
-  DialogContent as SdkDialogContent,
-  DialogTitle as SdkDialogTitle,
-  DialogDescription as SdkDialogDescription
-} from "@ui-sdk/solid/dialog"
+import * as SheetPrimitive from "@ui-sdk/solid/dialog"
 import { merge, omit, Show, type Component } from "solid-js"
 
 import { cn } from "~/lib/utils"
 import { Button } from "~/registry/ui/button"
-type SheetProps = ComponentProps<typeof SdkDialog>
-const Sheet: Component<SheetProps> = (props) => <SdkDialog {...props} />
+type SheetProps = ComponentProps<typeof SheetPrimitive.Dialog>
+const Sheet: Component<SheetProps> = (props) => (
+  <SheetPrimitive.Dialog {...props} />
+)
 type SheetTriggerProps = Omit<
-  ComponentProps<typeof SdkDialogTrigger>,
+  ComponentProps<typeof SheetPrimitive.DialogTrigger>,
   "class"
 > & {
   class?: string
 }
 const SheetTrigger = (props: SheetTriggerProps) => (
-  <SdkDialogTrigger {...props} />
+  <SheetPrimitive.DialogTrigger {...props} />
 )
-type SheetCloseProps = Omit<ComponentProps<typeof SdkDialogClose>, "class"> & {
+type SheetCloseProps = Omit<
+  ComponentProps<typeof SheetPrimitive.DialogClose>,
+  "class"
+> & {
   class?: string
 }
-const SheetClose = (props: SheetCloseProps) => <SdkDialogClose {...props} />
+const SheetClose = (props: SheetCloseProps) => (
+  <SheetPrimitive.DialogClose {...props} />
+)
 type SheetOverlayProps = Omit<
-  ComponentProps<typeof SdkDialogBackdrop>,
+  ComponentProps<typeof SheetPrimitive.DialogBackdrop>,
   "class"
 > & {
   class?: string
 }
 const SheetOverlay = (props: SheetOverlayProps) => (
-  <SdkDialogBackdrop
+  <SheetPrimitive.DialogBackdrop
     {...props}
     class={cn("cn-sheet-overlay fixed inset-0 isolate z-50", props.class)}
   />
 )
 type SheetContentProps = (Omit<
-  ComponentProps<typeof SdkDialogContent>,
+  ComponentProps<typeof SheetPrimitive.DialogContent>,
   "class"
 > & {
   class?: string
@@ -72,7 +71,7 @@ const SheetContent = (props: SheetContentProps) => {
   return (
     <>
       <SheetOverlay />
-      <SdkDialogContent
+      <SheetPrimitive.DialogContent
         data-side={props.side ?? "right"}
         {...others}
         class={cn("cn-sheet-content", props.class)}
@@ -80,7 +79,7 @@ const SheetContent = (props: SheetContentProps) => {
       >
         {props.children}
         <Show when={props.showCloseButton !== false}>
-          <SdkDialogClose
+          <SheetPrimitive.DialogClose
             render={(partProps) => (
               <Button {...partProps} variant="ghost" size="icon-sm" />
             )}
@@ -102,9 +101,9 @@ const SheetContent = (props: SheetContentProps) => {
               <path d="m6 6 12 12" />
             </svg>
             <span class="sr-only">Close</span>
-          </SdkDialogClose>
+          </SheetPrimitive.DialogClose>
         </Show>
-      </SdkDialogContent>
+      </SheetPrimitive.DialogContent>
     </>
   )
 }
@@ -124,20 +123,26 @@ const SheetFooter = (props: SheetFooterProps) => (
     class={cn("cn-sheet-footer mt-auto flex flex-col", props.class)}
   />
 )
-type SheetTitleProps = Omit<ComponentProps<typeof SdkDialogTitle>, "class"> & {
+type SheetTitleProps = Omit<
+  ComponentProps<typeof SheetPrimitive.DialogTitle>,
+  "class"
+> & {
   class?: string
 }
 const SheetTitle = (props: SheetTitleProps) => (
-  <SdkDialogTitle {...props} class={cn("cn-sheet-title", props.class)} />
+  <SheetPrimitive.DialogTitle
+    {...props}
+    class={cn("cn-sheet-title", props.class)}
+  />
 )
 type SheetDescriptionProps = Omit<
-  ComponentProps<typeof SdkDialogDescription>,
+  ComponentProps<typeof SheetPrimitive.DialogDescription>,
   "class"
 > & {
   class?: string
 }
 const SheetDescription = (props: SheetDescriptionProps) => (
-  <SdkDialogDescription
+  <SheetPrimitive.DialogDescription
     {...props}
     class={cn("cn-sheet-description", props.class)}
   />

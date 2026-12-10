@@ -1,25 +1,23 @@
-type HoverCardProps = ComponentProps<typeof SdkHoverCard>
+type HoverCardProps = ComponentProps<typeof HoverCardPrimitive.HoverCard>
 import { type ComponentProps } from "@solidjs/web"
-import {
-  HoverCard as SdkHoverCard,
-  HoverCardTrigger as SdkHoverCardTrigger,
-  HoverCardContent as SdkHoverCardContent
-} from "@ui-sdk/solid/hover-card"
+import * as HoverCardPrimitive from "@ui-sdk/solid/hover-card"
 import { omit } from "solid-js"
 
 import { cn } from "~/lib/utils"
-const HoverCard = (props: HoverCardProps) => <SdkHoverCard {...props} />
+const HoverCard = (props: HoverCardProps) => (
+  <HoverCardPrimitive.HoverCard {...props} />
+)
 type HoverCardTriggerProps = Omit<
-  ComponentProps<typeof SdkHoverCardTrigger>,
+  ComponentProps<typeof HoverCardPrimitive.HoverCardTrigger>,
   "class"
 > & {
   class?: string
 }
 const HoverCardTrigger = (props: HoverCardTriggerProps) => (
-  <SdkHoverCardTrigger {...props} />
+  <HoverCardPrimitive.HoverCardTrigger {...props} />
 )
 type HoverCardContentProps = Omit<
-  ComponentProps<typeof SdkHoverCardContent>,
+  ComponentProps<typeof HoverCardPrimitive.HoverCardContent>,
   "class"
 > & {
   class?: string
@@ -28,7 +26,7 @@ const HoverCardContent = (props: HoverCardContentProps) => {
   const others = omit(props, "class", "children")
   return (
     <>
-      <SdkHoverCardContent
+      <HoverCardPrimitive.HoverCardContent
         class={cn(
           "cn-hover-card-content z-50 origin-(--transform-origin) outline-hidden",
           props.class
@@ -36,7 +34,7 @@ const HoverCardContent = (props: HoverCardContentProps) => {
         {...others}
       >
         {props.children}
-      </SdkHoverCardContent>
+      </HoverCardPrimitive.HoverCardContent>
     </>
   )
 }
