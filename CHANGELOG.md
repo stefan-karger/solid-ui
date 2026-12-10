@@ -8,6 +8,11 @@ Added Autocomplete, a project extension on UI SDK's autocomplete, with grouped s
 match highlighting, inline completion and suggestions loaded while typing.
 The registry contains 75 UI components and 541 examples.
 
+A docs page loads a median of 26 script files instead of about 96. Modules that 10 or
+more entries share go into one common chunk, for 18% more JavaScript (250 instead of
+212 KB gzip). `CHUNKING.md` records the measurements, the variants that break hydration
+and how to measure again.
+
 # 2026-12-08
 
 Added Kanban, a project extension on UI SDK's `createTransfer`, with cards that move within
@@ -74,7 +79,83 @@ tests went from 190 to 96 and browser tests from 145 to 25. The browser run take
 42 seconds instead of 2m25s, on one CI runner instead of three. Every component and AI
 element page is still hydrated, now in five tests that also fail when hydration
 replaces server nodes. They replace the adapter fixture app and its dev and
-production servers. Playwright traces are off by default.
+production servers. Playwright traces are off by default. Unit tests fail on UI SDK
+development warnings.
+
+Released solidui-cli 1.0.1 and versioned the docs as 1.1.1.
+
+# 2026-12-06
+
+A disabled Button that renders a link looks disabled and no longer reacts to hover, since
+the styles also match UI SDK's `data-disabled`. A Button with `focusableWhenDisabled` is
+dimmed too, but keeps its pointer events so a tooltip can say why it's disabled.
+
+# 2026-12-03
+
+Aligned the components with shadcn's UI SDK base and updated UI SDK to beta.24. Button
+and Input render UI SDK's `Button` and `Input`. A Button `onClick` that returns a Promise
+keeps the button pending with `aria-busy` and `data-pending`. Button and AttachmentAction
+take `render` instead of `as`, `ButtonProps` is no longer generic, and `aria-pressed`
+takes a string. An Input `value` makes it controlled: pair it with `onValueChange`, or use
+`defaultValue`. Menubar builds on the Dropdown Menu components. Calendar takes
+`captionLayout="dropdown"` with styled month and year selects, and Carousel exports
+`createCarouselController`.
+
+Added the Forms section on Formisch and Valibot, whose `@formisch/solid/v2` entry supports
+Solid 2. `/docs/forms/formisch` follows shadcn/ui's guide with nine examples, from inputs
+to arrays and a complex form. TanStack Form shows as coming soon until
+`@tanstack/solid-form` supports Solid 2. Solid 2 renders `true` as an empty attribute, so
+`Field` now styles any `data-invalid` and invalid fields turn red again. `FieldError`
+accepts `errors={undefined}`. The registry contains 64 UI components and 486 examples.
+
+Sonner toasts follow the selected style's radius, which now wins over Sonner's unlayered
+CSS, and use the app font instead of Sonner's system font stack.
+
+Versioned the docs as 1.1.0.
+
+# 2026-11-29
+
+Added Sonner on solid-sonner 1.0, which supports Solid 2, next to the UI SDK Toast. The
+Toaster follows shadcn/ui's with the theme tokens, Lucide icons and toast radius, and takes
+its theme from the `.dark` class. The Sonner and Toast pages mount the Toaster in a Solid
+app's `App.tsx` instead of an Astro layout. The registry contains 64 UI components and 477
+examples.
+
+Closing a Dialog or Alert Dialog no longer flashes the backdrop back in before it goes.
+UI SDK beta.20 keeps `data-ending-style` on every part until the last exit ends, and the
+overlay and content hold their exit end state in every style.
+
+The installation page, the README and the CLI README open with a "Built for Solid 2.0"
+section that names the required solid-js, @solidjs/web and tailwindcss ranges, with a
+note for projects still on Solid 1.x. The beta warning is gone.
+
+# 2026-11-28
+
+The docs publish `/llms.txt` and `/llms-full.txt`, generated from the docs at build time.
+`llms.txt` links each page's Markdown version, grouped like the navigation, and the
+Markdown pages include the component source. Docs pages announce their Markdown version
+with a `rel="alternate"` link. `llms-full.txt` holds the text of every page and names the
+code instead of repeating it: 393 KB instead of 1.75 MB, so it fits a 200k-token context.
+A browser test keeps it under 450 KB.
+
+# 2026-11-27
+
+Shortened the README and added a contributing guide.
+
+`pnpm validate` went from about 1m43s to 25s and `pnpm validate:full` from about 7m to
+2m10s, with every check of real behavior kept. Theme checks load each page once and
+switch the styles in place, and the docs sweep hydrates a page's previews together. The
+fast loop runs only the smoke tests against the built docs; the adapter fixture moves to
+`validate:full`.
+
+# 2026-11-26
+
+The link preview image has a content-hashed URL, so X and other sites stop showing the
+cached v1 image. On mobile, the open menu trigger keeps its background, and search and the
+GitHub link hide below `sm` so the style select and mode toggle fit. A calendar range's
+start and end days round only their outer side, in RTL too, so they join the band of
+middle days. LICENSE is plain MIT with an SPDX identifier, so GitHub detects it again; the
+Lucide and Feather notices moved to `THIRD_PARTY_NOTICES.md`.
 
 # 2026-11-25
 
@@ -193,162 +274,61 @@ The subsequent ports above leave Chart as the remaining module.
 
 # 2026-10-19
 
-Updated the project toolchain to pnpm 12 and a pinned Node.js 24.22 runtime. Oxfmt now formats
-Astro through its bundled Prettier plugin, and ESLint replaces Oxlint for TypeScript, Astro,
-accessibility, SolidJS 2, and test linting. Updated Astro and its Markdown integrations,
-the test tooling, and supporting documentation packages. Retained the original Solid rc.6 and
-Kobalte alpha.2 versions without runtime modifications. Their published peer-version warnings remain visible.
-Kept Kobalte and its primitives on one Solid instance in DOM tests. Compile the lazy preview
-fixture during test collection so its render timeout
-measures rendering. The regular preview test also checks that its button renders on the server.
-Replaced the legacy Vite wrapper with `@solidjs/vite-plugin` so the compiler matches the Solid runtime.
-The Astro/test toolchain pins both compiler backends to rc.6. Solid and Kobalte are consumed without
-runtime patches or runtime dependency overrides.
-The private Astro renderer forwards Solid streaming errors so failed previews fail the build.
-Added coverage for real preview SSR, dialog dismissal, pointer blocking, and unmount cleanup.
-Validation passes formatting, linting, type checks, SSR tests, and the 52-page production build.
-The dialog regression test still fails. Production Chrome confirms missing modal pointer blocking
-and Escape dismissal for dialogs and dropdown menus with the retained runtime versions.
-Combobox suggestions also trigger a client hydration mismatch, despite correct SSR markup.
+Updated the toolchain to pnpm 12 and Node.js 24.22. Oxfmt formats Astro through its
+bundled Prettier plugin, and ESLint replaces Oxlint for TypeScript, Astro, accessibility,
+Solid 2 and test linting. Updated Astro, its Markdown integrations, the test tooling and
+the docs packages. `@solidjs/vite-plugin` replaces the legacy Vite wrapper, so the
+compiler matches the Solid runtime, and both compiler backends are pinned to rc.6. Solid
+rc.6 and Kobalte alpha.2 stay without runtime patches or overrides; their peer-version
+warnings remain.
 
-## Affected files
-
-- `package.json`, `pnpm-workspace.yaml`, and `pnpm-lock.yaml`
-- `apps/docs/package.json` and `packages/astro-solid2/package.json`
-- `eslint.config.mjs`, `oxfmt.config.ts`, `.gitattributes`, and `.vscode/*`
-- `README.md` and `packages/astro-solid2/README.md`
-- `vitest.dom.config.ts` and the Solid preview, component, and example sources
-- `patches/README.md` and the SSR and Dialog regression tests
+The private Astro renderer forwards Solid streaming errors, so a failed preview fails the
+build. New tests cover preview SSR, dialog dismissal, pointer blocking and unmount
+cleanup, and DOM tests keep Kobalte on one Solid instance. The dialog regression test
+still fails: with these versions, dialogs and dropdown menus neither block the pointer nor
+close on Escape, and Combobox suggestions cause a hydration mismatch.
 
 # 2026-09-11
 
-Kept Combobox and Command keyboard highlighting synchronized with filtered collections, so the
-replacement first result remains announced and selectable when filtering removes the previous
-focus. Added DOM coverage for active-descendant state, Enter activation, and closing behavior.
+Combobox and Command keep their keyboard highlight in sync with the filtered collection,
+so the first remaining result stays announced and selectable when filtering removes the
+focused one. DOM tests cover the active descendant, Enter and closing.
 
-## Affected files
-
-- `apps/docs/src/registry/ui/{combobox,command}.tsx`
-- `apps/docs/src/registry/ui/auto-highlight.test.tsx`
-
-# 2026-09-11
-
-Added registry-backed component documentation with live and isolated previews, consumer-ready source
-views, component navigation, and interactive MDX widgets for tabs, accordions, callouts, steps, code,
-images, and the registry directory. Extended the Solid 2 Astro renderer to resolve lazy preview assets and added broad rendering, navigation, source-transformation, and interaction coverage.
-
-## Affected files
-
-- `README.md`
-- `apps/docs/public/images/*.png`
-- `apps/docs/src/components/**/*.astro`
-- `apps/docs/src/components/registry-preview.tsx`
-- `apps/docs/src/content/docs/**/*.mdx`
-- `apps/docs/src/layouts/*.astro`
-- `apps/docs/src/lib/*.{ts,test.ts}`
-- `apps/docs/src/pages/{docs,view}/**/*.astro`
-- `apps/docs/src/registry/examples/{_registry,button-interactive,button-rtl}.tsx`
-- `apps/docs/src/registry/{index,schema}.ts`
-- `packages/astro-solid2/src/{index,server,server.test}.ts`
-- `patches/lucide-solid@1.41.0.patch`
+Added registry-backed component docs with live and isolated previews, ready-to-copy
+source, component navigation, and MDX widgets for tabs, accordions, callouts, steps,
+code, images and the registry directory. The Solid 2 Astro renderer resolves lazy
+preview assets. Tests cover rendering, navigation, source transformation and
+interaction.
 
 # 2026-09-08
 
-Ported all 283 examples supported by the current UI registry, registered them with the docs app, and migrated their SolidJS, Kobalte, DOM, and icon usage to the 2.x-compatible APIs. Added a dependency-grouped compatibility checklist for the seven blocked components and their 50 remaining examples.
-
-## Affected files
-
-- `apps/docs/src/registry/examples/_registry.ts`
-- `apps/docs/src/registry/examples/*.tsx`
-- `apps/docs/src/registry/index.ts`
-- `TODO.md`
+Ported all 283 examples the UI registry supported and registered them in the docs, with
+their Solid, Kobalte, DOM and icon code moved to the 2.x APIs. `TODO.md` listed the seven
+blocked components and their 50 remaining examples by dependency.
 
 # 2026-09-07
 
-Preserved exact command and highlighted code-block markup to prevent formatting and hydration differences in the docs. Added a hydrated registry button to the MDX component showcase and updated Kobalte to the compatible alpha release.
+Code and command blocks keep their exact markup, so formatting doesn't shift and
+hydration doesn't mismatch. The MDX showcase gained a hydrated registry button, and
+Kobalte moved to its compatible alpha.
 
-## Affected files
+Added the first component registry with schemas, dependency metadata, shared utilities, a
+mobile hook and a broad set of Kobalte-based components. The docs load it through a new
+source alias. Lucide icons got Solid 2 adjustments, and TypeScript and Astro share one
+formatting across the repository.
 
-- `apps/docs/src/components/code-block-command.astro`
-- `apps/docs/src/components/docs/pre.astro`
-- `apps/docs/src/components/test-button.tsx`
-- `apps/docs/src/content/docs/mdx-components.mdx`
+Removed the end-to-end suite and the counter fixtures, since the Astro Solid 2
+integration was stable. A minimal Hello World page replaced the hydration playground at
+the root route.
 
-# 2026-09-07
-
-Added the initial Solid UI component registry with schemas, dependency metadata, shared utilities, a responsive mobile hook, and a broad set of Kobalte-based UI components. Updated the docs workspace to consume the registry through the new source alias, added Solid 2 compatibility adjustments for Lucide icons, and standardized TypeScript and Astro formatting across the repository.
-
-## Affected files
-
-- `apps/docs/src/components/**/*.astro`
-- `apps/docs/src/components/mdx-components.ts`
-- `apps/docs/src/content.config.ts`
-- `apps/docs/src/content/docs/mdx-components.mdx`
-- `apps/docs/src/layouts/docs-layout.astro`
-- `apps/docs/src/lib/*.ts`
-- `apps/docs/src/pages/docs/[...slug].astro`
-- `apps/docs/src/registry/hooks/*.ts`
-- `apps/docs/src/registry/lib/*.ts`
-- `apps/docs/src/registry/ui/*.tsx`
-- `apps/docs/src/registry/index.ts`
-- `apps/docs/src/registry/schema.ts`
-- `packages/astro-solid2/src/*.ts`
-
-# 2026-09-07
-
-Removed the end-to-end suite and the counter fixtures now that the Astro Solid 2 integration is stable. Replaced the hydration playground at the root route with a minimal Hello World page.
-
-## Affected files
-
-- `apps/docs/src/components/client-*-counter.tsx`
-- `apps/docs/src/components/client-*-counter.test.tsx`
-- `apps/docs/src/components/server-counter.tsx`
-- `apps/docs/src/components/server-counter.test.tsx`
-- `apps/docs/src/pages/index.astro`
-- `tests/e2e/hydration.spec.ts`
-- `tests/e2e/mdx-components.spec.ts`
-
-# 2026-09-07
-
-Modernized documentation code-block copying around the Clipboard API, centralized regular copy-button initialization, and added temporary success and failure logging until toast notifications are available. Improved multiple-block behavior with isolated copy feedback and synchronized package-manager tabs, and moved command-block detection to the surrounding `pre` element through a Rehype metadata pass so the generated HTML remains valid.
-
-## Affected files
-
-- `apps/docs/astro.config.ts`
-- `apps/docs/src/components/code-block-command.astro`
-- `apps/docs/src/components/copy-button.astro`
-- `apps/docs/src/components/docs/code.astro`
-- `apps/docs/src/components/docs/pre.astro`
-- `apps/docs/src/content/docs/mdx-components.mdx`
-- `apps/docs/src/layouts/docs-layout.astro`
-- `apps/docs/src/lib/clipboard.ts`
-- `apps/docs/src/lib/command-metadata.ts`
-- `apps/docs/src/lib/copy-buttons.ts`
-- `tests/e2e/mdx-components.spec.ts`
+Code blocks copy through the Clipboard API with one shared copy-button setup. Each block
+shows its own copy feedback, and package-manager tabs stay in sync. A Rehype pass marks
+command blocks on the surrounding `pre`, so the HTML stays valid. Copy results were logged
+until toasts were available.
 
 # 2026-09-04
 
-Added an MDX-powered documentation route with custom prose components, syntax highlighting, copy controls, and accessible package-manager command tabs. Expanded the docs design foundation with multiple themes and typography tokens, refreshed the Astro/Solid playground, normalized component filenames, and added end-to-end coverage for the new experience.
-
-## Affected files
-
-- `apps/docs/astro.config.ts`
-- `apps/docs/src/components/client-*-counter.tsx`
-- `apps/docs/src/components/client-*-counter.test.tsx`
-- `apps/docs/src/components/server-counter.tsx`
-- `apps/docs/src/components/server-counter.test.tsx`
-- `apps/docs/src/components/code-block-command.astro`
-- `apps/docs/src/components/copy-button.astro`
-- `apps/docs/src/components/docs/*.astro`
-- `apps/docs/src/components/mdx-components.ts`
-- `apps/docs/src/content.config.ts`
-- `apps/docs/src/content/docs/mdx-components.mdx`
-- `apps/docs/src/layouts/docs-layout.astro`
-- `apps/docs/src/lib/highlight-code.ts`
-- `apps/docs/src/lib/utils.ts`
-- `apps/docs/src/pages/docs/[...slug].astro`
-- `apps/docs/src/pages/index.astro`
-- `apps/docs/src/styles/global.css`
-- `apps/docs/src/registry/styles/*.css`
-- `playwright.config.ts`
-- `tests/e2e/mdx-components.spec.ts`
+Added an MDX docs route with custom prose components, syntax highlighting, copy controls
+and accessible package-manager tabs. Added several themes and typography tokens,
+refreshed the Astro and Solid playground, normalized the component filenames and added
+end-to-end tests.
