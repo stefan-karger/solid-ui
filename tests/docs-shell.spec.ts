@@ -282,11 +282,20 @@ test("shapes the docs controls like the style's own buttons", async ({
   }
 })
 
-test("draws the docs frames and tabs like the style's Card and Tabs", async ({
+test("draws the docs frames, tabs and inline code like the style's parts", async ({
   page
 }) => {
   await page.goto("/docs/components/tabs/")
   await page.addStyleTag({ content: "* { transition: none !important }" })
+  // A bare Kbd reads the style's Kbd radius straight from the theme CSS.
+  const kbd = page.locator("#kbd-probe")
+  await page.evaluate(() => {
+    const probe = document.createElement("kbd")
+    probe.id = "kbd-probe"
+    probe.className = "cn-kbd"
+    document.body.append(probe)
+  })
+  const inlineCode = page.locator("article p code").first()
   const previews = page.locator("[data-slot=component-preview]")
   const preview = previews.first()
   const card = preview.locator("[data-slot=card]").first()
@@ -323,6 +332,7 @@ test("draws the docs frames and tabs like the style's Card and Tabs", async ({
     for (const frame of frames)
       expect(await radius(frame), style).toBe(expected)
     expect(await tab(docsTab), style).toEqual(await tab(lineTab))
+    expect(await radius(inlineCode), style).toBe(await radius(kbd))
   }
 })
 

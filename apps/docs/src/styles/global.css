@@ -242,6 +242,11 @@
   @apply rounded-xl style-lyra:rounded-none style-maia:rounded-2xl style-mira:rounded-lg style-luma:rounded-4xl style-sera:rounded-none style-rhea:rounded-[min(var(--radius-4xl),24px)];
 }
 
+/* Inline code rounds like each style's Kbd (`.cn-kbd`). */
+@utility rounded-chip {
+  @apply rounded-sm style-lyra:rounded-none style-mira:rounded-xs style-luma:rounded-lg style-sera:rounded-none style-rhea:rounded-lg;
+}
+
 @utility border-grid {
   @apply border-border/50 dark:border-border;
 }
