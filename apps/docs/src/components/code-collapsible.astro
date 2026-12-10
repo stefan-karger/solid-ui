@@ -2,6 +2,7 @@
 import type { HTMLAttributes } from "astro/types"
 
 import { cn } from "~/lib/utils"
+import { buttonVariants } from "~/registry/ui/button"
 
 type Props = HTMLAttributes<"div"> & {
   variant: "preview" | "source"
@@ -30,14 +31,15 @@ const isPreview = variant === "preview"
   <div
     class={cn(
       "absolute z-20 items-center",
-      isPreview ? "top-3 right-13" : "top-1.5 right-9"
+      isPreview ? "top-3 right-4" : "top-1.5 right-2"
     )}
     data-code-control
     data-code-top-control
   >
     <button
       class={cn(
-        "inline-flex h-7 items-center rounded-md px-2 text-sm text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50",
+        buttonVariants({ variant: "ghost", size: "sm" }),
+        "text-muted-foreground hover:text-foreground",
         isPreview && "bg-code"
       )}
       data-code-toggle
@@ -52,6 +54,15 @@ const isPreview = variant === "preview"
     {!isPreview && (
       <span aria-hidden="true" class="mx-1.5 h-4 w-px bg-border" />
     )}
+    {/* Holds the copy button's place, which is as wide as the style makes it. */}
+    <span
+      aria-hidden="true"
+      class={cn(
+        buttonVariants({ variant: "ghost", size: "icon-sm" }),
+        "invisible",
+        isPreview && "ml-2"
+      )}
+    />
   </div>
 
   <div
@@ -65,10 +76,13 @@ const isPreview = variant === "preview"
     <div class="pointer-events-none absolute inset-0 bg-linear-to-t from-code via-code/60 to-transparent"></div>
     <button
       class={cn(
-        "relative z-10 inline-flex items-center justify-center text-sm font-medium transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
+        "relative z-10",
         isPreview
-          ? "h-8 rounded-lg border border-input bg-background px-3 text-foreground hover:bg-muted"
-          : "h-8 rounded-md px-3 text-muted-foreground hover:text-foreground"
+          ? buttonVariants({ variant: "outline" })
+          : [
+              buttonVariants({ variant: "ghost" }),
+              "text-muted-foreground hover:text-foreground"
+            ]
       )}
       data-code-toggle
       data-code-reveal-toggle

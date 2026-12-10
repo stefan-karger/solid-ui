@@ -204,7 +204,7 @@ test("persists style and color mode and offers matching registry source @smoke",
   await expect(toggle).toHaveAttribute("aria-pressed", "true")
 })
 
-test("shapes the docs header controls like the style's own buttons", async ({
+test("shapes the docs controls like the style's own buttons", async ({
   page
 }) => {
   await page.goto("/docs/components/button/")
@@ -216,7 +216,8 @@ test("shapes the docs header controls like the style's own buttons", async ({
   ).toHaveCount(0)
   // Read the settled values, not a frame of the buttons' transition.
   await page.addStyleTag({ content: "* { transition: none !important }" })
-  const demo = page.locator("[data-slot=component-preview]").first()
+  const previews = page.locator("[data-slot=component-preview]")
+  const sizes = previews.nth(1)
   const shape = (locator: Locator) =>
     locator.evaluate((element) => {
       const style = getComputedStyle(element)
@@ -226,19 +227,39 @@ test("shapes the docs header controls like the style's own buttons", async ({
         radius: style.borderTopLeftRadius
       }
     })
-  const controls = {
-    text: [
-      page.getByRole("button", { name: "Search documentation" }),
-      page.getByRole("link", { name: /^Solid UI on GitHub/ }),
-      page.getByRole("button", { name: "Copy Page", exact: true })
-    ],
-    icon: [
-      page.getByRole("button", { name: "Toggle theme" }),
-      page.getByRole("link", { name: /^Next page/ }).first()
-    ],
-    // Its left corners sit inside the Copy Page group.
-    grouped: [page.getByRole("button", { name: "Copy Page options" })]
-  }
+  // Each docs control next to the example button of the same size.
+  const groups = [
+    {
+      example: previews.first().getByRole("button", { name: "Button" }),
+      controls: [
+        page.getByRole("button", { name: "Search documentation" }),
+        page.getByRole("link", { name: /^Solid UI on GitHub/ }),
+        page.getByRole("button", { name: "Copy Page", exact: true }),
+        page.getByRole("button", { name: "View Code" }).first()
+      ]
+    },
+    {
+      example: previews.first().getByRole("button", { name: "Submit" }),
+      controls: [
+        page.getByRole("button", { name: "Toggle theme" }),
+        page.getByRole("link", { name: /^Next page/ }).first()
+      ]
+    },
+    {
+      example: sizes.locator("[data-size=sm]"),
+      controls: [page.getByRole("tab", { name: "pnpm" }).first()]
+    },
+    {
+      example: sizes.locator("[data-size=icon-sm]"),
+      controls: [
+        page.getByRole("button", { name: "Copy command" }).first(),
+        page
+          .getByRole("button", { name: "Copy code" })
+          .filter({ visible: true })
+          .first()
+      ]
+    }
+  ]
 
   for (const style of styles) {
     await page.evaluate((next) => {
@@ -247,14 +268,17 @@ test("shapes the docs header controls like the style's own buttons", async ({
         if (name.startsWith("style-")) root.classList.remove(name)
       root.classList.add(`style-${next}`)
     }, style)
-    const text = await shape(demo.getByRole("button", { name: "Button" }))
-    const icon = await shape(demo.getByRole("button", { name: "Submit" }))
-    for (const control of controls.text)
-      expect(await shape(control), style).toEqual(text)
-    for (const control of controls.icon)
-      expect(await shape(control), style).toEqual(icon)
-    for (const control of controls.grouped)
-      expect((await shape(control)).height, style).toBe(icon.height)
+    for (const { example, controls } of groups) {
+      const expected = await shape(example)
+      for (const control of controls)
+        expect(await shape(control), style).toEqual(expected)
+    }
+    // Its left corners sit inside the Copy Page group.
+    expect(
+      (await shape(page.getByRole("button", { name: "Copy Page options" })))
+        .height,
+      style
+    ).toBe((await shape(groups[1]!.example)).height)
   }
 })
 

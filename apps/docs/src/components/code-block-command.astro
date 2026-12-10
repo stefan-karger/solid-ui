@@ -1,6 +1,9 @@
 ---
 import { randomUUID } from "node:crypto"
 
+import { cn } from "~/lib/utils"
+import { buttonVariants } from "~/registry/ui/button"
+
 const PACKAGE_MANAGERS = ["pnpm", "npm", "yarn", "bun"] as const
 const DEFAULT_PACKAGE_MANAGER = "pnpm"
 
@@ -47,7 +50,10 @@ const instanceId = `code-block-command-${randomUUID()}`
           <button
             aria-controls={panelId}
             aria-selected={isActive ? "true" : "false"}
-            class="h-7 rounded-md border border-transparent px-2 pt-0.5 font-mono text-sm text-muted-foreground shadow-none transition-colors outline-none hover:text-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 data-[state=active]:border-input data-[state=active]:bg-background data-[state=active]:text-foreground"
+            class={cn(
+              buttonVariants({ variant: "ghost", size: "sm" }),
+              "font-mono text-muted-foreground hover:bg-transparent hover:text-foreground data-[state=active]:border-input data-[state=active]:bg-background data-[state=active]:text-foreground"
+            )}
             data-command-tab
             data-package-manager={packageManager}
             data-state={isActive ? "active" : "inactive"}
@@ -90,14 +96,16 @@ const instanceId = `code-block-command-${randomUUID()}`
 
   <button
     aria-label="Copy command"
-    class="absolute top-2 right-2 z-10 flex size-7 items-center justify-center rounded-md text-code-foreground opacity-70 transition-[color,opacity,box-shadow] outline-none hover:bg-muted hover:opacity-100 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+    class={cn(
+      buttonVariants({ variant: "ghost", size: "icon-sm" }),
+      "absolute top-2 right-2 z-10 text-code-foreground opacity-70 hover:bg-muted hover:opacity-100"
+    )}
     data-copy-command
     data-slot="copy-button"
     type="button"
   >
     <svg
       aria-hidden="true"
-      class="size-4"
       data-copy-icon
       viewBox="0 0 24 24"
       fill="none"
@@ -111,7 +119,7 @@ const instanceId = `code-block-command-${randomUUID()}`
     </svg>
     <svg
       aria-hidden="true"
-      class="hidden size-4"
+      class="hidden"
       data-check-icon
       viewBox="0 0 24 24"
       fill="none"
