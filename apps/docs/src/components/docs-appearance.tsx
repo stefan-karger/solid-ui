@@ -57,11 +57,7 @@ export default function DocsAppearance(props: { defaultStyle?: DocsStyle }) {
           saveAppearance(value, mode())
         }}
       >
-        <SelectTrigger
-          aria-label="Preview style"
-          size="sm"
-          class="w-24 capitalize"
-        >
+        <SelectTrigger aria-label="Preview style" class="w-24 capitalize">
           <SelectValue />
         </SelectTrigger>
         <SelectContent class="ring-border">
@@ -90,8 +86,8 @@ export default function DocsAppearance(props: { defaultStyle?: DocsStyle }) {
           <Button
             {...part}
             variant="ghost"
-            size="icon-sm"
-            class="extend-touch-target size-8 shrink-0"
+            size="icon"
+            class="extend-touch-target"
           />
         )}
       >

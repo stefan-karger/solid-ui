@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises"
 
-import { expect, test } from "@playwright/test"
+import { expect, test, type Locator } from "@playwright/test"
 
 import { styles } from "../apps/docs/src/lib/appearance"
 import {
@@ -202,6 +202,60 @@ test("persists style and color mode and offers matching registry source @smoke",
   await expect(root).toHaveAttribute("data-docs-style", "lyra")
   await expect(root).toHaveClass(/dark/)
   await expect(toggle).toHaveAttribute("aria-pressed", "true")
+})
+
+test("shapes the docs header controls like the style's own buttons", async ({
+  page
+}) => {
+  await page.goto("/docs/components/button/")
+  await expect(
+    page.locator("[data-docs-header] astro-island[ssr]")
+  ).toHaveCount(0)
+  await expect(
+    page.locator("[data-docs-copy-page] astro-island[ssr]")
+  ).toHaveCount(0)
+  // Read the settled values, not a frame of the buttons' transition.
+  await page.addStyleTag({ content: "* { transition: none !important }" })
+  const demo = page.locator("[data-slot=component-preview]").first()
+  const shape = (locator: Locator) =>
+    locator.evaluate((element) => {
+      const style = getComputedStyle(element)
+      return {
+        height: style.height,
+        padding: style.paddingInlineStart,
+        radius: style.borderTopLeftRadius
+      }
+    })
+  const controls = {
+    text: [
+      page.getByRole("button", { name: "Search documentation" }),
+      page.getByRole("link", { name: /^Solid UI on GitHub/ }),
+      page.getByRole("button", { name: "Copy Page", exact: true })
+    ],
+    icon: [
+      page.getByRole("button", { name: "Toggle theme" }),
+      page.getByRole("link", { name: /^Next page/ }).first()
+    ],
+    // Its left corners sit inside the Copy Page group.
+    grouped: [page.getByRole("button", { name: "Copy Page options" })]
+  }
+
+  for (const style of styles) {
+    await page.evaluate((next) => {
+      const root = document.documentElement
+      for (const name of [...root.classList])
+        if (name.startsWith("style-")) root.classList.remove(name)
+      root.classList.add(`style-${next}`)
+    }, style)
+    const text = await shape(demo.getByRole("button", { name: "Button" }))
+    const icon = await shape(demo.getByRole("button", { name: "Submit" }))
+    for (const control of controls.text)
+      expect(await shape(control), style).toEqual(text)
+    for (const control of controls.icon)
+      expect(await shape(control), style).toEqual(icon)
+    for (const control of controls.grouped)
+      expect((await shape(control)).height, style).toBe(icon.height)
+  }
 })
 
 test("fits a phone and opens the mobile navigation", async ({ page }) => {
