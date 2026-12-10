@@ -1,5 +1,5 @@
 // Inline SVG icons from Lucide (https://lucide.dev), ISC License, Copyright (c) Lucide Icons and Contributors.
-import { For } from "solid-js"
+import { createSignal, For } from "solid-js"
 
 import type { DocsNavigationGroup } from "~/lib/docs"
 import { Button } from "~/registry/ui/button"
@@ -25,11 +25,16 @@ import { Kbd } from "~/registry/ui/kbd"
 export default function DocsSearch(props: {
   navigation: DocsNavigationGroup[]
 }) {
+  // Mounting every page's item takes a moment, so the list mounts when a
+  // pointer or focus reaches the trigger, ahead of the click, and stays.
+  const [warm, setWarm] = createSignal(false)
   return (
     <Dialog>
       <DialogTrigger
         aria-label="Search documentation"
         shortcut="mod+k"
+        onPointerEnter={() => setWarm(true)}
+        onFocus={() => setWarm(true)}
         render={(part) => (
           <Button
             {...part}
@@ -44,6 +49,7 @@ export default function DocsSearch(props: {
         </span>
       </DialogTrigger>
       <DialogContent
+        keepMounted={warm()}
         initialFocus="[data-slot=command-input]"
         showCloseButton={false}
         class="top-[15svh] flex w-[calc(100%-2rem)] max-w-lg translate-y-0 flex-col gap-0 overflow-hidden p-0"
