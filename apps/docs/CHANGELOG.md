@@ -1,5 +1,43 @@
 # docs
 
+## 1.2.0
+
+### Minor Changes
+
+- [#268](https://github.com/stefan-karger/solid-ui/pull/268) [`fe97212`](https://github.com/stefan-karger/solid-ui/commit/fe972126f162779e94fa781e82992b3b8035149c) Thanks [@stefan-karger](https://github.com/stefan-karger)! - A new Autocomplete suggests values while people type, and keeps any text they enter. Suggestions can be grouped, highlight what matched, complete inline or load from a server.
+
+- [#264](https://github.com/stefan-karger/solid-ui/pull/264) [`a572df4`](https://github.com/stefan-karger/solid-ui/commit/a572df44e149f832ad1d0ad4a1b6fb955a635916) Thanks [@stefan-karger](https://github.com/stefan-karger)! - A new Color Picker lets people choose a color from an area and sliders, type any CSS color, pick a preset or take one from the screen. It works in HSV, HSL, RGB and OKLCH.
+
+- [#260](https://github.com/stefan-karger/solid-ui/pull/260) [`08bc0b4`](https://github.com/stefan-karger/solid-ui/commit/08bc0b47ee6b72edc7630ce1e935ea9f2b4d18de) Thanks [@stefan-karger](https://github.com/stefan-karger)! - A new File Upload takes files people choose, drop or paste, checks their type, size and number, and lists them as Attachments. It submits with a form through `name` and `required`. `FileUploadImage` previews an image before it uploads.
+
+- [#266](https://github.com/stefan-karger/solid-ui/pull/266) [`2ff5432`](https://github.com/stefan-karger/solid-ui/commit/2ff5432912c0cf5bb8f8447890ce832b4dc2ce96) Thanks [@stefan-karger](https://github.com/stefan-karger)! - A new Kanban is a board whose cards people move between columns by dragging, or with the keyboard. Columns can refuse a card, like one at its limit.
+
+- [#260](https://github.com/stefan-karger/solid-ui/pull/260) [`08bc0b4`](https://github.com/stefan-karger/solid-ui/commit/08bc0b47ee6b72edc7630ce1e935ea9f2b4d18de) Thanks [@stefan-karger](https://github.com/stefan-karger)! - A new Number Field is a number input with buttons, keyboard steps and drag to change. `format` shows currencies, percentages and units in any locale, and the value stays a plain number.
+
+- [#261](https://github.com/stefan-karger/solid-ui/pull/261) [`a767a74`](https://github.com/stefan-karger/solid-ui/commit/a767a743962c831fa778679889d54c305672d1fc) Thanks [@stefan-karger](https://github.com/stefan-karger)! - A new Rating collects a score from a row of stars, whole or half, with the mouse, touch or keyboard. With `readOnly` it shows any score, like an average of 4.2.
+
+- [#259](https://github.com/stefan-karger/solid-ui/pull/259) [`4c4e2c0`](https://github.com/stefan-karger/solid-ui/commit/4c4e2c09fa2a60e61ffa25c102032d9b520b1862) Thanks [@stefan-karger](https://github.com/stefan-karger)! - Signature Pad exports and redoes. `SignaturePadExport` downloads the signature as PNG, JPEG, SVG or path data, cropped to the ink, or hands the file to `onExport`. `signatureToBlob` and `signatureToSvg` do the same for a saved signature. `SignaturePadRedo` brings back an undone stroke. A pen now works while a palm rests on the pad, and the context menu no longer interrupts a stroke.
+
+- [#257](https://github.com/stefan-karger/solid-ui/pull/257) [`b18e013`](https://github.com/stefan-karger/solid-ui/commit/b18e013b8549a89d2cc987861dcb1d1e59905c17) Thanks [@stefan-karger](https://github.com/stefan-karger)! - A new Signature Pad lets people sign with a finger, a pen or the mouse. The signature is a string of SVG path data that stays sharp at any size, uses the theme's text color, and submits with a form through `name` and `required`. `SignaturePadUndo` and `SignaturePadClear` remove strokes.
+
+- [#265](https://github.com/stefan-karger/solid-ui/pull/265) [`88517f9`](https://github.com/stefan-karger/solid-ui/commit/88517f9aadefa675774eee07a3ca2bab4d3da618) Thanks [@stefan-karger](https://github.com/stefan-karger)! - A new Sortable lets people put a list, row or grid in order by dragging, or with the keyboard. Screen readers hear each step.
+
+- [#260](https://github.com/stefan-karger/solid-ui/pull/260) [`08bc0b4`](https://github.com/stefan-karger/solid-ui/commit/08bc0b47ee6b72edc7630ce1e935ea9f2b4d18de) Thanks [@stefan-karger](https://github.com/stefan-karger)! - A new Stepper shows the steps of a process, horizontally or vertically. `linear` locks later steps until the ones before them are completed, and focus moves to the new panel when the step changes. `StepperStatus` shows progress people can't change, like an order.
+
+- [#263](https://github.com/stefan-karger/solid-ui/pull/263) [`c8c19a9`](https://github.com/stefan-karger/solid-ui/commit/c8c19a9b15c5745b12f7cb5a289a4bb3f95bd326) Thanks [@stefan-karger](https://github.com/stefan-karger)! - A new Time Picker lets people type a time or choose it from columns of hours and minutes. It follows the clock of the page's language. `TimeInput` is the same field without the popup.
+
+- [#262](https://github.com/stefan-karger/solid-ui/pull/262) [`5bd2fa2`](https://github.com/stefan-karger/solid-ui/commit/5bd2fa2350e65cce41e959f89b377eb15a1754e9) Thanks [@stefan-karger](https://github.com/stefan-karger)! - A new Timeline shows dated events in order, like an activity log, a changelog or the progress of an order. It runs down the page or across it, with dots, icons or avatars on the line.
+
+- [#269](https://github.com/stefan-karger/solid-ui/pull/269) [`43269a8`](https://github.com/stefan-karger/solid-ui/commit/43269a8d1fed72981584ced476846e974175df0f) Thanks [@stefan-karger](https://github.com/stefan-karger)! - A new Tree shows a hierarchy, like files in folders, with branches that expand and collapse. Items can be selected one or many at a time, checked, rendered as links, or load their children when a branch opens.
+
+### Patch Changes
+
+- [#274](https://github.com/stefan-karger/solid-ui/pull/274) [`2072870`](https://github.com/stefan-karger/solid-ui/commit/20728706b19d851395c64e9811387a9c55ad7e68) Thanks [@stefan-karger](https://github.com/stefan-karger)! - The docs build with the published `@astrojs/solid-js` 8.0.1 and Astro 7.5 instead of a patched build of the Astro pull request. Islands that hydrate late, lazy islands in MDX and `client:only` slots now work without local fixes.
+
+- [#273](https://github.com/stefan-karger/solid-ui/pull/273) [`3d12dbe`](https://github.com/stefan-karger/solid-ui/commit/3d12dbee094b8dd89f839035b50817eb892d9569) Thanks [@stefan-karger](https://github.com/stefan-karger)! - Components import each UI SDK part module as a namespace, `import * as DialogPrimitive from "@ui-sdk/solid/dialog"`, like shadcn/ui's UI SDK base, instead of aliasing every part as `SdkXxx`. The components behave and look the same; a copied component shows a larger diff when you update it.
+
+- [#267](https://github.com/stefan-karger/solid-ui/pull/267) [`6be5675`](https://github.com/stefan-karger/solid-ui/commit/6be567589066a7abfd6554d4edd9aadbb9e6f5ab) Thanks [@stefan-karger](https://github.com/stefan-karger)! - Components run on UI SDK 0.1.0-beta.25. A Rating item hydrates its icon as plain children, and a Kanban list no longer reports `RUN_WITH_ANCESTOR_OWNER` in development.
+
 ## 1.1.1
 
 ### Patch Changes
