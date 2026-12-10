@@ -6,7 +6,7 @@ import DocsAppearance from "~/components/docs-appearance"
 import DocsMobileNav from "~/components/docs-mobile-nav"
 import DocsSearch from "~/components/docs-search"
 import GitHubLink from "~/components/github-link.astro"
-import { appearanceBootstrap } from "~/lib/appearance"
+import { appearanceBootstrap, defaultStyle } from "~/lib/appearance"
 import { createDocsNavigation, type DocsNavigationGroup } from "~/lib/docs"
 import { repositoryUrl } from "~/lib/site"
 
@@ -24,7 +24,6 @@ const navigation =
   Astro.props.navigation ?? createDocsNavigation(await getCollection("docs"))
 const currentPath = Astro.url.pathname.replace(/\/$/, "") || "/"
 const isHome = currentPath === "/"
-const defaultStyle = isHome ? "rhea" : "nova"
 // Absolute URLs for link previews on Discord, X and other sites. The image
 // URL carries a content hash, so a new image isn't hidden by their caches.
 const pageUrl = new URL(Astro.url.pathname, Astro.site).href
@@ -35,11 +34,7 @@ const onComponentsPage =
 ---
 
 <!doctype html>
-<html
-  lang="en"
-  class={`style-${defaultStyle}`}
-  data-default-style={defaultStyle}
->
+<html lang="en" class={`style-${defaultStyle}`}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -137,7 +132,7 @@ const onComponentsPage =
             class="h-4 w-px shrink-0 bg-border max-sm:hidden sm:me-2"
             aria-hidden="true"
           ></div>
-          <DocsAppearance {defaultStyle} client:load />
+          <DocsAppearance client:load />
         </div>
       </div>
     </header>

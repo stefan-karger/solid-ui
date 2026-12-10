@@ -4,12 +4,8 @@ import { appearanceKey, colorModeBootstrap, readAppearance } from "./appearance"
 
 describe("documentation appearance", () => {
   it("falls back when the saved appearance is missing, corrupt or blocked", () => {
-    expect(readAppearance({ getItem: () => null }, true)).toEqual({
-      style: "nova",
-      mode: "dark"
-    })
-    const fallback = { style: "nova", mode: "light" }
-    for (const saved of ['{"style":"unknown","mode":"oops"}', "broken"])
+    const fallback = { style: "rhea", mode: "light" }
+    for (const saved of [null, '{"style":"unknown","mode":"oops"}', "broken"])
       expect(readAppearance({ getItem: () => saved })).toEqual(fallback)
     expect(
       readAppearance({

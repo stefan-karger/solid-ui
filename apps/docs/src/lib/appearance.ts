@@ -7,27 +7,26 @@ export const appearanceKey = "solid-ui-appearance"
 
 export const isDocsStyle = isStyle
 
-export function readAppearance(
-  storage: Pick<Storage, "getItem">,
-  prefersDark = false,
-  defaultStyle: DocsStyle = "nova"
-) {
+// Until a visitor picks otherwise, the docs show Rhea in light mode,
+// whatever the system's color scheme.
+export const defaultStyle: DocsStyle = "rhea"
+export const defaultMode: ColorMode = "light"
+
+export function readAppearance(storage: Pick<Storage, "getItem">): {
+  style: DocsStyle
+  mode: ColorMode
+} {
   try {
     const saved = JSON.parse(storage.getItem(appearanceKey) ?? "null")
     return {
       style: isDocsStyle(saved?.style) ? saved.style : defaultStyle,
       mode:
         saved?.mode === "dark" || saved?.mode === "light"
-          ? (saved.mode as ColorMode)
-          : prefersDark
-            ? ("dark" as const)
-            : ("light" as const)
+          ? saved.mode
+          : defaultMode
     }
   } catch {
-    return {
-      style: defaultStyle,
-      mode: prefersDark ? ("dark" as const) : ("light" as const)
-    }
+    return { style: defaultStyle, mode: defaultMode }
   }
 }
 
@@ -63,7 +62,7 @@ function createAppearanceBootstrap(includeStyle: boolean) {
     const styles = ${JSON.stringify(styles)};
     const style = styles.includes(saved?.style)
       ? saved.style
-      : root.dataset.defaultStyle || "nova";
+      : ${JSON.stringify(defaultStyle)};
     for (const name of styles) root.classList.toggle("style-" + name, name === style);
     root.dataset.docsStyle = style;`
 
@@ -75,7 +74,7 @@ function createAppearanceBootstrap(includeStyle: boolean) {
     } catch {}
     const mode = saved?.mode === "light" || saved?.mode === "dark"
       ? saved.mode
-      : matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      : ${JSON.stringify(defaultMode)};
     ${includeStyle ? styleScript : ""}
     root.classList.toggle("dark", mode === "dark");
     root.style.colorScheme = mode;

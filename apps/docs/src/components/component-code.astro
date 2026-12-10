@@ -3,6 +3,7 @@ import type { HTMLAttributes } from "astro/types"
 
 import CopyButton from "~/components/copy-button.astro"
 import LanguageIcon from "~/components/language-icon.astro"
+import { defaultStyle } from "~/lib/appearance"
 import { cn } from "~/lib/utils"
 
 type Props = Omit<HTMLAttributes<"figure">, "title"> & {
@@ -33,7 +34,7 @@ const {
   data-rehype-pretty-code-figure
   data-registry-item={registryItem}
   data-registry-path={registryPath}
-  data-source-style={registryPath ? "nova" : undefined}
+  data-source-style={registryPath ? defaultStyle : undefined}
   {...props}
 >
   {title && (
