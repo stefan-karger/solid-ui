@@ -3,7 +3,7 @@ import { defaultPreset } from "@solid-ui/registry/preset"
 import { resolvePresetTheme } from "@solid-ui/registry/theme"
 
 import ShowcasePreview from "~/components/showcase/preview"
-import { colorModeBootstrap } from "~/lib/appearance"
+import { colorModeBootstrap, themeStylesheets } from "~/lib/appearance"
 import { presetThemeCss } from "~/lib/presets/theme"
 
 import "~/styles/global.css"
@@ -13,11 +13,16 @@ const defaultCss = presetThemeCss(resolvePresetTheme(defaultPreset))
 ---
 
 <!doctype html>
-<html lang="en" data-preset-preview class="style-nova">
+<html lang="en" data-preset-preview class={`style-${defaultPreset.style}`}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Preview · Solid UI</title>
+    <link
+      rel="stylesheet"
+      data-docs-theme
+      href={themeStylesheets[defaultPreset.style]}
+    />
     <style is:inline id="preset-theme" set:html={defaultCss}></style>
     <script is:inline set:html={colorModeBootstrap} />
   </head>
@@ -37,13 +42,16 @@ const defaultCss = presetThemeCss(resolvePresetTheme(defaultPreset))
 </html>
 
 <script>
-  import { decodePreset, defaultPreset } from "@solid-ui/registry/preset"
+  import { decodePreset } from "@solid-ui/registry/preset"
   import { resolvePresetTheme } from "@solid-ui/registry/theme"
 
   import {
     appearanceKey,
     applyColorMode,
-    readAppearance
+    loadThemeStylesheet,
+    readAppearance,
+    switchThemeStylesheet,
+    themeStylesheets
   } from "~/lib/appearance"
   import {
     presetShortcut,
@@ -64,14 +72,19 @@ const defaultCss = presetThemeCss(resolvePresetTheme(defaultPreset))
   })
   syncMode()
 
-  let activeStyle = defaultPreset.style
+  let requested = 0
   function applyPreset(preset: NonNullable<ReturnType<typeof decodePreset>>) {
     const theme = resolvePresetTheme(preset)
-    document.getElementById("preset-theme")!.textContent = presetThemeCss(theme)
-    root.classList.replace(`style-${activeStyle}`, `style-${preset.style}`)
-    activeStyle = preset.style
-    root.toggleAttribute("data-menu-translucent", theme.translucentMenu)
-    document.getElementById("preset-notice")!.hidden = true
+    const request = ++requested
+    // The whole preset switches once its style's stylesheet is in.
+    void loadThemeStylesheet(preset.style).then(() => {
+      if (request !== requested) return
+      document.getElementById("preset-theme")!.textContent =
+        presetThemeCss(theme)
+      switchThemeStylesheet(preset.style)
+      root.toggleAttribute("data-menu-translucent", theme.translucentMenu)
+      document.getElementById("preset-notice")!.hidden = true
+    })
   }
 
   const code = new URLSearchParams(location.search).get("preset")
@@ -81,6 +94,15 @@ const defaultCss = presetThemeCss(resolvePresetTheme(defaultPreset))
     else document.getElementById("preset-notice")!.hidden = false
   }
   if (window.parent !== window) {
+    // Create previews each style people hover, so fetch them ahead.
+    window.addEventListener("load", () => {
+      for (const href of Object.values(themeStylesheets)) {
+        const link = document.createElement("link")
+        link.rel = "prefetch"
+        link.href = href
+        document.head.append(link)
+      }
+    })
     window.addEventListener("message", (event) => {
       if (
         event.origin !== location.origin ||

@@ -6,7 +6,11 @@ import DocsAppearance from "~/components/docs-appearance"
 import DocsMobileNav from "~/components/docs-mobile-nav"
 import DocsSearch from "~/components/docs-search"
 import GitHubLink from "~/components/github-link.astro"
-import { appearanceBootstrap, defaultStyle } from "~/lib/appearance"
+import {
+  appearanceBootstrap,
+  defaultStyle,
+  themeStylesheets
+} from "~/lib/appearance"
 import { createDocsNavigation, type DocsNavigationGroup } from "~/lib/docs"
 import { repositoryUrl } from "~/lib/site"
 
@@ -56,6 +60,9 @@ const onComponentsPage =
     />
     <meta name="twitter:card" content="summary_large_image" />
     <script is:inline set:html={appearanceBootstrap} />
+    <noscript>
+      <link rel="stylesheet" href={themeStylesheets[defaultStyle]} />
+    </noscript>
     <link href="/favicon.svg" rel="icon" type="image/svg+xml" />
     <title>{title === "Solid UI" ? title : `${title} · Solid UI`}</title>
   </head>

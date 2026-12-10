@@ -1,7 +1,11 @@
 ---
 // oxlint-disable-next-line import/no-unassigned-import
 import "~/styles/global.css"
-import { appearanceBootstrap, defaultStyle } from "~/lib/appearance"
+import {
+  appearanceBootstrap,
+  defaultStyle,
+  themeStylesheets
+} from "~/lib/appearance"
 
 type Props = {
   title?: string
@@ -17,6 +21,9 @@ const { title = "Solid UI Preview" } = Astro.props
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="generator" content={Astro.generator} />
     <script is:inline set:html={appearanceBootstrap} />
+    <noscript>
+      <link rel="stylesheet" href={themeStylesheets[defaultStyle]} />
+    </noscript>
     <link href="/favicon.svg" rel="icon" type="image/svg+xml" />
     <title>{title}</title>
   </head>

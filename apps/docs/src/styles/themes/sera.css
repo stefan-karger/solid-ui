@@ -1,0 +1,4 @@
+/* The page loads only the chosen style, before global.css: see lib/appearance.ts. */
+@layer ui-sdk, theme, base, components, utilities;
+@reference "../global.css";
+@import "../../registry/styles/style-sera.css" layer(base);

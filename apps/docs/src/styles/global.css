@@ -29,14 +29,7 @@
 @import "@fontsource-variable/source-sans-3";
 @import "@fontsource-variable/space-grotesk";
 
-@import "../registry/styles/style-vega.css" layer(base);
-@import "../registry/styles/style-nova.css" layer(base);
-@import "../registry/styles/style-lyra.css" layer(base);
-@import "../registry/styles/style-maia.css" layer(base);
-@import "../registry/styles/style-mira.css" layer(base);
-@import "../registry/styles/style-luma.css" layer(base);
-@import "../registry/styles/style-sera.css" layer(base);
-@import "../registry/styles/style-rhea.css" layer(base);
+/* Each style is its own stylesheet in themes/, and a page loads one of them. */
 
 @custom-variant style-vega (&:where(.style-vega *));
 @custom-variant style-nova (&:where(.style-nova *));
