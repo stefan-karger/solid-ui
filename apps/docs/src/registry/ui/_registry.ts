@@ -14,6 +14,12 @@ export const ui: Registry["items"] = [
     ]
   },
   {
+    name: "autocomplete",
+    type: "registry:ui",
+    registryDependencies: ["input-group"],
+    files: [{ path: "ui/autocomplete.tsx", type: "registry:ui" }]
+  },
+  {
     name: "bubble",
     type: "registry:ui",
     dependencies: ["class-variance-authority"],
@@ -811,5 +817,11 @@ export const ui: Registry["items"] = [
         type: "registry:ui"
       }
     ]
+  },
+  {
+    name: "tree",
+    type: "registry:ui",
+    dependencies: ["@ui-sdk/solid", "@ui-sdk/core"],
+    files: [{ path: "ui/tree.tsx", type: "registry:ui" }]
   }
 ]

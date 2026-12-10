@@ -1,0 +1,171 @@
+---
+title: Tree
+description: A hierarchy of items, like files in folders, with branches that expand and collapse.
+component: true
+new: true
+---
+
+<ComponentPreview name="tree-demo" previewClassName="h-[30rem]" />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+
+<TabsContent value="cli">
+
+```bash
+npx solidui-cli@latest add tree
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps class="mb-0 pt-2">
+
+<Step>Install the following dependencies:</Step>
+
+```bash
+npm install @ui-sdk/solid @ui-sdk/core
+```
+
+<Step>Copy and paste the following code into your project.</Step>
+
+<ComponentSource name="tree" title="components/ui/tree.tsx" />
+
+<Step>Update the import paths to match your project setup.</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx showLineNumbers
+import {
+  Tree,
+  TreeGroup,
+  TreeItem,
+  TreeItemIndicator,
+  TreeItemLabel
+} from "~/components/ui/tree"
+```
+
+```tsx showLineNumbers
+<Tree aria-label="Files">
+  <TreeItem value="src" branch>
+    <TreeItemLabel>
+      <TreeItemIndicator />
+      src
+    </TreeItemLabel>
+    <TreeGroup>
+      <TreeItem value="src/index.ts">
+        <TreeItemLabel>
+          <TreeItemIndicator />
+          index.ts
+        </TreeItemLabel>
+      </TreeItem>
+    </TreeGroup>
+  </TreeItem>
+</Tree>
+```
+
+An item with a `TreeGroup` is a branch. Set `branch` on it too, so the server HTML already marks it as one. Every row is indented by its level.
+
+When the rows come from data, pass the data to `items` as well, as the examples do. The tree then knows the items in collapsed branches, and the server HTML already shows a partly checked branch.
+
+## Composition
+
+```text
+Tree
+└── TreeItem
+    ├── TreeItemLabel
+    │   ├── TreeItemIndicator
+    │   └── TreeItemCheckbox
+    └── TreeGroup
+        └── TreeItem
+```
+
+## Examples
+
+### Multiple Selection
+
+With `mode="multiple"` the value is a list. `Ctrl` or `Cmd` toggles one item, `Shift` selects a range. `expandOnPress={false}` keeps a click on a folder from closing it.
+
+<ComponentPreview name="tree-multiple" previewClassName="h-96" />
+
+### Checkboxes
+
+`checkable` adds a checked state apart from selection. Checking a branch checks its children, and a partly checked branch shows a dash.
+
+<ComponentPreview name="tree-checkboxes" previewClassName="h-96" />
+
+### Links
+
+Set `mode="none"` and render the labels as links for a navigation tree. `current` marks the current page and opens its parents.
+
+<ComponentPreview name="tree-links" previewClassName="h-96" />
+
+### Load Children
+
+`loadChildren` runs the first time an empty `branch` opens. The indicator spins until the promise settles.
+
+<ComponentPreview name="tree-lazy" previewClassName="h-[30rem]" />
+
+## Accessibility
+
+The tree has one tab stop, and the arrow keys move between visible rows. Name it with `aria-label`.
+
+| Key                   | Action                                         |
+| --------------------- | ---------------------------------------------- |
+| `ArrowDown` `ArrowUp` | Move to the next or previous row.              |
+| `ArrowRight`          | Open a branch, or move to its first child.     |
+| `ArrowLeft`           | Close a branch, or move to its parent.         |
+| `Home` `End`          | Move to the first or last row.                 |
+| `Enter`               | Select the item, or follow its link.           |
+| `Space`               | Check the item when checkable, else select it. |
+| `*`                   | Open the sibling branches.                     |
+
+## API Reference
+
+### Tree
+
+| Prop               | Type                                                | Default    |
+| ------------------ | --------------------------------------------------- | ---------- |
+| `mode`             | `"single" \| "multiple" \| "none"`                  | `"single"` |
+| `value`            | `string \| null`, a list in multiple mode           | -          |
+| `defaultValue`     | `string \| null`, a list in multiple mode           | -          |
+| `onValueChange`    | `(value, details) => void`                          | -          |
+| `expanded`         | `string[]`                                          | -          |
+| `defaultExpanded`  | `string[]`                                          | `[]`       |
+| `onExpandedChange` | `(expanded: string[], details) => void`             | -          |
+| `checkable`        | `boolean`                                           | `false`    |
+| `checked`          | `string[]`                                          | -          |
+| `defaultChecked`   | `string[]`                                          | `[]`       |
+| `checkStrategy`    | `"leaf" \| "trunk" \| "branch" \| "independent"`    | `"leaf"`   |
+| `current`          | `string`                                            | -          |
+| `expandOnPress`    | `boolean`                                           | `true`     |
+| `onAction`         | `(value: string, details) => void \| Promise<void>` | -          |
+| `loadChildren`     | `(value: string, { signal }) => Promise<void>`      | -          |
+| `disabled`         | `boolean`                                           | `false`    |
+
+### TreeItem
+
+| Prop       | Type      | Default |
+| ---------- | --------- | ------- |
+| `value`    | `string`  | -       |
+| `branch`   | `boolean` | `false` |
+| `disabled` | `boolean` | `false` |
+
+### TreeItemIndicator
+
+A chevron that turns when the branch opens and spins while its children load. On a leaf it keeps its space, so the labels line up.
+
+See the [UI SDK Tree docs](https://ui-sdk.dev/docs/solid/components/tree) for the full API.

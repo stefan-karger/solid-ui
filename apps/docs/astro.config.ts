@@ -32,6 +32,22 @@ export default defineConfig({
     syntaxHighlight: false
   },
   vite: {
+    environments: {
+      client: {
+        build: {
+          rolldownOptions: {
+            output: {
+              // Code shared by 10 or more entries goes into one chunk: a page
+              // loads about 26 files instead of about 96. CHUNKING.md lists
+              // the measured alternatives.
+              codeSplitting: {
+                groups: [{ name: "common", minShareCount: 10 }]
+              }
+            }
+          }
+        }
+      }
+    },
     // UI SDK installation guide: pre-bundling core would load a second copy.
     optimizeDeps: { exclude: ["@ui-sdk/core"] },
     plugins: [tailwindcss()]

@@ -3,6 +3,7 @@ import type { HTMLAttributes } from "astro/types"
 
 import CodeCollapsible from "~/components/code-collapsible.astro"
 import ComponentCode from "~/components/component-code.astro"
+import { defaultStyle } from "~/lib/appearance"
 import { highlightCode } from "~/lib/highlight-code"
 import { getRegistrySource } from "~/lib/registry.server"
 
@@ -25,7 +26,11 @@ const {
 } = Astro.props
 if (!name) throw new Error("[registry] ComponentSource requires a name")
 
-const source = await getRegistrySource({ name, ...(file ? { file } : {}) })
+const source = await getRegistrySource({
+  name,
+  ...(file ? { file } : {}),
+  styleName: defaultStyle
+})
 const resolvedLanguage = language ?? source.language
 const highlightedCode = await highlightCode(source.code, resolvedLanguage)
 ---

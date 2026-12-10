@@ -4,6 +4,7 @@ import type { HTMLAttributes } from "astro/types"
 import CodeCollapsible from "~/components/code-collapsible.astro"
 import ComponentCode from "~/components/component-code.astro"
 import RegistryPreview from "~/components/registry-preview"
+import { defaultStyle } from "~/lib/appearance"
 import { highlightCode } from "~/lib/highlight-code"
 import { getRegistrySource, resolvePreview } from "~/lib/registry.server"
 import { cn } from "~/lib/utils"
@@ -67,7 +68,11 @@ const alignmentClasses = {
 const source =
   hideCode || isBlock
     ? undefined
-    : await getRegistrySource({ name, file: file ?? descriptor.filePath })
+    : await getRegistrySource({
+        name,
+        file: file ?? descriptor.filePath,
+        styleName: defaultStyle
+      })
 const highlightedCode = source
   ? await highlightCode(source.code, source.language)
   : undefined
@@ -78,7 +83,7 @@ const blockHref = `/view/${encodeURIComponent(name)}`
 {isBlock ? (
   <div
     class={cn(
-      "relative mt-4 w-full overflow-hidden rounded-xl border bg-background md:-mx-1",
+      "relative mt-4 w-full overflow-hidden rounded-frame border bg-background md:-mx-1",
       blockPreviewClassName,
       className
     )}
@@ -107,7 +112,7 @@ const blockHref = `/view/${encodeURIComponent(name)}`
   >
     <div
       class={cn(
-        "group relative mt-4 mb-12 flex flex-col overflow-hidden rounded-2xl border",
+        "group relative mt-4 mb-12 flex flex-col overflow-hidden rounded-frame border",
         className
       )}
       data-slot="component-preview"

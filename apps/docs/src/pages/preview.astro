@@ -53,15 +53,12 @@ const defaultCss = presetThemeCss(resolvePresetTheme(defaultPreset))
   import { presetThemeCss } from "~/lib/presets/theme"
 
   const root = document.documentElement
-  const preference = matchMedia("(prefers-color-scheme: dark)")
   function syncMode() {
-    const { mode } = readAppearance(
-      { getItem: (key) => localStorage.getItem(key) },
-      preference.matches
-    )
+    const { mode } = readAppearance({
+      getItem: (key) => localStorage.getItem(key)
+    })
     applyColorMode(mode)
   }
-  preference.addEventListener("change", syncMode)
   window.addEventListener("storage", ({ key }) => {
     if (key === appearanceKey || key === null) syncMode()
   })

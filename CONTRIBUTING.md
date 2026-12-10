@@ -67,7 +67,7 @@ Components target **Solid 2** (`solid-js` and `@solidjs/web` `2.0.5`). Solid 1 A
 
 When adding or updating a component:
 
-1. Import UI SDK parts by name with an `Sdk` alias (`Dialog as SdkDialog`) and compose them directly.
+1. Import each UI SDK part module as a namespace (`import * as DialogPrimitive from "@ui-sdk/solid/dialog"`) and compose its parts directly (`DialogPrimitive.DialogTrigger`).
 2. Inline icons as SVG copied from [Lucide](https://lucide.dev), `aria-hidden="true"` unless the markup names them, and credit Lucide in the first line of the file.
 3. Edit theme styles in `apps/docs/src/registry/styles`, not in the component.
 4. Add examples to `apps/docs/src/registry/examples` and update the MDX docs.

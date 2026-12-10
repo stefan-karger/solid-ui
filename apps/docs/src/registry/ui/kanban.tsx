@@ -72,7 +72,7 @@ const kanban = definePrimitive({
       state: (state, { api, key }) => ({
         order: api.transfer.lists(state)[key] ?? []
       }),
-      attrs: () => ({ role: "list" }),
+      role: "list",
       bind: (el, { api, key }) => api.transfer.bindList(el, key)
     }),
     item: slot<{ value: string }>({

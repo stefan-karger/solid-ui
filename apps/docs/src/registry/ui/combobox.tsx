@@ -1,24 +1,6 @@
 // Inline SVG icons from Lucide (https://lucide.dev), ISC License, Copyright (c) Lucide Icons and Contributors.
 import type { ComponentProps, JSX } from "@solidjs/web"
-import {
-  Combobox as SdkCombobox,
-  ComboboxInput as SdkComboboxInput,
-  ComboboxTrigger as SdkComboboxTrigger,
-  ComboboxContent as SdkComboboxContent,
-  ComboboxList as SdkComboboxList,
-  ComboboxItem as SdkComboboxItem,
-  ComboboxItemIndicator as SdkComboboxItemIndicator,
-  ComboboxItemText as SdkComboboxItemText,
-  ComboboxGroup as SdkComboboxGroup,
-  ComboboxGroupLabel as SdkComboboxGroupLabel,
-  ComboboxEmpty as SdkComboboxEmpty,
-  ComboboxClear as SdkComboboxClear,
-  ComboboxChips as SdkComboboxChips,
-  ComboboxChip as SdkComboboxChip,
-  ComboboxChipRemove as SdkComboboxChipRemove,
-  ComboboxValue as SdkComboboxValue,
-  ComboboxSeparator as SdkComboboxSeparator
-} from "@ui-sdk/solid/combobox"
+import * as ComboboxPrimitive from "@ui-sdk/solid/combobox"
 import { omit, Show } from "solid-js"
 
 import { cn } from "~/lib/utils"
@@ -27,10 +9,10 @@ import {
   InputGroupAddon,
   InputGroupButton
 } from "~/registry/ui/input-group"
-const Combobox = SdkCombobox
-const ComboboxValue = SdkComboboxValue
+const Combobox = ComboboxPrimitive.Combobox
+const ComboboxValue = ComboboxPrimitive.ComboboxValue
 type ComboboxInputProps = Omit<
-  ComponentProps<typeof SdkComboboxInput>,
+  ComponentProps<typeof ComboboxPrimitive.ComboboxInput>,
   "class"
 > & {
   class?: string
@@ -42,7 +24,7 @@ const ComboboxInput = (props: ComboboxInputProps) => {
   const rest = omit(props, "class", "children", "showTrigger", "showClear")
   return (
     <InputGroup class={cn("cn-combobox-input w-auto", props.class)}>
-      <SdkComboboxInput
+      <ComboboxPrimitive.ComboboxInput
         {...rest}
         data-ui="input-group-control"
         class={cn(
@@ -66,14 +48,14 @@ const ComboboxInput = (props: ComboboxInputProps) => {
 }
 const ComboboxTrigger = (
   props: Omit<
-    ComponentProps<typeof SdkComboboxTrigger>,
+    ComponentProps<typeof ComboboxPrimitive.ComboboxTrigger>,
     "class" | "children"
   > & {
     class?: string
     children?: JSX.Element
   }
 ) => (
-  <SdkComboboxTrigger
+  <ComboboxPrimitive.ComboboxTrigger
     aria-label="Show options"
     render={(partProps) => (
       <InputGroupButton {...partProps} size="icon-xs" variant="ghost" />
@@ -97,15 +79,18 @@ const ComboboxTrigger = (
         <path d="m6 9 6 6 6-6" />
       </svg>
     )}
-  </SdkComboboxTrigger>
+  </ComboboxPrimitive.ComboboxTrigger>
 )
 const ComboboxClear = (
-  props: Omit<ComponentProps<typeof SdkComboboxClear>, "class" | "children"> & {
+  props: Omit<
+    ComponentProps<typeof ComboboxPrimitive.ComboboxClear>,
+    "class" | "children"
+  > & {
     class?: string
     children?: JSX.Element
   }
 ) => (
-  <SdkComboboxClear
+  <ComboboxPrimitive.ComboboxClear
     aria-label="Clear selection"
     render={(partProps) => (
       <InputGroupButton {...partProps} size="icon-xs" variant="ghost" />
@@ -128,18 +113,18 @@ const ComboboxClear = (
       <path d="M18 6 6 18" />
       <path d="m6 6 12 12" />
     </svg>
-  </SdkComboboxClear>
+  </ComboboxPrimitive.ComboboxClear>
 )
 const ComboboxContent = (
   props: Omit<
-    ComponentProps<typeof SdkComboboxContent>,
+    ComponentProps<typeof ComboboxPrimitive.ComboboxContent>,
     "class" | "children"
   > & {
     class?: string
     children?: JSX.Element
   }
 ) => (
-  <SdkComboboxContent
+  <ComboboxPrimitive.ComboboxContent
     sideOffset={6}
     align="start"
     {...props}
@@ -150,12 +135,15 @@ const ComboboxContent = (
   />
 )
 const ComboboxList = (
-  props: Omit<ComponentProps<typeof SdkComboboxList>, "class" | "children"> & {
+  props: Omit<
+    ComponentProps<typeof ComboboxPrimitive.ComboboxList>,
+    "class" | "children"
+  > & {
     class?: string
     children?: JSX.Element
   }
 ) => (
-  <SdkComboboxList
+  <ComboboxPrimitive.ComboboxList
     {...props}
     class={cn(
       "cn-combobox-list overflow-y-auto overscroll-contain",
@@ -164,12 +152,15 @@ const ComboboxList = (
   />
 )
 const ComboboxItem = (
-  props: Omit<ComponentProps<typeof SdkComboboxItem>, "class" | "children"> & {
+  props: Omit<
+    ComponentProps<typeof ComboboxPrimitive.ComboboxItem>,
+    "class" | "children"
+  > & {
     class?: string
     children?: JSX.Element
   }
 ) => (
-  <SdkComboboxItem
+  <ComboboxPrimitive.ComboboxItem
     {...props}
     class={cn(
       "cn-combobox-item relative flex w-full cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
@@ -177,7 +168,7 @@ const ComboboxItem = (
     )}
   >
     {props.children}
-    <SdkComboboxItemIndicator class="cn-combobox-item-indicator">
+    <ComboboxPrimitive.ComboboxItemIndicator class="cn-combobox-item-indicator">
       <svg
         width="24"
         height="24"
@@ -192,82 +183,105 @@ const ComboboxItem = (
       >
         <path d="M20 6 9 17l-5-5" />
       </svg>
-    </SdkComboboxItemIndicator>
-  </SdkComboboxItem>
+    </ComboboxPrimitive.ComboboxItemIndicator>
+  </ComboboxPrimitive.ComboboxItem>
 )
-const ComboboxItemText = SdkComboboxItemText
+const ComboboxItemText = ComboboxPrimitive.ComboboxItemText
 const ComboboxGroup = (
-  props: Omit<ComponentProps<typeof SdkComboboxGroup>, "class" | "children"> & {
-    class?: string
-    children?: JSX.Element
-  }
-) => (
-  <SdkComboboxGroup {...props} class={cn("cn-combobox-group", props.class)} />
-)
-const ComboboxLabel = (
   props: Omit<
-    ComponentProps<typeof SdkComboboxGroupLabel>,
+    ComponentProps<typeof ComboboxPrimitive.ComboboxGroup>,
     "class" | "children"
   > & {
     class?: string
     children?: JSX.Element
   }
 ) => (
-  <SdkComboboxGroupLabel
+  <ComboboxPrimitive.ComboboxGroup
+    {...props}
+    class={cn("cn-combobox-group", props.class)}
+  />
+)
+const ComboboxLabel = (
+  props: Omit<
+    ComponentProps<typeof ComboboxPrimitive.ComboboxGroupLabel>,
+    "class" | "children"
+  > & {
+    class?: string
+    children?: JSX.Element
+  }
+) => (
+  <ComboboxPrimitive.ComboboxGroupLabel
     {...props}
     class={cn("cn-combobox-label", props.class)}
   />
 )
 const ComboboxEmpty = (
-  props: Omit<ComponentProps<typeof SdkComboboxEmpty>, "class" | "children"> & {
-    class?: string
-    children?: JSX.Element
-  }
-) => (
-  <SdkComboboxEmpty {...props} class={cn("cn-combobox-empty", props.class)} />
-)
-const ComboboxSeparator = (
   props: Omit<
-    ComponentProps<typeof SdkComboboxSeparator>,
+    ComponentProps<typeof ComboboxPrimitive.ComboboxEmpty>,
     "class" | "children"
   > & {
     class?: string
     children?: JSX.Element
   }
 ) => (
-  <SdkComboboxSeparator
+  <ComboboxPrimitive.ComboboxEmpty
+    {...props}
+    class={cn("cn-combobox-empty", props.class)}
+  />
+)
+const ComboboxSeparator = (
+  props: Omit<
+    ComponentProps<typeof ComboboxPrimitive.ComboboxSeparator>,
+    "class" | "children"
+  > & {
+    class?: string
+    children?: JSX.Element
+  }
+) => (
+  <ComboboxPrimitive.ComboboxSeparator
     {...props}
     class={cn("cn-combobox-separator", props.class)}
   />
 )
 const ComboboxChips = (
-  props: Omit<ComponentProps<typeof SdkComboboxChips>, "class" | "children"> & {
+  props: Omit<
+    ComponentProps<typeof ComboboxPrimitive.ComboboxChips>,
+    "class" | "children"
+  > & {
     class?: string
     children?: JSX.Element
   }
 ) => (
-  <SdkComboboxChips
+  <ComboboxPrimitive.ComboboxChips
     render={InputGroup}
     {...props}
     class={cn("cn-combobox-chips flex-wrap", props.class)}
   />
 )
 const ComboboxChip = (
-  props: Omit<ComponentProps<typeof SdkComboboxChip>, "class" | "children"> & {
-    class?: string
-    children?: JSX.Element
-  }
-) => <SdkComboboxChip {...props} class={cn("cn-combobox-chip", props.class)} />
-const ComboboxChipRemove = (
   props: Omit<
-    ComponentProps<typeof SdkComboboxChipRemove>,
+    ComponentProps<typeof ComboboxPrimitive.ComboboxChip>,
     "class" | "children"
   > & {
     class?: string
     children?: JSX.Element
   }
 ) => (
-  <SdkComboboxChipRemove
+  <ComboboxPrimitive.ComboboxChip
+    {...props}
+    class={cn("cn-combobox-chip", props.class)}
+  />
+)
+const ComboboxChipRemove = (
+  props: Omit<
+    ComponentProps<typeof ComboboxPrimitive.ComboboxChipRemove>,
+    "class" | "children"
+  > & {
+    class?: string
+    children?: JSX.Element
+  }
+) => (
+  <ComboboxPrimitive.ComboboxChipRemove
     aria-label="Remove selection"
     {...props}
     class={cn("cn-combobox-chip-remove", props.class)}
@@ -289,15 +303,18 @@ const ComboboxChipRemove = (
         <path d="m6 6 12 12" />
       </svg>
     )}
-  </SdkComboboxChipRemove>
+  </ComboboxPrimitive.ComboboxChipRemove>
 )
 const ComboboxChipInput = (
-  props: Omit<ComponentProps<typeof SdkComboboxInput>, "class" | "children"> & {
+  props: Omit<
+    ComponentProps<typeof ComboboxPrimitive.ComboboxInput>,
+    "class" | "children"
+  > & {
     class?: string
     children?: JSX.Element
   }
 ) => (
-  <SdkComboboxInput
+  <ComboboxPrimitive.ComboboxInput
     data-ui="input-group-control"
     {...props}
     class={cn(

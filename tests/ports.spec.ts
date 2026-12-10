@@ -353,3 +353,68 @@ test("kanban moves cards between columns up to a column's limit", async ({
   await expect(desk.getByRole("listitem")).toHaveText(["Linus"])
   await expect(ada).toBeFocused()
 })
+
+test("tree turns, spins and lines up its indicators and checkboxes", async ({
+  page
+}) => {
+  const lazy = await example(page, "tree", "tree-lazy")
+  const users = lazy.getByRole("treeitem", { name: "users" })
+  const icons = users
+    .locator('[data-slot="tree-indicator"]')
+    .first()
+    .locator("svg")
+  await expect(icons.first()).toHaveCSS("rotate", "none")
+  await users.getByText("users", { exact: true }).click()
+  await expect(icons.last()).toBeVisible()
+  await expect(icons.first()).toBeHidden()
+  const id = users.getByRole("treeitem", { name: "id" })
+  await expect(id).toBeVisible()
+  await expect(icons.first()).toBeVisible()
+  await expect(icons.first()).toHaveCSS("rotate", "90deg")
+  await lazy.evaluate((island) =>
+    island.closest("[dir]")?.setAttribute("dir", "rtl")
+  )
+  await expect(icons.first()).toHaveCSS("rotate", "-90deg")
+  await expect(icons.first()).toHaveCSS("scale", "-1 1")
+  await expect(id.locator('[data-slot="tree-indicator"]')).toHaveCSS(
+    "visibility",
+    "hidden"
+  )
+
+  const checks = page.locator(
+    'article [data-slot="component-preview"] astro-island[props*="tree-checkboxes"]'
+  )
+  await checks.scrollIntoViewIfNeeded()
+  await expect(checks).not.toHaveAttribute("ssr", "")
+  const projects = checks.getByRole("treeitem", {
+    name: "Projects",
+    exact: true
+  })
+  const box = projects.locator('[data-slot="tree-checkbox"]').first()
+  await expect(projects).toHaveAttribute("aria-checked", "mixed")
+  await expect(box.locator("svg").last()).toBeVisible()
+  await box.click()
+  await expect(projects).toHaveAttribute("aria-checked", "true")
+  await expect(box.locator("svg").first()).toBeVisible()
+  await expect(box.locator("svg").last()).toBeHidden()
+})
+
+test("autocomplete fills in a suggestion and keeps any other text", async ({
+  page
+}) => {
+  const preview = await example(page, "autocomplete", "autocomplete-demo")
+  const input = preview.getByRole("combobox", { name: "Job title" })
+  await input.pressSequentially("prod")
+  await expect(page.getByRole("option")).toHaveText([
+    "Product Designer",
+    "Product Manager"
+  ])
+  await page.keyboard.press("ArrowDown")
+  await page.keyboard.press("Enter")
+  await expect(input).toHaveValue("Product Designer")
+  await expect(page.getByRole("option")).toHaveCount(0)
+
+  await input.fill("Chief of Staff")
+  await page.keyboard.press("Escape")
+  await expect(input).toHaveValue("Chief of Staff")
+})

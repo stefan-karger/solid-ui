@@ -11,8 +11,12 @@ packages must use the same versions.
 Build the Astro PR packages with `pnpm astro:build`; `pnpm astro:check` verifies
 the source hashes and reproducible archives. See `vendor/astro-solid/README.md`.
 
-Import SDK parts by name, aliasing each as `SdkXxx`. Compose them directly rather
-than introducing namespace imports or `Primitive.Root` maps. Use SDK `render` for
+Import each SDK part module as a namespace, `import * as DialogPrimitive from
+"@ui-sdk/solid/dialog"`, and use its parts by their SDK names
+(`DialogPrimitive.DialogTrigger`), as shadcn's UI SDK base does. Helper modules
+without parts (`primitive`, `shortcuts`, `async-options`) and `@ui-sdk/core`
+keep named imports. Compose the parts directly rather than introducing
+`Primitive.Root` maps. Use SDK `render` for
 composition and explicit collection children. Edit the theme CSS directly in
 `apps/docs/src/registry/styles`. The docs and registry source export both use
 these styles. Shared Tailwind utilities live in

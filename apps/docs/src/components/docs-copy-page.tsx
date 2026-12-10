@@ -3,7 +3,7 @@ import { createSignal, For, onCleanup, onSettled, Show } from "solid-js"
 
 import { copyToClipboard } from "~/lib/clipboard"
 import { Button } from "~/registry/ui/button"
-import { ButtonGroup } from "~/registry/ui/button-group"
+import { ButtonGroup, ButtonGroupSeparator } from "~/registry/ui/button-group"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -53,14 +53,8 @@ export default function DocsCopyPage(props: {
 
   return (
     <>
-      <ButtonGroup class="relative rounded-lg bg-secondary">
-        <Button
-          type="button"
-          variant="secondary"
-          size="sm"
-          class="h-8 shadow-none md:h-7 md:text-[0.8rem]"
-          onClick={copyPage}
-        >
+      <ButtonGroup>
+        <Button type="button" variant="secondary" onClick={copyPage}>
           <Show
             when={status() === "Page copied"}
             fallback={
@@ -96,16 +90,12 @@ export default function DocsCopyPage(props: {
           </Show>
           Copy Page
         </Button>
+        <ButtonGroupSeparator class="bg-foreground/10" />
         <DropdownMenu>
           <DropdownMenuTrigger
             aria-label="Copy Page options"
             render={(part) => (
-              <Button
-                {...part}
-                variant="secondary"
-                size="icon-sm"
-                class="size-8 shadow-none md:size-7"
-              />
+              <Button {...part} variant="secondary" size="icon" />
             )}
           >
             <svg
@@ -122,7 +112,7 @@ export default function DocsCopyPage(props: {
               <path d="m6 9 6 6 6-6" />
             </svg>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" class="w-max rounded-lg shadow-none">
+          <DropdownMenuContent align="end" class="w-max">
             <For each={menuItems}>
               {(item) => (
                 <DropdownMenuItem
@@ -155,10 +145,6 @@ export default function DocsCopyPage(props: {
             </For>
           </DropdownMenuContent>
         </DropdownMenu>
-        <span
-          aria-hidden="true"
-          class="pointer-events-none absolute inset-y-1.5 right-8 w-px bg-foreground/10 md:right-7"
-        />
       </ButtonGroup>
       <span class="sr-only" role="status">
         {status()}

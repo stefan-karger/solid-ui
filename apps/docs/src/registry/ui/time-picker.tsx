@@ -1,15 +1,8 @@
 // Inline SVG icons from Lucide (https://lucide.dev), ISC License, Copyright (c) Lucide Icons and Contributors.
 import type { ComponentProps, JSX } from "@solidjs/web"
 import { pageLocale } from "@ui-sdk/core"
-import {
-  Listbox as SdkListbox,
-  ListboxItem as SdkListboxItem
-} from "@ui-sdk/solid/listbox"
-import {
-  createTimeInputController,
-  TimeInput as SdkTimeInput,
-  TimeInputSegment as SdkTimeInputSegment
-} from "@ui-sdk/solid/time-input"
+import * as ListboxPrimitive from "@ui-sdk/solid/listbox"
+import * as TimeInputPrimitive from "@ui-sdk/solid/time-input"
 import { createMemo, createSignal, For, omit, Show } from "solid-js"
 
 import {
@@ -20,7 +13,7 @@ import {
 import { Popover, PopoverContent, PopoverTrigger } from "~/registry/ui/popover"
 
 type TimeInputProps = Omit<
-  ComponentProps<typeof SdkTimeInput>,
+  ComponentProps<typeof TimeInputPrimitive.TimeInput>,
   "class" | "children" | "render"
 > & {
   class?: string
@@ -32,14 +25,14 @@ const TimeInput = (props: TimeInputProps) => {
   const others = omit(props, "class", "children")
   return (
     <InputGroup class={props.class}>
-      <SdkTimeInput
+      <TimeInputPrimitive.TimeInput
         {...others}
         class="cn-input cn-input-group-input flex min-w-0 flex-1 cursor-text items-center tabular-nums"
       >
         {(state) => (
           <For each={state.segments}>
             {(segment) => (
-              <SdkTimeInputSegment
+              <TimeInputPrimitive.TimeInputSegment
                 segment={segment}
                 data-ui="input-group-control"
                 class="cn-time-input-segment w-[calc(2ch+4px)] bg-transparent text-center caret-transparent outline-none selection:bg-transparent selection:text-current placeholder:text-muted-foreground focus:bg-primary focus:text-primary-foreground focus:placeholder:text-primary-foreground data-[type=dayPeriod]:w-[calc(3ch+4px)] data-[type=literal]:w-auto data-[type=literal]:whitespace-pre data-[type=literal]:text-muted-foreground"
@@ -47,7 +40,7 @@ const TimeInput = (props: TimeInputProps) => {
             )}
           </For>
         )}
-      </SdkTimeInput>
+      </TimeInputPrimitive.TimeInput>
       {props.children}
     </InputGroup>
   )
@@ -63,7 +56,7 @@ type TimePickerColumnProps = {
 }
 
 const TimePickerColumn = (props: TimePickerColumnProps) => (
-  <SdkListbox
+  <ListboxPrimitive.Listbox
     aria-label={props.label}
     value={props.value}
     onValueChange={(option) => option !== null && props.onSelect(option)}
@@ -71,16 +64,16 @@ const TimePickerColumn = (props: TimePickerColumnProps) => (
   >
     <For each={props.options}>
       {(option) => (
-        <SdkListboxItem
+        <ListboxPrimitive.ListboxItem
           value={option}
           disabled={props.isDisabled(option)}
           class="cn-time-picker-item flex cursor-default items-center justify-center tabular-nums select-none hover:bg-accent hover:text-accent-foreground focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-current data-selected:bg-primary data-selected:text-primary-foreground data-disabled:pointer-events-none data-disabled:opacity-50"
         >
           {props.format(option)}
-        </SdkListboxItem>
+        </ListboxPrimitive.ListboxItem>
       )}
     </For>
-  </SdkListbox>
+  </ListboxPrimitive.Listbox>
 )
 
 const pad = (value: number) => String(value).padStart(2, "0")
@@ -174,7 +167,7 @@ type TimePickerProps = Omit<TimeInputProps, "children" | "granularity"> & {
 
 const TimePicker = (props: TimePickerProps) => {
   const others = omit(props, "minuteStep")
-  const controller = createTimeInputController()
+  const controller = TimeInputPrimitive.createTimeInputController()
   const [value, setValue] = createSignal(
     () => (props.value === undefined ? props.defaultValue : props.value) ?? null
   )

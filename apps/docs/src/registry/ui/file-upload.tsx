@@ -1,32 +1,28 @@
 // Inline SVG icons from Lucide (https://lucide.dev), ISC License, Copyright (c) Lucide Icons and Contributors.
 import type { ComponentProps, JSX } from "@solidjs/web"
-import {
-  FileInput as SdkFileInput,
-  FileInputDropzone as SdkFileInputDropzone,
-  FileInputItem as SdkFileInputItem,
-  FileInputItemRemove as SdkFileInputItemRemove,
-  FileInputList as SdkFileInputList,
-  FileInputTrigger as SdkFileInputTrigger
-} from "@ui-sdk/solid/file-input"
+import * as FileInputPrimitive from "@ui-sdk/solid/file-input"
 import { createMemo, omit, onCleanup } from "solid-js"
 
 import { cn } from "~/lib/utils"
 import { Attachment, AttachmentAction } from "~/registry/ui/attachment"
 import { Button, type ButtonProps } from "~/registry/ui/button"
 
-type FileUploadProps = Omit<ComponentProps<typeof SdkFileInput>, "class"> & {
+type FileUploadProps = Omit<
+  ComponentProps<typeof FileInputPrimitive.FileInput>,
+  "class"
+> & {
   class?: string
 }
 
 const FileUpload = (props: FileUploadProps) => (
-  <SdkFileInput
+  <FileInputPrimitive.FileInput
     {...props}
     class={cn("relative flex w-full min-w-0 flex-col gap-3", props.class)}
   />
 )
 
 type FileUploadTriggerProps = Omit<
-  ComponentProps<typeof SdkFileInputTrigger>,
+  ComponentProps<typeof FileInputPrimitive.FileInputTrigger>,
   "class" | "render"
 > &
   Pick<ButtonProps, "variant" | "size"> & {
@@ -36,7 +32,7 @@ type FileUploadTriggerProps = Omit<
 const FileUploadTrigger = (props: FileUploadTriggerProps) => {
   const others = omit(props, "variant", "size")
   return (
-    <SdkFileInputTrigger
+    <FileInputPrimitive.FileInputTrigger
       {...others}
       render={(part) => (
         <Button
@@ -50,14 +46,14 @@ const FileUploadTrigger = (props: FileUploadTriggerProps) => {
 }
 
 type FileUploadDropzoneProps = Omit<
-  ComponentProps<typeof SdkFileInputDropzone>,
+  ComponentProps<typeof FileInputPrimitive.FileInputDropzone>,
   "class"
 > & {
   class?: string
 }
 
 const FileUploadDropzone = (props: FileUploadDropzoneProps) => (
-  <SdkFileInputDropzone
+  <FileInputPrimitive.FileInputDropzone
     {...props}
     class={cn(
       "cn-empty flex w-full min-w-0 flex-col items-center justify-center border text-center text-balance transition-colors has-aria-invalid:border-destructive data-drag-accept:border-ring data-drag-accept:bg-muted/50 data-drag-reject:border-destructive data-drag-reject:bg-destructive/5 data-disabled:opacity-50",
@@ -67,21 +63,21 @@ const FileUploadDropzone = (props: FileUploadDropzoneProps) => (
 )
 
 type FileUploadListProps = Omit<
-  ComponentProps<typeof SdkFileInputList>,
+  ComponentProps<typeof FileInputPrimitive.FileInputList>,
   "class"
 > & {
   class?: string
 }
 
 const FileUploadList = (props: FileUploadListProps) => (
-  <SdkFileInputList
+  <FileInputPrimitive.FileInputList
     {...props}
     class={cn("flex min-w-0 flex-col gap-2 empty:hidden", props.class)}
   />
 )
 
 type FileUploadItemProps = Omit<
-  ComponentProps<typeof SdkFileInputItem>,
+  ComponentProps<typeof FileInputPrimitive.FileInputItem>,
   "class" | "render"
 > &
   Pick<
@@ -92,7 +88,7 @@ type FileUploadItemProps = Omit<
 const FileUploadItem = (props: FileUploadItemProps) => {
   const others = omit(props, "state", "size", "orientation")
   return (
-    <SdkFileInputItem
+    <FileInputPrimitive.FileInputItem
       {...others}
       class={cn(
         "outline-none data-[orientation=horizontal]:w-full",
@@ -111,7 +107,7 @@ const FileUploadItem = (props: FileUploadItemProps) => {
 }
 
 type FileUploadItemRemoveProps = Omit<
-  ComponentProps<typeof SdkFileInputItemRemove>,
+  ComponentProps<typeof FileInputPrimitive.FileInputItemRemove>,
   "class" | "children" | "render"
 > &
   Pick<ButtonProps, "variant" | "size"> & {
@@ -122,7 +118,7 @@ type FileUploadItemRemoveProps = Omit<
 const FileUploadItemRemove = (props: FileUploadItemRemoveProps) => {
   const others = omit(props, "children", "variant", "size")
   return (
-    <SdkFileInputItemRemove
+    <FileInputPrimitive.FileInputItemRemove
       {...others}
       render={(part) => (
         <AttachmentAction
@@ -148,7 +144,7 @@ const FileUploadItemRemove = (props: FileUploadItemRemoveProps) => {
           <path d="m6 6 12 12" />
         </svg>
       )}
-    </SdkFileInputItemRemove>
+    </FileInputPrimitive.FileInputItemRemove>
   )
 }
 

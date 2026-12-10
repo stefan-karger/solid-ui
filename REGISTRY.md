@@ -1,17 +1,19 @@
 # Registry
 
-Solid UI's components live in `apps/docs/src/registry`. They compose named UI
-SDK parts directly and import each part as `SdkXxx`, following
-[spec-01's convention](https://github.com/shuding/spec-01/tree/b8f91b6646d9280d9de8e0f5b2c6453cb4f237cb/registry/hardware/ui).
-There are no SDK namespace imports, `Primitive.Root` maps, fake portals, or
-collection compatibility helpers. The pins in `apps/docs/package.json` set the
+Solid UI's components live in `apps/docs/src/registry`. They import each UI SDK
+part module as a namespace (`import * as DialogPrimitive from
+"@ui-sdk/solid/dialog"`) and compose its parts directly under their SDK names
+(`DialogPrimitive.DialogTrigger`), following shadcn/ui's
+[UI SDK base](https://github.com/shadcn-ui/ui/tree/c666d3cf934de461faf5ebfb24717cf06ab3bbd5/apps/v4/registry/bases/ui-sdk/ui).
+Helper modules without parts and `@ui-sdk/core` keep named imports. There are
+no `Primitive.Root` maps, fake portals, or collection compatibility helpers. The pins in `apps/docs/package.json` set the
 Solid and UI SDK versions the registry is built and tested with.
 
 The structural reference is shadcn/ui
 [`968d8cb`](https://github.com/shadcn-ui/ui/tree/968d8cb9dc42ae5d52e8fd356cf84596ec832a26/apps/v4/registry/bases/base/ui),
-primarily its Base UI implementation. Color Picker, Delta Bar, File Upload,
-Kanban, Number Field, Rating, Signature Pad, Sortable, Stepper, Time Picker
-and Timeline are project extensions.
+primarily its Base UI implementation. Autocomplete, Color Picker, Delta Bar,
+File Upload, Kanban, Number Field, Rating, Signature Pad, Sortable, Stepper,
+Time Picker, Timeline and Tree are project extensions.
 
 ## Themes and shared styles
 

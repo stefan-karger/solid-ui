@@ -1,41 +1,38 @@
 // Inline SVG icons from Lucide (https://lucide.dev), ISC License, Copyright (c) Lucide Icons and Contributors.
 import type { JSX } from "@solidjs/web"
 import { type ComponentProps } from "@solidjs/web"
-import {
-  Accordion as SdkAccordion,
-  AccordionItem as SdkAccordionItem,
-  AccordionHeader as SdkAccordionHeader,
-  AccordionTrigger as SdkAccordionTrigger,
-  AccordionPanel as SdkAccordionPanel
-} from "@ui-sdk/solid/accordion"
+import * as AccordionPrimitive from "@ui-sdk/solid/accordion"
 import { merge, omit } from "solid-js"
 
 import { cn } from "~/lib/utils"
 type AccordionProps = Omit<
-  ComponentProps<typeof SdkAccordion>,
+  ComponentProps<typeof AccordionPrimitive.Accordion>,
   "class" | "children"
 > & {
   children?: JSX.Element
   class?: string
 }
 const Accordion = (props: AccordionProps) => (
-  <SdkAccordion
+  <AccordionPrimitive.Accordion
     {...props}
     class={cn("cn-accordion flex w-full flex-col", props.class)}
   />
 )
 type AccordionItemProps = Omit<
-  ComponentProps<typeof SdkAccordionItem>,
+  ComponentProps<typeof AccordionPrimitive.AccordionItem>,
   "class" | "children"
 > & {
   children?: JSX.Element
   class?: string
 }
 const AccordionItem = (props: AccordionItemProps) => (
-  <SdkAccordionItem {...props} class={cn("cn-accordion-item", props.class)} />
+  <AccordionPrimitive.AccordionItem
+    {...props}
+    class={cn("cn-accordion-item", props.class)}
+  />
 )
 type AccordionTriggerProps = Omit<
-  ComponentProps<typeof SdkAccordionTrigger>,
+  ComponentProps<typeof AccordionPrimitive.AccordionTrigger>,
   "class" | "children"
 > & { children?: JSX.Element; class?: string }
 const AccordionTrigger = (props: AccordionTriggerProps) => {
@@ -51,8 +48,8 @@ const AccordionTrigger = (props: AccordionTriggerProps) => {
     )
   }
   return (
-    <SdkAccordionHeader class="flex">
-      <SdkAccordionTrigger
+    <AccordionPrimitive.AccordionHeader class="flex">
+      <AccordionPrimitive.AccordionTrigger
         class={cn(
           "group/accordion-trigger cn-accordion-trigger relative flex flex-1 items-start justify-between border border-transparent transition-all outline-none disabled:pointer-events-none disabled:opacity-50 data-disabled:pointer-events-none data-disabled:opacity-50",
           props.class
@@ -76,18 +73,21 @@ const AccordionTrigger = (props: AccordionTriggerProps) => {
         >
           <path d="m6 9 6 6 6-6" />
         </svg>
-      </SdkAccordionTrigger>
-    </SdkAccordionHeader>
+      </AccordionPrimitive.AccordionTrigger>
+    </AccordionPrimitive.AccordionHeader>
   )
 }
 type AccordionContentProps = Omit<
-  ComponentProps<typeof SdkAccordionPanel>,
+  ComponentProps<typeof AccordionPrimitive.AccordionPanel>,
   "class" | "children"
 > & { children?: JSX.Element; class?: string }
 const AccordionContent = (props: AccordionContentProps) => {
   const others = omit(props, "class", "children")
   return (
-    <SdkAccordionPanel class="cn-accordion-content overflow-hidden" {...others}>
+    <AccordionPrimitive.AccordionPanel
+      class="cn-accordion-content overflow-hidden"
+      {...others}
+    >
       <div
         class={cn(
           "cn-accordion-content-inner h-(--accordion-panel-height) [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground [&_p:not(:last-child)]:mb-4",
@@ -97,7 +97,7 @@ const AccordionContent = (props: AccordionContentProps) => {
       >
         {props.children}
       </div>
-    </SdkAccordionPanel>
+    </AccordionPrimitive.AccordionPanel>
   )
 }
 export { Accordion, AccordionContent, AccordionItem, AccordionTrigger }

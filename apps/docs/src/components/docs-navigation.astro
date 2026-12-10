@@ -1,5 +1,5 @@
 ---
-import type { DocsNavigationGroup } from "~/lib/docs"
+import { docsNavLinkClass, type DocsNavigationGroup } from "~/lib/docs"
 
 type Props = { navigation: DocsNavigationGroup[]; currentPath: string }
 const { navigation, currentPath } = Astro.props
@@ -24,7 +24,7 @@ const { navigation, currentPath } = Astro.props
                   ? ""
                   : undefined
               }
-              class="flex min-h-[30px] items-center gap-2 rounded-md border border-transparent px-2 py-1 text-[0.8125rem] font-medium text-foreground transition-colors hover:bg-muted data-active:border-accent data-active:bg-accent data-active:text-accent-foreground"
+              class={docsNavLinkClass}
             >
               {link.title}
               {link.isNew && (

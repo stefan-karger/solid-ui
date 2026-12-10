@@ -1,21 +1,21 @@
 // Inline SVG icons from Lucide (https://lucide.dev), ISC License, Copyright (c) Lucide Icons and Contributors.
 import type { ComponentProps, JSX } from "@solidjs/web"
-import {
-  Rating as SdkRating,
-  RatingItem as SdkRatingItem
-} from "@ui-sdk/solid/rating"
+import * as RatingPrimitive from "@ui-sdk/solid/rating"
 import { omit } from "solid-js"
 
 import { cn } from "~/lib/utils"
 
-type RatingProps = Omit<ComponentProps<typeof SdkRating>, "class"> & {
+type RatingProps = Omit<
+  ComponentProps<typeof RatingPrimitive.Rating>,
+  "class"
+> & {
   class?: string
 }
 
 const Rating = (props: RatingProps) => {
   const others = omit(props, "class", "children")
   return (
-    <SdkRating
+    <RatingPrimitive.Rating
       {...others}
       class={cn(
         "group/rating cn-rating inline-flex w-fit items-center data-disabled:opacity-50",
@@ -23,12 +23,12 @@ const Rating = (props: RatingProps) => {
       )}
     >
       {props.children ?? <RatingItem />}
-    </SdkRating>
+    </RatingPrimitive.Rating>
   )
 }
 
 type RatingItemProps = Omit<
-  ComponentProps<typeof SdkRatingItem>,
+  ComponentProps<typeof RatingPrimitive.RatingItem>,
   "class" | "children"
 > & {
   class?: string
@@ -51,12 +51,17 @@ const StarIcon = () => (
   </svg>
 )
 
+// The icon renders twice: an outline, and a filled copy clipped to the score.
 const RatingItem = (props: RatingItemProps) => {
   const others = omit(props, "class", "children")
-  // Created once, since UI SDK reads an item's children twice:
-  // https://github.com/vercel-labs/ui/issues/2100
-  const content = (
-    <>
+  return (
+    <RatingPrimitive.RatingItem
+      {...others}
+      class={cn(
+        "cn-rating-item relative inline-flex shrink-0 text-muted-foreground group-aria-invalid/rating:text-destructive **:data-[slot=rating-radio]:absolute **:data-[slot=rating-radio]:inset-0 **:data-[slot=rating-radio]:cursor-pointer **:data-[slot=rating-radio]:outline-none group-data-disabled/rating:**:data-[slot=rating-radio]:cursor-not-allowed [&_svg]:size-full",
+        props.class
+      )}
+    >
       {props.children ?? <StarIcon />}
       <span
         aria-hidden="true"
@@ -64,18 +69,7 @@ const RatingItem = (props: RatingItemProps) => {
       >
         {props.children ?? <StarIcon />}
       </span>
-    </>
-  )
-  return (
-    <SdkRatingItem
-      {...others}
-      class={cn(
-        "cn-rating-item relative inline-flex shrink-0 text-muted-foreground group-aria-invalid/rating:text-destructive **:data-[slot=rating-radio]:absolute **:data-[slot=rating-radio]:inset-0 **:data-[slot=rating-radio]:cursor-pointer **:data-[slot=rating-radio]:outline-none group-data-disabled/rating:**:data-[slot=rating-radio]:cursor-not-allowed [&_svg]:size-full",
-        props.class
-      )}
-    >
-      {content}
-    </SdkRatingItem>
+    </RatingPrimitive.RatingItem>
   )
 }
 

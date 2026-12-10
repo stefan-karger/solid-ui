@@ -1,0 +1,169 @@
+---
+title: Autocomplete
+description: A text input that suggests values while you type, and accepts any text.
+component: true
+new: true
+---
+
+<ComponentPreview name="autocomplete-demo" />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+
+<TabsContent value="cli">
+
+```bash
+npx solidui-cli@latest add autocomplete
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps class="mb-0 pt-2">
+
+<Step>Install the required Solid UI dependencies:</Step>
+
+```bash
+npx solidui-cli@latest add input-group
+```
+
+<Step>Copy and paste the following code into your project.</Step>
+
+<ComponentSource name="autocomplete" title="components/ui/autocomplete.tsx" />
+
+<Step>Update the import paths to match your project setup.</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx showLineNumbers
+import {
+  Autocomplete,
+  AutocompleteContent,
+  AutocompleteEmpty,
+  AutocompleteInput,
+  AutocompleteItem,
+  AutocompleteList
+} from "~/components/ui/autocomplete"
+```
+
+```tsx showLineNumbers
+<Autocomplete>
+  <AutocompleteInput aria-label="Job title" />
+  <AutocompleteContent>
+    <AutocompleteEmpty>No suggestions.</AutocompleteEmpty>
+    <AutocompleteList>
+      <AutocompleteItem value="Designer">Designer</AutocompleteItem>
+      <AutocompleteItem value="Product Manager">
+        Product Manager
+      </AutocompleteItem>
+    </AutocompleteList>
+  </AutocompleteContent>
+</Autocomplete>
+```
+
+The value is the text in the field. A suggestion only fills it in, and any other text is valid too. Use a [Combobox](/docs/components/combobox) when the value has to be one of the options.
+
+## Composition
+
+```text
+Autocomplete
+├── AutocompleteInput
+└── AutocompleteContent
+    ├── AutocompleteEmpty
+    └── AutocompleteList
+        ├── AutocompleteGroup
+        │   ├── AutocompleteLabel
+        │   └── AutocompleteItem
+        ├── AutocompleteSeparator
+        └── AutocompleteItem
+```
+
+## Examples
+
+### Highlight Matches
+
+Put an `AutocompleteItemText` in an item to mark the text that matched.
+
+<ComponentPreview name="autocomplete-highlight" />
+
+### Inline Completion
+
+With `inlineComplete`, the field completes the first suggestion that starts with the typed text. `ArrowRight` or `End` accepts it, `Backspace` takes it back.
+
+<ComponentPreview name="autocomplete-inline" />
+
+### Groups
+
+<ComponentPreview name="autocomplete-groups" />
+
+### Load While Typing
+
+`useAsyncOptions` waits for typing to pause and drops stale results. Set `filter={false}`, since the results are already filtered.
+
+<ComponentPreview name="autocomplete-async" />
+
+### Clear and Open
+
+`showClear` adds a button that empties the field, and `showTrigger` one that opens the suggestions without typing.
+
+<ComponentPreview name="autocomplete-buttons" />
+
+## Accessibility
+
+The input is a combobox with a list of suggestions. Name it with a `FieldLabel` or `aria-label`. Focus stays in the input while the arrow keys move through the suggestions.
+
+| Key                   | Action                                                    |
+| --------------------- | --------------------------------------------------------- |
+| `ArrowDown` `ArrowUp` | Open the suggestions and move through them.               |
+| `Enter`               | Fills in the highlighted suggestion, or submits the text. |
+| `Escape`              | Closes the suggestions and keeps the text.                |
+| `ArrowRight` `End`    | Accept an inline completion.                              |
+
+## API Reference
+
+### Autocomplete
+
+Holds the text. In a form, set `name` to submit it and `required` to ask for some.
+
+| Prop             | Type                                             | Default      |
+| ---------------- | ------------------------------------------------ | ------------ |
+| `value`          | `string`                                         | -            |
+| `defaultValue`   | `string`                                         | `""`         |
+| `onValueChange`  | `(value: string, details) => void`               | -            |
+| `filter`         | `"contains" \| "startsWith" \| "fuzzy" \| false` | `"contains"` |
+| `inlineComplete` | `boolean`                                        | `false`      |
+| `autoHighlight`  | `boolean`                                        | `false`      |
+| `openOnFocus`    | `boolean`                                        | `false`      |
+| `status`         | `"idle" \| "loading" \| "error"`                 | -            |
+| `name`           | `string`                                         | -            |
+| `required`       | `boolean`                                        | `false`      |
+| `readOnly`       | `boolean`                                        | `false`      |
+| `disabled`       | `boolean`                                        | `false`      |
+
+### AutocompleteInput
+
+The field, in an input group. Children are added to the group, like an `InputGroupAddon`.
+
+| Prop          | Type      | Default |
+| ------------- | --------- | ------- |
+| `showClear`   | `boolean` | `false` |
+| `showTrigger` | `boolean` | `false` |
+
+### AutocompleteItem
+
+A suggestion. Its `value` is the text it fills in. Pass `label` when the children aren't that text, and `keywords` to match more words.
+
+See the [UI SDK Autocomplete docs](https://ui-sdk.dev/docs/solid/components/autocomplete) for the full API.

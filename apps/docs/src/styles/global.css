@@ -236,6 +236,17 @@
   }
 }
 
+/* Previews, code blocks, callouts and cards round like each style's Card
+   (`.cn-card` in registry/styles). */
+@utility rounded-frame {
+  @apply rounded-xl style-lyra:rounded-none style-maia:rounded-2xl style-mira:rounded-lg style-luma:rounded-4xl style-sera:rounded-none style-rhea:rounded-[min(var(--radius-4xl),24px)];
+}
+
+/* Inline code rounds like each style's Kbd (`.cn-kbd`). */
+@utility rounded-chip {
+  @apply rounded-sm style-lyra:rounded-none style-mira:rounded-xs style-luma:rounded-lg style-sera:rounded-none style-rhea:rounded-lg;
+}
+
 @utility border-grid {
   @apply border-border/50 dark:border-border;
 }
@@ -311,7 +322,7 @@
   [data-rehype-pretty-code-figure] {
     background-color: var(--color-code);
     color: var(--color-code-foreground);
-    border-radius: var(--radius-2xl);
+    @apply rounded-frame;
     border-width: 0px;
     border-color: var(--border);
     margin-top: calc(var(--spacing) * 6);
