@@ -1,5 +1,9 @@
 # 2026-12-10
 
+Code Block renders each line and token once instead of several times while hydrating.
+Carousel, Progress, Input Group, Select and Tooltip examples name every carousel,
+progress bar and trigger for screen readers.
+
 Components import each UI SDK part module as a namespace (`import * as DialogPrimitive`),
 like shadcn/ui's UI SDK base, instead of aliasing every part as `SdkXxx`. The bundle
 stays the same size.
