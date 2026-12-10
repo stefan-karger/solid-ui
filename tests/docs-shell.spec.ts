@@ -282,10 +282,23 @@ test("shapes the docs controls like the style's own buttons", async ({
   }
 })
 
-test("rounds the docs frames like the style's Card", async ({ page }) => {
-  await page.goto("/docs/components/card/")
-  const preview = page.locator("[data-slot=component-preview]").first()
+test("draws the docs frames and tabs like the style's Card and Tabs", async ({
+  page
+}) => {
+  await page.goto("/docs/components/tabs/")
+  await page.addStyleTag({ content: "* { transition: none !important }" })
+  const previews = page.locator("[data-slot=component-preview]")
+  const preview = previews.first()
   const card = preview.locator("[data-slot=card]").first()
+  const lineTab = previews.nth(1).getByRole("tab", { selected: true })
+  const docsTab = page
+    .locator("[data-slot=code-tabs][data-tabs-enhanced=true]")
+    .getByRole("tab", { name: "Command", selected: true })
+  const tab = (locator: Locator) =>
+    locator.evaluate((element) => {
+      const style = getComputedStyle(element)
+      return [style.height, style.paddingInlineStart, style.fontSize]
+    })
   const frames = [
     preview,
     // A code block on its own; inside a preview it sits flush.
@@ -309,6 +322,7 @@ test("rounds the docs frames like the style's Card", async ({ page }) => {
     const expected = await radius(card)
     for (const frame of frames)
       expect(await radius(frame), style).toBe(expected)
+    expect(await tab(docsTab), style).toEqual(await tab(lineTab))
   }
 })
 
