@@ -54,7 +54,7 @@ export default function DocsCopyPage(props: {
   return (
     <>
       <ButtonGroup>
-        <Button type="button" variant="secondary" size="sm" onClick={copyPage}>
+        <Button type="button" variant="secondary" onClick={copyPage}>
           <Show
             when={status() === "Page copied"}
             fallback={
@@ -95,7 +95,7 @@ export default function DocsCopyPage(props: {
           <DropdownMenuTrigger
             aria-label="Copy Page options"
             render={(part) => (
-              <Button {...part} variant="secondary" size="icon-sm" />
+              <Button {...part} variant="secondary" size="icon" />
             )}
           >
             <svg

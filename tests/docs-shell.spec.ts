@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises"
 
-import { expect, test } from "@playwright/test"
+import { expect, test, type Locator } from "@playwright/test"
 
 import { styles } from "../apps/docs/src/lib/appearance"
 import {
@@ -204,7 +204,7 @@ test("persists style and color mode and offers matching registry source @smoke",
   await expect(toggle).toHaveAttribute("aria-pressed", "true")
 })
 
-test("sizes and rounds the docs header controls with the chosen style", async ({
+test("shapes the docs header controls like the style's own buttons", async ({
   page
 }) => {
   await page.goto("/docs/components/button/")
@@ -214,31 +214,48 @@ test("sizes and rounds the docs header controls with the chosen style", async ({
   await expect(
     page.locator("[data-docs-copy-page] astro-island[ssr]")
   ).toHaveCount(0)
-  const controls = [
-    page.getByRole("button", { name: "Search documentation" }),
-    page.getByRole("link", { name: /^Solid UI on GitHub/ }),
-    page.getByRole("button", { name: "Toggle theme" }),
-    page.getByRole("button", { name: "Copy Page", exact: true }),
-    page.getByRole("button", { name: "Copy Page options" }),
-    page.getByRole("link", { name: /^Next page/ }).first()
-  ]
-  async function setStyle(style: string) {
+  // Read the settled values, not a frame of the buttons' transition.
+  await page.addStyleTag({ content: "* { transition: none !important }" })
+  const demo = page.locator("[data-slot=component-preview]").first()
+  const shape = (locator: Locator) =>
+    locator.evaluate((element) => {
+      const style = getComputedStyle(element)
+      return {
+        height: style.height,
+        padding: style.paddingInlineStart,
+        radius: style.borderTopLeftRadius
+      }
+    })
+  const controls = {
+    text: [
+      page.getByRole("button", { name: "Search documentation" }),
+      page.getByRole("link", { name: /^Solid UI on GitHub/ }),
+      page.getByRole("button", { name: "Copy Page", exact: true })
+    ],
+    icon: [
+      page.getByRole("button", { name: "Toggle theme" }),
+      page.getByRole("link", { name: /^Next page/ }).first()
+    ],
+    // Its left corners sit inside the Copy Page group.
+    grouped: [page.getByRole("button", { name: "Copy Page options" })]
+  }
+
+  for (const style of styles) {
     await page.evaluate((next) => {
       const root = document.documentElement
       for (const name of [...root.classList])
         if (name.startsWith("style-")) root.classList.remove(name)
       root.classList.add(`style-${next}`)
     }, style)
+    const text = await shape(demo.getByRole("button", { name: "Button" }))
+    const icon = await shape(demo.getByRole("button", { name: "Submit" }))
+    for (const control of controls.text)
+      expect(await shape(control), style).toEqual(text)
+    for (const control of controls.icon)
+      expect(await shape(control), style).toEqual(icon)
+    for (const control of controls.grouped)
+      expect((await shape(control)).height, style).toBe(icon.height)
   }
-
-  // Lyra squares every button.
-  await setStyle("lyra")
-  for (const control of controls)
-    await expect(control).toHaveCSS("border-top-left-radius", "0px")
-  // Mira's small buttons are 24px tall.
-  await setStyle("mira")
-  for (const control of controls)
-    await expect(control).toHaveCSS("height", "24px")
 })
 
 test("fits a phone and opens the mobile navigation", async ({ page }) => {

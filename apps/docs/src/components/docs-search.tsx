@@ -34,7 +34,6 @@ export default function DocsSearch(props: {
           <Button
             {...part}
             variant="secondary"
-            size="sm"
             class="extend-touch-target relative min-w-0 shrink justify-start bg-muted text-foreground hover:bg-muted/50 max-sm:hidden md:w-48 md:shrink-0 lg:w-40 xl:w-64 dark:bg-card"
           />
         )}
