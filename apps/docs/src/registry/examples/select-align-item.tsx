@@ -37,7 +37,7 @@ export default function SelectAlignItem() {
       </Field>
       <Field>
         <Select defaultValue="banana">
-          <SelectTrigger>
+          <SelectTrigger aria-label="Fruit">
             <SelectValue />
           </SelectTrigger>
           <SelectContent alignItemWithTrigger={alignItemWithTrigger()}>

@@ -12,7 +12,10 @@ import {
 
 export default function CarouselSpacing() {
   return (
-    <Carousel class="w-full max-w-[12rem] sm:max-w-xs md:max-w-sm">
+    <Carousel
+      aria-label="Numbered slides"
+      class="w-full max-w-[12rem] sm:max-w-xs md:max-w-sm"
+    >
       <CarouselViewport>
         <CarouselContent class="-ml-1">
           <For each={Array.from({ length: 5 }, (_, index) => index + 1)}>

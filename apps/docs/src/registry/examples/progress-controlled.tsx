@@ -8,7 +8,7 @@ export default function ProgressControlled() {
 
   return (
     <div class="flex w-full max-w-sm flex-col gap-4">
-      <Progress value={value()[0] ?? 0} class="w-full" />
+      <Progress value={value()[0] ?? 0} aria-label="Progress" class="w-full" />
       <Slider
         max={100}
         min={0}

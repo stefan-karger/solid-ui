@@ -12,7 +12,11 @@ import {
 
 export default function CarouselOrientation() {
   return (
-    <Carousel orientation="vertical" class="w-full max-w-xs">
+    <Carousel
+      aria-label="Vertical slides"
+      orientation="vertical"
+      class="w-full max-w-xs"
+    >
       <CarouselViewport>
         <CarouselContent class="-mt-1 h-[270px]">
           <For each={Array.from({ length: 5 }, (_, index) => index + 1)}>

@@ -89,6 +89,7 @@ export default function InputGroupButtonExample() {
         <InputGroupAddon>
           <Popover>
             <PopoverTrigger
+              aria-label="Connection info"
               render={(partProps) => (
                 <InputGroupButton
                   {...partProps}
