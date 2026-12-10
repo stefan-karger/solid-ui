@@ -6,9 +6,11 @@ const stars = await getRepositoryStars()
 const count =
   stars === undefined
     ? undefined
-    : stars >= 1000
-      ? `${Math.round(stars / 1000)}k`
-      : stars.toLocaleString("en-US")
+    : stars >= 10_000
+      ? `${Math.floor(stars / 1000)}k`
+      : stars >= 1000
+        ? `${Math.floor(stars / 100) / 10}k`
+        : `${stars}`
 ---
 
 <a
