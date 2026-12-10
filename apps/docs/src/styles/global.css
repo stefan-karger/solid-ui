@@ -324,6 +324,10 @@
     outline: none;
     position: relative;
     @apply -mx-1 md:-mx-1;
+    /* Code is most of a docs page's elements. Off screen, the browser skips
+       its style and layout; 18rem is about the median block's height. */
+    content-visibility: auto;
+    contain-intrinsic-size: auto 18rem;
 
     &:has([data-rehype-pretty-code-title]) [data-slot="copy-button"] {
       top: calc(var(--spacing) * 1.5) !important;

@@ -384,6 +384,19 @@ test("draws the docs frames, tabs and inline code like the style's parts", async
   }
 })
 
+test("opens a link to a heading below off-screen code on that heading", async ({
+  page
+}) => {
+  // The browser skips code blocks off screen and estimates their height.
+  await page.goto("/docs/components/sidebar/#theming")
+  const top = () =>
+    page
+      .locator("#theming")
+      .evaluate((heading) => heading.getBoundingClientRect().top)
+  await expect.poll(top).toBeGreaterThan(0)
+  expect(await top()).toBeLessThan(200)
+})
+
 test("fits a phone and opens the mobile navigation", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 })
   for (const path of ["/create/", "/preview", "/docs/components/button/"]) {
