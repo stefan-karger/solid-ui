@@ -77,8 +77,8 @@ const defaultCss = presetThemeCss(resolvePresetTheme(defaultPreset))
     const theme = resolvePresetTheme(preset)
     const request = ++requested
     // The whole preset switches once its style's stylesheet is in.
-    void loadThemeStylesheet(preset.style).then(() => {
-      if (request !== requested) return
+    void loadThemeStylesheet(preset.style).then((loaded) => {
+      if (!loaded || request !== requested) return
       document.getElementById("preset-theme")!.textContent =
         presetThemeCss(theme)
       switchThemeStylesheet(preset.style)

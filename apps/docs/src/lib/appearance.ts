@@ -52,14 +52,15 @@ export function applyColorMode(mode: ColorMode) {
   root.dataset.colorMode = mode
 }
 
-// Resolves once the style's stylesheet is in the page, so its class never
-// applies before its rules.
+// Resolves with whether the style's stylesheet is in the page, so its class
+// never applies before its rules. A failed link leaves, and the next request
+// tries again.
 export function loadThemeStylesheet(style: DocsStyle) {
   const href = themeStylesheets[style]
   let link = document.querySelector<HTMLLinkElement>(
     `link[data-docs-theme][href="${href}"]`
   )
-  if (link?.sheet) return Promise.resolve()
+  if (link?.sheet) return Promise.resolve(true)
   if (!link) {
     link = document.createElement("link")
     link.rel = "stylesheet"
@@ -68,9 +69,16 @@ export function loadThemeStylesheet(style: DocsStyle) {
     document.head.append(link)
   }
   const loading = link
-  return new Promise<void>((resolve) => {
-    loading.addEventListener("load", () => resolve(), { once: true })
-    loading.addEventListener("error", () => resolve(), { once: true })
+  return new Promise<boolean>((resolve) => {
+    loading.addEventListener("load", () => resolve(true), { once: true })
+    loading.addEventListener(
+      "error",
+      () => {
+        loading.remove()
+        resolve(false)
+      },
+      { once: true }
+    )
   })
 }
 
@@ -88,9 +96,10 @@ let requestedStyle: DocsStyle | undefined
 export function applyAppearance(style: DocsStyle, mode: ColorMode) {
   applyColorMode(mode)
   requestedStyle = style
-  void loadThemeStylesheet(style).then(() => {
-    // A later choice wins over one whose stylesheet loaded after it.
-    if (requestedStyle !== style) return
+  void loadThemeStylesheet(style).then((loaded) => {
+    // A later choice wins over one whose stylesheet loaded after it, and a
+    // style whose stylesheet failed keeps the current one.
+    if (!loaded || requestedStyle !== style) return
     switchThemeStylesheet(style)
     document.documentElement.dataset.docsStyle = style
     window.dispatchEvent(

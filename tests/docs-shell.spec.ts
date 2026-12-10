@@ -260,6 +260,22 @@ test("loads only the chosen style's stylesheet, before the first paint @smoke", 
   const links = page.locator("link[data-docs-theme]")
   await expect(links).toHaveCount(1)
   await expect(links).toHaveAttribute("href", /\/vega\.[^/]*\.css$/)
+
+  // A style whose stylesheet fails to load keeps the current one.
+  await page.route(/\/nova\.[^/]*\.css$/, (route) => route.abort())
+  const failed = page.waitForEvent("requestfailed")
+  await page
+    .locator("[data-docs-header]")
+    .getByRole("combobox", { name: "Preview style" })
+    .click()
+  await page.getByRole("option", { name: /^nova$/i }).click()
+  await failed
+  await page.evaluate(
+    () => new Promise((resolve) => requestAnimationFrame(resolve))
+  )
+  await expect(page.locator("html")).toHaveClass(/style-vega/)
+  await expect(links).toHaveCount(1)
+  await expect(links).toHaveAttribute("href", /\/vega\.[^/]*\.css$/)
 })
 
 test("shapes the docs controls like the style's own buttons", async ({
