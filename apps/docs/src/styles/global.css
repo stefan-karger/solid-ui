@@ -4,30 +4,8 @@
 @import "tw-animate-css";
 @import "../registry/lib/style-utilities.css";
 
-@import "@fontsource-variable/dm-sans";
-@import "@fontsource-variable/figtree";
 @import "@fontsource-variable/geist";
 @import "@fontsource-variable/geist-mono";
-@import "@fontsource-variable/ibm-plex-sans";
-@import "@fontsource-variable/instrument-sans";
-@import "@fontsource-variable/inter";
-@import "@fontsource-variable/jetbrains-mono";
-@import "@fontsource-variable/lora";
-@import "@fontsource-variable/manrope";
-@import "@fontsource-variable/merriweather";
-@import "@fontsource-variable/montserrat";
-@import "@fontsource-variable/noto-sans";
-@import "@fontsource-variable/noto-serif";
-@import "@fontsource-variable/nunito-sans";
-@import "@fontsource-variable/outfit";
-@import "@fontsource-variable/oxanium";
-@import "@fontsource-variable/playfair-display";
-@import "@fontsource-variable/public-sans";
-@import "@fontsource-variable/raleway";
-@import "@fontsource-variable/roboto";
-@import "@fontsource-variable/roboto-slab";
-@import "@fontsource-variable/source-sans-3";
-@import "@fontsource-variable/space-grotesk";
 
 /* Each style is its own stylesheet in themes/, and a page loads one of them. */
 
