@@ -48,6 +48,7 @@ import TabsTrigger from "~/components/docs/tabs-trigger.astro"
 import Tabs from "~/components/docs/tabs.astro"
 import Td from "~/components/docs/td.astro"
 import Th from "~/components/docs/th.astro"
+import ThemedImage from "~/components/docs/themed-image.astro"
 import Tr from "~/components/docs/tr.astro"
 import Ul from "~/components/docs/ul.astro"
 
@@ -86,6 +87,7 @@ export const mdxComponents = {
   SonnerToaster,
   SupportedVersions,
   Steps,
+  ThemedImage,
   h1: H1,
   h2: H2,
   h3: H3,
