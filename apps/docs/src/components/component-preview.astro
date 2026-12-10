@@ -78,7 +78,7 @@ const blockHref = `/view/${encodeURIComponent(name)}`
 {isBlock ? (
   <div
     class={cn(
-      "relative mt-4 w-full overflow-hidden rounded-xl border bg-background md:-mx-1",
+      "relative mt-4 w-full overflow-hidden rounded-frame border bg-background md:-mx-1",
       blockPreviewClassName,
       className
     )}
@@ -107,7 +107,7 @@ const blockHref = `/view/${encodeURIComponent(name)}`
   >
     <div
       class={cn(
-        "group relative mt-4 mb-12 flex flex-col overflow-hidden rounded-2xl border",
+        "group relative mt-4 mb-12 flex flex-col overflow-hidden rounded-frame border",
         className
       )}
       data-slot="component-preview"

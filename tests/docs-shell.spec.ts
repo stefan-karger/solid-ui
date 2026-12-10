@@ -282,6 +282,36 @@ test("shapes the docs controls like the style's own buttons", async ({
   }
 })
 
+test("rounds the docs frames like the style's Card", async ({ page }) => {
+  await page.goto("/docs/components/card/")
+  const preview = page.locator("[data-slot=component-preview]").first()
+  const card = preview.locator("[data-slot=card]").first()
+  const frames = [
+    preview,
+    // A code block on its own; inside a preview it sits flush.
+    page
+      .locator(
+        "xpath=//figure[@data-rehype-pretty-code-figure][not(ancestor::*[@data-slot='component-preview'])]"
+      )
+      .filter({ visible: true })
+      .first()
+  ]
+  const radius = (locator: Locator) =>
+    locator.evaluate((element) => getComputedStyle(element).borderTopLeftRadius)
+
+  for (const style of styles) {
+    await page.evaluate((next) => {
+      const root = document.documentElement
+      for (const name of [...root.classList])
+        if (name.startsWith("style-")) root.classList.remove(name)
+      root.classList.add(`style-${next}`)
+    }, style)
+    const expected = await radius(card)
+    for (const frame of frames)
+      expect(await radius(frame), style).toBe(expected)
+  }
+})
+
 test("fits a phone and opens the mobile navigation", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 })
   for (const path of ["/create/", "/preview", "/docs/components/button/"]) {
