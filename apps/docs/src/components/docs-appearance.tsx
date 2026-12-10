@@ -1,5 +1,5 @@
 import * as TogglePrimitive from "@ui-sdk/solid/toggle"
-import { createEffect, createSignal, For, onCleanup } from "solid-js"
+import { createSignal, For, onSettled } from "solid-js"
 
 import {
   applyAppearance,
@@ -24,22 +24,19 @@ import {
 export default function DocsAppearance() {
   const [style, setStyle] = createSignal<DocsStyle>(defaultStyle)
   const [mode, setMode] = createSignal<ColorMode>(defaultMode)
-  createEffect(
-    () => true,
-    () => {
-      const sync = () => {
-        const appearance = readAppearance({
-          getItem: (key) => localStorage.getItem(key)
-        })
-        setStyle(appearance.style)
-        setMode(appearance.mode)
-        applyAppearance(appearance.style, appearance.mode)
-      }
-      sync()
-      window.addEventListener("storage", sync)
-      onCleanup(() => window.removeEventListener("storage", sync))
+  onSettled(() => {
+    const sync = () => {
+      const appearance = readAppearance({
+        getItem: (key) => localStorage.getItem(key)
+      })
+      setStyle(appearance.style)
+      setMode(appearance.mode)
+      applyAppearance(appearance.style, appearance.mode)
     }
-  )
+    sync()
+    window.addEventListener("storage", sync)
+    return () => window.removeEventListener("storage", sync)
+  })
   return (
     <div class="flex items-center gap-1 sm:gap-2" data-docs-appearance>
       <Select<DocsStyle>
