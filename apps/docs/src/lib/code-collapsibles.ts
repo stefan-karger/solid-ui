@@ -41,10 +41,14 @@ function initializeCodeCollapsible(root: HTMLElement) {
       const expanded = root.dataset.expanded !== "true"
       const hadFocus = document.activeElement === toggle
       setExpanded(expanded)
+      if (!hadFocus || !expanded || toggle !== reveal) return
       // The reveal overlay hides while expanded, so focus moves to the top
-      // control, or to the copy button of a preview, which has none.
-      if (hadFocus && expanded && toggle === reveal)
-        (top ?? root.querySelector<HTMLElement>("[data-copy-button]"))?.focus()
+      // control. A preview has none, so it takes the copy button, or the code
+      // while a style change disables that button.
+      const copy = root.querySelector<HTMLButtonElement>("[data-copy-button]")
+      const target = top ?? (copy && !copy.disabled ? copy : content)
+      if (target === content) content.tabIndex = -1
+      target.focus()
     })
   }
 }

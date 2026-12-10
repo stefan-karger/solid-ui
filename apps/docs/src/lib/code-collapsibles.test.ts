@@ -53,6 +53,12 @@ describe("initializeCodeCollapsibles", () => {
     expect(preview.root.dataset.expanded).toBe("true")
     expect(document.activeElement).toBe(preview.copy)
 
+    // A style change disables the copy button until its source loads.
+    const loading = renderCollapsible("preview")
+    loading.copy.disabled = true
+    activate(loading.reveal)
+    expect(document.activeElement).toBe(loading.content)
+
     const source = renderCollapsible("source")
     activate(source.reveal)
     expect(source.root.dataset.expanded).toBe("true")
