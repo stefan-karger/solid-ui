@@ -65,29 +65,25 @@ const [board, setBoard] = createSignal({
 })
 
 <Kanban value={board()} onValueChange={(next) => setBoard(next)}>
-  {(columns) => (
-    <For each={["Open", "Done"] as const}>
-      {(column) => (
-        <KanbanColumn>
-          <h3>{column}</h3>
-          <KanbanList value={column} aria-label={column}>
-            <For each={columns()[column]}>
-              {(task) => (
-                <KanbanItem value={task}>
-                  <KanbanHandle aria-label={`Move ${task}`} />
-                  {task}
-                </KanbanItem>
-              )}
-            </For>
-          </KanbanList>
-        </KanbanColumn>
-      )}
-    </For>
-  )}
+  <For each={["Open", "Done"] as const}>
+    {(column) => (
+      <KanbanColumn>
+        <h3>{column}</h3>
+        <KanbanList value={column} aria-label={column}>
+          {(task: string) => (
+            <KanbanItem value={task}>
+              <KanbanHandle aria-label={`Move ${task}`} />
+              {task}
+            </KanbanItem>
+          )}
+        </KanbanList>
+      </KanbanColumn>
+    )}
+  </For>
 </Kanban>
 ```
 
-The value holds the cards of each column. Render the board from `columns()`, which shows each step while a card moves. `onValueChange` runs once, when it's dropped.
+The value holds the cards of each column. `KanbanList` renders its cards like `<For>`, and shows each step while a card moves. `onValueChange` runs once, when it's dropped.
 
 To sort a single list, use [Sortable](/docs/components/sortable).
 
@@ -131,7 +127,7 @@ Each column holds a list. Name it with `aria-label`, and name every handle that 
 
 ### Kanban
 
-Holds the board, and has `data-moving` while a card moves. It also accepts the props of a `div`.
+Holds the board. It also accepts the props of a `div`.
 
 | Prop             | Type                                   | Default  |
 | ---------------- | -------------------------------------- | -------- |
@@ -150,7 +146,7 @@ The box around a column's heading and list.
 
 ### KanbanList
 
-Its `value` is the column's key.
+Its `value` is the column's key, and its child a function that renders a card. TypeScript needs the card's type there, like `(task: string) =>`.
 
 ### KanbanItem
 

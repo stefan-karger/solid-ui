@@ -8,7 +8,7 @@ import {
   type ChangeDetails
 } from "@ui-sdk/core"
 import { createParts } from "@ui-sdk/solid/primitive"
-import { omit, Show } from "solid-js"
+import { omit } from "solid-js"
 
 import { cn } from "~/lib/utils"
 import { buttonVariants, type ButtonProps } from "~/registry/ui/button"
@@ -40,8 +40,6 @@ type StepperState = {
   focused: string | null
 }
 
-type StepState = { completed: boolean; current: boolean; index: number }
-
 const configure = (options: StepperOptions) => ({
   steps: options.steps,
   completed: options.completed,
@@ -50,23 +48,17 @@ const configure = (options: StepperOptions) => ({
 })
 
 // Without `completed`, every step before the current one counts as completed.
-function stepState(state: StepperState, step: string): StepState {
-  const index = state.steps.indexOf(step)
-  return {
-    index,
-    current: step === state.value,
-    completed: state.completed
-      ? state.completed.includes(step)
-      : index < state.steps.indexOf(state.value)
-  }
-}
+const isCompleted = (state: StepperState, step: string) =>
+  state.completed
+    ? state.completed.includes(step)
+    : state.steps.indexOf(step) < state.steps.indexOf(state.value)
 
 function isReachable(state: StepperState, step: string) {
   const index = state.steps.indexOf(step)
   return (
     !state.linear ||
     index <= state.steps.indexOf(state.value) ||
-    state.steps.slice(0, index).every((key) => stepState(state, key).completed)
+    state.steps.slice(0, index).every((key) => isCompleted(state, key))
   )
 }
 
@@ -78,13 +70,10 @@ function adjacentStep(state: StepperState, by: 1 | -1) {
     : undefined
 }
 
-const stepAttrs = (state: StepperState, step: string) => {
-  const { completed, current } = stepState(state, step)
-  return {
-    "data-completed": completed ? "" : undefined,
-    "data-current": current ? "" : undefined
-  }
-}
+const stepAttrs = (state: StepperState, step: string) => ({
+  "data-completed": isCompleted(state, step) ? "" : undefined,
+  "data-current": step === state.value ? "" : undefined
+})
 
 const moveAttrs = (disabled: boolean) => ({
   type: "button",
@@ -171,8 +160,7 @@ const stepper = definePrimitive({
     }
   },
   slots: (slot) => ({
-    root: slot<object, StepperState>({
-      state: (state) => state,
+    root: slot({
       attrs: (state) => ({ "data-orientation": state.orientation })
     }),
     list: slot({
@@ -182,18 +170,16 @@ const stepper = definePrimitive({
         "data-orientation": state.orientation
       })
     }),
-    item: slot<{ value: string }, StepState>({
+    item: slot<{ value: string }>({
       props: { value: "string" },
       role: "listitem",
-      state: (state, { props }) => stepState(state, props.value),
       attrs: (state, { props }) => ({
         ...stepAttrs(state, props.value),
         "data-orientation": state.orientation
       })
     }),
-    trigger: slot<{ value?: string }, StepState>({
+    trigger: slot<{ value?: string }>({
       props: { value: { kind: "string", from: "item", required: true } },
-      state: (state, { key }) => stepState(state, key),
       attrs: (state, part) => ({
         ...moveAttrs(!isReachable(state, part.key)),
         ...stepAttrs(state, part.key),
@@ -208,17 +194,15 @@ const stepper = definePrimitive({
       },
       bind: (el, part) => part.api.roving.bind(el, part)
     }),
-    status: slot<{ value?: string }, StepState>({
+    status: slot<{ value?: string }>({
       props: { value: { kind: "string", from: "item", required: true } },
-      state: (state, { key }) => stepState(state, key),
       attrs: (state, { key }) => ({
         ...stepAttrs(state, key),
         "aria-current": key === state.value ? "step" : undefined
       })
     }),
-    indicator: slot<{ value?: string }, StepState>({
+    indicator: slot<{ value?: string }>({
       props: { value: { kind: "string", from: "item", required: true } },
-      state: (state, { key }) => stepState(state, key),
       attrs: (state, { key }) => stepAttrs(state, key)
     }),
     title: slot<{ value?: string }>({
@@ -292,7 +276,7 @@ const StepperList = (props: StepperListProps) => (
   <StepperListPart
     {...props}
     class={cn(
-      "cn-stepper-list flex w-full min-w-0 data-[orientation=horizontal]:items-center data-[orientation=vertical]:flex-col",
+      "cn-stepper-list flex w-full min-w-0 [counter-reset:step] data-[orientation=horizontal]:items-center data-[orientation=vertical]:flex-col",
       props.class
     )}
   />
@@ -304,7 +288,7 @@ const StepperItem = (props: StepperItemProps) => (
   <StepperItemPart
     {...props}
     class={cn(
-      "group/stepper-item cn-stepper-item relative flex data-[orientation=horizontal]:items-center data-[orientation=horizontal]:not-last:flex-1 data-[orientation=vertical]:min-w-0 data-[orientation=vertical]:flex-col data-[orientation=vertical]:items-start",
+      "group/stepper-item cn-stepper-item relative flex [counter-increment:step] data-[orientation=horizontal]:items-center data-[orientation=horizontal]:not-last:flex-1 data-[orientation=vertical]:min-w-0 data-[orientation=vertical]:flex-col data-[orientation=vertical]:items-start",
       props.class
     )}
   />
@@ -346,36 +330,34 @@ const StepperIndicator = (props: StepperIndicatorProps) => {
     <StepperIndicatorPart
       {...others}
       class={cn(
-        "cn-stepper-indicator flex shrink-0 items-center justify-center border border-border bg-background tabular-nums transition-colors data-completed:border-primary data-completed:bg-primary data-completed:text-primary-foreground data-current:border-primary data-current:bg-primary data-current:text-primary-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0",
+        "group/stepper-indicator cn-stepper-indicator flex shrink-0 items-center justify-center border border-border bg-background tabular-nums transition-colors data-completed:border-primary data-completed:bg-primary data-completed:text-primary-foreground data-current:border-primary data-current:bg-primary data-current:text-primary-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0",
         props.class
       )}
     >
-      {(step) => (
-        <>
-          <span aria-hidden="true" class="contents">
-            {props.children ?? (
-              <Show when={step.completed} fallback={step.index + 1}>
-                <svg
-                  width="24"
-                  height="24"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M20 6 9 17l-5-5" />
-                </svg>
-              </Show>
-            )}
-          </span>
-          <Show when={step.completed}>
-            <span class="sr-only">Completed</span>
-          </Show>
-        </>
-      )}
+      <span aria-hidden="true" class="contents">
+        {props.children ?? (
+          <>
+            <span class="group-data-completed/stepper-indicator:hidden before:content-[counter(step)]" />
+            <svg
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              class="hidden group-data-completed/stepper-indicator:block"
+            >
+              <path d="M20 6 9 17l-5-5" />
+            </svg>
+          </>
+        )}
+      </span>
+      <span class="sr-only group-not-data-completed/stepper-indicator:hidden">
+        Completed
+      </span>
     </StepperIndicatorPart>
   )
 }
