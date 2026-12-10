@@ -3,6 +3,8 @@ import { createEffect, createSignal, For, onCleanup } from "solid-js"
 
 import {
   applyAppearance,
+  defaultMode,
+  defaultStyle,
   isDocsStyle,
   readAppearance,
   saveAppearance,
@@ -19,32 +21,23 @@ import {
   SelectValue
 } from "~/registry/ui/select"
 
-export default function DocsAppearance(props: { defaultStyle?: DocsStyle }) {
-  const [style, setStyle] = createSignal<DocsStyle>(
-    props.defaultStyle ?? "nova"
-  )
-  const [mode, setMode] = createSignal<ColorMode>("light")
+export default function DocsAppearance() {
+  const [style, setStyle] = createSignal<DocsStyle>(defaultStyle)
+  const [mode, setMode] = createSignal<ColorMode>(defaultMode)
   createEffect(
     () => true,
     () => {
-      const media = matchMedia("(prefers-color-scheme: dark)")
       const sync = () => {
-        const appearance = readAppearance(
-          { getItem: (key) => localStorage.getItem(key) },
-          media.matches,
-          props.defaultStyle
-        )
+        const appearance = readAppearance({
+          getItem: (key) => localStorage.getItem(key)
+        })
         setStyle(appearance.style)
         setMode(appearance.mode)
         applyAppearance(appearance.style, appearance.mode)
       }
       sync()
       window.addEventListener("storage", sync)
-      media.addEventListener("change", sync)
-      onCleanup(() => {
-        window.removeEventListener("storage", sync)
-        media.removeEventListener("change", sync)
-      })
+      onCleanup(() => window.removeEventListener("storage", sync))
     }
   )
   return (

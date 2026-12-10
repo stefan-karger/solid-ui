@@ -22,6 +22,13 @@ export type DocsNavigationGroup = {
   links: { title: string; href: string; isNew?: boolean }[]
 }
 
+/**
+ * Docs navigation links take their shape from the style's SidebarMenuButton.
+ * Hover stays a muted gray, so it doesn't look like the active link.
+ */
+export const docsNavLinkClass =
+  "cn-sidebar-menu-button cn-sidebar-menu-button-variant-default cn-sidebar-menu-button-size-default flex w-full min-w-0 items-center gap-2 overflow-hidden outline-hidden not-data-active:hover:bg-muted not-data-active:hover:text-foreground"
+
 export type ComponentListVariant = "all" | "new"
 
 export type DocsCollectionLoader = () => Promise<DocsPage[]>

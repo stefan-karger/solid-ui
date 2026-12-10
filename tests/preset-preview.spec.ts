@@ -82,15 +82,16 @@ test("a preset link themes the cards and top-layer menus", async ({ page }) => {
   await expect(page.locator("#preset-notice")).toBeVisible()
 })
 
-test("the site toggle overrides the system mode and updates an embedded preset preview", async ({
+test("the site starts light whatever the system mode, and its toggle updates an embedded preset preview", async ({
   page
 }) => {
   await page.emulateMedia({ colorScheme: "dark" })
   await page.goto("/docs/")
   const toggle = page.getByRole("button", { name: "Toggle theme" })
-  await expect(toggle).toHaveAttribute("aria-pressed", "true")
-  await toggle.click()
+  await expect(page.locator("html")).toHaveAttribute("data-color-mode", "light")
   await expect(toggle).toHaveAttribute("aria-pressed", "false")
+  await toggle.click()
+  await expect(toggle).toHaveAttribute("aria-pressed", "true")
 
   await page.evaluate(() => {
     const iframe = document.createElement("iframe")
@@ -101,9 +102,9 @@ test("the site toggle overrides the system mode and updates an embedded preset p
   const root = page
     .frameLocator('iframe[title="Preset preview"]')
     .locator("html")
-  await expect(root).toHaveAttribute("data-color-mode", "light")
-  await expect(root).toHaveClass("style-sera")
-  await toggle.click()
   await expect(root).toHaveAttribute("data-color-mode", "dark")
   await expect(root).toHaveClass(/style-sera/)
+  await toggle.click()
+  await expect(root).toHaveAttribute("data-color-mode", "light")
+  await expect(root).toHaveClass("style-sera")
 })

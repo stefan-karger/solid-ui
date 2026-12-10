@@ -83,6 +83,7 @@ function initializeDocsTabsRoot(root: HTMLElement) {
     for (const trigger of triggers) {
       const active = trigger.dataset.value === value
       trigger.dataset.state = active ? "active" : "inactive"
+      trigger.toggleAttribute("data-selected", active)
       trigger.setAttribute("aria-selected", String(active))
       trigger.tabIndex = active ? 0 : -1
     }

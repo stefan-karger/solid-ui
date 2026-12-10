@@ -2,6 +2,7 @@
 import type { HTMLAttributes } from "astro/types"
 
 import { cn } from "~/lib/utils"
+import { buttonVariants } from "~/registry/ui/button"
 
 type Props = Omit<HTMLAttributes<"button">, "value"> & {
   value: string
@@ -13,7 +14,8 @@ const { value, class: className, ...props } = Astro.props
 <button
   aria-label="Copy code"
   class={cn(
-    "absolute top-3 right-2 z-10 flex size-7 items-center justify-center rounded-md bg-code text-code-foreground opacity-70 transition-[color,opacity,box-shadow] outline-none hover:bg-muted hover:opacity-100 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50",
+    buttonVariants({ variant: "ghost", size: "icon-sm" }),
+    "absolute top-3 right-2 z-10 bg-code text-code-foreground opacity-70 hover:bg-muted hover:opacity-100",
     className
   )}
   data-copy-button
@@ -24,7 +26,7 @@ const { value, class: className, ...props } = Astro.props
 >
   <svg
     aria-hidden="true"
-    class="size-4"
+
     data-copy-icon
     viewBox="0 0 24 24"
     fill="none"
@@ -38,7 +40,7 @@ const { value, class: className, ...props } = Astro.props
   </svg>
   <svg
     aria-hidden="true"
-    class="hidden size-4"
+    class="hidden"
     data-check-icon
     viewBox="0 0 24 24"
     fill="none"

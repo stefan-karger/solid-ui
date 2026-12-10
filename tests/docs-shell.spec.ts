@@ -95,6 +95,24 @@ test("copies a page and serves its Markdown with the source code", async ({
     'title: "Button"'
   )
 
+  // The Expand bar sits next to the copy button of an open preview and of a
+  // source block, and must leave it clickable.
+  const preview = page.locator("[data-slot=component-preview]").first()
+  await preview.getByRole("button", { name: "View Code" }).click()
+  await preview.getByRole("button", { name: "Copy code" }).click()
+  await expect(
+    preview.getByRole("button", { name: "Code copied" })
+  ).toBeVisible()
+  await page.getByRole("tab", { name: "Manual", exact: true }).first().click()
+  const source = page.locator("[data-code-collapsible][data-variant=source]")
+  await source.getByRole("button", { name: "Copy code" }).first().click()
+  await expect(
+    source.getByRole("button", { name: "Code copied" }).first()
+  ).toBeVisible()
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(
+    "buttonVariants"
+  )
+
   const markdown = await (
     await request.get("/docs/components/button.md")
   ).text()
@@ -204,7 +222,7 @@ test("persists style and color mode and offers matching registry source @smoke",
   await expect(toggle).toHaveAttribute("aria-pressed", "true")
 })
 
-test("shapes the docs header controls like the style's own buttons", async ({
+test("shapes the docs controls like the style's own buttons", async ({
   page
 }) => {
   await page.goto("/docs/components/button/")
@@ -216,7 +234,8 @@ test("shapes the docs header controls like the style's own buttons", async ({
   ).toHaveCount(0)
   // Read the settled values, not a frame of the buttons' transition.
   await page.addStyleTag({ content: "* { transition: none !important }" })
-  const demo = page.locator("[data-slot=component-preview]").first()
+  const previews = page.locator("[data-slot=component-preview]")
+  const sizes = previews.nth(1)
   const shape = (locator: Locator) =>
     locator.evaluate((element) => {
       const style = getComputedStyle(element)
@@ -226,19 +245,39 @@ test("shapes the docs header controls like the style's own buttons", async ({
         radius: style.borderTopLeftRadius
       }
     })
-  const controls = {
-    text: [
-      page.getByRole("button", { name: "Search documentation" }),
-      page.getByRole("link", { name: /^Solid UI on GitHub/ }),
-      page.getByRole("button", { name: "Copy Page", exact: true })
-    ],
-    icon: [
-      page.getByRole("button", { name: "Toggle theme" }),
-      page.getByRole("link", { name: /^Next page/ }).first()
-    ],
-    // Its left corners sit inside the Copy Page group.
-    grouped: [page.getByRole("button", { name: "Copy Page options" })]
-  }
+  // Each docs control next to the example button of the same size.
+  const groups = [
+    {
+      example: previews.first().getByRole("button", { name: "Button" }),
+      controls: [
+        page.getByRole("button", { name: "Search documentation" }),
+        page.getByRole("link", { name: /^Solid UI on GitHub/ }),
+        page.getByRole("button", { name: "Copy Page", exact: true }),
+        page.getByRole("button", { name: "View Code" }).first()
+      ]
+    },
+    {
+      example: previews.first().getByRole("button", { name: "Submit" }),
+      controls: [
+        page.getByRole("button", { name: "Toggle theme" }),
+        page.getByRole("link", { name: /^Next page/ }).first()
+      ]
+    },
+    {
+      example: sizes.locator("[data-size=sm]"),
+      controls: [page.getByRole("tab", { name: "pnpm" }).first()]
+    },
+    {
+      example: sizes.locator("[data-size=icon-sm]"),
+      controls: [
+        page.getByRole("button", { name: "Copy command" }).first(),
+        page
+          .getByRole("button", { name: "Copy code" })
+          .filter({ visible: true })
+          .first()
+      ]
+    }
+  ]
 
   for (const style of styles) {
     await page.evaluate((next) => {
@@ -247,14 +286,71 @@ test("shapes the docs header controls like the style's own buttons", async ({
         if (name.startsWith("style-")) root.classList.remove(name)
       root.classList.add(`style-${next}`)
     }, style)
-    const text = await shape(demo.getByRole("button", { name: "Button" }))
-    const icon = await shape(demo.getByRole("button", { name: "Submit" }))
-    for (const control of controls.text)
-      expect(await shape(control), style).toEqual(text)
-    for (const control of controls.icon)
-      expect(await shape(control), style).toEqual(icon)
-    for (const control of controls.grouped)
-      expect((await shape(control)).height, style).toBe(icon.height)
+    for (const { example, controls } of groups) {
+      const expected = await shape(example)
+      for (const control of controls)
+        expect(await shape(control), style).toEqual(expected)
+    }
+    // Its left corners sit inside the Copy Page group.
+    expect(
+      (await shape(page.getByRole("button", { name: "Copy Page options" })))
+        .height,
+      style
+    ).toBe((await shape(groups[1]!.example)).height)
+  }
+})
+
+test("draws the docs frames, tabs and inline code like the style's parts", async ({
+  page
+}) => {
+  await page.goto("/docs/components/tabs/")
+  await page.addStyleTag({ content: "* { transition: none !important }" })
+  // A bare Kbd reads the style's Kbd radius straight from the theme CSS.
+  const kbd = page.locator("#kbd-probe")
+  await page.evaluate(() => {
+    const probe = document.createElement("kbd")
+    probe.id = "kbd-probe"
+    probe.className = "cn-kbd"
+    document.body.append(probe)
+  })
+  const inlineCode = page.locator("article p code").first()
+  const previews = page.locator("[data-slot=component-preview]")
+  const preview = previews.first()
+  const card = preview.locator("[data-slot=card]").first()
+  const lineTab = previews.nth(1).getByRole("tab", { selected: true })
+  const docsTab = page
+    .locator("[data-slot=code-tabs][data-tabs-enhanced=true]")
+    .getByRole("tab", { name: "Command", selected: true })
+  const tab = (locator: Locator) =>
+    locator.evaluate((element) => {
+      const style = getComputedStyle(element)
+      return [style.height, style.paddingInlineStart, style.fontSize]
+    })
+  const frames = [
+    preview,
+    // A code block on its own; inside a preview it sits flush.
+    page
+      .locator(
+        "xpath=//figure[@data-rehype-pretty-code-figure][not(ancestor::*[@data-slot='component-preview'])]"
+      )
+      .filter({ visible: true })
+      .first()
+  ]
+  const radius = (locator: Locator) =>
+    locator.evaluate((element) => getComputedStyle(element).borderTopLeftRadius)
+
+  for (const style of styles) {
+    await page.evaluate((next) => {
+      const root = document.documentElement
+      for (const name of [...root.classList])
+        if (name.startsWith("style-")) root.classList.remove(name)
+      root.classList.add(`style-${next}`)
+    }, style)
+    const expected = await radius(card)
+    for (const frame of frames)
+      expect(await radius(frame), style).toBe(expected)
+    expect(await tab(docsTab), style).toEqual(await tab(lineTab))
+    expect(await radius(inlineCode), style).toBe(await radius(kbd))
   }
 })
 
