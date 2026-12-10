@@ -33,18 +33,6 @@ const currentPath = Astro.url.pathname.replace(/\/$/, "")
       </div>
     </aside>
     <main id="main-content" class="min-w-0" tabindex="-1">
-      {headings.some(
-        (heading) => heading.depth === 2 || heading.depth === 3
-      ) && (
-        <details class="mx-4 mt-5 border-b pb-4 sm:mx-6 xl:hidden">
-          <summary class="cursor-pointer text-sm font-medium">
-            On This Page
-          </summary>
-          <div class="pt-4">
-            <DocsToc {headings} showTitle={false} />
-          </div>
-        </details>
-      )}
       <slot />
     </main>
     <aside
