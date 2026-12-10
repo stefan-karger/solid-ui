@@ -4,15 +4,11 @@ packages:
 allowBuilds:
   esbuild: true
 overrides:
-  "@astrojs/solid-js-renderer": "file:vendor/astro-solid/astrojs-solid-js-renderer-0.2.0-pr.17891.bbf9faa.tgz"
   # Keep signals on the runtime's version and both compiler backends on the
   # patch released with it.
   "solid-js@2.0.5>@solidjs/signals": "2.0.5"
   "@solidjs/vite-plugin@3.0.1>@solidjs/compiler": "2.0.4"
   "@solidjs/vite-plugin@3.0.1>@solidjs/babel-plugin": "2.0.4"
-patchedDependencies:
-  "@astrojs/solid-js-renderer@0.2.0-pr.17891.bbf9faa": patches/@astrojs__solid-js-renderer@0.2.0-pr.17891.bbf9faa.patch
-  "@astrojs/solid-js@8.0.0-pr.17891.bbf9faa": patches/@astrojs__solid-js@8.0.0-pr.17891.bbf9faa.patch
 
 # Release-age exceptions authorized for the UI SDK / Astro / Solid migration.
 minimumReleaseAgeExclude:
