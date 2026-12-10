@@ -5,12 +5,16 @@ export default function TooltipDisabled() {
   return (
     <Tooltip>
       <TooltipTrigger
-        render={(partProps) => <span {...partProps} />}
-        class="inline-block w-fit"
+        render={(partProps) => (
+          <Button
+            {...partProps}
+            variant="outline"
+            disabled
+            focusableWhenDisabled
+          />
+        )}
       >
-        <Button variant="outline" disabled>
-          Disabled
-        </Button>
+        Disabled
       </TooltipTrigger>
       <TooltipContent>
         <p>This feature is currently unavailable</p>

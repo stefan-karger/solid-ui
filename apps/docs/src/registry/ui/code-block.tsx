@@ -1,7 +1,7 @@
 // Inline SVG icons from Lucide (https://lucide.dev), ISC License, Copyright (c) Lucide Icons and Contributors.
 import type { ComponentProps, JSX } from "@solidjs/web"
 import { cva, type VariantProps } from "class-variance-authority"
-import { createSignal, For, omit, onCleanup } from "solid-js"
+import { children, createSignal, For, omit, onCleanup } from "solid-js"
 
 import { cn } from "~/lib/utils"
 import { Button, type ButtonProps } from "~/registry/ui/button"
@@ -190,6 +190,7 @@ export function CodeBlockContent(
     "startLine",
     "style"
   )
+  const content = children(() => props.children)
   return (
     <pre
       {...rest}
@@ -211,12 +212,12 @@ export function CodeBlockContent(
         data-slot="code-block-code"
         class="cn-code-block-code grid min-h-lh min-w-max content-start in-data-numbered:grid-cols-[auto_1fr] in-data-wrap:min-w-0"
       >
-        {typeof props.children === "string" && props.lineNumbers ? (
-          <For each={props.children.replace(/\n$/, "").split("\n")}>
+        {typeof content() === "string" && props.lineNumbers ? (
+          <For each={(content() as string).replace(/\n$/, "").split("\n")}>
             {(line) => <CodeBlockLine>{line}</CodeBlockLine>}
           </For>
         ) : (
-          props.children
+          content()
         )}
       </code>
     </pre>
@@ -227,6 +228,7 @@ export function CodeBlockLine(
   props: ComponentProps<"span"> & VariantProps<typeof codeBlockLineVariants>
 ) {
   const rest = omit(props, "class", "children", "variant")
+  const content = children(() => props.children)
   return (
     <span
       {...rest}
@@ -235,11 +237,9 @@ export function CodeBlockLine(
       class={cn(codeBlockLineVariants({ variant: props.variant }), props.class)}
     >
       <span data-slot="code-block-line-content" class="min-w-0">
-        {props.children === undefined ||
-        props.children === null ||
-        props.children === ""
+        {content() === undefined || content() === null || content() === ""
           ? "\n"
-          : props.children}
+          : content()}
       </span>
     </span>
   )
