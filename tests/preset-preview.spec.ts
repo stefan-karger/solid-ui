@@ -7,8 +7,12 @@ test("Create edits the preview in place and shuffles around locks", async ({
   const frame = page.frameLocator('iframe[title="Preset preview"]')
   const root = frame.locator("html")
   await expect(root).toHaveClass(/style-sera/)
-  await expect(frame.locator("astro-island[ssr]")).toHaveCount(0)
   const notes = frame.getByRole("textbox", { name: "Notes", exact: true })
+  // A card hydrates once it scrolls into view.
+  await notes.scrollIntoViewIfNeeded()
+  await expect(
+    notes.locator("xpath=ancestor::astro-island")
+  ).not.toHaveAttribute("ssr", "")
   await notes.fill("Keep this after editing")
   const value = (picker: string) =>
     page.locator(`[data-create-picker="${picker}"] [data-create-value]`)
@@ -69,8 +73,12 @@ test("a preset link themes the cards and top-layer menus", async ({ page }) => {
   await expect(
     page.locator('[data-preset-card] [data-slot="card-title"]').first()
   ).toHaveCSS("font-family", /Instrument Serif/)
-  await expect(page.locator("astro-island[ssr]")).toHaveCount(0)
-  await page.getByRole("button", { name: "Account options" }).click()
+  const options = page.getByRole("button", { name: "Account options" })
+  await options.scrollIntoViewIfNeeded()
+  await expect(
+    options.locator("xpath=ancestor::astro-island")
+  ).not.toHaveAttribute("ssr", "")
+  await options.click()
   // This preset inverts its menus, so they open dark on the light page.
   await expect(page.locator("body")).toHaveCSS("background-color", /^oklch\(1 /)
   await expect(page.getByRole("menu")).toHaveCSS(
