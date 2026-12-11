@@ -1,5 +1,15 @@
 # docs
 
+## 1.2.1
+
+### Patch Changes
+
+- [#275](https://github.com/stefan-karger/solid-ui/pull/275) [`1eb1f15`](https://github.com/stefan-karger/solid-ui/commit/1eb1f156660a716c6bb00ded6e8cbdac1d423d9e) Thanks [@stefan-karger](https://github.com/stefan-karger)! - Code Block reads its children once. Each line and token used to render several times, and hydration warned about every extra copy. Examples for Carousel, Progress, Input Group, Select and Tooltip now give screen readers a name for the carousel, the progress bar or the trigger, and the disabled-button tooltip uses `focusableWhenDisabled` so keyboard users reach it.
+
+- [#278](https://github.com/stefan-karger/solid-ui/pull/278) [`1695e05`](https://github.com/stefan-karger/solid-ui/commit/1695e05bf77b1a87b0743f0d52e6910a586490ca) Thanks [@stefan-karger](https://github.com/stefan-karger)! - The docs respond faster. They load only the chosen style's CSS instead of all eight: every style recalculation matched each element against the rules of all of them, so opening a dialog or the search, or switching the color mode, took about twice as long. A page now downloads about 68 KB of CSS instead of 192 KB, compressed, and a style you switch to loads before it applies. The browser also skips the style and layout of code blocks off screen, which make up most of a page's elements, and the search list mounts when the pointer or focus reaches the search button, so it opens without a wait. On the home page and in Create, each example card hydrates once it scrolls into view, and cards hidden at the current width never do, which takes about half the work off loading the home page. The fonts presets can choose load only in Create, so the other pages leave out 111 font declarations, about 9 KB of compressed CSS. The Sidebar page loads its diagrams as AVIF at the size they show and only in the current color mode, once they scroll into view: about 12 KB instead of 161 KB of PNG. In Chromium browsers, a docs page starts loading while the pointer rests on its link, so it opens sooner on click. The styles write descendant rules as `[&_*]:` instead of `**:`, which the browser can rule out per element much faster, so components installed from the registry restyle faster too. Copy buttons read the code from the block they sit in, so pages no longer carry each code sample twice: about 8 % less compressed HTML across the docs.
+
+- [#276](https://github.com/stefan-karger/solid-ui/pull/276) [`20d3301`](https://github.com/stefan-karger/solid-ui/commit/20d3301a10061cb89205dd7a2a937329402dd9d3) Thanks [@stefan-karger](https://github.com/stefan-karger)! - Narrow docs pages no longer show an "On This Page" list above the content, and an opened example keeps its code open without a Collapse button over the first line, as on shadcn/ui. The table of contents stays in the right column on wide screens.
+
 ## 1.2.0
 
 ### Minor Changes
