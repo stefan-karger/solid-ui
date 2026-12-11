@@ -1,5 +1,13 @@
 # docs
 
+## 1.2.2
+
+### Patch Changes
+
+- [#281](https://github.com/stefan-karger/solid-ui/pull/281) [`bf5182d`](https://github.com/stefan-karger/solid-ui/commit/bf5182d011f965f3896933847c39bbd8d76f6207) Thanks [@stefan-karger](https://github.com/stefan-karger)! - Code samples meet WCAG AA contrast. In the GitHub themes the docs use, comments and function names fell below 4.5:1 on the code surfaces: they now take the shades GitHub's current themes use, `#59636e` and `#6639ba` in light mode and `#8b949e` for comments in dark mode. The registry highlighter behind `use-highlighted-code` replaces the same colors. Create's pickers name themselves by their visible label and value, such as "Style Rhea", instead of the label alone.
+
+- [#279](https://github.com/stefan-karger/solid-ui/pull/279) [`41ede1d`](https://github.com/stefan-karger/solid-ui/commit/41ede1da8ce7504a9731f12dbe346780469b1f3c) Thanks [@stefan-karger](https://github.com/stefan-karger)! - Docs pages are ready sooner on slow connections. Copy buttons, code tabs, accordions, the table of contents and the sidebar's scroll position no longer wait for the shared script chunk: on a slow 4G connection they work 0.9 to 1.7 seconds earlier. Registry sources follow the chosen style once the appearance control loads. Create fetches the other styles' stylesheets once the pointer or focus reaches its settings instead of on every visit, which saves 8 requests and about 125 KB on a visit that leaves the style alone.
+
 ## 1.2.1
 
 ### Patch Changes
