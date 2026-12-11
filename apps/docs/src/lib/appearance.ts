@@ -52,6 +52,18 @@ export function applyColorMode(mode: ColorMode) {
   root.dataset.colorMode = mode
 }
 
+// Fetches every style's stylesheet into the cache ahead of a switch. Calls
+// after the first find the links in place and add nothing.
+export function prefetchThemeStylesheets() {
+  for (const href of Object.values(themeStylesheets)) {
+    if (document.head.querySelector(`link[href="${href}"]`)) continue
+    const link = document.createElement("link")
+    link.rel = "prefetch"
+    link.href = href
+    document.head.append(link)
+  }
+}
+
 // Resolves with whether the style's stylesheet is in the page, so its class
 // never applies before its rules. A failed link leaves, and the next request
 // tries again.

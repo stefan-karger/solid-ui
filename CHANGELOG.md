@@ -1,3 +1,10 @@
+# 2026-12-11
+
+Docs pages no longer hold their copy buttons, tabs, accordions, table of contents and sidebar
+scroll position until the shared script chunk arrives: on slow 4G they work 0.9 to 1.7 s
+earlier. Create fetches the other styles' stylesheets only once the settings are reached,
+8 requests and about 125 KB less per visit.
+
 # 2026-12-10
 
 Code Block renders each line and token once instead of several times while hydrating.
