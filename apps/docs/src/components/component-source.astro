@@ -38,7 +38,6 @@ const highlightedCode = await highlightCode(source.code, resolvedLanguage)
 {collapsible ? (
   <CodeCollapsible variant="source" class={className} {...props}>
     <ComponentCode
-      code={source.code}
       registryItem={name}
       registryPath={source.registryPath}
       highlightedCode={highlightedCode}
@@ -49,7 +48,6 @@ const highlightedCode = await highlightCode(source.code, resolvedLanguage)
   </CodeCollapsible>
 ) : (
   <ComponentCode
-    code={source.code}
     registryItem={name}
     registryPath={source.registryPath}
     highlightedCode={highlightedCode}

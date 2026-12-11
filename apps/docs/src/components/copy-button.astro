@@ -4,11 +4,9 @@ import type { HTMLAttributes } from "astro/types"
 import { cn } from "~/lib/utils"
 import { buttonVariants } from "~/registry/ui/button"
 
-type Props = Omit<HTMLAttributes<"button">, "value"> & {
-  value: string
-}
+type Props = HTMLAttributes<"button">
 
-const { value, class: className, ...props } = Astro.props
+const { class: className, ...props } = Astro.props
 ---
 
 <button
@@ -19,7 +17,6 @@ const { value, class: className, ...props } = Astro.props
     className
   )}
   data-copy-button
-  data-copy-value={value}
   data-slot="copy-button"
   type="button"
   {...props}
