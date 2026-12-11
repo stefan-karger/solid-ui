@@ -12,6 +12,21 @@ export const isDocsStyle = isStyle
 export const defaultStyle: DocsStyle = "rhea"
 export const defaultMode: ColorMode = "light"
 
+// Each style is its own stylesheet, and a page loads only the chosen one:
+// with all of them, every style recalculation matched each element against
+// the rules of all eight styles.
+const themeUrls = import.meta.glob<string>("../styles/themes/*.css", {
+  query: "?url",
+  import: "default",
+  eager: true
+})
+export const themeStylesheets = Object.fromEntries(
+  Object.entries(themeUrls).map(([path, url]) => [
+    path.slice(path.lastIndexOf("/") + 1, -".css".length),
+    url
+  ])
+) as Record<DocsStyle, string>
+
 export function readAppearance(storage: Pick<Storage, "getItem">): {
   style: DocsStyle
   mode: ColorMode
@@ -37,15 +52,60 @@ export function applyColorMode(mode: ColorMode) {
   root.dataset.colorMode = mode
 }
 
-export function applyAppearance(style: DocsStyle, mode: ColorMode) {
+// Resolves with whether the style's stylesheet is in the page, so its class
+// never applies before its rules. A failed link leaves, and the next request
+// tries again.
+export function loadThemeStylesheet(style: DocsStyle) {
+  const href = themeStylesheets[style]
+  let link = document.querySelector<HTMLLinkElement>(
+    `link[data-docs-theme][href="${href}"]`
+  )
+  if (link?.sheet) return Promise.resolve(true)
+  if (!link) {
+    link = document.createElement("link")
+    link.rel = "stylesheet"
+    link.href = href
+    link.dataset.docsTheme = ""
+    document.head.append(link)
+  }
+  const loading = link
+  return new Promise<boolean>((resolve) => {
+    loading.addEventListener("load", () => resolve(true), { once: true })
+    loading.addEventListener(
+      "error",
+      () => {
+        loading.remove()
+        resolve(false)
+      },
+      { once: true }
+    )
+  })
+}
+
+// Swaps the style's class in and every other style's stylesheet out.
+export function switchThemeStylesheet(style: DocsStyle) {
   const root = document.documentElement
+  for (const link of document.querySelectorAll("link[data-docs-theme]"))
+    if (link.getAttribute("href") !== themeStylesheets[style]) link.remove()
   for (const name of styles)
     root.classList.toggle(`style-${name}`, name === style)
+}
+
+let requestedStyle: DocsStyle | undefined
+
+export function applyAppearance(style: DocsStyle, mode: ColorMode) {
   applyColorMode(mode)
-  root.dataset.docsStyle = style
-  window.dispatchEvent(
-    new CustomEvent("solid-ui:appearance", { detail: { style, mode } })
-  )
+  requestedStyle = style
+  void loadThemeStylesheet(style).then((loaded) => {
+    // A later choice wins over one whose stylesheet loaded after it, and a
+    // style whose stylesheet failed keeps the current one.
+    if (!loaded || requestedStyle !== style) return
+    switchThemeStylesheet(style)
+    document.documentElement.dataset.docsStyle = style
+    window.dispatchEvent(
+      new CustomEvent("solid-ui:appearance", { detail: { style, mode } })
+    )
+  })
 }
 
 export function saveAppearance(style: DocsStyle, mode: ColorMode) {
@@ -58,13 +118,16 @@ export function saveAppearance(style: DocsStyle, mode: ColorMode) {
 }
 
 function createAppearanceBootstrap(includeStyle: boolean) {
+  // document.write inserts the link while the parser runs, so the chosen
+  // style blocks the first paint in every browser and no other style loads.
   const styleScript = `
-    const styles = ${JSON.stringify(styles)};
-    const style = styles.includes(saved?.style)
+    const stylesheets = ${JSON.stringify(themeStylesheets)};
+    const style = Object.hasOwn(stylesheets, saved?.style)
       ? saved.style
       : ${JSON.stringify(defaultStyle)};
-    for (const name of styles) root.classList.toggle("style-" + name, name === style);
-    root.dataset.docsStyle = style;`
+    for (const name in stylesheets) root.classList.toggle("style-" + name, name === style);
+    root.dataset.docsStyle = style;
+    document.write('<link rel="stylesheet" data-docs-theme href="' + stylesheets[style] + '">');`
 
   return `(() => {
     const root = document.documentElement;

@@ -1,6 +1,6 @@
 // Adapted from shadcn/ui at f50887a (MIT, see the project LICENSE).
 
-import { For, type Component } from "solid-js"
+import type { Component } from "solid-js"
 
 import MessageScrollerDemo from "~/registry/examples/message-scroller-demo"
 
@@ -93,7 +93,8 @@ export const showcaseColumns: readonly {
   }
 ]
 
-function CardsSkeletonRails() {
+// Decoration around the cards on very wide screens. It needs no JavaScript.
+export function CardsSkeletonRails() {
   return (
     <div
       aria-hidden="true"
@@ -134,28 +135,6 @@ function CardsSkeletonRails() {
           <SkeletonPowerUsage />
         </div>
       </div>
-    </div>
-  )
-}
-
-export default function Showcase() {
-  return (
-    <div
-      data-slot="showcase"
-      class="relative flex w-full max-w-none flex-col gap-(--gap) overflow-hidden bg-muted p-3 pb-0! text-foreground [--gap:--spacing(4)] 3xl:[--gap:--spacing(8)] min-[1900px]:p-12 min-[1900px]:[--gap:--spacing(10)]! sm:p-6 md:p-12 md:[--gap:--spacing(8)] lg:p-6 lg:[--gap:--spacing(6)] dark:bg-background"
-    >
-      <CardsSkeletonRails />
-      <div class="relative z-10 mx-auto grid w-full grid-cols-1 gap-(--gap) **:data-[slot=card]:w-full min-[1400px]:grid-cols-4! min-[1900px]:grid-cols-5! md:w-auto md:max-w-3xl md:grid-cols-2 lg:max-w-none lg:grid-cols-3 xl:max-w-[1600px] 2xl:max-w-[1900px]">
-        <For each={showcaseColumns}>
-          {(column) => (
-            <div class={column.class}>
-              <For each={column.cards}>{(card) => <card.component />}</For>
-            </div>
-          )}
-        </For>
-      </div>
-      <div class="pointer-events-none absolute inset-x-0 top-0 z-1 h-120 bg-linear-to-b from-background via-muted to-transparent dark:hidden" />
-      <div class="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-48 bg-linear-to-t from-background via-muted/80 to-transparent lg:h-80 xl:h-64 dark:via-background/80" />
     </div>
   )
 }

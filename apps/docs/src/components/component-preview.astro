@@ -149,7 +149,6 @@ const blockHref = `/view/${encodeURIComponent(name)}`
       {source && highlightedCode && (
         <CodeCollapsible variant="preview" data-slot="code">
           <ComponentCode
-            code={source.code}
             registryItem={name}
             registryPath={source.registryPath}
             highlightedCode={highlightedCode}

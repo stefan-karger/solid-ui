@@ -6,7 +6,11 @@ import DocsAppearance from "~/components/docs-appearance"
 import DocsMobileNav from "~/components/docs-mobile-nav"
 import DocsSearch from "~/components/docs-search"
 import GitHubLink from "~/components/github-link.astro"
-import { appearanceBootstrap, defaultStyle } from "~/lib/appearance"
+import {
+  appearanceBootstrap,
+  defaultStyle,
+  themeStylesheets
+} from "~/lib/appearance"
 import { createDocsNavigation, type DocsNavigationGroup } from "~/lib/docs"
 import { repositoryUrl } from "~/lib/site"
 
@@ -28,6 +32,18 @@ const isHome = currentPath === "/"
 // URL carries a content hash, so a new image isn't hidden by their caches.
 const pageUrl = new URL(Astro.url.pathname, Astro.site).href
 const imageUrl = new URL(ogImage.src, Astro.site).href
+// Chromium fetches a page's HTML while the pointer hovers over its link, so
+// the click finds it. Links to files (.md, .json) stay out.
+const speculationRules = JSON.stringify({
+  prefetch: [
+    {
+      where: {
+        and: [{ href_matches: "/*" }, { not: { href_matches: "/*.*" } }]
+      },
+      eagerness: "moderate"
+    }
+  ]
+})
 const onComponentsPage =
   currentPath === "/docs/components" ||
   currentPath.startsWith("/docs/components/")
@@ -56,6 +72,10 @@ const onComponentsPage =
     />
     <meta name="twitter:card" content="summary_large_image" />
     <script is:inline set:html={appearanceBootstrap} />
+    <noscript>
+      <link rel="stylesheet" href={themeStylesheets[defaultStyle]} />
+    </noscript>
+    <script is:inline type="speculationrules" set:html={speculationRules} />
     <link href="/favicon.svg" rel="icon" type="image/svg+xml" />
     <title>{title === "Solid UI" ? title : `${title} · Solid UI`}</title>
   </head>

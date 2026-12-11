@@ -5,7 +5,7 @@
   }
 
   .cn-accordion-trigger {
-    @apply gap-6 rounded-none py-4 text-left text-sm font-semibold hover:underline focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 **:data-[slot=accordion-trigger-icon]:ml-auto **:data-[slot=accordion-trigger-icon]:size-3.5 **:data-[slot=accordion-trigger-icon]:text-muted-foreground;
+    @apply gap-6 rounded-none py-4 text-left text-sm font-semibold hover:underline focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 [&_*]:data-[slot=accordion-trigger-icon]:ml-auto [&_*]:data-[slot=accordion-trigger-icon]:size-3.5 [&_*]:data-[slot=accordion-trigger-icon]:text-muted-foreground;
   }
 
   .cn-accordion-content {
@@ -285,7 +285,7 @@
   }
 
   .cn-combobox-item {
-    @apply gap-2.5 rounded-none py-2 pr-8 pl-3 text-sm data-highlighted:bg-accent data-highlighted:text-accent-foreground not-data-[variant=destructive]:data-highlighted:**:text-accent-foreground [&_svg:not([class*='size-'])]:size-3.5;
+    @apply gap-2.5 rounded-none py-2 pr-8 pl-3 text-sm data-highlighted:bg-accent data-highlighted:text-accent-foreground not-data-[variant=destructive]:data-highlighted:[&_*]:text-accent-foreground [&_svg:not([class*='size-'])]:size-3.5;
   }
 
   .cn-combobox-item-indicator {
@@ -358,7 +358,7 @@
   }
 
   .cn-command-group {
-    @apply overflow-hidden p-1.5 text-foreground **:data-[slot=command-group-label]:px-3 **:data-[slot=command-group-label]:py-2 **:data-[slot=command-group-label]:text-xs **:data-[slot=command-group-label]:font-semibold **:data-[slot=command-group-label]:tracking-wider **:data-[slot=command-group-label]:text-muted-foreground **:data-[slot=command-group-label]:uppercase;
+    @apply overflow-hidden p-1.5 text-foreground [&_*]:data-[slot=command-group-label]:px-3 [&_*]:data-[slot=command-group-label]:py-2 [&_*]:data-[slot=command-group-label]:text-xs [&_*]:data-[slot=command-group-label]:font-semibold [&_*]:data-[slot=command-group-label]:tracking-wider [&_*]:data-[slot=command-group-label]:text-muted-foreground [&_*]:data-[slot=command-group-label]:uppercase;
   }
 
   .cn-command-separator {
@@ -478,15 +478,15 @@
   }
 
   .cn-dropdown-menu-item {
-    @apply gap-2.5 rounded-none px-3 py-2 text-xs font-medium tracking-wider uppercase focus:bg-accent focus:text-accent-foreground not-data-[variant=destructive]:focus:**:text-accent-foreground data-inset:pl-9.5 data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:bg-destructive/10 data-[variant=destructive]:focus:text-destructive dark:data-[variant=destructive]:focus:bg-destructive/20 [&_svg:not([class*='size-'])]:size-3.5 data-[variant=destructive]:*:[svg]:text-destructive;
+    @apply gap-2.5 rounded-none px-3 py-2 text-xs font-medium tracking-wider uppercase focus:bg-accent focus:text-accent-foreground data-inset:pl-9.5 data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:bg-destructive/10 data-[variant=destructive]:focus:text-destructive dark:data-[variant=destructive]:focus:bg-destructive/20 not-data-[variant=destructive]:focus:[&_*]:text-accent-foreground [&_svg:not([class*='size-'])]:size-3.5 data-[variant=destructive]:*:[svg]:text-destructive;
   }
 
   .cn-dropdown-menu-checkbox-item {
-    @apply gap-2.5 rounded-none py-2 pr-8 pl-3 text-xs font-medium tracking-wider uppercase focus:bg-accent focus:text-accent-foreground focus:**:text-accent-foreground data-inset:pl-9.5 [&_svg:not([class*='size-'])]:size-3.5;
+    @apply gap-2.5 rounded-none py-2 pr-8 pl-3 text-xs font-medium tracking-wider uppercase focus:bg-accent focus:text-accent-foreground data-inset:pl-9.5 focus:[&_*]:text-accent-foreground [&_svg:not([class*='size-'])]:size-3.5;
   }
 
   .cn-dropdown-menu-radio-item {
-    @apply gap-2.5 rounded-none py-2 pr-8 pl-3 text-xs font-medium tracking-wider uppercase focus:bg-accent focus:text-accent-foreground focus:**:text-accent-foreground data-inset:pl-9.5 [&_svg:not([class*='size-'])]:size-3.5;
+    @apply gap-2.5 rounded-none py-2 pr-8 pl-3 text-xs font-medium tracking-wider uppercase focus:bg-accent focus:text-accent-foreground data-inset:pl-9.5 focus:[&_*]:text-accent-foreground [&_svg:not([class*='size-'])]:size-3.5;
   }
 
   .cn-dropdown-menu-item-indicator {
@@ -506,7 +506,7 @@
   }
 
   .cn-dropdown-menu-sub-trigger {
-    @apply gap-2 rounded-none px-3 py-2 text-xs font-medium tracking-wider uppercase focus:bg-accent focus:text-accent-foreground not-data-[variant=destructive]:focus:**:text-accent-foreground data-inset:pl-9.5 data-open:bg-accent data-open:text-accent-foreground [&_svg:not([class*='size-'])]:size-3.5;
+    @apply gap-2 rounded-none px-3 py-2 text-xs font-medium tracking-wider uppercase focus:bg-accent focus:text-accent-foreground data-inset:pl-9.5 data-open:bg-accent data-open:text-accent-foreground not-data-[variant=destructive]:focus:[&_*]:text-accent-foreground [&_svg:not([class*='size-'])]:size-3.5;
   }
 
   .cn-dropdown-menu-sub-content {
@@ -723,11 +723,11 @@
   }
 
   .cn-menubar-item {
-    @apply gap-2.5 rounded-none px-3 py-2 text-sm focus:bg-accent focus:text-accent-foreground not-data-[variant=destructive]:focus:**:text-accent-foreground data-inset:pl-9.5 data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:bg-destructive/10 data-[variant=destructive]:focus:text-destructive dark:data-[variant=destructive]:focus:bg-destructive/20 data-disabled:opacity-50 [&_svg:not([class*='size-'])]:size-3.5 data-[variant=destructive]:*:[svg]:text-destructive!;
+    @apply gap-2.5 rounded-none px-3 py-2 text-sm focus:bg-accent focus:text-accent-foreground data-inset:pl-9.5 data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:bg-destructive/10 data-[variant=destructive]:focus:text-destructive dark:data-[variant=destructive]:focus:bg-destructive/20 data-disabled:opacity-50 not-data-[variant=destructive]:focus:[&_*]:text-accent-foreground [&_svg:not([class*='size-'])]:size-3.5 data-[variant=destructive]:*:[svg]:text-destructive!;
   }
 
   .cn-menubar-checkbox-item {
-    @apply gap-2.5 rounded-none py-2 pr-3 pl-9.5 text-xs font-medium tracking-wider uppercase focus:bg-accent focus:text-accent-foreground focus:**:text-accent-foreground data-inset:pl-9.5;
+    @apply gap-2.5 rounded-none py-2 pr-3 pl-9.5 text-xs font-medium tracking-wider uppercase focus:bg-accent focus:text-accent-foreground data-inset:pl-9.5 focus:[&_*]:text-accent-foreground;
   }
 
   .cn-menubar-checkbox-item-indicator {
@@ -735,7 +735,7 @@
   }
 
   .cn-menubar-radio-item {
-    @apply gap-2.5 rounded-none py-2 pr-3 pl-9.5 text-xs font-medium tracking-wider uppercase focus:bg-accent focus:text-accent-foreground focus:**:text-accent-foreground data-inset:pl-9.5 data-disabled:opacity-50 [&_svg:not([class*='size-'])]:size-3.5;
+    @apply gap-2.5 rounded-none py-2 pr-3 pl-9.5 text-xs font-medium tracking-wider uppercase focus:bg-accent focus:text-accent-foreground data-inset:pl-9.5 data-disabled:opacity-50 focus:[&_*]:text-accent-foreground [&_svg:not([class*='size-'])]:size-3.5;
   }
 
   .cn-menubar-radio-item-indicator {
@@ -916,7 +916,7 @@
   }
 
   .cn-select-item {
-    @apply gap-2.5 rounded-none py-2 pr-8 pl-3 text-sm focus:bg-accent focus:text-accent-foreground not-data-[variant=destructive]:focus:**:text-accent-foreground [&_svg:not([class*='size-'])]:size-3.5 *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2;
+    @apply gap-2.5 rounded-none py-2 pr-8 pl-3 text-sm focus:bg-accent focus:text-accent-foreground not-data-[variant=destructive]:focus:[&_*]:text-accent-foreground [&_svg:not([class*='size-'])]:size-3.5 *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2;
   }
 
   .cn-select-item-indicator {
@@ -1209,7 +1209,7 @@
 
   /* MARK: Tooltip */
   .cn-tooltip-content {
-    @apply inline-flex items-center gap-1.5 rounded-none px-3 py-1.5 text-xs has-data-[slot=kbd]:pr-1.5 data-ending-style:animate-out data-ending-style:fade-out-0 data-ending-style:zoom-out-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 **:data-[slot=kbd]:relative **:data-[slot=kbd]:isolate **:data-[slot=kbd]:z-50 **:data-[slot=kbd]:rounded-none data-[state=delayed-open]:animate-in data-[state=delayed-open]:fade-in-0 data-[state=delayed-open]:zoom-in-95 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95;
+    @apply inline-flex items-center gap-1.5 rounded-none px-3 py-1.5 text-xs has-data-[slot=kbd]:pr-1.5 data-ending-style:animate-out data-ending-style:fade-out-0 data-ending-style:zoom-out-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-[state=delayed-open]:animate-in data-[state=delayed-open]:fade-in-0 data-[state=delayed-open]:zoom-in-95 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 [&_*]:data-[slot=kbd]:relative [&_*]:data-[slot=kbd]:isolate [&_*]:data-[slot=kbd]:z-50 [&_*]:data-[slot=kbd]:rounded-none;
   }
 
   .cn-tooltip-arrow {
@@ -1222,7 +1222,7 @@
   }
 
   .cn-input-group-addon {
-    @apply h-auto gap-2 py-2 text-sm font-medium text-muted-foreground group-data-[disabled=true]/input-group:opacity-50 **:data-[slot=kbd]:rounded-none **:data-[slot=kbd]:bg-muted-foreground/10 **:data-[slot=kbd]:px-1.5 [&>svg:not([class*='size-'])]:size-3.5;
+    @apply h-auto gap-2 py-2 text-sm font-medium text-muted-foreground group-data-[disabled=true]/input-group:opacity-50 [&_*]:data-[slot=kbd]:rounded-none [&_*]:data-[slot=kbd]:bg-muted-foreground/10 [&_*]:data-[slot=kbd]:px-1.5 [&>svg:not([class*='size-'])]:size-3.5;
   }
 
   /* .cn-input-group-addon-align-inline-start {
@@ -1272,7 +1272,7 @@
   /* MARK: Menu Translucent */
   .cn-menu-translucent {
     &:where([data-preset-preview][data-menu-translucent] *) {
-      @apply relative animate-none! bg-popover/70 before:pointer-events-none before:absolute before:inset-0 before:-z-1 before:rounded-[inherit] before:backdrop-blur-2xl before:backdrop-saturate-150 **:data-[slot$=-item]:focus:bg-foreground/10 **:data-[slot$=-item]:data-highlighted:bg-foreground/10 **:data-[slot$=-separator]:bg-foreground/5 **:data-[slot$=-trigger]:focus:bg-foreground/10 **:data-[slot$=-trigger]:aria-expanded:bg-foreground/10! **:data-[variant=destructive]:**:text-accent-foreground! **:data-[variant=destructive]:text-accent-foreground! **:data-[variant=destructive]:focus:bg-foreground/10!;
+      @apply relative animate-none! bg-popover/70 before:pointer-events-none before:absolute before:inset-0 before:-z-1 before:rounded-[inherit] before:backdrop-blur-2xl before:backdrop-saturate-150 [&_*]:data-[slot$=-item]:focus:bg-foreground/10 [&_*]:data-[slot$=-item]:data-highlighted:bg-foreground/10 [&_*]:data-[slot$=-separator]:bg-foreground/5 [&_*]:data-[slot$=-trigger]:focus:bg-foreground/10 [&_*]:data-[slot$=-trigger]:aria-expanded:bg-foreground/10! [&_*]:data-[variant=destructive]:[&_*]:text-accent-foreground! [&_*]:data-[variant=destructive]:text-accent-foreground! [&_*]:data-[variant=destructive]:focus:bg-foreground/10!;
     }
   }
 
@@ -1664,7 +1664,7 @@
   }
 
   .cn-rating-item {
-    @apply size-5 **:data-[slot=rating-radio]:rounded-none **:data-[slot=rating-radio]:focus-visible:ring-2 **:data-[slot=rating-radio]:focus-visible:ring-ring/30;
+    @apply size-5 [&_*]:data-[slot=rating-radio]:rounded-none [&_*]:data-[slot=rating-radio]:focus-visible:ring-2 [&_*]:data-[slot=rating-radio]:focus-visible:ring-ring/30;
   }
 
   /* MARK: Timeline */
@@ -1766,7 +1766,7 @@
   }
 
   .cn-autocomplete-item {
-    @apply gap-2.5 rounded-none px-3 py-2 text-sm data-highlighted:bg-accent data-highlighted:text-accent-foreground not-data-[variant=destructive]:data-highlighted:**:text-accent-foreground [&_svg:not([class*='size-'])]:size-3.5;
+    @apply gap-2.5 rounded-none px-3 py-2 text-sm data-highlighted:bg-accent data-highlighted:text-accent-foreground not-data-[variant=destructive]:data-highlighted:[&_*]:text-accent-foreground [&_svg:not([class*='size-'])]:size-3.5;
   }
 
   .cn-autocomplete-label {

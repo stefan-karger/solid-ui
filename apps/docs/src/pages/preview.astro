@@ -2,22 +2,30 @@
 import { defaultPreset } from "@solid-ui/registry/preset"
 import { resolvePresetTheme } from "@solid-ui/registry/theme"
 
-import ShowcasePreview from "~/components/showcase/preview"
-import { colorModeBootstrap } from "~/lib/appearance"
+import { showcaseColumns } from "~/components/showcase"
+import ShowcaseCard from "~/components/showcase/card"
+import { colorModeBootstrap, themeStylesheets } from "~/lib/appearance"
 import { presetThemeCss } from "~/lib/presets/theme"
 
 import "~/styles/global.css"
 import "~/styles/preset-preview.css"
 
 const defaultCss = presetThemeCss(resolvePresetTheme(defaultPreset))
+// The home page cards, in column order, flowing into as many columns as the frame fits.
+const cards = showcaseColumns.flatMap((column) => column.cards)
 ---
 
 <!doctype html>
-<html lang="en" data-preset-preview class="style-nova">
+<html lang="en" data-preset-preview class={`style-${defaultPreset.style}`}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Preview · Solid UI</title>
+    <link
+      rel="stylesheet"
+      data-docs-theme
+      href={themeStylesheets[defaultPreset.style]}
+    />
     <style is:inline id="preset-theme" set:html={defaultCss}></style>
     <script is:inline set:html={colorModeBootstrap} />
   </head>
@@ -31,19 +39,33 @@ const defaultCss = presetThemeCss(resolvePresetTheme(defaultPreset))
       >
         This preset is unsupported or invalid. Showing the default preview.
       </p>
-      <ShowcasePreview client:idle />
+      <div class="min-h-svh bg-muted px-3 py-4 sm:px-6 sm:py-6 dark:bg-background">
+        <div class="mx-auto max-w-[112rem] gap-4 min-[760px]:columns-2 min-[1140px]:columns-3 min-[1520px]:columns-4 sm:gap-6">
+          {cards.map((card) => (
+            <div
+              data-preset-card={card.id}
+              class="mb-4 min-w-0 break-inside-avoid **:data-[slot=card]:w-full sm:mb-6"
+            >
+              <ShowcaseCard id={card.id} client:visible />
+            </div>
+          ))}
+        </div>
+      </div>
     </main>
   </body>
 </html>
 
 <script>
-  import { decodePreset, defaultPreset } from "@solid-ui/registry/preset"
+  import { decodePreset } from "@solid-ui/registry/preset"
   import { resolvePresetTheme } from "@solid-ui/registry/theme"
 
   import {
     appearanceKey,
     applyColorMode,
-    readAppearance
+    loadThemeStylesheet,
+    readAppearance,
+    switchThemeStylesheet,
+    themeStylesheets
   } from "~/lib/appearance"
   import {
     presetShortcut,
@@ -64,14 +86,19 @@ const defaultCss = presetThemeCss(resolvePresetTheme(defaultPreset))
   })
   syncMode()
 
-  let activeStyle = defaultPreset.style
+  let requested = 0
   function applyPreset(preset: NonNullable<ReturnType<typeof decodePreset>>) {
     const theme = resolvePresetTheme(preset)
-    document.getElementById("preset-theme")!.textContent = presetThemeCss(theme)
-    root.classList.replace(`style-${activeStyle}`, `style-${preset.style}`)
-    activeStyle = preset.style
-    root.toggleAttribute("data-menu-translucent", theme.translucentMenu)
-    document.getElementById("preset-notice")!.hidden = true
+    const request = ++requested
+    // The whole preset switches once its style's stylesheet is in.
+    void loadThemeStylesheet(preset.style).then((loaded) => {
+      if (!loaded || request !== requested) return
+      document.getElementById("preset-theme")!.textContent =
+        presetThemeCss(theme)
+      switchThemeStylesheet(preset.style)
+      root.toggleAttribute("data-menu-translucent", theme.translucentMenu)
+      document.getElementById("preset-notice")!.hidden = true
+    })
   }
 
   const code = new URLSearchParams(location.search).get("preset")
@@ -81,6 +108,15 @@ const defaultCss = presetThemeCss(resolvePresetTheme(defaultPreset))
     else document.getElementById("preset-notice")!.hidden = false
   }
   if (window.parent !== window) {
+    // Create previews each style people hover, so fetch them ahead.
+    window.addEventListener("load", () => {
+      for (const href of Object.values(themeStylesheets)) {
+        const link = document.createElement("link")
+        link.rel = "prefetch"
+        link.href = href
+        document.head.append(link)
+      }
+    })
     window.addEventListener("message", (event) => {
       if (
         event.origin !== location.origin ||

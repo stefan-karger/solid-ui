@@ -61,7 +61,6 @@ export function initializeSourceThemes() {
             )
               return
             content.innerHTML = html
-            copy.dataset.copyValue = file.content
             figure.dataset.sourceStyle = style
           } catch (error) {
             items.delete(key)

@@ -7,7 +7,6 @@ import { defaultStyle } from "~/lib/appearance"
 import { cn } from "~/lib/utils"
 
 type Props = Omit<HTMLAttributes<"figure">, "title"> & {
-  code: string
   highlightedCode: string
   language: string
   title?: string
@@ -17,7 +16,6 @@ type Props = Omit<HTMLAttributes<"figure">, "title"> & {
 }
 
 const {
-  code,
   highlightedCode,
   language,
   title,
@@ -47,6 +45,6 @@ const {
       {title}
     </figcaption>
   )}
-  <CopyButton value={code} class={copyClass} />
+  <CopyButton class={copyClass} />
   <div data-not-typeset data-source-content set:html={highlightedCode} />
 </figure>

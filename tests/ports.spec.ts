@@ -1,5 +1,7 @@
 import { expect, test, type Locator, type Page } from "@playwright/test"
 
+import { switchAppearance } from "./appearance"
+
 // What the registry components add to UI SDK, which tests its own keyboard,
 // focus and state handling.
 
@@ -97,11 +99,8 @@ test("sonner follows the selected style, app font and color mode", async ({
   // Hovering keeps the toast open.
   await toast.hover()
   // Sonner's own unlayered CSS must not override the selected style.
+  await switchAppearance(page, "mira", "dark")
   const radius = await page.evaluate(() => {
-    const root = document.documentElement
-    for (const name of [...root.classList])
-      if (name.startsWith("style-")) root.classList.remove(name)
-    root.classList.add("style-mira", "dark")
     const probe = document.createElement("div")
     probe.className = "rounded-md"
     document.body.append(probe)

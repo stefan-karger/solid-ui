@@ -2,13 +2,14 @@ import { readFile } from "node:fs/promises"
 
 import { expect, test, type Locator } from "@playwright/test"
 
-import { styles } from "../apps/docs/src/lib/appearance"
 import {
   registryItemSchema,
   registryIndexSchema,
   registrySchema
 } from "../packages/registry/src/schema"
+import { styles } from "../packages/registry/src/styles"
 import { supportedRange } from "../packages/registry/src/versions"
+import { switchAppearance } from "./appearance"
 
 test("publishes the v2 registry and the static v1 CLI registry in the production build @smoke", async ({
   request
@@ -222,6 +223,61 @@ test("persists style and color mode and offers matching registry source @smoke",
   await expect(toggle).toHaveAttribute("aria-pressed", "true")
 })
 
+test("loads only the chosen style's stylesheet, before the first paint @smoke", async ({
+  page
+}) => {
+  await page.addInitScript(() =>
+    localStorage.setItem(
+      "solid-ui-appearance",
+      JSON.stringify({ style: "lyra", mode: "light" })
+    )
+  )
+  await page.goto("/docs/components/button/")
+  const themeSheets = await page.evaluate((names) => {
+    const theme = new RegExp(`/(${names.join("|")})\\.[^/]*\\.css$`)
+    return performance.getEntriesByType("resource").flatMap((entry) => {
+      const match = new URL(entry.name).pathname.match(theme)
+      return match
+        ? [
+            {
+              style: match[1],
+              blocking: (entry as PerformanceResourceTiming)
+                .renderBlockingStatus
+            }
+          ]
+        : []
+    })
+  }, styles)
+  expect(themeSheets).toEqual([{ style: "lyra", blocking: "blocking" }])
+
+  await page
+    .locator("[data-docs-header]")
+    .getByRole("combobox", { name: "Preview style" })
+    .click()
+  await page.getByRole("option", { name: /^vega$/i }).click()
+  await expect(page.locator("html")).toHaveAttribute("data-docs-style", "vega")
+  // The new style's stylesheet replaces the old one.
+  const links = page.locator("link[data-docs-theme]")
+  await expect(links).toHaveCount(1)
+  await expect(links).toHaveAttribute("href", /\/vega\.[^/]*\.css$/)
+
+  // A style whose stylesheet fails to load keeps the current one.
+  await page.route(/\/nova\.[^/]*\.css$/, (route) => route.abort())
+  const failed = page.waitForEvent("requestfailed")
+  await page
+    .locator("[data-docs-header]")
+    .getByRole("combobox", { name: "Preview style" })
+    .click()
+  await page.getByRole("option", { name: /^nova$/i }).click()
+  await failed
+  await page.evaluate(
+    () => new Promise((resolve) => requestAnimationFrame(resolve))
+  )
+  await expect(page.locator("html")).toHaveClass(/style-vega/)
+  await expect(links).toHaveCount(1)
+  await expect(links).toHaveAttribute("href", /\/vega\.[^/]*\.css$/)
+})
+
 test("shapes the docs controls like the style's own buttons", async ({
   page
 }) => {
@@ -280,12 +336,7 @@ test("shapes the docs controls like the style's own buttons", async ({
   ]
 
   for (const style of styles) {
-    await page.evaluate((next) => {
-      const root = document.documentElement
-      for (const name of [...root.classList])
-        if (name.startsWith("style-")) root.classList.remove(name)
-      root.classList.add(`style-${next}`)
-    }, style)
+    await switchAppearance(page, style)
     for (const { example, controls } of groups) {
       const expected = await shape(example)
       for (const control of controls)
@@ -340,18 +391,26 @@ test("draws the docs frames, tabs and inline code like the style's parts", async
     locator.evaluate((element) => getComputedStyle(element).borderTopLeftRadius)
 
   for (const style of styles) {
-    await page.evaluate((next) => {
-      const root = document.documentElement
-      for (const name of [...root.classList])
-        if (name.startsWith("style-")) root.classList.remove(name)
-      root.classList.add(`style-${next}`)
-    }, style)
+    await switchAppearance(page, style)
     const expected = await radius(card)
     for (const frame of frames)
       expect(await radius(frame), style).toBe(expected)
     expect(await tab(docsTab), style).toEqual(await tab(lineTab))
     expect(await radius(inlineCode), style).toBe(await radius(kbd))
   }
+})
+
+test("opens a link to a heading below off-screen code on that heading", async ({
+  page
+}) => {
+  // The browser skips code blocks off screen and estimates their height.
+  await page.goto("/docs/components/sidebar/#theming")
+  const top = () =>
+    page
+      .locator("#theming")
+      .evaluate((heading) => heading.getBoundingClientRect().top)
+  await expect.poll(top).toBeGreaterThan(0)
+  expect(await top()).toBeLessThan(200)
 })
 
 test("fits a phone and opens the mobile navigation", async ({ page }) => {
