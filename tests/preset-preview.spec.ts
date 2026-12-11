@@ -23,7 +23,8 @@ test("Create edits the preview in place and shuffles around locks", async ({
   const original = await foreground()
 
   await page.getByRole("button", { name: "Lock Theme", exact: true }).click()
-  await page.getByRole("button", { name: "Base Color", exact: true }).click()
+  // The trigger's name is its visible label and value, as in "Base Color Neutral".
+  await page.getByRole("button", { name: /^Base Color / }).click()
   const stone = page.getByRole("menuitemradio", { name: "Stone", exact: true })
   // Hovering previews a color without choosing it.
   const opened = page.url()

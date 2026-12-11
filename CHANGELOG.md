@@ -5,6 +5,10 @@ scroll position until the shared script chunk arrives: on slow 4G they work 0.9 
 earlier. Create fetches the other styles' stylesheets only once the settings are reached,
 8 requests and about 125 KB less per visit.
 
+Code samples meet WCAG AA contrast: comments and function names in the GitHub themes take
+the shades GitHub's current themes use, in the docs and in the registry highlighter.
+Create's pickers name themselves by their visible label and value, such as "Style Rhea".
+
 # 2026-12-10
 
 Code Block renders each line and token once instead of several times while hydrating.

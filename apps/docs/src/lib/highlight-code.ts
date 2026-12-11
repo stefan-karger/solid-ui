@@ -4,9 +4,20 @@ import {
   type Highlighter,
   type ShikiTransformer
 } from "shiki"
+import githubDark from "shiki/themes/github-dark.mjs"
+import githubLightDefault from "shiki/themes/github-light-default.mjs"
 
-export const LIGHT_CODE_THEME = "github-light-default"
-export const DARK_CODE_THEME = "github-dark"
+// The GitHub themes' comments and function names fall below 4.5:1 on the code
+// surfaces, so they take the shades GitHub's current themes use.
+// registry/lib/highlighter.tsx replaces the same colors.
+export const LIGHT_CODE_THEME = {
+  ...githubLightDefault,
+  colorReplacements: { "#6e7781": "#59636e", "#8250df": "#6639ba" }
+}
+export const DARK_CODE_THEME = {
+  ...githubDark,
+  colorReplacements: { "#6a737d": "#8b949e" }
+}
 
 const registryLanguages = [
   "tsx",
@@ -40,7 +51,7 @@ export async function highlightCode(
 
   return highlighter.codeToHtml(code, {
     lang,
-    themes: { light: LIGHT_CODE_THEME, dark: DARK_CODE_THEME },
+    themes: { light: LIGHT_CODE_THEME.name, dark: DARK_CODE_THEME.name },
     transformers: [
       {
         pre(node) {
