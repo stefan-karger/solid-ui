@@ -32,6 +32,18 @@ const isHome = currentPath === "/"
 // URL carries a content hash, so a new image isn't hidden by their caches.
 const pageUrl = new URL(Astro.url.pathname, Astro.site).href
 const imageUrl = new URL(ogImage.src, Astro.site).href
+// Chromium fetches a page's HTML while the pointer hovers over its link, so
+// the click finds it. Links to files (.md, .json) stay out.
+const speculationRules = JSON.stringify({
+  prefetch: [
+    {
+      where: {
+        and: [{ href_matches: "/*" }, { not: { href_matches: "/*.*" } }]
+      },
+      eagerness: "moderate"
+    }
+  ]
+})
 const onComponentsPage =
   currentPath === "/docs/components" ||
   currentPath.startsWith("/docs/components/")
@@ -63,6 +75,7 @@ const onComponentsPage =
     <noscript>
       <link rel="stylesheet" href={themeStylesheets[defaultStyle]} />
     </noscript>
+    <script is:inline type="speculationrules" set:html={speculationRules} />
     <link href="/favicon.svg" rel="icon" type="image/svg+xml" />
     <title>{title === "Solid UI" ? title : `${title} · Solid UI`}</title>
   </head>
