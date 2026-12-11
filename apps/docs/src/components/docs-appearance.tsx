@@ -12,6 +12,7 @@ import {
   type ColorMode,
   type DocsStyle
 } from "~/lib/appearance"
+import { initializeSourceThemes } from "~/lib/docs-source-theme"
 import { Button } from "~/registry/ui/button"
 import {
   Select,
@@ -33,9 +34,13 @@ export default function DocsAppearance() {
       setMode(appearance.mode)
       applyAppearance(appearance.style, appearance.mode)
     }
+    const disposeSourceThemes = initializeSourceThemes()
     sync()
     window.addEventListener("storage", sync)
-    return () => window.removeEventListener("storage", sync)
+    return () => {
+      disposeSourceThemes()
+      window.removeEventListener("storage", sync)
+    }
   })
   return (
     <div class="flex items-center gap-1 sm:gap-2" data-docs-appearance>

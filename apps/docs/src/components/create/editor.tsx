@@ -9,6 +9,7 @@ import { fontFamilies } from "@solid-ui/registry/theme"
 import { type JSX } from "@solidjs/web"
 import { createEffect, createSignal, For, onSettled, Show } from "solid-js"
 
+import { prefetchThemeStylesheets } from "~/lib/appearance"
 import { copyToClipboard } from "~/lib/clipboard"
 import {
   editPreset,
@@ -506,6 +507,10 @@ export default function CreateEditor() {
         }}
         class="dark isolate flex max-h-full min-h-0 w-full shrink-0 flex-col gap-3 self-start overflow-hidden rounded-2xl bg-background/90 pt-3 text-sm text-card-foreground ring-1 ring-foreground/10 backdrop-blur-xl md:w-48 2xl:w-56 [html.dark_&]:bg-card/90"
         aria-label="Preset settings"
+        // The preview applies each style people hover, so every style's
+        // stylesheet loads once a pointer or focus reaches the settings.
+        onPointerEnter={prefetchThemeStylesheets}
+        onFocusIn={prefetchThemeStylesheets}
       >
         <div class="no-scrollbar min-h-0 flex-1 overflow-x-auto overflow-y-hidden px-3 md:overflow-y-auto">
           <div class="flex w-full flex-row gap-2.5 py-px md:flex-col md:gap-3.25">

@@ -221,6 +221,10 @@ test("persists style and color mode and offers matching registry source @smoke",
   await expect(root).toHaveAttribute("data-docs-style", "lyra")
   await expect(root).toHaveClass(/dark/)
   await expect(toggle).toHaveAttribute("aria-pressed", "true")
+  // The saved style reaches the source when the appearance control mounts.
+  await expect(
+    page.locator('[data-registry-path="ui/button.tsx"]')
+  ).toHaveAttribute("data-source-style", "lyra")
 })
 
 test("loads only the chosen style's stylesheet, before the first paint @smoke", async ({

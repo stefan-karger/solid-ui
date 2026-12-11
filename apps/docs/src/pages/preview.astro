@@ -64,8 +64,7 @@ const cards = showcaseColumns.flatMap((column) => column.cards)
     applyColorMode,
     loadThemeStylesheet,
     readAppearance,
-    switchThemeStylesheet,
-    themeStylesheets
+    switchThemeStylesheet
   } from "~/lib/appearance"
   import {
     presetShortcut,
@@ -108,15 +107,6 @@ const cards = showcaseColumns.flatMap((column) => column.cards)
     else document.getElementById("preset-notice")!.hidden = false
   }
   if (window.parent !== window) {
-    // Create previews each style people hover, so fetch them ahead.
-    window.addEventListener("load", () => {
-      for (const href of Object.values(themeStylesheets)) {
-        const link = document.createElement("link")
-        link.rel = "prefetch"
-        link.href = href
-        document.head.append(link)
-      }
-    })
     window.addEventListener("message", (event) => {
       if (
         event.origin !== location.origin ||

@@ -42,6 +42,15 @@ codeSplitting: {
 }
 ```
 
+## Page scripts
+
+Astro `<script>` blocks run as module scripts, in document order. One that
+reaches the `common` chunk, by importing Solid or by a dynamic `import()`
+(Vite's preload helper lives there), holds every later page script until the
+chunk arrives: on slow 4G, about two seconds after the first paint. Keep page
+scripts free of both, and start code that needs Solid from an island, as
+`docs-appearance.tsx` does for the registry source themes.
+
 ## Variants that break the docs
 
 Tried on 2026-12-09 together with 25 other variants:

@@ -1,13 +1,10 @@
 import { inferRegistryLanguage } from "@solid-ui/registry/source"
 
-import { highlightCode } from "~/registry/lib/highlighter"
-
 import { isDocsStyle } from "./appearance"
 
 type PublishedItem = { files: { path: string; content: string }[] }
 
 const items = new Map<string, Promise<PublishedItem>>()
-let listening = false
 
 function loadItem(key: string) {
   let item = items.get(key)
@@ -21,6 +18,9 @@ function loadItem(key: string) {
   return item
 }
 
+// Shows each registry source in the page's style once an appearance event
+// reports it. The appearance control applies the saved style when it mounts,
+// which covers the first load. Returns the listener's cleanup.
 export function initializeSourceThemes() {
   const update = async () => {
     const style = document.documentElement.dataset.docsStyle
@@ -50,6 +50,9 @@ export function initializeSourceThemes() {
               (candidate) => candidate.path === path
             )
             if (!file) throw new Error(`${key} does not publish ${path}`)
+            // Most pages show their sources in the style they were rendered
+            // in, so the highlighter loads only for a switch.
+            const { highlightCode } = await import("~/registry/lib/highlighter")
             const html = await highlightCode(
               file.content,
               inferRegistryLanguage(path)
@@ -72,9 +75,7 @@ export function initializeSourceThemes() {
       )
     )
   }
-  if (!listening) {
-    window.addEventListener("solid-ui:appearance", () => void update())
-    listening = true
-  }
-  void update()
+  const listener = () => void update()
+  window.addEventListener("solid-ui:appearance", listener)
+  return () => window.removeEventListener("solid-ui:appearance", listener)
 }
