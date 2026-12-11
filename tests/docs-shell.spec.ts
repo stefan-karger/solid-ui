@@ -254,10 +254,10 @@ test("loads only the chosen style's stylesheet, before the first paint @smoke", 
   }, styles)
   expect(themeSheets).toEqual([{ style: "lyra", blocking: "blocking" }])
 
-  await page
-    .locator("[data-docs-header]")
-    .getByRole("combobox", { name: "Preview style" })
-    .click()
+  const header = page.locator("[data-docs-header]")
+  // A click before hydration opens nothing.
+  await expect(header.locator("astro-island[ssr]")).toHaveCount(0)
+  await header.getByRole("combobox", { name: "Preview style" }).click()
   await page.getByRole("option", { name: /^vega$/i }).click()
   await expect(page.locator("html")).toHaveAttribute("data-docs-style", "vega")
   // The new style's stylesheet replaces the old one.
