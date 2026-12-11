@@ -77,10 +77,7 @@ export function PresetPicker(props: Props) {
           if (!open) props.onClose()
         }}
       >
-        <PickerTrigger
-          aria-label={props.label}
-          disabled={props.disabled ?? false}
-        >
+        <PickerTrigger disabled={props.disabled ?? false}>
           <span class="flex flex-col justify-start text-start">
             <span class="text-xs text-muted-foreground">{props.label}</span>
             <span
