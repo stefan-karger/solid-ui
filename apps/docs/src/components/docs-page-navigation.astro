@@ -1,5 +1,5 @@
 ---
-import { toDocsPath, type DocsPage, type PageNeighbors } from "~/lib/docs"
+import { toDocsHref, type DocsPage, type PageNeighbors } from "~/lib/docs"
 import { buttonVariants } from "~/registry/ui/button"
 
 type Props = PageNeighbors<DocsPage> & { compact?: boolean }
@@ -19,7 +19,7 @@ const links = [
       ({ direction, page }) =>
         page && (
           <a
-            href={`${toDocsPath(page.id)}/`}
+            href={toDocsHref(page.id)}
             aria-label={`${direction} page, ${page.data.title}`}
             class:list={[
               buttonVariants({

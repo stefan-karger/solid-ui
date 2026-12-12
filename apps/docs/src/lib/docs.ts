@@ -68,6 +68,11 @@ export function toDocsPath(routeId: string) {
   return normalizedId ? `/docs/${normalizedId}` : "/docs"
 }
 
+// Links end with a slash: Cloudflare redirects a page URL without one.
+export function toDocsHref(routeId: string) {
+  return `${toDocsPath(routeId)}/`
+}
+
 export function sortDocsPages<T extends DocsPageLike>(pages: readonly T[]) {
   const order = new Map(
     docsSections.map(({ routeId }, index) => [routeId, index])
@@ -130,7 +135,7 @@ export function createComponentLinks(
     )
     .map((page) => ({
       title: page.data.title,
-      href: toDocsPath(page.id),
+      href: toDocsHref(page.id),
       isNew: Boolean(page.data.new)
     }))
     .toSorted(
@@ -146,7 +151,7 @@ export function createDocsNavigation(
       title: "Sections",
       links: docsSections.map(({ title, routeId }) => ({
         title,
-        href: toDocsPath(routeId)
+        href: toDocsHref(routeId)
       }))
     },
     { title: "Components", links: createComponentLinks(pages) },
@@ -154,7 +159,7 @@ export function createDocsNavigation(
       title: "AI Elements",
       links: sortDocsPages(pages)
         .filter((page) => toRouteId(page.id).startsWith("ai-elements/"))
-        .map((page) => ({ title: page.data.title, href: toDocsPath(page.id) }))
+        .map((page) => ({ title: page.data.title, href: toDocsHref(page.id) }))
     }
   ]
 }

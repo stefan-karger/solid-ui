@@ -1,0 +1,72 @@
+name: Deploy
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  WRANGLER_VERSION: 4.169.1
+
+jobs:
+  deploy:
+    name: Deploy the docs
+    # Pull requests from forks have no Cloudflare secrets.
+    if: >-
+      github.repository == 'stefan-karger/solid-ui' &&
+      (github.event_name != 'pull_request' ||
+      github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: ${{ github.event_name == 'pull_request' && 'preview' || 'production' }}
+      url: ${{ steps.deploy.outputs.url }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      # Reads the pnpm version from packageManager in package.json.
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          cache: true
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24.22.0
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build the docs
+        run: pnpm build:docs
+
+      # Main deploys to www.solid-ui.com. A pull request uploads a version
+      # without deploying it and gets a stable pr-<number> version URL.
+      - name: Deploy to Cloudflare
+        id: deploy
+        working-directory: apps/docs
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_OUTPUT_FILE_PATH: ${{ runner.temp }}/wrangler-output.json
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          if [ -n "$PR_NUMBER" ]; then
+            pnpm dlx "wrangler@$WRANGLER_VERSION" versions upload --preview-alias "pr-$PR_NUMBER"
+            url=$(jq -r 'select(.type == "version-upload") | .preview_alias_url' "$WRANGLER_OUTPUT_FILE_PATH")
+          else
+            pnpm dlx "wrangler@$WRANGLER_VERSION" deploy
+            url=https://www.solid-ui.com
+          fi
+          echo "url=$url" >> "$GITHUB_OUTPUT"

@@ -1,4 +1,4 @@
-export const presetPreviewPath = "/preview"
+export const presetPreviewPath = "/preview/"
 export const presetUpdateMessage = "solid-ui:preset-update"
 export const presetShortcutMessage = "solid-ui:preset-shortcut"
 
