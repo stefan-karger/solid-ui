@@ -46,7 +46,7 @@
     "@solidjs/web": "2.0.5",
     "@ui-sdk/core": "0.1.0-beta.25",
     "@ui-sdk/solid": "0.1.0-beta.25",
-    "astro": "7.5.0",
+    "astro": "7.5.2",
     "chrono-node": "2.10.3",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
