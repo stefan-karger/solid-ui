@@ -70,15 +70,25 @@ async function measure(browser: Browser, route: string) {
   })
   page.on("pageerror", (error) => errors.push(error.message))
   await page.goto(ORIGIN + route, { waitUntil: "load" })
-  const height = await page.evaluate(() => document.body.scrollHeight)
+  // Off-screen code blocks take their real height once reached, so the page
+  // grows while it scrolls.
+  let height = 0
   for (let y = 0; y <= height; y += 700) {
-    await page.evaluate((top) => window.scrollTo(0, top), y)
+    height = await page.evaluate((top) => {
+      window.scrollTo(0, top)
+      return document.body.scrollHeight
+    }, y)
     await page.waitForTimeout(60)
   }
   lastRequest = Date.now()
   while (Date.now() - lastRequest < 800) await page.waitForTimeout(100)
+  // The home page hides some showcase columns at this width. Their islands
+  // hydrate once the window is wide enough to show them.
   const unhydrated = await page.evaluate(
-    () => document.querySelectorAll("astro-island[ssr]").length
+    () =>
+      [...document.querySelectorAll("astro-island[ssr]")].filter((island) =>
+        island.firstElementChild?.checkVisibility()
+      ).length
   )
   await context.close()
   const js = [...files].filter((file) => file.endsWith(".js"))
