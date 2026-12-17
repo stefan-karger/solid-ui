@@ -1,5 +1,11 @@
 # @solid-ui/cli
 
+## 1.0.2
+
+### Patch Changes
+
+- [#284](https://github.com/stefan-karger/solid-ui/pull/284) [`bcb88c1`](https://github.com/stefan-karger/solid-ui/commit/bcb88c13cb1f614937341da61d2aff3692925f87) Thanks [@stefan-karger](https://github.com/stefan-karger)! - New installs start at `tw-animate-css` 1.5.0 and the current Fontsource and Shiki releases, the versions the components are tested with.
+
 ## 1.0.1
 
 ### Patch Changes
