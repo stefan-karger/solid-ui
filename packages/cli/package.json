@@ -47,7 +47,7 @@
     "release": "changeset version"
   },
   "dependencies": {
-    "@babel/parser": "^8.1.5",
+    "@babel/parser": "^8.1.8",
     "@clack/prompts": "^1.9.0",
     "commander": "^15.1.0",
     "execa": "^10.2.1",
@@ -58,9 +58,9 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@babel/types": "^8.1.5",
+    "@babel/types": "^8.1.8",
     "@solid-ui/registry": "workspace:*",
-    "@types/node": "24.19.4",
+    "@types/node": "24.19.5",
     "@types/semver": "^7.8.0",
     "tsup": "^9.0.0",
     "typescript": "6.0.3"

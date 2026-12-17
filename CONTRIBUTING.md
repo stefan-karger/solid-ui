@@ -30,7 +30,7 @@ This repository is a monorepo.
 
 ### Requirements
 
-The root `package.json` pins Node.js `24.22.0` and pnpm `12.14.0`. Install pnpm `12.14.0` (or run `pnpm self-update 12.14.0`); `pnpm install` downloads the pinned Node.js runtime for the repository scripts.
+The root `package.json` pins Node.js `24.24.0` and pnpm `12.29.0`. Install pnpm `12.29.0` (or run `pnpm self-update 12.29.0`); `pnpm install` downloads the pinned Node.js runtime for the repository scripts.
 
 ### Setup
 
