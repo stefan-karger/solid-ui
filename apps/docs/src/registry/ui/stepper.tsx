@@ -1,4 +1,5 @@
 // Inline SVG icons from Lucide (https://lucide.dev), ISC License, Copyright (c) Lucide Icons and Contributors.
+// Ported from ReUI (https://github.com/keenthemes/reui), MIT License, Copyright (c) 2025 Keenthemes Inc.
 import type { ComponentProps, JSX } from "@solidjs/web"
 import * as StepperPrimitive from "@ui-sdk/solid/stepper"
 import { omit } from "solid-js"
