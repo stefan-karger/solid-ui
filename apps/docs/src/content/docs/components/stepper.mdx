@@ -65,24 +65,24 @@ import {
 ```
 
 ```tsx showLineNumbers
-<Stepper steps={["cart", "payment"]}>
-  <StepperList aria-label="Checkout">
+<Stepper aria-label="Checkout">
+  <StepperList>
     <StepperItem value="cart">
       <StepperTrigger>
         <StepperIndicator />
-        <StepperContent>
-          <StepperTitle>Cart</StepperTitle>
-        </StepperContent>
       </StepperTrigger>
+      <StepperContent>
+        <StepperTitle>Cart</StepperTitle>
+      </StepperContent>
       <StepperSeparator />
     </StepperItem>
     <StepperItem value="payment">
       <StepperTrigger>
         <StepperIndicator />
-        <StepperContent>
-          <StepperTitle>Payment</StepperTitle>
-        </StepperContent>
       </StepperTrigger>
+      <StepperContent>
+        <StepperTitle>Payment</StepperTitle>
+      </StepperContent>
     </StepperItem>
   </StepperList>
   <StepperPanel value="cart">Your items</StepperPanel>
@@ -92,7 +92,7 @@ import {
 </Stepper>
 ```
 
-`steps` lists the value of every step in order.
+The steps run in the order they render. The first step is current unless you pass `defaultValue`, or `value` and `onValueChange` to control it.
 
 ## Composition
 
@@ -100,18 +100,20 @@ import {
 Stepper
 ├── StepperList
 │   └── StepperItem
-│       ├── StepperTrigger or StepperStatus
-│       │   ├── StepperIndicator
-│       │   └── StepperContent
-│       │       ├── StepperTitle
-│       │       └── StepperDescription
+│       ├── StepperTrigger
+│       │   └── StepperIndicator
+│       ├── StepperContent
+│       │   ├── StepperTitle
+│       │   └── StepperDescription
 │       └── StepperSeparator
 ├── StepperPanel
 ├── StepperPrevious
 └── StepperNext
 ```
 
-A stepper is for steps with an order. To switch between views in any order, use [Tabs](/docs/components/tabs).
+Put `StepperPrevious` and `StepperNext` after the list. Only the current step's panel is in the page, so buttons inside a panel would disappear, and take focus with them, when the step changes.
+
+A stepper is for steps with an order. To switch between views in any order, use [Tabs](/docs/components/tabs). To show progress people can't change, like an order's status, use a [Timeline](/docs/components/timeline).
 
 ## Examples
 
@@ -133,98 +135,51 @@ Place the title and description under the indicator, without `StepperContent`.
 
 <ComponentPreview name="stepper-labels" />
 
-### Status
+### Checking a Step
 
-Use `StepperStatus` instead of `StepperTrigger` when people can't change the step, like for an order.
+Every change goes through `onValueChange` first. Call `details.cancel()` to keep people on a step until its fields are valid. `keepMounted` keeps the panel's input in the page while another step is current, so what people typed stays.
 
-<ComponentPreview name="stepper-status" previewClassName="h-[26rem]" />
+<ComponentPreview name="stepper-form" />
 
-## Completed Steps
+## Linear and Non-Linear
 
-With `linear`, later steps stay locked until the ones before them are completed. Every step before the current one counts as completed. To decide that yourself, like for steps people can skip, pass the completed values:
+A stepper is linear by default: people reach the steps before the current one and the next one, but not the ones further ahead. Mark a step `completed` to let people jump past it, and `disabled` to keep it out of reach. Next and Previous skip disabled steps.
 
 ```tsx
-<Stepper steps={["cart", "gift", "payment"]} completed={["cart"]}>
+<StepperItem value="gift" completed>
+<StepperItem value="billing" disabled>
 ```
 
-`StepperNext` in a `linear` stepper then stays disabled until the current step and the ones before it are completed.
+Set `linear={false}` to let people choose any step in any order.
 
 ## Accessibility
 
-The steps are a list, named “Steps” unless you pass `aria-label`. The current step has `aria-current="step"`, and completed ones are announced as “Completed”. When `StepperNext`, `StepperPrevious` or a form inside the stepper changes the step, focus moves to the new panel.
+The stepper is a group named by its `aria-label`, and its steps are a list. Each step's button is named by its title and described by its description. The current step has `aria-current="step"`, and completed ones are announced as “Completed”. Steps out of reach stay focusable with `aria-disabled`, so people still hear what's ahead.
 
 | Key              | Action                                           |
 | ---------------- | ------------------------------------------------ |
 | `Tab`            | Moves to the current step, then out of the list. |
-| Arrow keys       | Move between the steps that aren't locked.       |
+| Arrow keys       | Move between the steps.                          |
 | `Home`, `End`    | Move to the first or last one.                   |
-| `Enter`, `Space` | Go to the focused step.                          |
+| `Enter`, `Space` | Go to the focused step, if it's in reach.        |
 
 ## API Reference
 
-### Stepper
+| Part                 | Description                                                                                                                                                 |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Stepper`            | Holds the current step. Takes `value`, `defaultValue`, `onValueChange`, `orientation`, `linear`, `loop` and `controller`.                                   |
+| `StepperList`        | The ordered list of steps.                                                                                                                                  |
+| `StepperItem`        | One step, named by `value`. Takes `completed` and `disabled`.                                                                                               |
+| `StepperTrigger`     | The button that goes to its step.                                                                                                                           |
+| `StepperIndicator`   | Shows the step's number, or a check once it's completed. Pass children to replace both.                                                                     |
+| `StepperContent`     | The title and description next to the indicator. When a horizontal stepper is narrower than 24rem, only the current step shows them, to screen readers all. |
+| `StepperTitle`       | Names its step's button and panel.                                                                                                                          |
+| `StepperDescription` | Describes its step's button.                                                                                                                                |
+| `StepperSeparator`   | The line to the next step, hidden from screen readers.                                                                                                      |
+| `StepperPanel`       | The content of a step, in the page while it's current. Takes `keepMounted`.                                                                                 |
+| `StepperPrevious`    | Goes one step back. Takes the `variant` and `size` of a [Button](/docs/components/button) and defaults to `"outline"`.                                      |
+| `StepperNext`        | Goes one step forward. Takes the `variant` and `size` of a [Button](/docs/components/button).                                                               |
 
-Holds the current step. It also accepts the props of a `div`.
+Every part of a step has `data-complete`, `data-current` or `data-upcoming`, and `data-disabled` while it's out of reach. Create a controller with `createStepperController` from `@ui-sdk/solid/stepper` to move the stepper from outside, like from a form's submit handler.
 
-| Prop            | Type                               | Default          |
-| --------------- | ---------------------------------- | ---------------- |
-| `steps`         | `string[]`                         | -                |
-| `value`         | `string`                           | -                |
-| `defaultValue`  | `string`                           | The first step   |
-| `onValueChange` | `(value: string, details) => void` | -                |
-| `completed`     | `string[]`                         | The steps before |
-| `linear`        | `boolean`                          | `false`          |
-| `orientation`   | `"horizontal" \| "vertical"`       | `"horizontal"`   |
-
-`details.reason` is `"item-press"`, `"next-press"`, `"previous-press"` or `"imperative"`. Call `details.cancel()` to stay on the current step.
-
-### StepperItem
-
-One step.
-
-| Prop    | Type     | Default |
-| ------- | -------- | ------- |
-| `value` | `string` | -       |
-
-| Data attribute   | Present when           |
-| ---------------- | ---------------------- |
-| `data-current`   | It's the current step. |
-| `data-completed` | The step is completed. |
-
-`StepperTrigger`, `StepperStatus` and `StepperIndicator` have the same attributes.
-
-### StepperTrigger
-
-A button that goes to its step.
-
-### StepperStatus
-
-Shows its step without a button.
-
-### StepperIndicator
-
-Shows the step's number, or a check once it's completed. Pass children to replace both.
-
-### StepperContent
-
-The title and description next to the indicator. When a horizontal stepper is narrower than 24rem, like on a phone, only the current step shows them. Screen readers still read all of them.
-
-### StepperPanel
-
-The content of a step. Panels stay mounted while they're hidden, so forms keep their values.
-
-| Prop    | Type     | Default |
-| ------- | -------- | ------- |
-| `value` | `string` | -       |
-
-### StepperPrevious, StepperNext
-
-Go one step back or forward. They're disabled at the first and last step, and `StepperNext` also while `linear` and `completed` lock the next one.
-
-| Prop       | Type                     | Default                                  |
-| ---------- | ------------------------ | ---------------------------------------- |
-| `variant`  | `ButtonProps["variant"]` | `"outline"` to go back, else `"default"` |
-| `size`     | `ButtonProps["size"]`    | `"default"`                              |
-| `children` | `JSX.Element`            | `"Previous"` or `"Next"`                 |
-
-`StepperList`, `StepperTitle`, `StepperDescription` and `StepperSeparator` accept the props of their element.
+See the [UI SDK](https://ui-sdk.dev/docs/solid/components/stepper) documentation for more information.

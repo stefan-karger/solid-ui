@@ -488,10 +488,10 @@ export const examples: Registry["items"] = [
     files: [{ path: "examples/stepper-labels.tsx", type: "registry:example" }]
   },
   {
-    name: "stepper-status",
+    name: "stepper-form",
     type: "registry:example",
-    registryDependencies: ["stepper"],
-    files: [{ path: "examples/stepper-status.tsx", type: "registry:example" }]
+    registryDependencies: ["field", "input", "stepper"],
+    files: [{ path: "examples/stepper-form.tsx", type: "registry:example" }]
   },
   {
     name: "time-picker-demo",

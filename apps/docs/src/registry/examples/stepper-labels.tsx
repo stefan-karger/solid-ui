@@ -19,23 +19,22 @@ const steps = [
 
 export default function StepperLabels() {
   return (
-    <Stepper
-      steps={steps.map((step) => step.value)}
-      defaultValue="guests"
-      class="max-w-lg"
-    >
-      <StepperList aria-label="New event">
+    <Stepper aria-label="New event" defaultValue="guests" class="max-w-lg">
+      <StepperList>
         <For each={steps}>
           {(step) => (
-            <StepperItem value={step.value} class="flex-1 justify-center">
-              <StepperTrigger class="flex-col text-center">
+            <StepperItem
+              value={step.value}
+              class="flex-1 flex-col gap-y-2 text-center"
+            >
+              <StepperTrigger>
                 <StepperIndicator />
-                <span class="flex flex-col gap-0.5">
-                  <StepperTitle>{step.title}</StepperTitle>
-                  <StepperDescription>{step.description}</StepperDescription>
-                </span>
               </StepperTrigger>
-              <StepperSeparator class="absolute start-[calc(50%+var(--stepper-size)/2)] top-[calc(var(--stepper-size)/2)] w-[calc(100%-var(--stepper-size)-1.5rem)]" />
+              <div class="flex flex-col gap-0.5">
+                <StepperTitle>{step.title}</StepperTitle>
+                <StepperDescription>{step.description}</StepperDescription>
+              </div>
+              <StepperSeparator class="absolute start-[calc(50%+var(--stepper-size)/2)] top-[calc(var(--stepper-size)/2)] mx-3 w-[calc(100%-var(--stepper-size)-1.5rem)]" />
             </StepperItem>
           )}
         </For>
