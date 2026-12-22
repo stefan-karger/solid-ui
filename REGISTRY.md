@@ -61,6 +61,11 @@ the same catalog and source exporter the docs use; `pnpm --filter docs prebuild`
 refreshes only the registry. The output in `apps/docs/public/r` and
 `public/schema.json` is ignored by Git and copied into `dist`.
 
+Blocks live in `apps/docs/src/registry/blocks/<block>/`, are registered in
+`blocks/_registry.ts`, and install to `components/<block>/`. Show one in the docs
+with `<ComponentPreview name="<block>" type="block" />`; it also gets its own page
+at `/view/<block>/`.
+
 | URL                               | Contents                                                 |
 | --------------------------------- | -------------------------------------------------------- |
 | `/r/index.json`                   | Array of installable items and their dependency metadata |
