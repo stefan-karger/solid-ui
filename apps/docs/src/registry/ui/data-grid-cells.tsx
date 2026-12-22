@@ -455,14 +455,15 @@ const cellsPrimitive = definePrimitive({
         el.addEventListener("focus", onFocus)
         el.addEventListener("blur", onBlur)
         return () => {
-          const place = api.grid.placeOf(el)
+          // Looking up a place walks every cell, too slow for each one that
+          // scrolls away.
+          const place = focused ? api.grid.placeOf(el) : undefined
           leave()
           el.removeEventListener("focus", onFocus)
           el.removeEventListener("blur", onBlur)
           const { activeElement, body } = el.ownerDocument
           // Another active cell means that the focus is on its way there.
           if (
-            focused &&
             place &&
             api.grid.isActive(store.get(), place) &&
             (activeElement === el || activeElement === body)

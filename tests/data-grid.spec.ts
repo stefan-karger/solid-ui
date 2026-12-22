@@ -1,0 +1,131 @@
+import { expect, test, type Page } from "@playwright/test"
+
+async function example(page: Page, slug: string, name: string) {
+  await page.goto(`/docs/components/${slug}/`)
+  const island = page
+    .locator(
+      `article [data-slot="component-preview"] astro-island[props*="${name}"]`
+    )
+    .first()
+  await island.scrollIntoViewIfNeeded()
+  await expect(island).not.toHaveAttribute("ssr", "")
+  return island
+}
+
+test("edits, copies, fills and undoes cells @smoke", async ({
+  page,
+  context
+}) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"])
+  const grid = await example(page, "data-grid", "data-grid-editing")
+  const cell = (row: number, column: number) =>
+    grid.locator("tbody tr").nth(row).getByRole("gridcell").nth(column)
+  const [company, stage, value] = [1, 2, 4]
+
+  await cell(0, value).click()
+  await page.keyboard.type("1500")
+  await page.keyboard.press("Enter")
+  await expect(cell(0, value)).toHaveText("$1,500")
+  await expect(cell(1, value)).toBeFocused()
+
+  // A column with options refuses other text.
+  const before = await cell(0, stage).innerText()
+  await cell(0, stage).click()
+  await page.keyboard.type("Nonsense")
+  await page.keyboard.press("Enter")
+  await expect(cell(0, stage).getByRole("combobox")).toHaveAttribute(
+    "aria-invalid",
+    "true"
+  )
+  await page.keyboard.press("Escape")
+  await expect(cell(0, stage)).toHaveText(before)
+
+  await cell(0, value).click()
+  await page.keyboard.press("ControlOrMeta+c")
+  await cell(2, value).click()
+  await page.keyboard.press("Shift+ArrowDown")
+  await page.keyboard.press("ControlOrMeta+v")
+  await expect(cell(2, value)).toHaveText("$1,500")
+  await expect(cell(3, value)).toHaveText("$1,500")
+  await expect(grid.getByText("Sum: $3,000")).toBeVisible()
+
+  const last = await cell(3, value).boundingBox()
+  await page.mouse.move(last!.x + last!.width - 2, last!.y + last!.height - 2)
+  await page.mouse.down()
+  const target = await cell(5, value).boundingBox()
+  await page.mouse.move(target!.x + 20, target!.y + 10, { steps: 4 })
+  await page.mouse.up()
+  await expect(cell(5, value)).toHaveText("$1,500")
+  await page.keyboard.press("ControlOrMeta+z")
+  await expect(cell(5, value)).not.toHaveText("$1,500")
+  await expect(cell(3, value)).toHaveText("$1,500")
+
+  const name = await cell(0, company).innerText()
+  await cell(0, company).click()
+  await page.keyboard.press("Delete")
+  await expect(cell(0, company)).toHaveText("")
+  await page.keyboard.press("ControlOrMeta+z")
+  await expect(cell(0, company)).toHaveText(name)
+})
+
+test("keeps the focus in a virtual grid while its cell is out of view", async ({
+  page
+}) => {
+  await page.goto("/view/data-grid-pipeline/")
+  const scroller = page.locator('[data-slot="data-grid-container"]')
+  const focused = page.locator('[role="gridcell"]:focus')
+  const cell = page.getByRole("gridcell", { name: /^\$/ }).first()
+  await expect(page.locator("astro-island[ssr]")).toHaveCount(0)
+
+  await cell.click()
+  await page.keyboard.press("ControlOrMeta+End")
+  await expect(focused).toBeInViewport()
+  await expect(page.locator("tr:has(:focus)")).toHaveAttribute(
+    "aria-rowindex",
+    "2001"
+  )
+  await page.keyboard.press("ControlOrMeta+Home")
+  await expect(page.locator("tr:has(:focus)")).toHaveAttribute(
+    "aria-rowindex",
+    "2"
+  )
+
+  await scroller.evaluate((element) => element.scrollTo(0, 20_000))
+  await expect(focused).toHaveCount(0)
+  await page.keyboard.press("ArrowDown")
+  await expect(page.locator("tr:has(:focus)")).toHaveAttribute(
+    "aria-rowindex",
+    "3"
+  )
+})
+
+test("adds a filter by keyboard and drops one left without a value", async ({
+  page
+}) => {
+  const preview = await example(page, "filters", "filters-data-grid")
+  const chips = preview.locator('[data-slot="filter-chip"]')
+  const add = preview.getByRole("button", { name: "Add Filter" })
+  await expect(chips).toHaveCount(1)
+
+  await add.press("Enter")
+  await expect(page.getByPlaceholder("Search fields...")).toBeFocused()
+  await page.keyboard.type("company")
+  await page.keyboard.press("Enter")
+  await expect(page.getByPlaceholder("Northwind")).toBeFocused()
+  await page.keyboard.type("optics")
+  await page.keyboard.press("Enter")
+  await expect(chips).toHaveCount(2)
+  for (const row of await preview.locator("tbody tr").all())
+    await expect(row).toContainText("Optics")
+
+  await add.press("Enter")
+  await page.keyboard.type("value")
+  await page.keyboard.press("Enter")
+  await expect(page.getByPlaceholder("50000")).toBeFocused()
+  await page.keyboard.press("Escape")
+  await expect(chips).toHaveCount(2)
+
+  await preview.getByRole("button", { name: "Clear" }).click()
+  await expect(chips).toHaveCount(0)
+  await expect(add).toBeFocused()
+})
