@@ -31,6 +31,9 @@ import {
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger
 } from "~/registry/ui/dropdown-menu"
 import { Popover, PopoverContent, PopoverTrigger } from "~/registry/ui/popover"
@@ -41,24 +44,35 @@ import {
   SelectTrigger,
   SelectValue
 } from "~/registry/ui/select"
+import { Separator } from "~/registry/ui/separator"
+import { Skeleton } from "~/registry/ui/skeleton"
 
 const icons = {
   ascending: ["m5 12 7-7 7 7", "M12 19V5"],
   descending: ["M12 5v14", "m19 12-7 7-7-7"],
   unsorted: ["m7 15 5 5 5-5", "m7 9 5-5 5 5"],
-  clear: ["M18 6 6 18", "m6 6 12 12"],
   pinStart: ["M3 19V5", "m13 6-6 6 6 6", "M7 12h14"],
   pinEnd: ["M17 12H3", "m11 18 6-6-6-6", "M21 5v14"],
+  unpin: [
+    "M12 17v5",
+    "M15 9.34V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H7.89",
+    "m2 2 20 20",
+    "M9 9v1.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h11"
+  ],
   moveStart: ["m12 19-7-7 7-7", "M19 12H5"],
   moveEnd: ["M5 12h14", "m12 5 7 7-7 7"],
-  hide: [
-    "M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49",
-    "M14.084 14.158a3 3 0 0 1-4.242-4.242",
-    "M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143",
-    "m2 2 20 20"
+  columns: [
+    "M20 7h-9",
+    "M14 17H5",
+    "M14 17a3 3 0 1 0 6 0a3 3 0 1 0-6 0",
+    "M4 7a3 3 0 1 0 6 0a3 3 0 1 0-6 0"
   ],
-  columns: ["M3 5h18v14H3z", "M9 5v14", "M15 5v14"],
-  filter: ["M2 5h20", "M6 12h12", "M9 19h6"],
+  add: ["M2 12a10 10 0 1 0 20 0a10 10 0 1 0-20 0", "M8 12h8", "M12 8v8"],
+  more: [
+    "M11 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0",
+    "M18 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0",
+    "M4 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0"
+  ],
   check: ["M20 6 9 17l-5-5"],
   previous: ["m15 18-6-6 6-6"],
   next: ["m9 18 6-6-6-6"]
@@ -90,14 +104,82 @@ const SortIcon = (props: { sorted: false | "asc" | "desc" }) => (
           : "descending"
         : "unsorted"
     }
-    class={cn("size-3.5", !props.sorted && "opacity-50")}
+    class="size-3.25"
   />
+)
+
+// Shows a column by its icon and title.
+const ColumnTitle = (props: {
+  column: DataGridColumn
+  title?: JSX.Element
+}) => (
+  <>
+    <Show when={props.column.columnDef.meta?.icon}>
+      {(icon) => (
+        <span class="shrink-0 opacity-60 [&_svg]:size-3.5">{icon()()}</span>
+      )}
+    </Show>
+    <span class="truncate">{props.title ?? getColumnTitle(props.column)}</span>
+  </>
+)
+
+/** The columns to show, as items that leave the menu open. */
+const ColumnItems = () => {
+  const grid = useDataGrid()
+  const columns = () =>
+    grid.table.getAllLeafColumns().filter((column) => column.getCanHide())
+  const isLast = (column: DataGridColumn) =>
+    column.getIsVisible() &&
+    columns().filter((other) => other.getIsVisible()).length === 1
+  return (
+    <DropdownMenuGroup>
+      <DropdownMenuLabel>{grid.labels.toggleColumns}</DropdownMenuLabel>
+      <For each={columns()}>
+        {(column) => (
+          <DropdownMenuCheckboxItem
+            value={column.id}
+            // The last one stays, so the grid never ends up empty.
+            disabled={isLast(column)}
+            checked={column.getIsVisible()}
+            onCheckedChange={(checked) =>
+              column.toggleVisibility(checked === true)
+            }
+          >
+            <ColumnTitle column={column} />
+          </DropdownMenuCheckboxItem>
+        )}
+      </For>
+    </DropdownMenuGroup>
+  )
+}
+
+/** An item that is checked while it applies, and undoes itself when chosen again. */
+const ToggleItem = (props: {
+  icon: keyof typeof icons
+  checked: boolean
+  onToggle: (checked: boolean) => void
+  children: JSX.Element
+}) => (
+  <DropdownMenuCheckboxItem
+    closeOnSelect
+    checked={props.checked}
+    onCheckedChange={(checked) => props.onToggle(checked === true)}
+    class="*:first:text-primary!"
+  >
+    <Icon
+      name={props.icon}
+      class="size-3.5 text-muted-foreground rtl:rotate-180"
+    />
+    {props.children}
+  </DropdownMenuCheckboxItem>
 )
 
 type DataGridColumnHeaderProps<TData extends RowData, TValue> = {
   column: Column<DataGridFeatures, TData, TValue>
   /** Defaults to the title of the column. */
   title?: JSX.Element
+  /** Shows a filter at the top of the menu. */
+  filter?: () => JSX.Element
   class?: string
 }
 
@@ -107,11 +189,10 @@ const DataGridColumnHeader = <TData extends RowData, TValue>(
 ) => {
   const grid = useDataGrid()
   const column = () => props.column as unknown as DataGridColumn
-  const title = () => props.title ?? getColumnTitle(column())
   const canSort = () => column().getCanSort()
   const canPin = () => !!grid.layout.columnsPinnable && column().getCanPin()
-  const canMove = () => !!grid.layout.columnsMovable && !column().getIsPinned()
-  const canHide = () => !!grid.layout.columnsVisibility && column().getCanHide()
+  const canMove = () => !!grid.layout.columnsMovable
+  const canHide = () => !!grid.layout.columnsVisibility
   const siblings = () =>
     grid.table.getCenterVisibleLeafColumns().map(({ id }) => id)
   const move = (step: 1 | -1) => {
@@ -120,131 +201,190 @@ const DataGridColumnHeader = <TData extends RowData, TValue>(
     ids.splice(index + step, 0, ...ids.splice(index, 1))
     orderColumns(grid.table, ids)
   }
-  const pin = (event: Event, side: "start" | "end" | false) => {
+  const pin = (side: "start" | "end" | false) => {
     column().pin(side)
-    refocus(
-      event.currentTarget,
-      `[data-column-menu="${CSS.escape(column().id)}"]`
-    )
+    refocus(grid.scroller(), `[data-column-menu="${CSS.escape(column().id)}"]`)
   }
+  const sort = (direction: "asc" | "desc", checked: boolean) =>
+    checked
+      ? column().toggleSorting(direction === "desc")
+      : column().clearSorting()
   const buttonClass = () =>
     cn(
-      "-mx-2 h-7 max-w-[calc(100%+1rem)] min-w-0 justify-start gap-1 px-2 has-[>svg]:px-2",
+      "cn-data-grid-head-title -mx-2 h-6 max-w-[calc(100%+1rem)] min-w-0 shrink justify-start gap-1.5 rounded-(--data-grid-control-radius) px-2 text-[length:inherit] tracking-[inherit] hover:bg-secondary hover:text-foreground has-[>svg]:px-2 aria-expanded:bg-secondary aria-expanded:text-foreground dark:hover:bg-secondary",
       props.class
     )
   const content = () => (
     <>
-      <span class="truncate">{title()}</span>
+      <ColumnTitle column={column()} title={props.title} />
       <Show when={canSort()}>
         <SortIcon sorted={column().getIsSorted()} />
       </Show>
     </>
   )
+  const align = () => column().columnDef.meta?.align
   return (
-    <Show
-      when={canPin() || canMove() || canHide()}
-      fallback={
-        <Show
-          when={canSort()}
-          fallback={<span class={cn(props.class)}>{title()}</span>}
-        >
-          <Button
-            variant="ghost"
-            size="sm"
-            class={buttonClass()}
-            onClick={(event) => column().getToggleSortingHandler()?.(event)}
-          >
-            {content()}
-          </Button>
-        </Show>
-      }
+    <div
+      class={cn(
+        "flex min-w-0 items-center",
+        align() === "end" && "justify-end",
+        align() === "center" && "justify-center"
+      )}
     >
-      <DropdownMenu>
-        <DropdownMenuTrigger
-          render={(part) => (
+      <Show
+        when={canPin() || canMove() || canHide() || props.filter}
+        fallback={
+          <Show
+            when={canSort()}
+            fallback={
+              <span
+                class={cn(
+                  "cn-data-grid-head-title inline-flex min-w-0 items-center gap-1.5",
+                  props.class
+                )}
+              >
+                <ColumnTitle column={column()} title={props.title} />
+              </span>
+            }
+          >
             <Button
-              {...part}
               variant="ghost"
               size="sm"
-              data-column-menu={column().id}
               class={buttonClass()}
-            />
+              disabled={grid.isLoading}
+              focusableWhenDisabled
+              onClick={(event) => column().getToggleSortingHandler()?.(event)}
+            >
+              {content()}
+            </Button>
+          </Show>
+        }
+      >
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            render={(part) => (
+              <Button
+                {...part}
+                variant="ghost"
+                size="sm"
+                data-column-menu={column().id}
+                class={buttonClass()}
+              />
+            )}
+          >
+            {content()}
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="start" class="w-40">
+            <Show when={props.filter}>
+              {(filter) => (
+                // Keys typed into the filter would move through the items.
+                <div onKeyDown={(event) => event.stopPropagation()}>
+                  {filter()()}
+                </div>
+              )}
+            </Show>
+            <Show when={canSort()}>
+              <Show when={props.filter}>
+                <DropdownMenuSeparator />
+              </Show>
+              <ToggleItem
+                icon="ascending"
+                checked={column().getIsSorted() === "asc"}
+                onToggle={(checked) => sort("asc", checked)}
+              >
+                {grid.labels.sortAscending}
+              </ToggleItem>
+              <ToggleItem
+                icon="descending"
+                checked={column().getIsSorted() === "desc"}
+                onToggle={(checked) => sort("desc", checked)}
+              >
+                {grid.labels.sortDescending}
+              </ToggleItem>
+            </Show>
+            <Show when={canPin()}>
+              <Show when={canSort() || props.filter}>
+                <DropdownMenuSeparator />
+              </Show>
+              <ToggleItem
+                icon="pinStart"
+                checked={column().getIsPinned() === "start"}
+                onToggle={(checked) => pin(checked && "start")}
+              >
+                {grid.labels.pinStart}
+              </ToggleItem>
+              <ToggleItem
+                icon="pinEnd"
+                checked={column().getIsPinned() === "end"}
+                onToggle={(checked) => pin(checked && "end")}
+              >
+                {grid.labels.pinEnd}
+              </ToggleItem>
+            </Show>
+            <Show when={canMove()}>
+              <Show when={canSort() || canPin() || props.filter}>
+                <DropdownMenuSeparator />
+              </Show>
+              <DropdownMenuItem
+                disabled={
+                  !!column().getIsPinned() || siblings()[0] === column().id
+                }
+                onClick={() => move(-1)}
+              >
+                <Icon name="moveStart" class="size-3.5 rtl:rotate-180" />
+                {grid.labels.moveStart}
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                disabled={
+                  !!column().getIsPinned() || siblings().at(-1) === column().id
+                }
+                onClick={() => move(1)}
+              >
+                <Icon name="moveEnd" class="size-3.5 rtl:rotate-180" />
+                {grid.labels.moveEnd}
+              </DropdownMenuItem>
+            </Show>
+            <Show when={canHide()}>
+              <Show when={canSort() || canPin() || canMove() || props.filter}>
+                <DropdownMenuSeparator />
+              </Show>
+              <DropdownMenuSub>
+                <DropdownMenuSubTrigger>
+                  <Icon name="columns" class="size-3.5" />
+                  {grid.labels.columns}
+                </DropdownMenuSubTrigger>
+                <DropdownMenuSubContent class="w-auto min-w-40">
+                  <ColumnItems />
+                </DropdownMenuSubContent>
+              </DropdownMenuSub>
+            </Show>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </Show>
+      <Show when={canPin() && column().getIsPinned()}>
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          aria-label={grid.labels.unpinColumn(getColumnTitle(column()))}
+          onClick={() => pin(false)}
+          class={cn(
+            "ms-2 -me-1.5 rounded-(--data-grid-control-radius) hover:bg-secondary dark:hover:bg-secondary [&_svg]:size-3.5 [&_svg]:opacity-50 hover:[&_svg]:opacity-100",
+            grid.layout.dense ? "size-6" : "size-7"
           )}
         >
-          {content()}
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="start" class="w-52">
-          <Show when={canSort()}>
-            <DropdownMenuItem onClick={() => column().toggleSorting(false)}>
-              <Icon name="ascending" />
-              {grid.labels.sortAscending}
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => column().toggleSorting(true)}>
-              <Icon name="descending" />
-              {grid.labels.sortDescending}
-            </DropdownMenuItem>
-            <Show when={column().getIsSorted()}>
-              <DropdownMenuItem onClick={() => column().clearSorting()}>
-                <Icon name="clear" />
-                {grid.labels.clearSorting}
-              </DropdownMenuItem>
-            </Show>
-          </Show>
-          <Show when={canPin()}>
-            <Show when={canSort()}>
-              <DropdownMenuSeparator />
-            </Show>
-            <Show
-              when={!column().getIsPinned()}
-              fallback={
-                <DropdownMenuItem onClick={(event) => pin(event, false)}>
-                  <Icon name="clear" />
-                  {grid.labels.unpin}
-                </DropdownMenuItem>
-              }
-            >
-              <DropdownMenuItem onClick={(event) => pin(event, "start")}>
-                <Icon name="pinStart" class="rtl:rotate-180" />
-                {grid.labels.pinStart}
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={(event) => pin(event, "end")}>
-                <Icon name="pinEnd" class="rtl:rotate-180" />
-                {grid.labels.pinEnd}
-              </DropdownMenuItem>
-            </Show>
-          </Show>
-          <Show when={canMove()}>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem
-              disabled={siblings()[0] === column().id}
-              onClick={() => move(-1)}
-            >
-              <Icon name="moveStart" class="rtl:rotate-180" />
-              {grid.labels.moveStart}
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              disabled={siblings().at(-1) === column().id}
-              onClick={() => move(1)}
-            >
-              <Icon name="moveEnd" class="rtl:rotate-180" />
-              {grid.labels.moveEnd}
-            </DropdownMenuItem>
-          </Show>
-          <Show when={canHide()}>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={() => column().toggleVisibility(false)}>
-              <Icon name="hide" />
-              {grid.labels.hideColumn}
-            </DropdownMenuItem>
-          </Show>
-        </DropdownMenuContent>
-      </DropdownMenu>
-    </Show>
+          <Icon name="unpin" />
+        </Button>
+      </Show>
+    </div>
   )
 }
 
+/** The size of a control in a toolbar. */
+type ControlSize = "sm" | "default"
+
 /** A menu that shows and hides columns. */
 const DataGridColumnVisibility = (props: {
+  size?: ControlSize
   class?: string
   children?: JSX.Element
 }) => {
@@ -256,7 +396,7 @@ const DataGridColumnVisibility = (props: {
           <Button
             {...part}
             variant="outline"
-            size="sm"
+            size={props.size}
             class={cn(props.class)}
           />
         )}
@@ -268,27 +408,8 @@ const DataGridColumnVisibility = (props: {
           </>
         )}
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" class="w-48">
-        <DropdownMenuGroup>
-          <DropdownMenuLabel>{grid.labels.columns}</DropdownMenuLabel>
-          <For
-            each={grid.table
-              .getAllLeafColumns()
-              .filter((column) => column.getCanHide())}
-          >
-            {(column) => (
-              <DropdownMenuCheckboxItem
-                value={column.id}
-                checked={column.getIsVisible()}
-                onCheckedChange={(checked) =>
-                  column.toggleVisibility(checked === true)
-                }
-              >
-                {getColumnTitle(column)}
-              </DropdownMenuCheckboxItem>
-            )}
-          </For>
-        </DropdownMenuGroup>
+      <DropdownMenuContent align="end" class="w-auto min-w-40">
+        <ColumnItems />
       </DropdownMenuContent>
     </DropdownMenu>
   )
@@ -308,12 +429,17 @@ const DataGridColumnFilter = <TData extends RowData, TValue>(props: {
   column: Column<DataGridFeatures, TData, TValue>
   options: DataGridFilterOption[]
   title?: string
+  size?: ControlSize
   class?: string
 }) => {
   const grid = useDataGrid()
   const column = () => props.column as unknown as DataGridColumn
   const title = () => props.title ?? getColumnTitle(column())
   const selected = () => (column().getFilterValue() as string[]) ?? []
+  const labels = () =>
+    props.options
+      .filter((option) => selected().includes(option.value))
+      .map((option) => option.label)
   const counts = () => column().getFacetedUniqueValues()
   const toggle = (value: string) => {
     const next = selected().includes(value)
@@ -328,26 +454,37 @@ const DataGridColumnFilter = <TData extends RowData, TValue>(props: {
           <Button
             {...part}
             variant="outline"
-            size="sm"
-            class={cn("border-dashed", props.class)}
+            size={props.size}
+            class={cn(props.class)}
           />
         )}
       >
-        <Icon name="filter" />
+        <Icon name="add" />
         {title()}
         <Show when={selected().length}>
-          <Badge variant="secondary" class="font-normal">
-            {selected().length > 2
-              ? grid.labels.selectedCount(selected().length)
-              : props.options
-                  .filter((option) => selected().includes(option.value))
-                  .map((option) => option.label)
-                  .join(", ")}
+          <Separator orientation="vertical" class="mx-1 my-auto h-4" />
+          <Badge variant="secondary" class="px-1 font-normal lg:hidden">
+            {selected().length}
           </Badge>
+          <span class="hidden gap-1 lg:flex">
+            <For
+              each={
+                selected().length > 2
+                  ? [grid.labels.selectedCount(selected().length)]
+                  : labels()
+              }
+            >
+              {(label) => (
+                <Badge variant="secondary" class="px-1 font-normal">
+                  {label}
+                </Badge>
+              )}
+            </For>
+          </span>
         </Show>
       </PopoverTrigger>
-      <PopoverContent align="start" class="w-56 p-0" aria-label={title()}>
-        <Command>
+      <PopoverContent align="start" class="w-50 p-0" aria-label={title()}>
+        <Command class="cn-command-flush">
           <CommandInput
             aria-label={title()}
             placeholder={grid.labels.searchOptions}
@@ -363,19 +500,21 @@ const DataGridColumnFilter = <TData extends RowData, TValue>(props: {
                     onSelect={() => toggle(option.value)}
                   >
                     <span
-                      class={cn(
-                        "flex size-4 shrink-0 items-center justify-center rounded-[4px] border border-input [&_svg]:size-3.5",
-                        selected().includes(option.value) &&
-                          "border-primary bg-primary text-primary-foreground [&_svg]:text-primary-foreground"
-                      )}
+                      aria-hidden="true"
+                      data-checked={
+                        selected().includes(option.value) ? "" : undefined
+                      }
+                      class="cn-checkbox cn-data-grid-checkbox shrink-0 data-checked:[&_svg]:text-primary-foreground"
                     >
                       <Show when={selected().includes(option.value)}>
-                        <Icon name="check" />
+                        <span class="cn-checkbox-indicator">
+                          <Icon name="check" />
+                        </span>
                       </Show>
                     </span>
                     {option.icon?.()}
                     <span class="flex-1 truncate">{option.label}</span>
-                    <span class="text-xs text-muted-foreground tabular-nums">
+                    <span class="font-mono text-xs text-muted-foreground">
                       {counts().get(option.value) ?? 0}
                     </span>
                   </CommandItem>
@@ -401,17 +540,30 @@ const DataGridColumnFilter = <TData extends RowData, TValue>(props: {
   )
 }
 
-/** The page numbers to show: both ends and the run around the current page. */
-function pageItems(page: number, count: number): (number | "gap")[] {
-  if (count <= 7) return Array.from({ length: count }, (_, index) => index)
-  const start = Math.max(1, Math.min(page - 1, count - 5))
-  const end = Math.min(count - 2, Math.max(page + 1, 4))
+type PageItem = { type: "page" | "gap"; page: number }
+
+/**
+ * The pages to show: up to seven, or both ends and a run around the current
+ * page. Always as many, so the buttons stay in place. A gap leads to the
+ * nearest page it hides.
+ */
+function pageItems(page: number, count: number): PageItem[] {
+  const pages = (start: number, length: number) =>
+    Array.from({ length }, (_, index): PageItem => ({
+      type: "page",
+      page: start + index
+    }))
+  const gap = (page: number): PageItem => ({ type: "gap", page })
+  if (count <= 7) return pages(0, count)
+  if (page <= 3) return [...pages(0, 5), gap(5), ...pages(count - 1, 1)]
+  if (page >= count - 4)
+    return [...pages(0, 1), gap(count - 6), ...pages(count - 5, 5)]
   return [
-    0,
-    ...(start > 1 ? (["gap"] as const) : []),
-    ...Array.from({ length: end - start + 1 }, (_, index) => start + index),
-    ...(end < count - 2 ? (["gap"] as const) : []),
-    count - 1
+    ...pages(0, 1),
+    gap(page - 2),
+    ...pages(page - 1, 3),
+    gap(page + 2),
+    ...pages(count - 1, 1)
   ]
 }
 
@@ -434,90 +586,160 @@ const DataGridPagination = (props: DataGridPaginationProps) => {
     total() ? pagination().pageIndex * pagination().pageSize + 1 : 0
   const to = () =>
     Math.min((pagination().pageIndex + 1) * pagination().pageSize, total())
+  const isFirstLoad = () =>
+    grid.isLoading && !grid.table.getRowModel().rows.length
+  // Longer numbers widen the square button of the style.
+  const PageButton = (button: {
+    label: string
+    page: number
+    disabled?: boolean
+    children: JSX.Element
+  }) => {
+    const isCurrent = () => button.page === pagination().pageIndex
+    return (
+      <Button
+        variant="ghost"
+        size="icon-sm"
+        class={cn(
+          "w-auto min-w-fit px-1.5 text-muted-foreground tabular-nums",
+          isCurrent() &&
+            "bg-accent text-accent-foreground dark:bg-accent dark:hover:bg-accent"
+        )}
+        aria-label={button.label}
+        aria-current={isCurrent() ? "page" : undefined}
+        disabled={button.disabled || grid.isLoading}
+        // Keeps the focus while the next page loads.
+        focusableWhenDisabled={grid.isLoading}
+        onClick={() => grid.table.setPageIndex(button.page)}
+      >
+        {button.children}
+      </Button>
+    )
+  }
   return (
     <nav
-      aria-label="Pagination"
+      aria-label={grid.labels.pagination}
       data-slot="data-grid-pagination"
       {...others}
       class={cn(
-        "flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-sm text-muted-foreground",
+        "@container/pagination w-full text-sm text-muted-foreground",
         props.class
       )}
     >
-      <div class="flex items-center gap-2">
-        <span>{grid.labels.rowsPerPage}</span>
-        <Select
-          value={String(pagination().pageSize)}
-          onValueChange={(size) => size && grid.table.setPageSize(Number(size))}
-        >
-          <SelectTrigger size="sm" aria-label={grid.labels.rowsPerPage}>
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <For each={props.sizes ?? [5, 10, 25, 50, 100]}>
-              {(size) => <SelectItem value={String(size)}>{size}</SelectItem>}
-            </For>
-          </SelectContent>
-        </Select>
-      </div>
-      <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <span class="tabular-nums" aria-live="polite">
-          {grid.labels.pageInfo(from(), to(), total())}
-        </span>
-        <Show when={pages() > 1}>
-          <div class="flex items-center gap-1">
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              aria-label={grid.labels.previousPage}
-              disabled={!grid.table.getCanPreviousPage()}
-              onClick={() => grid.table.previousPage()}
+      <div class="flex flex-wrap items-center justify-between gap-2.5">
+        <Show when={!isFirstLoad()} fallback={<Skeleton class="h-8 w-44" />}>
+          <div class="flex items-center gap-2.5">
+            {/* A long run of pages needs the room of the text. */}
+            <span
+              aria-hidden="true"
+              class={cn(pages() > 5 && "@max-xl/pagination:hidden")}
             >
-              <Icon name="previous" class="rtl:rotate-180" />
-            </Button>
-            <For
-              each={pageItems(pagination().pageIndex, pages())}
-              keyed={false}
+              {grid.labels.rowsPerPage}
+            </span>
+            <Select
+              value={String(pagination().pageSize)}
+              disabled={grid.isLoading}
+              onValueChange={(size) =>
+                size && grid.table.setPageSize(Number(size))
+              }
             >
-              {(item) => (
-                <Show
-                  when={item() !== "gap"}
-                  fallback={
-                    <span aria-hidden="true" class="w-7 text-center">
-                      …
-                    </span>
-                  }
+              <SelectTrigger
+                size="sm"
+                aria-label={grid.labels.rowsPerPage}
+                class="cn-data-grid-page-select w-fit min-w-16"
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent class="min-w-(--anchor-width)">
+                <For each={props.sizes ?? [5, 10, 25, 50, 100]}>
+                  {(size) => (
+                    <SelectItem value={String(size)}>{size}</SelectItem>
+                  )}
+                </For>
+              </SelectContent>
+            </Select>
+          </div>
+        </Show>
+        <Show when={!isFirstLoad()} fallback={<Skeleton class="h-8 w-60" />}>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <span class="tabular-nums" aria-live="polite">
+              {grid.labels.pageInfo(from(), to(), total())}
+            </span>
+            <Show when={pages() > 1}>
+              <div class="flex items-center gap-1">
+                <PageButton
+                  label={grid.labels.previousPage}
+                  page={pagination().pageIndex - 1}
+                  disabled={!grid.table.getCanPreviousPage()}
                 >
-                  <Button
-                    variant={
-                      item() === pagination().pageIndex ? "outline" : "ghost"
-                    }
-                    size="icon-sm"
-                    class="w-auto min-w-7 px-1.5 tabular-nums"
-                    aria-label={grid.labels.goToPage(Number(item()) + 1)}
-                    aria-current={
-                      item() === pagination().pageIndex ? "page" : undefined
-                    }
-                    onClick={() => grid.table.setPageIndex(Number(item()))}
-                  >
-                    {Number(item()) + 1}
-                  </Button>
-                </Show>
-              )}
-            </For>
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              aria-label={grid.labels.nextPage}
-              disabled={!grid.table.getCanNextPage()}
-              onClick={() => grid.table.nextPage()}
-            >
-              <Icon name="next" class="rtl:rotate-180" />
-            </Button>
+                  <Icon name="previous" class="rtl:rotate-180" />
+                </PageButton>
+                <For
+                  each={pageItems(pagination().pageIndex, pages())}
+                  keyed={false}
+                >
+                  {(item) => (
+                    <PageButton
+                      label={grid.labels.goToPage(item().page + 1)}
+                      page={item().page}
+                    >
+                      <Show
+                        when={item().type === "page"}
+                        fallback={<Icon name="more" />}
+                      >
+                        {item().page + 1}
+                      </Show>
+                    </PageButton>
+                  )}
+                </For>
+                <PageButton
+                  label={grid.labels.nextPage}
+                  page={pagination().pageIndex + 1}
+                  disabled={!grid.table.getCanNextPage()}
+                >
+                  <Icon name="next" class="rtl:rotate-180" />
+                </PageButton>
+              </div>
+            </Show>
           </div>
         </Show>
       </div>
     </nav>
+  )
+}
+
+/** Floats over the end of the grid while rows are selected. Holds what to do with them. */
+const DataGridSelectionBar = (props: {
+  class?: string
+  children?: JSX.Element
+}) => {
+  const grid = useDataGrid()
+  const count = () => Object.keys(grid.table.atoms.rowSelection.get()).length
+  return (
+    <Show when={count()}>
+      <div
+        data-slot="data-grid-selection-bar"
+        class={cn(
+          "sticky inset-x-0 bottom-4 z-40 mx-auto flex w-fit max-w-[calc(100%-2rem)] flex-wrap items-center gap-3 rounded-(--data-grid-radius) border bg-popover px-4 py-2.5 text-popover-foreground shadow-lg",
+          props.class
+        )}
+      >
+        <span role="status" class="text-sm font-medium tabular-nums">
+          {grid.labels.selectedCount(count())}
+        </span>
+        {props.children}
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => {
+            grid.table.resetRowSelection(true)
+            grid.focusScroller()
+          }}
+        >
+          {grid.labels.clearSelection}
+        </Button>
+      </div>
+    </Show>
   )
 }
 
@@ -526,6 +748,7 @@ export {
   DataGridColumnHeader,
   DataGridColumnVisibility,
   DataGridPagination,
+  DataGridSelectionBar,
   pageItems,
   type DataGridColumnHeaderProps,
   type DataGridFilterOption,

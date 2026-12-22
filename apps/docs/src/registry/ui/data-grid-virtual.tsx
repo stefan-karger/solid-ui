@@ -38,6 +38,8 @@ type DataGridTableVirtualProps = DataGridTableProps & {
   onFetchMore?: () => void
   /** Shows a spinner below the last row. */
   isFetchingMore?: boolean
+  /** Whether more rows can follow. With `false` the list says that it ends. */
+  hasMore?: boolean
   /** How many rows before the last one `onFetchMore` runs. Defaults to 10. */
   fetchMoreOffset?: number
 }
@@ -85,12 +87,22 @@ const Spacer = (props: { size: number }) => (
   </Show>
 )
 
-const FetchingRow = () => {
+/** Tells below the last row whether more are on their way. */
+const EndRow = (props: { isFetching: boolean }) => {
+  const grid = useDataGrid()
   const count = useColumnCount()
   return (
-    <tr data-slot="data-grid-fetching">
-      <td colspan={count()} class="cn-table-cell text-center">
-        <Spinner class="mx-auto" />
+    <tr data-slot="data-grid-end-row">
+      <td colspan={count()} class="border-0! p-0">
+        <div
+          role="status"
+          class="sticky start-0 flex w-[100cqi] items-center justify-center gap-2 py-3 text-xs text-muted-foreground"
+        >
+          <Show when={props.isFetching} fallback={grid.labels.allRowsLoaded}>
+            <Spinner aria-hidden="true" role={undefined} />
+            {grid.labels.loading}
+          </Show>
+        </div>
       </td>
     </tr>
   )
@@ -105,6 +117,7 @@ const DataGridTableVirtual = (props: DataGridTableVirtualProps) => {
     props,
     "estimateSize",
     "fetchMoreOffset",
+    "hasMore",
     "isFetchingMore",
     "onFetchMore",
     "overscan",
@@ -206,7 +219,6 @@ const DataGridTableVirtual = (props: DataGridTableVirtualProps) => {
         data-slot="data-grid-body"
         aria-busy={grid.isLoading || props.isFetchingMore ? "true" : undefined}
         class={cn(
-          "cn-table-body",
           grid.isLoading && rows().length && "opacity-50 transition-opacity"
         )}
       >
@@ -229,8 +241,8 @@ const DataGridTableVirtual = (props: DataGridTableVirtualProps) => {
             )}
           </For>
           <Spacer size={rowItems().after} />
-          <Show when={props.isFetchingMore}>
-            <FetchingRow />
+          <Show when={props.isFetchingMore || props.hasMore === false}>
+            <EndRow isFetching={!!props.isFetchingMore} />
           </Show>
         </Show>
       </tbody>

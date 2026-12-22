@@ -482,15 +482,15 @@
   }
 
   .cn-dropdown-menu-checkbox-item {
-    @apply gap-2.5 rounded-none py-2 pr-8 pl-3 text-xs font-medium tracking-wider uppercase focus:bg-accent focus:text-accent-foreground data-inset:pl-9.5 focus:[&_*]:text-accent-foreground [&_svg:not([class*='size-'])]:size-3.5;
+    @apply gap-2.5 rounded-none py-2 ps-3 pe-8 text-xs font-medium tracking-wider uppercase focus:bg-accent focus:text-accent-foreground data-inset:ps-9.5 focus:[&_*]:text-accent-foreground [&_svg:not([class*='size-'])]:size-3.5;
   }
 
   .cn-dropdown-menu-radio-item {
-    @apply gap-2.5 rounded-none py-2 pr-8 pl-3 text-xs font-medium tracking-wider uppercase focus:bg-accent focus:text-accent-foreground data-inset:pl-9.5 focus:[&_*]:text-accent-foreground [&_svg:not([class*='size-'])]:size-3.5;
+    @apply gap-2.5 rounded-none py-2 ps-3 pe-8 text-xs font-medium tracking-wider uppercase focus:bg-accent focus:text-accent-foreground data-inset:ps-9.5 focus:[&_*]:text-accent-foreground [&_svg:not([class*='size-'])]:size-3.5;
   }
 
   .cn-dropdown-menu-item-indicator {
-    @apply absolute right-2 flex items-center justify-center;
+    @apply absolute end-2 flex items-center justify-center;
   }
 
   .cn-dropdown-menu-label {
@@ -1796,10 +1796,44 @@
 
   /* MARK: Data Grid */
   .cn-data-grid {
-    @apply gap-4;
+    @apply [--data-grid-control-radius:0px] [--data-grid-radius:0px];
   }
 
-  .cn-data-grid-container {
+  .cn-data-grid-head {
+    @apply text-xs font-medium tracking-wider text-muted-foreground uppercase;
+  }
+
+  .cn-data-grid-head-title {
+    @apply font-medium text-muted-foreground;
+  }
+
+  .cn-data-grid-checkbox {
+    @apply not-data-checked:not-focus-visible:border-input;
+  }
+
+  .cn-data-grid-page-select {
+    @apply border-b-input;
+  }
+
+  /* MARK: Filters */
+  .cn-filter-segment {
+    @apply rounded-none border-transparent! border-b-input! bg-background dark:bg-input/30;
+  }
+
+  .cn-filter-cell {
+    @apply px-2.5 not-focus-visible:border-border focus-visible:border-ring md:text-xs;
+  }
+
+  .cn-filter-editor {
+    @apply w-full *:border-transparent *:border-b-input;
+  }
+
+  .cn-filter-group {
     @apply rounded-none;
+  }
+
+  /* A search that spans the popover, with a line below it. */
+  .cn-command-flush {
+    @apply [&_[data-ui=command-input-wrapper]]:border-b [&_[data-ui=command-input-wrapper]]:p-0 [&_[data-ui=command-input-wrapper]>div]:rounded-none! [&_[data-ui=command-input-wrapper]>div]:border-0! [&_[data-ui=command-input-wrapper]>div]:bg-transparent! [&_[data-ui=command-input-wrapper]>div]:shadow-none! [&_[data-ui=command-input-wrapper]>div]:ring-0!;
   }
 }

@@ -114,11 +114,11 @@
 
   /* MARK: Button Group */
   .cn-button-group {
-    @apply has-[>[data-slot=button-group]]:gap-2 has-[>[data-variant=outline]]:*:data-[slot=input-group]:border-border has-[>[data-variant=outline]]:*:data-[slot=select-trigger]:border-border has-[>[data-variant=outline]]:[&>[data-slot=input-group]:has(:focus-visible)]:border-ring has-[>[data-variant=outline]]:[&>[data-slot=select-trigger]:focus-visible]:border-ring has-[select[aria-hidden=true]:last-child]:[&>[data-slot=select-trigger]:last-of-type]:rounded-r-2xl has-[>[data-variant=outline]]:[&>input]:border-border has-[>[data-variant=outline]]:[&>input:focus-visible]:border-ring;
+    @apply has-[>[data-slot=button-group]]:gap-2 has-[>[data-variant=outline]]:*:data-[slot=input-group]:border-border has-[>[data-variant=outline]]:*:data-[slot=select-trigger]:border-border has-[>[data-variant=outline]]:[&>[data-slot=input-group]:has(:focus-visible)]:border-ring has-[>[data-variant=outline]]:[&>[data-slot=select-trigger]:focus-visible]:border-ring has-[select[aria-hidden=true]:last-child]:[&>[data-slot=select-trigger]:last-of-type]:rounded-e-2xl has-[>[data-variant=outline]]:[&>input]:border-border has-[>[data-variant=outline]]:[&>input:focus-visible]:border-ring;
   }
 
   .cn-button-group-orientation-horizontal {
-    @apply [&>[data-slot]:not([aria-hidden=true],[type=hidden],[popover],[data-presentation]):not(:has(~[data-slot]:not([aria-hidden=true],[type=hidden],[popover],[data-presentation])))]:rounded-r-2xl!;
+    @apply [&>[data-slot]:not([aria-hidden=true],[type=hidden],[popover],[data-presentation]):not(:has(~[data-slot]:not([aria-hidden=true],[type=hidden],[popover],[data-presentation])))]:rounded-e-2xl!;
   }
 
   .cn-button-group-orientation-vertical {
@@ -707,15 +707,15 @@
   }
 
   .cn-dropdown-menu-checkbox-item {
-    @apply min-h-7 gap-2 rounded-xl py-1.5 pr-8 pl-2 text-sm focus:bg-accent focus:text-accent-foreground data-inset:pl-7 focus:[&_*]:text-accent-foreground [&_svg:not([class*='size-'])]:size-4;
+    @apply min-h-7 gap-2 rounded-xl py-1.5 ps-2 pe-8 text-sm focus:bg-accent focus:text-accent-foreground data-inset:ps-7 focus:[&_*]:text-accent-foreground [&_svg:not([class*='size-'])]:size-4;
   }
 
   .cn-dropdown-menu-radio-item {
-    @apply min-h-7 gap-2 rounded-xl py-1.5 pr-8 pl-2 text-sm focus:bg-accent focus:text-accent-foreground data-inset:pl-7 focus:[&_*]:text-accent-foreground [&_svg:not([class*='size-'])]:size-4;
+    @apply min-h-7 gap-2 rounded-xl py-1.5 ps-2 pe-8 text-sm focus:bg-accent focus:text-accent-foreground data-inset:ps-7 focus:[&_*]:text-accent-foreground [&_svg:not([class*='size-'])]:size-4;
   }
 
   .cn-dropdown-menu-item-indicator {
-    @apply absolute right-2 flex items-center justify-center;
+    @apply absolute end-2 flex items-center justify-center;
   }
 
   .cn-dropdown-menu-label {
@@ -1813,10 +1813,44 @@
 
   /* MARK: Data Grid */
   .cn-data-grid {
-    @apply gap-3;
+    @apply [--data-grid-control-radius:9999px] [--data-grid-radius:var(--radius-2xl)];
   }
 
-  .cn-data-grid-container {
-    @apply rounded-3xl;
+  .cn-data-grid-head {
+    @apply font-medium text-foreground;
+  }
+
+  .cn-data-grid-head-title {
+    @apply font-normal text-secondary-foreground/80;
+  }
+
+  .cn-data-grid-checkbox {
+    @apply not-data-checked:bg-transparent not-data-checked:not-focus-visible:border-muted-foreground/70;
+  }
+
+  .cn-data-grid-page-select {
+    @apply border-border bg-transparent;
+  }
+
+  /* MARK: Filters */
+  .cn-filter-segment {
+    @apply bg-background dark:bg-input/30;
+  }
+
+  .cn-filter-cell {
+    @apply px-3 not-focus-visible:border-border;
+  }
+
+  .cn-filter-editor {
+    @apply w-full;
+  }
+
+  .cn-filter-group {
+    @apply rounded-xl;
+  }
+
+  /* A search that spans the popover, with a line below it. */
+  .cn-command-flush {
+    @apply [&_[data-ui=command-input-wrapper]]:border-b [&_[data-ui=command-input-wrapper]]:p-0 [&_[data-ui=command-input-wrapper]>div]:rounded-none! [&_[data-ui=command-input-wrapper]>div]:border-0! [&_[data-ui=command-input-wrapper]>div]:bg-transparent! [&_[data-ui=command-input-wrapper]>div]:shadow-none! [&_[data-ui=command-input-wrapper]>div]:ring-0!;
   }
 }

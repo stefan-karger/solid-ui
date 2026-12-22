@@ -25,6 +25,26 @@ describe("registry themes", () => {
       }).toEqual({ style, variants: [] })
   })
 
+  it("defines the grid and filter classes in every style", () => {
+    // The export drops a class that a style lacks without a word.
+    const used = new Set(
+      ["data-grid", "data-grid-cells", "data-grid-controls", "filters"]
+        .map((name) =>
+          readFileSync(resolve(`apps/docs/src/registry/ui/${name}.tsx`), "utf8")
+        )
+        .join("\n")
+        .match(/\bcn-(?:data-grid|filter|command-flush)[a-z-]*/g)
+    )
+    expect(used.size).toBeGreaterThan(5)
+    for (const style of styles) {
+      const css = styleCss(style)
+      expect({
+        style,
+        missing: [...used].filter((name) => !css.includes(`.${name} {`))
+      }).toEqual({ style, missing: [] })
+    }
+  })
+
   it("uses the CLI's translucent menu classes", () => {
     for (const style of styles) {
       const css = styleCss(style)

@@ -1,3 +1,5 @@
+// The look of the selection follows ReUI's Data Grid (https://reui.io), MIT License, Copyright (c) 2025 Keenthemes Inc.
+// Inline SVG icons from Lucide (https://lucide.dev), ISC License, Copyright (c) Lucide Icons and Contributors.
 import type { ComponentProps, JSX } from "@solidjs/web"
 import {
   announce,
@@ -17,27 +19,39 @@ import {
   type CellRange,
   type GridCell
 } from "@ui-sdk/core"
+import { createCommandController } from "@ui-sdk/solid/command"
 import { createParts } from "@ui-sdk/solid/primitive"
 import {
   createContext,
   createMemo,
-  createUniqueId,
+  createSignal,
   For,
   omit,
+  onSettled,
   Show,
   useContext
 } from "solid-js"
 
 import { cn } from "~/lib/utils"
 import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList
+} from "~/registry/ui/command"
+import {
   DataGridCellContext,
   getColumnTitle,
   useCenterRows,
   useDataGrid,
+  type DataGridCellEdit,
   type DataGridCellPartProps,
   type DataGridColumn,
   type DataGridRowModel
 } from "~/registry/ui/data-grid"
+import { Popover, PopoverContent } from "~/registry/ui/popover"
 
 /** One cell that was typed into, pasted over, filled or cleared. */
 type DataGridCellChange = {
@@ -64,8 +78,17 @@ type DataGridCellsLabels = typeof defaultLabels
 
 // MARK: Behavior
 
-/** The text a cell receives, or null to clear it. */
-type CellWrite = GridCell & { text: string | null }
+/** The text a cell receives, or null to clear it. An editor hands over a value instead. */
+type CellWrite = GridCell & ({ text: string | null } | { value: unknown })
+
+/** Ends an edit in a popover. Without `write` the cell keeps its value. */
+type FinishEdit = (options?: {
+  write?: { text: string } | { value: unknown }
+  /** Moves on from the cell like in a spreadsheet. */
+  key?: "Enter" | "Tab"
+  /** Leaves the focus where a press outside puts it. */
+  keepFocus?: boolean
+}) => void
 
 type CellsOptions = {
   rows: number
@@ -76,6 +99,7 @@ type CellsOptions = {
   editable: (cell: GridCell) => boolean
   reveal: (cell: GridCell) => void
   onSelect: (bounds: CellBounds | null) => void
+  onReady: (finish: FinishEdit) => void
   labels: () => DataGridCellsLabels
 }
 
@@ -85,6 +109,8 @@ type CellsState = {
   /** The cells that a fill in progress reaches. */
   fill: CellRange | null
   editing: string | null
+  /** What was typed to start editing, for an editor in a popover. */
+  typed: string
   invalid: boolean
 }
 
@@ -137,6 +163,7 @@ const cellsPrimitive = definePrimitive({
     editable: "callback",
     reveal: "callback",
     onSelect: "callback",
+    onReady: "callback",
     labels: "callback"
   },
   // eslint-disable-next-line @typescript-eslint/no-unused-vars -- Types the options.
@@ -145,6 +172,7 @@ const cellsPrimitive = definePrimitive({
     range: null,
     fill: null,
     editing: null,
+    typed: "",
     invalid: false
   }),
   api: (context) => {
@@ -306,8 +334,17 @@ const cellsPrimitive = definePrimitive({
         )
       },
       keydown(event: KeyboardEvent, cell: GridCell) {
+        const typed = event.key.length === 1 ? event.key : ""
         if (edit.keydown(event, keyOf(cell))) {
-          store.set({ invalid: false })
+          store.set({ invalid: false, typed })
+          return
+        }
+        // Keys can arrive before the popover of an editor has the focus.
+        const { editing, typed: before } = store.get()
+        if (editing) {
+          if (!typed || event.ctrlKey || event.metaKey) return
+          event.preventDefault()
+          store.set({ typed: before + typed })
           return
         }
         if (event.key === "Delete" || event.key === "Backspace") {
@@ -334,8 +371,21 @@ const cellsPrimitive = definePrimitive({
           grid.focus({ ...cell, row: cell.row + (event.shiftKey ? -1 : 1) })
         if (event.key === "Tab")
           grid.focus({ ...cell, col: cell.col + (event.shiftKey ? -1 : 1) })
+      },
+      finish({ write, key, keepFocus }: Parameters<FinishEdit>[0] = {}) {
+        const { editing } = store.get()
+        if (!editing) return
+        const cell = cellOf(editing)
+        if (write) options().write([{ ...cell, ...write }])
+        store.set({ editing: null, invalid: false })
+        if (keepFocus) return
+        grid.focus({
+          row: cell.row + (key === "Enter" ? 1 : 0),
+          col: cell.col + (key === "Tab" ? 1 : 0)
+        })
       }
     }
+    options().onReady(api.finish)
     return api
   },
   slots: (slot) => ({
@@ -376,41 +426,45 @@ const cellsPrimitive = definePrimitive({
         }
       }
     }),
-    cell: slot<GridCell & { value: string }, { editing: boolean }>({
+    cell: slot<
+      GridCell & { value: string },
+      { editing: boolean; typed: string }
+    >({
       props: { value: "string", row: "number", col: "number" },
       selects: selects({
         active: byCell,
         range: byCellRange,
         fill: byCellRange,
         editing: ({ props }) => [keyOf(props)],
+        typed: [],
         invalid: []
       }),
       state: (state, { props }) => ({
-        editing: state.editing === keyOf(props)
+        editing: state.editing === keyOf(props),
+        typed: state.typed
       }),
       attrs: (state, { props, api }) => {
         const block = api.range.bounds(state)
         const editable = api.editable(props)
-        const { top, left, bottom, right } = state.fill
-          ? {
-              top: Math.min(state.fill.anchor.row, state.fill.end.row),
-              left: Math.min(state.fill.anchor.col, state.fill.end.col),
-              bottom: Math.max(state.fill.anchor.row, state.fill.end.row),
-              right: Math.max(state.fill.anchor.col, state.fill.end.col)
-            }
-          : { top: 0, left: 0, bottom: -1, right: -1 }
+        const { anchor, end } = state.fill ?? {}
+        const target = anchor &&
+          end && {
+            top: Math.min(anchor.row, end.row),
+            left: Math.min(anchor.col, end.col),
+            bottom: Math.max(anchor.row, end.row),
+            right: Math.max(anchor.col, end.col)
+          }
+        const isTarget =
+          !!target &&
+          props.row >= target.top &&
+          props.row <= target.bottom &&
+          props.col >= target.left &&
+          props.col <= target.right
         return {
           role: "gridcell",
           tabindex: api.grid.tabIndex(state, props),
           "aria-readonly": editable ? undefined : "true",
           "data-active": api.grid.isActive(state, props) ? "" : undefined,
-          "data-filling":
-            props.row >= top &&
-            props.row <= bottom &&
-            props.col >= left &&
-            props.col <= right
-              ? ""
-              : undefined,
           "data-fill-handle":
             editable &&
             state.editing !== keyOf(props) &&
@@ -418,7 +472,21 @@ const cellsPrimitive = definePrimitive({
             block.right === props.col
               ? ""
               : undefined,
-          ...api.range.cellAttrs(state, props)
+          ...api.range.cellAttrs(state, props),
+          // While filling, only the frame around the target shows.
+          ...(target && {
+            "data-filling": isTarget ? "" : undefined,
+            "data-range-edge": isTarget
+              ? [
+                  props.row === target.top && "top",
+                  props.col === target.right && "right",
+                  props.row === target.bottom && "bottom",
+                  props.col === target.left && "left"
+                ]
+                  .filter(Boolean)
+                  .join(" ")
+              : undefined
+          })
         }
       },
       on: {
@@ -483,7 +551,12 @@ const cellsPrimitive = definePrimitive({
           if (!api.edit.end("focus-out", event)) api.edit.cancel()
         }
       },
-      bind: (el, { api }) => api.edit.bindInput(el as HTMLInputElement)
+      bind: (el, { api }) => {
+        const input = el as HTMLInputElement
+        const leave = api.edit.bindInput(input)
+        input.setSelectionRange(input.value.length, input.value.length)
+        return leave
+      }
     })
   })
 })
@@ -499,30 +572,165 @@ const {
 const CellsContext = createContext<{
   columnIndex: (id: string) => number | undefined
   labels: () => DataGridCellsLabels
+  finish: FinishEdit
 }>()
 
-const cellClass =
-  "relative cursor-cell outline-none select-none data-active:z-[5] data-pinned:data-active:z-10 data-selected:bg-primary/10 data-filling:bg-primary/5 data-pinned:data-selected:bg-[color-mix(in_oklab,var(--primary)_10%,var(--data-grid-surface))] before:pointer-events-none before:absolute before:inset-0 before:border-primary data-active:before:border-2 data-[range-edge~=bottom]:before:border-b data-[range-edge~=left]:before:border-s data-[range-edge~=right]:before:border-e data-[range-edge~=top]:before:border-t data-fill-handle:after:absolute data-fill-handle:after:end-0 data-fill-handle:after:bottom-0 data-fill-handle:after:size-1.5 data-fill-handle:after:cursor-crosshair data-fill-handle:after:bg-primary"
+const cellClass = cn(
+  "relative cursor-cell outline-none select-none",
+  // Neighbors paint the color of their row, so what is selected lies above.
+  "data-selected:z-[1] data-pinned:data-selected:z-[11] data-active:z-[5] data-pinned:data-active:z-[15]",
+  // The active cell of a range stays without a tint.
+  "data-filling:bg-primary/4 data-selected:bg-primary/4 dark:data-selected:bg-primary/10",
+  "data-pinned:data-selected:bg-[color-mix(in_oklab,var(--primary)_4%,var(--data-grid-surface))] dark:data-pinned:data-selected:bg-[color-mix(in_oklab,var(--primary)_10%,var(--data-grid-surface))]",
+  "data-active:bg-transparent! data-pinned:data-active:bg-(--data-grid-surface)!",
+  // The frame lies on the lines between the cells, one pixel outside of them.
+  "before:pointer-events-none before:absolute before:start-(--cell-start,-1px) before:end-(--cell-end,-1px) before:top-(--cell-top,-1px) before:bottom-(--cell-bottom,-1px) before:border-primary",
+  "data-selected:before:border-e data-selected:before:border-b data-selected:not-data-[range-edge~=bottom]:before:border-b-border data-selected:not-data-[range-edge~=right]:before:border-e-border",
+  // A cell on its own has no range around it.
+  "data-active:not-data-selected:before:border",
+  "data-filling:before:border-dashed data-[range-edge~=bottom]:before:border-b data-[range-edge~=left]:before:border-s data-[range-edge~=right]:before:border-e data-[range-edge~=top]:before:border-t",
+  // Outside the table or under a pinned column nothing shows, so it moves in.
+  "first:[--cell-start:0px] last:[--cell-end:0px] in-[tr:first-child]:[--cell-top:0px] in-[tr:last-child]:[--cell-bottom:0px] [&:has(+td[data-pinned])]:[--cell-end:0px] [td[data-pinned]+&]:[--cell-start:0px]",
+  // An open text input has a frame of its own.
+  "has-[>input]:before:hidden",
+  "data-fill-handle:after:absolute data-fill-handle:after:end-0 data-fill-handle:after:bottom-0 data-fill-handle:after:size-[5px] data-fill-handle:after:cursor-crosshair data-fill-handle:after:bg-primary"
+)
 
-const CellEditor = (props: { column: DataGridColumn }) => {
+const TextEditor = (props: { column: DataGridColumn }) => {
   const { labels } = useContext(CellsContext)
-  const id = createUniqueId()
-  const options = () => props.column.columnDef.meta?.cellEdit?.options
+  const grid = useDataGrid()
+  return (
+    <CellInput
+      aria-label={labels().editCell(getColumnTitle(props.column))}
+      autocomplete="off"
+      class={cn(
+        "absolute inset-0 z-10 size-full bg-(--data-grid-surface) [text-align:inherit] text-foreground outline-1 -outline-offset-1 outline-primary aria-invalid:outline-destructive",
+        grid.layout.dense ? "px-2" : "px-3"
+      )}
+    />
+  )
+}
+
+const OptionsEditor = (props: {
+  column: DataGridColumn
+  options: string[]
+  value: unknown
+  typed: string
+}) => {
+  const { finish } = useContext(CellsContext)
+  const grid = useDataGrid()
+  const list = createCommandController()
+  // Follows the keys that were typed before the list was open.
+  const [query, setQuery] = createSignal(() => props.typed)
+  return (
+    <Command
+      controller={list}
+      class="cn-command-flush"
+      query={query()}
+      onQueryChange={(next) => setQuery(next)}
+      defaultValue={props.typed ? null : String(props.value ?? "")}
+      onKeyDown={(event) => {
+        if (event.key !== "Tab") return
+        event.preventDefault()
+        const text = list.getValue()
+        finish({ ...(text !== null && { write: { text } }), key: "Tab" })
+      }}
+    >
+      <CommandInput
+        aria-label={getColumnTitle(props.column)}
+        placeholder={grid.labels.searchOptions}
+      />
+      <CommandList>
+        <CommandEmpty>{grid.labels.noOptions}</CommandEmpty>
+        <CommandGroup>
+          <For each={props.options}>
+            {(option) => (
+              <CommandItem
+                value={option}
+                onSelect={() =>
+                  finish({ write: { text: option }, key: "Enter" })
+                }
+              >
+                <span class="flex-1 truncate">{option}</span>
+                <Show when={option === String(props.value)}>
+                  <svg
+                    width="24"
+                    height="24"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M20 6 9 17l-5-5" />
+                  </svg>
+                </Show>
+              </CommandItem>
+            )}
+          </For>
+        </CommandGroup>
+      </CommandList>
+    </Command>
+  )
+}
+
+/** Opens the `options` or the `editor` of a column below its cell. */
+const EditorPopover = (props: {
+  row: DataGridRowModel
+  column: DataGridColumn
+  edit: DataGridCellEdit
+  typed: string
+}) => {
+  const { finish, labels } = useContext(CellsContext)
+  let marker!: HTMLElement
+  // A popover that is open from the start would not take the focus.
+  const [cell, setCell] = createSignal<HTMLElement | null>(null)
+  onSettled(() => {
+    setCell(marker.parentElement)
+  })
+  const value = () => props.row.getValue(props.column.id)
   return (
     <>
-      <CellInput
-        aria-label={labels().editCell(getColumnTitle(props.column))}
-        autocomplete="off"
-        list={options() && id}
-        class="absolute inset-0 z-10 size-full bg-background px-2 [text-align:inherit] text-foreground outline-2 -outline-offset-2 outline-primary aria-invalid:outline-destructive"
-      />
-      <Show when={options()}>
-        {(choices) => (
-          <datalist id={id}>
-            <For each={choices()}>{(choice) => <option value={choice} />}</For>
-          </datalist>
-        )}
-      </Show>
+      <span ref={marker} hidden />
+      <Popover
+        open={!!cell()}
+        onOpenChange={(isOpen, { reason }) =>
+          !isOpen && finish({ keepFocus: reason !== "escape-key" })
+        }
+      >
+        <PopoverContent
+          anchor={cell()}
+          align="start"
+          sideOffset={0}
+          // `finish` moves the focus on to the next cell.
+          finalFocus="none"
+          aria-label={labels().editCell(getColumnTitle(props.column))}
+          class="w-auto min-w-[max(var(--anchor-width),10rem)] p-0 text-start font-normal"
+        >
+          <Show
+            when={props.edit.editor}
+            fallback={
+              <OptionsEditor
+                column={props.column}
+                options={props.edit.options ?? []}
+                value={value()}
+                typed={props.typed}
+              />
+            }
+          >
+            {(editor) =>
+              editor()({
+                value: value() as never,
+                row: props.row.original as never,
+                commit: (value) => finish({ write: { value } }),
+                cancel: () => finish()
+              })
+            }
+          </Show>
+        </PopoverContent>
+      </Popover>
     </>
   )
 }
@@ -530,6 +738,10 @@ const CellEditor = (props: { column: DataGridColumn }) => {
 const GridCellPart = (props: DataGridCellPartProps) => {
   const cells = useContext(CellsContext)
   const index = createMemo(() => cells.columnIndex(props.column.id))
+  const popoverEdit = () => {
+    const edit = props.column.columnDef.meta?.cellEdit
+    return edit?.options || edit?.editor ? edit : undefined
+  }
   return (
     <Show
       when={index() !== undefined}
@@ -541,7 +753,7 @@ const GridCellPart = (props: DataGridCellPartProps) => {
           style={props.style}
           class={props.class}
         >
-          {props.children}
+          <div class="truncate">{props.children}</div>
         </td>
       }
     >
@@ -554,9 +766,25 @@ const GridCellPart = (props: DataGridCellPartProps) => {
         class={cn(props.class, cellClass)}
       >
         {(state) => (
-          <Show when={state.editing} fallback={props.children}>
-            <CellEditor column={props.column} />
-          </Show>
+          <>
+            {/* Truncates in here, since the frame reaches out of the cell. */}
+            <div class="truncate">{props.children}</div>
+            <Show when={state.editing}>
+              <Show
+                when={popoverEdit()}
+                fallback={<TextEditor column={props.column} />}
+              >
+                {(edit) => (
+                  <EditorPopover
+                    row={props.row}
+                    column={props.column}
+                    edit={edit()}
+                    typed={state.typed}
+                  />
+                )}
+              </Show>
+            </Show>
+          </>
         )}
       </CellPart>
     </Show>
@@ -652,7 +880,8 @@ const DataGridCells = (props: DataGridCellsProps) => {
       if (!editable(cell)) continue
       const { row, column } = at(cell)
       const previousValue = row!.getValue(column!.id)
-      const value = parse(cell, cell.text, previousValue)
+      const value =
+        "value" in cell ? cell.value : parse(cell, cell.text, previousValue)
       if (value === undefined) continue
       count++
       if (!Object.is(value, previousValue))
@@ -666,8 +895,14 @@ const DataGridCells = (props: DataGridCellsProps) => {
     if (changes.length) props.onCellsChange?.(changes)
     return count
   }
+  let finish: FinishEdit = () => {}
+  const context = {
+    columnIndex: (id: string) => places().get(id),
+    labels,
+    finish: (options: Parameters<FinishEdit>[0]) => finish(options)
+  }
   return (
-    <CellsContext value={{ columnIndex: (id) => places().get(id), labels }}>
+    <CellsContext value={context}>
       <DataGridCellContext value={GridCellPart}>
         <CellsRoot
           {...others}
@@ -692,6 +927,7 @@ const DataGridCells = (props: DataGridCellsProps) => {
               }
             )
           }
+          onReady={(next) => (finish = next)}
           labels={labels}
           class={cn("w-full outline-none", props.class)}
         >
