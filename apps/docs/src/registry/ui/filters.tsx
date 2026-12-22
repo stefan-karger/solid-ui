@@ -8,11 +8,13 @@ import {
   For,
   Match,
   omit,
+  onSettled,
   Show,
   Switch,
   untrack,
   useContext,
-  type Accessor
+  type Accessor,
+  type Setter
 } from "solid-js"
 
 import { cn } from "~/lib/utils"
@@ -127,7 +129,7 @@ type FiltersContextValue = {
   remove: (id: string) => void
   /** The condition whose value is open. */
   editing: Accessor<string | null>
-  setEditing: (id: string | null) => void
+  setEditing: Setter<string | null>
   setHome: (element: HTMLElement) => void
 }
 
@@ -254,8 +256,18 @@ const FieldPicker = (props: {
   const filters = useFilters()
   const [open, setOpen] = createSignal(false)
   const sections = createMemo(() => sectionsOf(filters.fields))
+  let picked: string[] | undefined
   return (
-    <Popover open={open()} onOpenChange={setOpen}>
+    <Popover
+      open={open()}
+      onOpenChange={setOpen}
+      // Waits until the focus is back, so the popover of the value can take it.
+      onOpenChangeComplete={(isOpen) => {
+        if (isOpen || !picked) return
+        props.onPick(picked)
+        picked = undefined
+      }}
+    >
       <PopoverTrigger render={(part) => props.trigger(part)} />
       <PopoverContent
         align="start"
@@ -287,8 +299,8 @@ const FieldPicker = (props: {
                           ...(field.keywords ?? [])
                         ]}
                         onSelect={() => {
+                          picked = path
                           setOpen(false)
-                          props.onPick(path)
                         }}
                       >
                         {field.icon?.()}
@@ -338,7 +350,7 @@ const ChoiceMenu = (props: {
         >
           <For each={props.choices}>
             {(choice) => (
-              <DropdownMenuRadioItem value={choice.value}>
+              <DropdownMenuRadioItem value={choice.value} closeOnSelect>
                 {choice.label}
               </DropdownMenuRadioItem>
             )}
@@ -495,9 +507,15 @@ const ValuePopover = (props: {
   const filters = useFilters()
   const valueText = useValueText()
   const text = () => valueText(props.field, props.operator, props.rule.value)
-  const close = () => {
-    filters.setEditing(null)
-    // A condition that never got a value was a change of mind.
+  // A popover that is open from the start would not take the focus.
+  const [settled, setSettled] = createSignal(false)
+  onSettled(() => {
+    setSettled(true)
+  })
+  const close = () =>
+    filters.setEditing((id) => (id === props.rule.id ? null : id))
+  // A condition that never got a value was a change of mind.
+  const discard = () => {
     if (
       props.rule.value === undefined &&
       !isFilterRuleComplete(props.rule, props.operator.arity)
@@ -525,10 +543,11 @@ const ValuePopover = (props: {
     ["select", "multiselect", "boolean"].includes(props.field.type ?? "text")
   return (
     <Popover
-      open={filters.editing() === props.rule.id}
+      open={settled() && filters.editing() === props.rule.id}
       onOpenChange={(open) =>
         open ? filters.setEditing(props.rule.id) : close()
       }
+      onOpenChangeComplete={(open) => !open && discard()}
     >
       <PopoverTrigger
         render={(part) => (
@@ -764,6 +783,7 @@ const RuleRow = (props: { rule: FilterRule; groupId: string }) => {
         operator: field.defaultOperator ?? filters.operators(field)[0]!.value
       })
     )
+    filters.setEditing(props.rule.id)
   }
   return (
     <Show when={view()}>
