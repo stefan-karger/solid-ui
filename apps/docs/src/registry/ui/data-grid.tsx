@@ -1264,7 +1264,7 @@ const DataGridTableRowExpand = <TData extends RowData>(
   const grid = useDataGrid()
   return (
     <span
-      class="inline-flex max-w-full min-w-0 items-center gap-1"
+      class="inline-flex max-w-full min-w-0 items-center gap-1 align-middle"
       style={{ "padding-inline-start": `${props.row.depth * 1.25}rem` }}
     >
       <Show
