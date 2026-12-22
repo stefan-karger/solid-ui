@@ -50,6 +50,7 @@ import {
   createSignal,
   For,
   omit,
+  onSettled,
   Repeat,
   Show,
   useContext,
@@ -77,12 +78,14 @@ type DataGridColumnMeta = {
 type DataGridCellEdit = {
   /** Whether a row's cell can change. Defaults to true. */
   editable?: (row: never) => boolean
-  /** Turns pasted, filled or typed text into a value. Return undefined to refuse it. */
+  /** Turns typed, pasted or filled text into a value. Return undefined to refuse it. By default a number stays a number. */
   parse?: (text: string, row: never) => unknown
   /** Turns a value into the text that is copied and edited. */
   format?: (value: never, row: never) => string
-  /** What clearing a cell writes. Defaults to an empty string. */
+  /** What clearing a cell writes. Defaults to an empty string for text, else null. A cell with `options` keeps its value without it. */
   empty?: unknown
+  /** The only texts the cell takes, suggested while typing. */
+  options?: string[]
 }
 
 /** Every TanStack Table feature the grid uses. Spread it into `tableFeatures` to add your own. */
@@ -196,6 +199,8 @@ type DataGridContextValue = {
   setScroller: (element: HTMLElement) => void
   headerHeight: Accessor<number>
   setHeaderHeight: (height: number) => void
+  /** Scrolls a cell into view that a virtual table may not have rendered. */
+  reveal: { current: ((row: number, columnId: string) => void) | null }
 }
 
 const DataGridContext = createContext<DataGridContextValue>()
@@ -450,7 +455,8 @@ const DataGrid = <TFeatures extends TableFeatures, TData extends RowData>(
     scroller,
     setScroller,
     headerHeight,
-    setHeaderHeight
+    setHeaderHeight,
+    reveal: { current: null }
   }
   return (
     <DataGridContext value={context}>
@@ -697,17 +703,17 @@ const DataGridHeader = () => {
       })
     )
   })
-  const observeHeight = (element: HTMLElement) => {
-    if (typeof ResizeObserver === "undefined") return
+  let head!: HTMLTableSectionElement
+  onSettled(() => {
     const observer = new ResizeObserver(() =>
-      grid.setHeaderHeight(element.offsetHeight)
+      grid.setHeaderHeight(head.offsetHeight)
     )
-    observer.observe(element)
+    observer.observe(head)
     return () => observer.disconnect()
-  }
+  })
   return (
     <thead
-      ref={observeHeight}
+      ref={head}
       data-slot="data-grid-header"
       class={cn(
         "cn-table-header",
@@ -766,6 +772,9 @@ const DataGridCell = (props: {
       "cn-table-cell truncate",
       pinnedClass,
       "group-hover/row:data-pinned:bg-[color-mix(in_oklab,var(--muted)_50%,var(--data-grid-surface))] group-data-[state=selected]/row:data-pinned:bg-muted",
+      grid.layout.striped &&
+        props.rowIndex % 2 === 1 &&
+        "data-pinned:bg-[color-mix(in_oklab,var(--muted)_40%,var(--data-grid-surface))]",
       grid.layout.dense && "py-1",
       grid.layout.cellBorder && "border-e last:border-e-0",
       alignClass(props.column),
@@ -808,7 +817,7 @@ const DataGridRow = (props: {
   index: number
   /** Counts the row for screen readers when others are left out. */
   ariaRowIndex?: number | undefined
-  ref?: (element: HTMLTableRowElement) => (() => void) | void
+  ref?: (element: HTMLTableRowElement) => void
 }) => {
   const grid = useDataGrid()
   const count = useColumnCount()
@@ -834,7 +843,7 @@ const DataGridRow = (props: {
       return cn(
         "cn-table-row group/row",
         grid.layout.rowBorder === false && "border-0",
-        grid.layout.striped && "even:bg-muted/40",
+        grid.layout.striped && props.index % 2 === 1 && "bg-muted/40",
         grid.onRowClick && "cursor-pointer",
         "data-dragging:relative data-dragging:z-20 data-dragging:translate-y-(--drag-y) data-dragging:bg-(--data-grid-surface) data-dragging:shadow-md data-moving:not-data-dragging:bg-muted",
         grid.rowClass?.(props.row.original)
@@ -874,7 +883,11 @@ const DataGridRow = (props: {
   )
 }
 
-const DataGridPinnedRows = (props: { side: "top" | "bottom" }) => {
+const DataGridPinnedRows = (props: {
+  side: "top" | "bottom"
+  /** Numbers the rows for screen readers, from this number on. */
+  ariaRowIndex?: number
+}) => {
   const grid = useDataGrid()
   const rows = () =>
     props.side === "top"
@@ -898,7 +911,15 @@ const DataGridPinnedRows = (props: { side: "top" | "bottom" }) => {
         class="cn-table-body sticky z-20 bg-(--data-grid-surface) data-[side=bottom]:bottom-0 data-[side=bottom]:shadow-[0_-1px_0_var(--border)] data-[side=top]:top-0 data-[side=top]:shadow-[0_1px_0_var(--border)]"
       >
         <For each={rows()} keyed={(row) => row.id}>
-          {(row, index) => <DataGridRow row={row()} index={offset() + index()} />}
+          {(row, index) => (
+            <DataGridRow
+              row={row()}
+              index={offset() + index()}
+              ariaRowIndex={
+                props.ariaRowIndex && props.ariaRowIndex + offset() + index()
+              }
+            />
+          )}
         </For>
       </tbody>
     </Show>
@@ -1063,10 +1084,15 @@ type DataGridTableProps = Omit<ComponentProps<"table">, "children" | "class"> & 
 
 /** The table element with its header, footer and column widths around a body. */
 const DataGridTableFrame = (
-  props: DataGridTableProps & { view?: DataGridView; children: JSX.Element }
+  props: DataGridTableProps & {
+    /** The unpinned columns to render, and the width left out around them. */
+    view?: Pick<DataGridView, "center" | "before" | "after">
+    children: JSX.Element
+  }
 ) => {
   const grid = useDataGrid()
   const others = omit(props, "children", "class", "view")
+  const role = useContext(DataGridCellContext) ? "grid" : undefined
   const table = () => grid.table
   const center = () => table().getCenterVisibleLeafColumns()
   const fixed = () => grid.layout.width !== "auto"
@@ -1134,12 +1160,18 @@ const DataGridTableFrame = (
     <Show
       when={grid.layout.columnsDraggable}
       fallback={
-        <table data-slot="data-grid-table" {...others} {...attributes}>
+        <table
+          data-slot="data-grid-table"
+          role={role}
+          {...others}
+          {...attributes}
+        >
           {content()}
         </table>
       }
     >
       <SortableTable
+        role={role}
         {...others}
         {...attributes}
         orientation="horizontal"
@@ -1344,6 +1376,7 @@ export {
   orderColumns,
   useCenterOffset,
   useCenterRows,
+  useColumnCount,
   useDataGrid,
   type DataGridCellEdit,
   type DataGridCellPartProps,

@@ -7,6 +7,18 @@ export const examples: Registry["items"] = [
     files: [{ path: "examples/data-grid-demo.tsx", type: "registry:example" }]
   },
   {
+    name: "data-grid-editing",
+    type: "registry:example",
+    files: [{ path: "examples/data-grid-editing.tsx", type: "registry:example" }]
+  },
+  {
+    name: "data-grid-large",
+    type: "registry:example",
+    files: [
+      { path: "examples/data-grid-large.tsx", type: "registry:example" }
+    ]
+  },
+  {
     name: "attachment-states",
     type: "registry:example",
     registryDependencies: ["attachment", "spinner"],

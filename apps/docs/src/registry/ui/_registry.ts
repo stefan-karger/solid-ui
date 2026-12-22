@@ -46,6 +46,16 @@ export const ui: Registry["items"] = [
     ]
   },
   {
+    name: "data-grid-cells",
+    type: "registry:ui",
+    files: [{ path: "ui/data-grid-cells.tsx", type: "registry:ui" }]
+  },
+  {
+    name: "data-grid-virtual",
+    type: "registry:ui",
+    files: [{ path: "ui/data-grid-virtual.tsx", type: "registry:ui" }]
+  },
+  {
     name: "file-upload",
     type: "registry:ui",
     registryDependencies: ["attachment", "button"],
