@@ -38,6 +38,14 @@ export const ui: Registry["items"] = [
     files: [{ path: "ui/color-picker.tsx", type: "registry:ui" }]
   },
   {
+    name: "data-grid",
+    type: "registry:ui",
+    files: [
+      { path: "ui/data-grid.tsx", type: "registry:ui" },
+      { path: "ui/data-grid-controls.tsx", type: "registry:ui" }
+    ]
+  },
+  {
     name: "file-upload",
     type: "registry:ui",
     registryDependencies: ["attachment", "button"],

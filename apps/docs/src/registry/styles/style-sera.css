@@ -1793,4 +1793,13 @@
   .cn-tree-label {
     @apply gap-2.5 rounded-none py-2 ps-[calc(var(--tree-level)*1.5rem-0.75rem)] pe-3 text-sm [&_svg:not([class*='size-'])]:size-3.5;
   }
+
+  /* MARK: Data Grid */
+  .cn-data-grid {
+    @apply gap-4;
+  }
+
+  .cn-data-grid-container {
+    @apply rounded-none;
+  }
 }

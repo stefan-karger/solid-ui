@@ -187,7 +187,7 @@ overrides:
   '@solidjs/vite-plugin@3.0.1>@solidjs/babel-plugin': 2.0.4
 
 patchedDependencies:
-  '@tanstack/solid-table@9.3.1': 25b3eec0100a8745e04d6ee5a4d11b770d2f040670c7d83fe6e3c6113875f636
+  '@tanstack/solid-table@9.3.1': cc2e59538e54339c149550c473e2297dec3f4825d2de742fce004c29292375ce
   '@tanstack/table-core@9.3.1': 772677968c653006d526e4742acf337a4561953c4643fcf024b25f7cef1a3cd0
 
 importers:
@@ -361,7 +361,7 @@ importers:
         version: 2.0.5(solid-js@2.0.5)
       '@tanstack/solid-table':
         specifier: 9.3.1
-        version: 9.3.1(patch_hash=25b3eec0100a8745e04d6ee5a4d11b770d2f040670c7d83fe6e3c6113875f636)(solid-js@2.0.5)
+        version: 9.3.1(patch_hash=cc2e59538e54339c149550c473e2297dec3f4825d2de742fce004c29292375ce)(solid-js@2.0.5)
       '@ui-sdk/core':
         specifier: 0.1.0-beta.25
         version: 0.1.0-beta.25
@@ -6019,7 +6019,7 @@ snapshots:
       tailwindcss: 4.3.5
       vite: 8.4.4(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
 
-  '@tanstack/solid-table@9.3.1(patch_hash=25b3eec0100a8745e04d6ee5a4d11b770d2f040670c7d83fe6e3c6113875f636)(solid-js@2.0.5)':
+  '@tanstack/solid-table@9.3.1(patch_hash=cc2e59538e54339c149550c473e2297dec3f4825d2de742fce004c29292375ce)(solid-js@2.0.5)':
     dependencies:
       '@tanstack/store': 0.11.3
       '@tanstack/table-core': 9.3.1(patch_hash=772677968c653006d526e4742acf337a4561953c4643fcf024b25f7cef1a3cd0)

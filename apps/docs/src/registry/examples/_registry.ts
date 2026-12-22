@@ -2,6 +2,11 @@ import type { Registry } from "@solid-ui/registry/schema"
 
 export const examples: Registry["items"] = [
   {
+    name: "data-grid-demo",
+    type: "registry:example",
+    files: [{ path: "examples/data-grid-demo.tsx", type: "registry:example" }]
+  },
+  {
     name: "attachment-states",
     type: "registry:example",
     registryDependencies: ["attachment", "spinner"],

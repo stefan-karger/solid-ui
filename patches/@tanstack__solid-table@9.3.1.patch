@@ -27,10 +27,10 @@ index 763cc912d3bf4fbee2c35e0293f5959c19a1ef68..c61d84c4c61782dc9f32eac7a3c31333
  //#endregion
 \ No newline at end of file
 diff --git a/dist/FlexRender.js b/dist/FlexRender.js
-index 23ab25e96bccdc8d67bfcf04d6dcec4db21caba4..b039d13d9cd5a6dd7b41636edf5b3392414c576a 100644
+index 23ab25e96bccdc8d67bfcf04d6dcec4db21caba4..e1c5db65ed6967cf0d597ec0b70e3bea6726dc8d 100644
 --- a/dist/FlexRender.js
 +++ b/dist/FlexRender.js
-@@ -1,8 +1,14 @@
+@@ -1,8 +1,13 @@
 -import { Match, Show, Switch, createComponent } from "solid-js";
 -import { createComponent as createComponent$1, memo } from "solid-js/web";
 +import { Match, Switch } from "solid-js";
@@ -38,16 +38,15 @@ index 23ab25e96bccdc8d67bfcf04d6dcec4db21caba4..b039d13d9cd5a6dd7b41636edf5b3392
  
  //#region src/FlexRender.tsx
  /**
-+* Returns `render` as a reactive child. Solid calls it inside the effect that
-+* inserts the child, so the reads in a template are tracked without creating
-+* another computation per cell.
++* Returns `render` as a reactive child. The memo gives the template the same
++* owner on the server and in the browser, which hydration needs.
 +*/
-+const reactiveChild = (render) => render;
++const reactiveChild = (render) => memo(render);
 +/**
  * Renders a Solid table template value with the provided context props.
  *
  * Use this for custom header, cell, or footer renderers when you need the
-@@ -16,7 +22,7 @@ import { createComponent as createComponent$1, memo } from "solid-js/web";
+@@ -16,7 +21,7 @@ import { createComponent as createComponent$1, memo } from "solid-js/web";
  */
  function flexRender(Comp, props) {
  	if (Comp === null || Comp === void 0) return null;
@@ -56,7 +55,7 @@ index 23ab25e96bccdc8d67bfcf04d6dcec4db21caba4..b039d13d9cd5a6dd7b41636edf5b3392
  	return Comp;
  }
  /**
-@@ -37,51 +43,41 @@ function flexRender(Comp, props) {
+@@ -37,51 +42,41 @@ function flexRender(Comp, props) {
  * ```
  */
  function FlexRender(props) {
