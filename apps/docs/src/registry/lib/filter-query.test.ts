@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest"
 
 import {
+  cloneFilterNode,
   coerceFilterValue,
   createFilterGroup,
   createFilterQuery,
   createFilterRule,
   getFilterOperators,
+  getOppositeOperator,
   matchesFilterQuery,
   pruneFilterQuery,
   updateFilterNode,
@@ -110,4 +112,28 @@ it("changes and removes a nested node", () => {
   expect(updateFilterNode(query, rule.id, () => null).rules[0]).toMatchObject({
     rules: []
   })
+})
+
+it("puts several nodes in the place of one", () => {
+  const [a, b] = ["a", "b"].map((id) =>
+    createFilterRule({ id, path: ["age"], operator: "gt" })
+  )
+  const group = createFilterGroup([a!, b!])
+  const query = createFilterQuery([group])
+  // Ungroups.
+  expect(updateFilterNode(query, group.id, () => group.rules).rules).toEqual([
+    a,
+    b
+  ])
+  const doubled = updateFilterNode(query, "a", (node) => [
+    node,
+    cloneFilterNode(node)
+  ])
+  expect(doubled.rules[0]).toMatchObject({ rules: [a, { path: ["age"] }, b] })
+})
+
+it("turns an operator around in both directions", () => {
+  expect(getOppositeOperator("gt")).toBe("lte")
+  expect(getOppositeOperator("lte")).toBe("gt")
+  expect(getOppositeOperator("starts_with")).toBeUndefined()
 })

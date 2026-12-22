@@ -58,6 +58,14 @@ export type FilterEditorProps = {
   close: () => void
 }
 
+export type FilterValueProps = Omit<
+  FilterEditorProps,
+  "close" | "onValueChange"
+> & {
+  /** The chosen options of a field that has them. */
+  options: FilterOption[]
+}
+
 /** Something to filter by, or with `fields` a heading for others. */
 export type FilterField = {
   /** Unique among the fields next to it. */
@@ -76,8 +84,12 @@ export type FilterField = {
   /** The operator of a new condition. Defaults to the first one. */
   defaultOperator?: string
   placeholder?: string
+  /** Shows the search of the options. Defaults to true from eight options on. */
+  searchable?: boolean
   /** Turns one value into the text of a chip. */
   format?: (value: unknown) => string
+  /** Shows the value of a condition in place of its text. */
+  renderValue?: (props: FilterValueProps) => JSX.Element
   /** Replaces the editor of the type. */
   editor?: (props: FilterEditorProps) => JSX.Element
 }
@@ -233,15 +245,22 @@ export const createFilterQuery: (
   combinator?: FilterCombinator
 ) => FilterQuery = createFilterGroup
 
-/** Replaces the node with this id by what `change` returns, or removes it for null. */
+export type FilterChange = (
+  node: FilterNode
+) => FilterNode | FilterNode[] | null
+
+/**
+ * Replaces the node with this id by what `change` returns: one node, several
+ * in its place, or null to remove it.
+ */
 export function updateFilterNode(
   group: FilterGroup,
   id: string,
-  change: (node: FilterNode) => FilterNode | null
+  change: FilterChange
 ): FilterGroup {
   if (group.id === id) {
     const next = change(group)
-    return next?.type === "group" ? next : { ...group, rules: [] }
+    return next && "rules" in next ? next : { ...group, rules: [] }
   }
   return {
     ...group,
@@ -356,6 +375,12 @@ const opposites: Partial<Record<FilterOperatorName, FilterOperatorName>> = {
   is_on_or_before: "is_after",
   not_empty: "empty"
 }
+
+/** The operator that matches whatever this one does not, if there is one. */
+export const getOppositeOperator = (operator: string): string | undefined =>
+  opposites[operator as FilterOperatorName] ??
+  Object.entries(opposites).find(([, other]) => other === operator)?.[0]
+
 // An empty value lies on no side of a comparison, not even the opposite one.
 const comparisons = /^(gte?|lte?|is_(before|after|on_)|(not_)?between)/
 
