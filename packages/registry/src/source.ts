@@ -32,7 +32,8 @@ const INTERNAL_ALIASES = [
   ["~/registry/ui/", "~/components/ui/"],
   ["~/registry/lib/", "~/lib/"],
   ["~/registry/hooks/", "~/hooks/"],
-  ["~/registry/components/", "~/components/"]
+  ["~/registry/components/", "~/components/"],
+  ["~/registry/blocks/", "~/components/"]
 ] as const
 
 const SCRIPT_LANGUAGES = new Set<RegistrySourceLanguage>([
