@@ -97,7 +97,7 @@ For data in the browser, `matchesFilterQuery` tells whether a row passes. It ski
 
 ### Builder
 
-`FilterBuilder` shows the query as rows, with groups that combine their conditions with And or Or.
+`FilterBuilder` shows the query as rows, with groups that combine their conditions with And or Or. `reorderable` adds a grip to sort them.
 
 <ComponentPreview
   name="filters-builder"
@@ -105,19 +105,29 @@ For data in the browser, `matchesFilterQuery` tells whether a row passes. It ski
   previewClassName="h-auto"
 />
 
-### Custom Editor
+### Builder in a Popover
 
-A field can bring its own `operators`, `format` and `editor`.
+`FilterBuilderPopover` keeps the builder behind a button that counts the conditions.
 
 <ComponentPreview
-  name="filters-custom"
+  name="filters-popover"
+  align="start"
+  previewClassName="h-auto"
+/>
+
+### Values
+
+Dates open a calendar, and long lists of options a search. A field can bring its own `operators`, `format` and `editor`, and `renderValue` draws the value of its chips. With `readOnly` the query stays visible but can't change.
+
+<ComponentPreview
+  name="filters-values"
   align="start"
   previewClassName="h-auto"
 />
 
 ## Server Data
 
-`onQueryChange` runs with each step, also while a condition is unfinished. Send the pruned query, and wait for a pause in typing.
+`onQueryChange` runs with each step, also while a condition is unfinished. Send the pruned query.
 
 ```tsx showLineNumbers
 import { pruneFilterQuery } from "~/lib/filter-query"
@@ -151,12 +161,20 @@ Filters
 ├── FilterChips
 ├── FilterAdd
 ├── FilterClear
-└── FilterBuilder
+└── FilterBuilder or FilterBuilderPopover
 ```
 
 ## Accessibility
 
-Every part works with the keyboard. Choosing a field moves the focus to its value, and removing a condition moves it back to the button. Leaving a new condition without a value removes it again.
+Every part works with the keyboard. Choosing a field moves the focus to its value. Leaving a new chip without a value removes it again.
+
+| Key                          | Action                                                     |
+| ---------------------------- | ---------------------------------------------------------- |
+| `ArrowLeft` `ArrowRight`     | Move over the parts of all chips, which are one Tab stop.  |
+| `Delete` `Backspace`         | Remove the chip and focus the next one, else the button.   |
+| `Enter`                      | In a text or number, applies it. So does clicking outside. |
+| `Escape`                     | Drops what was typed.                                      |
+| `Space`, then the arrow keys | On a grip in the builder, picks up and moves a condition.  |
 
 ## API Reference
 
@@ -167,8 +185,13 @@ Every part works with the keyboard. Choosing a field moves the focus to its valu
 | `fields`         | `FilterField[]`                | -       |
 | `query`          | `FilterQuery`                  | -       |
 | `onQueryChange`  | `(query: FilterQuery) => void` | -       |
+| `size`           | `"default"` `"sm"`             | -       |
+| `readOnly`       | `boolean`                      | `false` |
+| `disabled`       | `boolean`                      | `false` |
 | `labels`         | `Partial<FiltersLabels>`       | English |
 | `operatorLabels` | `Partial<Record<...>>`         | English |
+
+`FilterBuilder` and `FilterBuilderPopover` take `reorderable`, the popover also `align`.
 
 ### FilterField
 
@@ -184,6 +207,8 @@ Every part works with the keyboard. Choosing a field moves the focus to its valu
 | `defaultOperator` | `string`                                                | The first |
 | `placeholder`     | `string`                                                | -         |
 | `format`          | `(value) => string`                                     | -         |
+| `searchable`      | `boolean`                                               | From 8 on |
+| `renderValue`     | `(props: FilterValueProps) => JSX.Element`              | -         |
 | `editor`          | `(props: FilterEditorProps) => JSX.Element`             | By type   |
 
 Dates are ISO days such as `2027-03-09`. An operator of your own needs a `value`, a `label` and its `arity`: `none`, `one`, `many` or `range`.
@@ -198,3 +223,4 @@ Dates are ISO days such as `2027-03-09`. An operator of your own needs a `value`
 | `matchesFilterQuery` | Tells whether a row passes.                   |
 | `pruneFilterQuery`   | Drops unfinished conditions and empty groups. |
 | `getFilterRules`     | Lists every condition at any depth.           |
+| `updateFilterNode`   | Changes, replaces or removes a condition.     |

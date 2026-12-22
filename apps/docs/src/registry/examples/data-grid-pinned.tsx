@@ -1,12 +1,14 @@
 import { createColumnHelper, createTable } from "@tanstack/solid-table"
 
 import {
+  CountryCell,
   createDeals,
   formatDate,
   formatMoney,
   type Deal
 } from "~/registry/lib/data-grid-demo"
 import { Button } from "~/registry/ui/button"
+import { Card } from "~/registry/ui/card"
 import {
   DataGrid,
   DataGridContainer,
@@ -25,7 +27,11 @@ const columns = column.columns([
   }),
   column.accessor("contact", { size: 160, meta: { title: "Contact" } }),
   column.accessor("email", { size: 230, meta: { title: "Email" } }),
-  column.accessor("region", { size: 120, meta: { title: "Region" } }),
+  column.accessor("country", {
+    size: 140,
+    cell: (info) => <CountryCell country={info.getValue()} />,
+    meta: { title: "Country" }
+  }),
   column.accessor("closeDate", {
     size: 150,
     cell: (info) => formatDate(info.getValue()),
@@ -73,9 +79,11 @@ export default function DataGridPinned() {
       table={table}
       tableLayout={{ columnsPinnable: true, headerSticky: true }}
     >
-      <DataGridContainer class="max-h-80">
-        <DataGridTable />
-      </DataGridContainer>
+      <Card class="w-full gap-0 p-0">
+        <DataGridContainer class="max-h-80">
+          <DataGridTable />
+        </DataGridContainer>
+      </Card>
     </DataGrid>
   )
 }

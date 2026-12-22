@@ -7,11 +7,21 @@ import { createSignal } from "solid-js"
 
 import {
   createDeals,
-  formatDate,
+  DealIcon,
   formatMoney,
+  PersonCell,
+  StageBadge,
   type Deal
 } from "~/registry/lib/data-grid-demo"
-import { Badge } from "~/registry/ui/badge"
+import { Button } from "~/registry/ui/button"
+import {
+  Card,
+  CardAction,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle
+} from "~/registry/ui/card"
 import {
   DataGrid,
   DataGridContainer,
@@ -31,53 +41,35 @@ const column = createColumnHelper<DataGridFeatures, Deal>()
 const columns = column.columns([
   column.display({
     id: "select",
-    size: 44,
+    size: 40,
     enableHiding: false,
     enableResizing: false,
     header: () => <DataGridTableRowSelectAll />,
     cell: (info) => <DataGridTableRowSelect row={info.row} />
   }),
-  column.accessor("company", {
-    size: 200,
-    header: (info) => (
-      <DataGridColumnHeader column={info.column} title="Company" />
-    ),
-    meta: { title: "Company", cellClass: "font-medium" }
-  }),
   column.accessor("contact", {
-    size: 160,
-    header: (info) => (
-      <DataGridColumnHeader column={info.column} title="Contact" />
+    size: 240,
+    header: (info) => <DataGridColumnHeader column={info.column} />,
+    cell: (info) => (
+      <PersonCell name={info.getValue()} detail={info.row.original.email} />
     ),
     meta: { title: "Contact" }
   }),
   column.accessor("stage", {
     size: 130,
-    header: (info) => (
-      <DataGridColumnHeader column={info.column} title="Stage" />
-    ),
-    cell: (info) => <Badge variant="outline">{info.getValue()}</Badge>,
+    header: (info) => <DataGridColumnHeader column={info.column} />,
+    cell: (info) => <StageBadge stage={info.getValue()} />,
     meta: { title: "Stage" }
   }),
   column.accessor("value", {
     size: 120,
-    header: (info) => (
-      <DataGridColumnHeader column={info.column} title="Value" />
-    ),
+    header: (info) => <DataGridColumnHeader column={info.column} />,
     cell: (info) => formatMoney(info.getValue()),
     meta: { title: "Value", align: "end", cellClass: "tabular-nums" }
-  }),
-  column.accessor("closeDate", {
-    size: 140,
-    header: (info) => (
-      <DataGridColumnHeader column={info.column} title="Close Date" />
-    ),
-    cell: (info) => formatDate(info.getValue()),
-    meta: { title: "Close Date" }
   })
 ])
 
-const data = createDeals(48)
+const data = createDeals(24)
 
 export default function DataGridDemo() {
   const [sorting, setSorting] = createSignal<SortingState>([
@@ -105,12 +97,25 @@ export default function DataGridDemo() {
         columnsResizable: true,
         columnsVisibility: true
       }}
-      class="gap-3"
     >
-      <DataGridContainer>
-        <DataGridTable />
-      </DataGridContainer>
-      <DataGridPagination />
+      <Card class="w-full gap-3 py-3.5">
+        <CardHeader class="px-3">
+          <CardTitle>Deals</CardTitle>
+          <CardDescription>{data.length} open this quarter</CardDescription>
+          <CardAction>
+            <Button size="sm">
+              <DealIcon name="add" />
+              Add Deal
+            </Button>
+          </CardAction>
+        </CardHeader>
+        <DataGridContainer class="border-y">
+          <DataGridTable />
+        </DataGridContainer>
+        <CardFooter class="border-none bg-transparent px-3 py-0">
+          <DataGridPagination />
+        </CardFooter>
+      </Card>
     </DataGrid>
   )
 }

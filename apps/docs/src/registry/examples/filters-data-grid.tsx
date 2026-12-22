@@ -3,18 +3,18 @@ import { createMemo, createSignal } from "solid-js"
 
 import {
   createDeals,
-  formatDate,
+  dealFields,
   formatMoney,
-  regions,
-  stages,
+  PersonCell,
+  StageBadge,
   type Deal
 } from "~/registry/lib/data-grid-demo"
 import {
   createFilterQuery,
   createFilterRule,
-  matchesFilterQuery,
-  type FilterField
+  matchesFilterQuery
 } from "~/registry/lib/filter-query"
+import { Card, CardFooter, CardHeader } from "~/registry/ui/card"
 import {
   DataGrid,
   DataGridContainer,
@@ -28,40 +28,25 @@ import {
 } from "~/registry/ui/data-grid-controls"
 import { Filters } from "~/registry/ui/filters"
 
-const toOptions = (values: readonly string[]) =>
-  values.map((value) => ({ value, label: value }))
-
-const fields: FilterField[] = [
-  { id: "company", label: "Company", placeholder: "Northwind" },
-  {
-    id: "stage",
-    label: "Stage",
-    type: "select",
-    options: toOptions(stages)
-  },
-  {
-    id: "region",
-    label: "Region",
-    type: "select",
-    options: toOptions(regions)
-  },
-  { id: "value", label: "Value", type: "number", placeholder: "50000" },
-  { id: "closeDate", label: "Close Date", type: "date" }
-]
-
 const column = createColumnHelper<DataGridFeatures, Deal>()
 
 const columns = column.columns([
-  column.accessor("company", { size: 190, meta: { title: "Company" } }),
-  column.accessor("stage", { size: 120, meta: { title: "Stage" } }),
-  column.accessor("region", { size: 120, meta: { title: "Region" } }),
-  column.accessor("closeDate", {
-    size: 140,
-    cell: (info) => formatDate(info.getValue()),
-    meta: { title: "Close Date" }
+  column.accessor("company", {
+    size: 170,
+    meta: { title: "Company", cellClass: "font-medium" }
+  }),
+  column.accessor("stage", {
+    size: 116,
+    cell: (info) => <StageBadge stage={info.getValue()} />,
+    meta: { title: "Stage" }
+  }),
+  column.accessor("owner", {
+    size: 150,
+    cell: (info) => <PersonCell name={info.getValue()} />,
+    meta: { title: "Owner" }
   }),
   column.accessor("value", {
-    size: 120,
+    size: 100,
     cell: (info) => formatMoney(info.getValue()),
     meta: { title: "Value", align: "end", cellClass: "tabular-nums" }
   })
@@ -72,7 +57,11 @@ const deals = createDeals(200)
 export default function FiltersDataGrid() {
   const [query, setQuery] = createSignal(
     createFilterQuery([
-      createFilterRule({ path: ["region"], operator: "is", value: "EMEA" })
+      createFilterRule({
+        path: ["stage"],
+        operator: "is_any_of",
+        value: ["Proposal", "Won"]
+      })
     ])
   )
   const data = createMemo(() =>
@@ -92,11 +81,21 @@ export default function FiltersDataGrid() {
   })
   return (
     <DataGrid table={table}>
-      <Filters fields={fields} query={query()} onQueryChange={setQuery} />
-      <DataGridContainer>
-        <DataGridTable />
-      </DataGridContainer>
-      <DataGridPagination />
+      <Card class="w-full gap-3 py-3.5">
+        <CardHeader class="px-3">
+          <Filters
+            fields={dealFields}
+            query={query()}
+            onQueryChange={setQuery}
+          />
+        </CardHeader>
+        <DataGridContainer class="border-y">
+          <DataGridTable />
+        </DataGridContainer>
+        <CardFooter class="border-none bg-transparent px-3 py-0">
+          <DataGridPagination />
+        </CardFooter>
+      </Card>
     </DataGrid>
   )
 }

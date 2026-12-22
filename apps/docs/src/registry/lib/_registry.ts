@@ -16,7 +16,7 @@ export const lib: Registry["items"] = [
   {
     name: "data-grid-demo-data",
     type: "registry:lib",
-    files: [{ path: "lib/data-grid-demo.ts", type: "registry:lib" }]
+    files: [{ path: "lib/data-grid-demo.tsx", type: "registry:lib" }]
   },
   {
     name: "style-utilities",

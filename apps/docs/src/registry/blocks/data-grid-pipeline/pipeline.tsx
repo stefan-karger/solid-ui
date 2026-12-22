@@ -5,8 +5,10 @@ import { createMemo, createSignal, For, Show } from "solid-js"
 import { columns } from "~/registry/blocks/data-grid-pipeline/columns"
 import {
   createDeals,
+  dealFields,
+  DealIcon,
   formatMoney,
-  regions,
+  StageDot,
   stages,
   type Deal
 } from "~/registry/lib/data-grid-demo"
@@ -18,6 +20,7 @@ import {
   type FilterQuery
 } from "~/registry/lib/filter-query"
 import { Button } from "~/registry/ui/button"
+import { Card, CardFooter, CardHeader } from "~/registry/ui/card"
 import {
   DataGrid,
   DataGridContainer,
@@ -28,7 +31,10 @@ import {
   DataGridCells,
   type DataGridSelection
 } from "~/registry/ui/data-grid-cells"
-import { DataGridColumnVisibility } from "~/registry/ui/data-grid-controls"
+import {
+  DataGridColumnVisibility,
+  DataGridSelectionBar
+} from "~/registry/ui/data-grid-controls"
 import { DataGridTableVirtual } from "~/registry/ui/data-grid-virtual"
 import {
   DropdownMenu,
@@ -37,35 +43,32 @@ import {
   DropdownMenuTrigger
 } from "~/registry/ui/dropdown-menu"
 import { Filters } from "~/registry/ui/filters"
-import { Input } from "~/registry/ui/input"
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput
+} from "~/registry/ui/input-group"
+import { Kbd } from "~/registry/ui/kbd"
+import { Popover, PopoverContent, PopoverTrigger } from "~/registry/ui/popover"
 import { Tabs, TabsList, TabsTrigger } from "~/registry/ui/tabs"
 
-const toOptions = (values: readonly string[]) =>
-  values.map((value) => ({ value, label: value }))
-
 const fields: FilterField[] = [
-  { id: "company", label: "Company" },
-  { id: "stage", label: "Stage", type: "select", options: toOptions(stages) },
-  {
-    id: "value",
-    label: "Value",
-    type: "number",
-    format: (value) => formatMoney(Number(value))
-  },
+  ...dealFields,
   {
     id: "probability",
     label: "Probability",
+    icon: () => <DealIcon name="percent" />,
     type: "number",
     format: (value) => `${value}%`
-  },
-  { id: "closeDate", label: "Close Date", type: "date" },
-  { id: "owner", label: "Owner" },
-  {
-    id: "region",
-    label: "Region",
-    type: "select",
-    options: toOptions(regions)
   }
+]
+
+const shortcuts = [
+  { keys: ["Enter"], label: "Edit the cell, or just type" },
+  { keys: ["Shift", "↓"], label: "Select more cells" },
+  { keys: ["Ctrl", "C"], label: "Copy, and Ctrl V to paste" },
+  { keys: ["Ctrl", "D"], label: "Fill the selection down" },
+  { keys: ["Ctrl", "Z"], label: "Undo, with Shift redo" }
 ]
 
 const views: { value: string; label: string; query: FilterQuery }[] = [
@@ -141,7 +144,6 @@ export default function Pipeline() {
   })
 
   const rows = () => table.getRowModel().rows.map((row) => row.original)
-  const selected = () => deals().filter((deal) => rowSelection()[deal.id])
   const numbers = createMemo(() => {
     const { rowIds = [], columnIds = [] } = cells() ?? {}
     const ids = new Set(rowIds)
@@ -198,7 +200,7 @@ export default function Pipeline() {
       </header>
       <DataGrid
         table={table}
-        class="min-h-0 flex-1"
+        class="relative min-h-0 flex-1"
         emptyMessage="No deal matches these filters."
         tableLayout={{
           cellBorder: true,
@@ -210,70 +212,108 @@ export default function Pipeline() {
           columnsVisibility: true
         }}
       >
-        <div class="flex flex-wrap items-center gap-2">
-          <Input
-            type="search"
-            aria-label="Search deals"
-            placeholder="Search deals..."
-            class="h-8 w-52"
-            onInput={(event) =>
-              table.setGlobalFilter(event.currentTarget.value)
+        <Card class="min-h-0 w-full flex-1 gap-3 py-3.5">
+          <CardHeader class="flex flex-wrap items-start gap-2 px-3">
+            <InputGroup class="w-52">
+              <InputGroupAddon>
+                <DealIcon name="search" />
+              </InputGroupAddon>
+              <InputGroupInput
+                type="search"
+                aria-label="Search deals"
+                placeholder="Search deals..."
+                onInput={(event) =>
+                  table.setGlobalFilter(event.currentTarget.value)
+                }
+              />
+            </InputGroup>
+            <Filters
+              class="flex-1"
+              fields={fields}
+              query={query()}
+              onQueryChange={setQuery}
+            />
+            <DataGridColumnVisibility />
+          </CardHeader>
+          <DataGridCells
+            class="min-h-0 flex-1"
+            onCellsChange={(changes) =>
+              save(applyCellChanges(deals(), changes, (deal) => deal.id))
             }
-          />
-          <Filters fields={fields} query={query()} onQueryChange={setQuery} />
-          <div class="ms-auto flex items-center gap-2">
-            <Show when={selected().length}>
-              <span class="text-sm text-muted-foreground tabular-nums">
-                {selected().length} selected
-              </span>
-              <DropdownMenu>
-                <DropdownMenuTrigger
+            onSelectionChange={setCells}
+          >
+            <DataGridContainer class="h-full border-y">
+              <DataGridTableVirtual virtualizeColumns estimateSize={36} />
+            </DataGridContainer>
+          </DataGridCells>
+          <CardFooter class="min-h-7 flex-wrap justify-between gap-x-6 gap-y-1 border-none bg-transparent px-3 py-0 text-sm text-muted-foreground tabular-nums">
+            <span>
+              {rows().length.toLocaleString("en-US")} of{" "}
+              {deals().length.toLocaleString("en-US")} deals
+            </span>
+            <span class="flex items-center gap-3">
+              <Show when={numbers().length > 1}>
+                <span>
+                  Count {numbers().length} · Average{" "}
+                  {(sum(numbers()) / numbers().length).toLocaleString("en-US", {
+                    maximumFractionDigits: 1
+                  })}{" "}
+                  · Sum {sum(numbers()).toLocaleString("en-US")}
+                </span>
+              </Show>
+              <Popover>
+                <PopoverTrigger
+                  aria-label="Keyboard shortcuts"
                   render={(part) => (
-                    <Button {...part} variant="outline" size="sm">
-                      Set Stage
+                    <Button {...part} variant="ghost" size="icon-sm">
+                      ?
                     </Button>
                   )}
                 />
-                <DropdownMenuContent align="end" class="w-36">
-                  <For each={stages}>
-                    {(stage) => (
-                      <DropdownMenuItem onClick={() => setStage(stage)}>
-                        {stage}
-                      </DropdownMenuItem>
-                    )}
-                  </For>
-                </DropdownMenuContent>
-              </DropdownMenu>
-              <Button variant="destructive" size="sm" onClick={remove}>
-                Delete
-              </Button>
-            </Show>
-            <DataGridColumnVisibility />
-          </div>
-        </div>
-        <DataGridCells
-          class="min-h-0 flex-1"
-          onCellsChange={(changes) =>
-            save(applyCellChanges(deals(), changes, (deal) => deal.id))
-          }
-          onSelectionChange={setCells}
-        >
-          <DataGridContainer class="h-full">
-            <DataGridTableVirtual virtualizeColumns estimateSize={33} />
-          </DataGridContainer>
-        </DataGridCells>
-        <footer class="flex flex-wrap justify-between gap-x-6 gap-y-1 text-sm text-muted-foreground tabular-nums">
-          <span>Type to edit, drag to select, Ctrl+C and Ctrl+V to copy.</span>
-          <Show when={numbers().length > 1}>
-            <span>
-              Count {numbers().length} · Average{" "}
-              {(sum(numbers()) / numbers().length).toLocaleString("en-US", {
-                maximumFractionDigits: 1
-              })}{" "}
-              · Sum {sum(numbers()).toLocaleString("en-US")}
+                <PopoverContent align="end" aria-label="Keyboard shortcuts">
+                  <ul class="flex flex-col gap-2 text-sm">
+                    <For each={shortcuts}>
+                      {(shortcut) => (
+                        <li class="flex items-center justify-between gap-4">
+                          {shortcut.label}
+                          <span class="flex gap-1">
+                            <For each={shortcut.keys}>
+                              {(key) => <Kbd>{key}</Kbd>}
+                            </For>
+                          </span>
+                        </li>
+                      )}
+                    </For>
+                  </ul>
+                </PopoverContent>
+              </Popover>
             </span>
-          </Show>
-        </footer>
+          </CardFooter>
+        </Card>
+        <DataGridSelectionBar class="absolute bottom-16">
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              render={(part) => (
+                <Button {...part} variant="outline" size="sm">
+                  Set Stage
+                </Button>
+              )}
+            />
+            <DropdownMenuContent align="center" class="w-36">
+              <For each={stages}>
+                {(stage) => (
+                  <DropdownMenuItem onClick={() => setStage(stage)}>
+                    <StageDot stage={stage} />
+                    {stage}
+                  </DropdownMenuItem>
+                )}
+              </For>
+            </DropdownMenuContent>
+          </DropdownMenu>
+          <Button variant="destructive" size="sm" onClick={remove}>
+            Delete
+          </Button>
+        </DataGridSelectionBar>
       </DataGrid>
     </main>
   )

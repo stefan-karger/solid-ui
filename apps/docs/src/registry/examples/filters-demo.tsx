@@ -1,6 +1,6 @@
 import { createSignal } from "solid-js"
 
-import { regions, stages } from "~/registry/lib/data-grid-demo"
+import { dealFields, DealIcon } from "~/registry/lib/data-grid-demo"
 import {
   createFilterQuery,
   createFilterRule,
@@ -8,30 +8,13 @@ import {
 } from "~/registry/lib/filter-query"
 import { Filters } from "~/registry/ui/filters"
 
-const toOptions = (values: readonly string[]) =>
-  values.map((value) => ({ value, label: value }))
-
 const fields: FilterField[] = [
-  { id: "company", label: "Company", placeholder: "Northwind" },
-  {
-    id: "stage",
-    label: "Stage",
-    type: "select",
-    options: toOptions(stages)
-  },
-  {
-    id: "region",
-    label: "Region",
-    type: "select",
-    options: toOptions(regions)
-  },
-  { id: "value", label: "Value", type: "number", placeholder: "50000" },
-  { id: "closeDate", label: "Close Date", type: "date" },
+  ...dealFields,
   {
     id: "contact",
     label: "Contact",
     fields: [
-      { id: "name", label: "Name" },
+      { id: "name", label: "Name", icon: () => <DealIcon name="person" /> },
       { id: "email", label: "Email", keywords: ["address"] },
       { id: "subscribed", label: "Subscribed", type: "boolean" }
     ]
@@ -46,8 +29,25 @@ export default function FiltersDemo() {
         operator: "is_any_of",
         value: ["Qualified", "Proposal"]
       }),
-      createFilterRule({ path: ["value"], operator: "gt", value: 50000 })
+      createFilterRule({
+        path: ["owner"],
+        operator: "is",
+        value: "Priya Shah"
+      }),
+      createFilterRule({ path: ["value"], operator: "gt", value: 50000 }),
+      createFilterRule({
+        path: ["contact", "email"],
+        operator: "contains",
+        value: "example"
+      })
     ])
   )
-  return <Filters fields={fields} query={query()} onQueryChange={setQuery} />
+  return (
+    <Filters
+      class="w-full"
+      fields={fields}
+      query={query()}
+      onQueryChange={setQuery}
+    />
+  )
 }

@@ -2,4 +2,4 @@
 "docs": minor
 ---
 
-Adds Data Grid, a table on TanStack Table with sorting, filters, resizable, movable and pinned columns, groups, nested and expandable rows, drag and drop, and loading states. `data-grid-virtual` renders thousands of rows and loads more on scroll, and `data-grid-cells` adds spreadsheet editing with ranges, copy and paste, and fill. Filters builds queries from chips or a nested builder. New guide: Data Table. New block: `data-grid-pipeline`.
+Adds Data Grid, a table on TanStack Table with sorting, filters, resizable, movable and pinned columns, groups, nested and expandable rows, totals, a selection bar, drag and drop, and loading states. `data-grid-virtual` renders thousands of rows and loads more on scroll, and `data-grid-cells` adds spreadsheet editing with ranges, copy and paste, fill, option lists and editors of your own. Filters builds queries from chips or a nested builder, inline or in a popover. New guide: Data Table. New block: `data-grid-pipeline`. Button Group and Dropdown Menu mirror in right-to-left layouts, and `Sortable` passes the index to its items.

@@ -3,6 +3,7 @@ import { createColumnHelper, createTable } from "@tanstack/solid-table"
 import {
   createDeals,
   formatMoney,
+  PersonCell,
   type Deal
 } from "~/registry/lib/data-grid-demo"
 import {
@@ -19,11 +20,15 @@ const column = createColumnHelper<DataGridFeatures, Deal>()
 const columns = column.columns([
   column.display({
     id: "pin",
-    size: 48,
+    size: 52,
     cell: (info) => <DataGridTableRowPin row={info.row} />
   }),
   column.accessor("company", { header: "Company", size: 190 }),
-  column.accessor("owner", { header: "Owner", size: 140 }),
+  column.accessor("owner", {
+    header: "Owner",
+    size: 170,
+    cell: (info) => <PersonCell name={info.getValue()} />
+  }),
   column.accessor("value", {
     header: "Value",
     size: 120,

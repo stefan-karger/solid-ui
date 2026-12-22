@@ -19,15 +19,15 @@ const column = createColumnHelper<DataGridFeatures, Deal>()
 const columns = column.columns([
   column.accessor("company", {
     header: "Company",
-    size: 190,
+    size: 150,
     footer: "Total"
   }),
   column.group({
     id: "people",
     header: "People",
     columns: column.columns([
-      column.accessor("contact", { header: "Contact", size: 150 }),
-      column.accessor("owner", { header: "Owner", size: 130 })
+      column.accessor("contact", { header: "Contact", size: 112 }),
+      column.accessor("owner", { header: "Owner", size: 100 })
     ])
   }),
   column.group({
@@ -36,12 +36,12 @@ const columns = column.columns([
     columns: column.columns([
       column.accessor("closeDate", {
         header: "Close Date",
-        size: 130,
+        size: 104,
         cell: (info) => formatDate(info.getValue())
       }),
       column.accessor("value", {
         header: "Value",
-        size: 120,
+        size: 92,
         cell: (info) => formatMoney(info.getValue()),
         footer: (info) =>
           formatMoney(
@@ -65,7 +65,7 @@ export default function DataGridGroups() {
     getRowId: (deal) => deal.id
   })
   return (
-    <DataGrid table={table} tableLayout={{ cellBorder: true }}>
+    <DataGrid table={table} tableLayout={{ cellBorder: true, dense: true }}>
       <DataGridContainer>
         <DataGridTable />
       </DataGridContainer>

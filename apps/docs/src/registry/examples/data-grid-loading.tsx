@@ -4,6 +4,8 @@ import { createSignal } from "solid-js"
 import {
   createDeals,
   formatMoney,
+  PersonCell,
+  StageBadge,
   type Deal
 } from "~/registry/lib/data-grid-demo"
 import { Button } from "~/registry/ui/button"
@@ -19,9 +21,21 @@ import { Skeleton } from "~/registry/ui/skeleton"
 const column = createColumnHelper<DataGridFeatures, Deal>()
 
 const columns = column.columns([
-  column.accessor("company", { header: "Company" }),
+  column.accessor("owner", {
+    header: "Owner",
+    cell: (info) => <PersonCell name={info.getValue()} />,
+    meta: {
+      skeleton: () => (
+        <span class="flex items-center gap-2.5">
+          <Skeleton class="size-6 rounded-full" />
+          <Skeleton class="h-4 w-24" />
+        </span>
+      )
+    }
+  }),
   column.accessor("stage", {
     header: "Stage",
+    cell: (info) => <StageBadge stage={info.getValue()} />,
     meta: { skeleton: () => <Skeleton class="h-5 w-16 rounded-full" /> }
   }),
   column.accessor("value", {

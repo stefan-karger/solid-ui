@@ -113,8 +113,29 @@ DataGrid
 ├── DataGridCells
 │   └── DataGridContainer
 │       └── DataGridTable or DataGridTableVirtual
-└── DataGridPagination
+├── DataGridPagination
+└── DataGridSelectionBar
 ```
+
+The grid has no frame of its own. Put it into a [Card](/docs/components/card) for one, and it takes on its color:
+
+```tsx showLineNumbers
+<DataGrid table={table}>
+  <Card class="w-full gap-3 py-3.5">
+    <CardHeader class="px-3">
+      <CardTitle>Deals</CardTitle>
+    </CardHeader>
+    <DataGridContainer class="border-y">
+      <DataGridTable />
+    </DataGridContainer>
+    <CardFooter class="border-none bg-transparent px-3 py-0">
+      <DataGridPagination />
+    </CardFooter>
+  </Card>
+</DataGrid>
+```
+
+For the table alone, use `<Card class="gap-0 p-0">` around the container.
 
 ## Examples
 
@@ -130,7 +151,7 @@ Search every column, filter by the values of one, and choose the columns to show
 
 ### Layout
 
-`tableLayout` sets the density, the lines and the stripes. With `width: "auto"` the columns follow their content instead of their `size`.
+`tableLayout` sets the density, the lines and the stripes. With `width: "auto"` the columns follow their content instead of their `size`. A column shows its `meta.icon` before the title.
 
 <ComponentPreview
   name="data-grid-layout"
@@ -154,6 +175,26 @@ Groups share a header, and a column with a `footer` adds a last row.
 
 <ComponentPreview
   name="data-grid-groups"
+  align="start"
+  previewClassName="h-auto"
+/>
+
+### Totals
+
+`footerContent` adds rows of your own below the rows, from `DataGridFooterRow` and `DataGridFooterCell`.
+
+<ComponentPreview
+  name="data-grid-totals"
+  align="start"
+  previewClassName="h-auto"
+/>
+
+### Selection
+
+Tick rows with the checkboxes, a whole range with `Shift`. `DataGridSelectionBar` appears with the first one and holds what to do with them.
+
+<ComponentPreview
+  name="data-grid-selection"
   align="start"
   previewClassName="h-auto"
 />
@@ -246,7 +287,7 @@ npx solidui-cli@latest add data-grid-cells
   previewClassName="h-auto"
 />
 
-A column becomes writable with `cellEdit` in its `meta`. `parse` turns text into a value and refuses it by returning `undefined`.
+A column becomes writable with `cellEdit` in its `meta`. With `options` it opens a list, and `editor` puts a control of your own into a popover, like the calendar above. `parse` turns text into a value and refuses it by returning `undefined`.
 
 ```tsx showLineNumbers
 column.accessor("probability", {
@@ -293,9 +334,15 @@ const table = createTable({
 
 Sorting works the same way with `manualSorting` and `onSortingChange`.
 
+<ComponentPreview
+  name="data-grid-server"
+  align="start"
+  previewClassName="h-auto"
+/>
+
 ## Full Example
 
-A sales pipeline with saved views, filters, 2,000 editable rows, bulk changes and undo. [Open it on its own](/view/data-grid-pipeline).
+A sales pipeline with saved views, filters, 2,000 editable rows, a selection bar and undo. [Open it on its own](/view/data-grid-pipeline).
 
 <ComponentPreview name="data-grid-pipeline" type="block" />
 
@@ -306,6 +353,7 @@ The grid is a `table`, and sorted columns say so with `aria-sort`. Virtual rows 
 | Key                          | Action                                                      |
 | ---------------------------- | ----------------------------------------------------------- |
 | `ArrowLeft` `ArrowRight`     | On a column edge, resizes by 10 pixels, with `Shift` by 50. |
+| `Escape`                     | While dragging a column edge, puts the old width back.      |
 | `Space`, then the arrow keys | On a drag handle, picks up and moves a column or a row.     |
 
 Inside `DataGridCells` the table becomes a `grid` with a single Tab stop:
@@ -341,14 +389,14 @@ On a Mac, `Command` works instead of `Ctrl`.
 | `onRowOrderChange` | `(ids: string[]) => void` | -               |
 | `labels`           | `Partial<DataGridLabels>` | English         |
 
-Every text of the grid is in `labels`, so you can translate it.
+Every text of the grid is in `labels`, so you can translate it. `rowClass` can color a row with `[--data-grid-row:var(--muted)]`, which also covers its pinned cells.
 
 ### Table Layout
 
 | Option                                                 | Effect                                                |
 | ------------------------------------------------------ | ----------------------------------------------------- |
 | `dense` `striped` `cellBorder`                         | Change the look of the rows.                          |
-| `rowBorder`                                            | Set it to `false` to hide the lines between rows.     |
+| `rowBorder`                                            | Set it to `false` for round rows without lines.       |
 | `headerBackground` `headerSticky`                      | Tint the header, or keep it in view.                  |
 | `width`                                                | `fixed` follows the column sizes, `auto` the content. |
 | `columnsResizable`                                     | Adds an edge to drag. A double-click resets it.       |
@@ -358,13 +406,35 @@ Every text of the grid is in `labels`, so you can translate it.
 
 ### Column Meta
 
-| Key                       | Effect                                                |
-| ------------------------- | ----------------------------------------------------- |
-| `title`                   | Names the column in menus and for screen readers.     |
-| `align`                   | `start`, `center` or `end`.                           |
-| `headerClass` `cellClass` | Classes for its cells.                                |
-| `skeleton`                | What a cell shows while loading.                      |
-| `cellEdit`                | `parse`, `format`, `options`, `empty` and `editable`. |
+| Key                       | Effect                                            |
+| ------------------------- | ------------------------------------------------- |
+| `title`                   | Names the column in menus and for screen readers. |
+| `icon`                    | Shows before the title.                           |
+| `align`                   | `start`, `center` or `end`.                       |
+| `headerClass` `cellClass` | Classes for its cells.                            |
+| `skeleton`                | What a cell shows while loading.                  |
+| `cellEdit`                | See below.                                        |
+
+### Cell Edit
+
+| Key        | Effect                                                        |
+| ---------- | ------------------------------------------------------------- |
+| `parse`    | Turns text into a value, or returns `undefined` to refuse it. |
+| `format`   | Turns a value into the text to copy and edit.                 |
+| `options`  | The only texts the cell takes, picked from a list.            |
+| `editor`   | Renders a control with `value`, `row`, `commit` and `cancel`. |
+| `empty`    | What `Delete` writes.                                         |
+| `editable` | Tells for each row whether the cell can change.               |
+
+### DataGridColumnHeader
+
+| Prop     | Type                | Effect                                        |
+| -------- | ------------------- | --------------------------------------------- |
+| `column` | `Column`            | -                                             |
+| `title`  | `JSX.Element`       | Defaults to `meta.title`.                     |
+| `filter` | `() => JSX.Element` | Adds a filter of your own to the column menu. |
+
+`DataGridColumnFilter` and `DataGridColumnVisibility` take a `size` of `default` or `sm`.
 
 ### DataGridTableVirtual
 
@@ -376,6 +446,9 @@ Every text of the grid is in `labels`, so you can translate it.
 | `onFetchMore`       | `() => void` | -       |
 | `isFetchingMore`    | `boolean`    | `false` |
 | `fetchMoreOffset`   | `number`     | `10`    |
+| `hasMore`           | `boolean`    | -       |
+
+Set `hasMore` to `false` once everything is loaded, and a last line says so.
 
 ### DataGridCells
 
@@ -389,4 +462,4 @@ A change holds the `rowId`, the `columnId`, the `value` and the `previousValue`.
 
 ### Row Controls
 
-`DataGridTableRowSelectAll`, `DataGridTableRowSelect`, `DataGridTableRowExpand`, `DataGridTableRowPin` and `DataGridRowHandle` go into a column's `header` or `cell`. All but the first take the `row`.
+`DataGridTableRowSelectAll`, `DataGridTableRowSelect`, `DataGridTableRowExpand`, `DataGridTableRowPin` and `DataGridRowHandle` go into a column's `header` or `cell`. All but the first take the `row`. A `DataGridRowHandle` can be `disabled`.

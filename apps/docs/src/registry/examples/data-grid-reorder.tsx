@@ -6,8 +6,10 @@ import {
 import { createSignal } from "solid-js"
 
 import {
+  CountryCell,
   createDeals,
   formatMoney,
+  StageBadge,
   type Deal
 } from "~/registry/lib/data-grid-demo"
 import {
@@ -24,15 +26,23 @@ const column = createColumnHelper<DataGridFeatures, Deal>()
 const columns = column.columns([
   column.display({
     id: "handle",
-    size: 40,
+    size: 48,
     cell: (info) => <DataGridRowHandle row={info.row} />
   }),
-  column.accessor("company", { header: "Company", size: 180 }),
-  column.accessor("owner", { header: "Owner", size: 130 }),
-  column.accessor("stage", { header: "Stage", size: 120 }),
+  column.accessor("company", { header: "Company", size: 160 }),
+  column.accessor("country", {
+    header: "Country",
+    size: 134,
+    cell: (info) => <CountryCell country={info.getValue()} />
+  }),
+  column.accessor("stage", {
+    header: "Stage",
+    size: 112,
+    cell: (info) => <StageBadge stage={info.getValue()} />
+  }),
   column.accessor("value", {
     header: "Value",
-    size: 120,
+    size: 96,
     cell: (info) => formatMoney(info.getValue()),
     meta: { align: "end", cellClass: "tabular-nums" }
   })

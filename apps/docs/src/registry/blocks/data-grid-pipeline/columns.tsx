@@ -1,13 +1,17 @@
 import { createColumnHelper } from "@tanstack/solid-table"
 
 import {
+  CountryCell,
+  DealIcon,
   formatDate,
   formatMoney,
-  regions,
+  Initials,
+  owners,
+  StageBadge,
   stages,
   type Deal
 } from "~/registry/lib/data-grid-demo"
-import { Badge } from "~/registry/ui/badge"
+import { Calendar } from "~/registry/ui/calendar"
 import {
   DataGridTableRowSelect,
   DataGridTableRowSelectAll,
@@ -16,14 +20,6 @@ import {
 import { DataGridColumnHeader } from "~/registry/ui/data-grid-controls"
 
 const column = createColumnHelper<DataGridFeatures, Deal>()
-
-const stageColors: Record<Deal["stage"], string> = {
-  Lead: "bg-muted-foreground",
-  Qualified: "bg-blue-500",
-  Proposal: "bg-amber-500",
-  Won: "bg-emerald-500",
-  Lost: "bg-red-500"
-}
 
 const parseMoney = (text: string) => {
   const value = Number(text.replace(/[$,\s]/g, ""))
@@ -50,21 +46,22 @@ export const columns = column.columns([
   column.accessor("company", {
     size: 220,
     header: (info) => <DataGridColumnHeader column={info.column} />,
-    meta: { title: "Company", cellClass: "font-medium", cellEdit: {} }
+    meta: {
+      title: "Company",
+      icon: () => <DealIcon name="company" />,
+      cellClass: "font-medium",
+      cellEdit: {}
+    }
   }),
   column.accessor("stage", {
     size: 140,
     header: (info) => <DataGridColumnHeader column={info.column} />,
-    cell: (info) => (
-      <Badge variant="outline">
-        <span
-          class={`size-1.5 rounded-full ${stageColors[info.getValue()]}`}
-          aria-hidden="true"
-        />
-        {info.getValue()}
-      </Badge>
-    ),
-    meta: { title: "Stage", cellEdit: { options: [...stages] } }
+    cell: (info) => <StageBadge stage={info.getValue()} />,
+    meta: {
+      title: "Stage",
+      icon: () => <DealIcon name="stage" />,
+      cellEdit: { options: [...stages] }
+    }
   }),
   column.accessor("value", {
     size: 130,
@@ -72,13 +69,14 @@ export const columns = column.columns([
     cell: (info) => formatMoney(info.getValue()),
     meta: {
       title: "Value",
+      icon: () => <DealIcon name="value" />,
       align: "end",
       cellClass: "tabular-nums",
       cellEdit: { parse: parseMoney, empty: 0 }
     }
   }),
   column.accessor("probability", {
-    size: 150,
+    size: 160,
     header: (info) => <DataGridColumnHeader column={info.column} />,
     cell: (info) => (
       <span class="flex items-center gap-2 tabular-nums">
@@ -91,7 +89,11 @@ export const columns = column.columns([
         <span class="w-9 text-end">{info.getValue()}%</span>
       </span>
     ),
-    meta: { title: "Probability", cellEdit: { parse: parsePercent, empty: 0 } }
+    meta: {
+      title: "Probability",
+      icon: () => <DealIcon name="percent" />,
+      cellEdit: { parse: parsePercent, empty: 0 }
+    }
   }),
   column.accessor((deal) => (deal.value * deal.probability) / 100, {
     id: "weighted",
@@ -108,17 +110,45 @@ export const columns = column.columns([
     size: 140,
     header: (info) => <DataGridColumnHeader column={info.column} />,
     cell: (info) => formatDate(info.getValue()),
-    meta: { title: "Close Date", cellEdit: { parse: parseDay } }
+    meta: {
+      title: "Close Date",
+      icon: () => <DealIcon name="date" />,
+      cellEdit: {
+        parse: parseDay,
+        editor: (props) => (
+          <Calendar
+            value={props.value}
+            onValueChange={(day) => day && props.commit(day)}
+          />
+        )
+      }
+    }
   }),
   column.accessor("owner", {
     size: 150,
     header: (info) => <DataGridColumnHeader column={info.column} />,
-    meta: { title: "Owner", cellEdit: {} }
+    cell: (info) => (
+      <span class="flex items-center gap-2">
+        <Initials name={info.getValue()} class="size-5" />
+        <span class="truncate">{info.getValue()}</span>
+      </span>
+    ),
+    meta: {
+      title: "Owner",
+      icon: () => <DealIcon name="person" />,
+      cellEdit: { options: owners }
+    }
   }),
   column.accessor("region", {
-    size: 130,
+    size: 110,
     header: (info) => <DataGridColumnHeader column={info.column} />,
-    meta: { title: "Region", cellEdit: { options: regions } }
+    meta: { title: "Region", icon: () => <DealIcon name="region" /> }
+  }),
+  column.accessor("country", {
+    size: 140,
+    header: (info) => <DataGridColumnHeader column={info.column} />,
+    cell: (info) => <CountryCell country={info.getValue()} />,
+    meta: { title: "Country" }
   }),
   column.accessor("contact", {
     size: 170,

@@ -96,14 +96,36 @@ export const examples: Registry["items"] = [
     ]
   },
   {
-    name: "filters-custom",
+    name: "filters-values",
     type: "registry:example",
-    files: [{ path: "examples/filters-custom.tsx", type: "registry:example" }]
+    files: [{ path: "examples/filters-values.tsx", type: "registry:example" }]
   },
   {
     name: "data-table-demo",
     type: "registry:example",
     files: [{ path: "examples/data-table-demo.tsx", type: "registry:example" }]
+  },
+  {
+    name: "data-grid-selection",
+    type: "registry:example",
+    files: [
+      { path: "examples/data-grid-selection.tsx", type: "registry:example" }
+    ]
+  },
+  {
+    name: "data-grid-server",
+    type: "registry:example",
+    files: [{ path: "examples/data-grid-server.tsx", type: "registry:example" }]
+  },
+  {
+    name: "data-grid-totals",
+    type: "registry:example",
+    files: [{ path: "examples/data-grid-totals.tsx", type: "registry:example" }]
+  },
+  {
+    name: "filters-popover",
+    type: "registry:example",
+    files: [{ path: "examples/filters-popover.tsx", type: "registry:example" }]
   },
   {
     name: "attachment-states",

@@ -3,7 +3,9 @@ import { createSignal, For } from "solid-js"
 
 import {
   createDeals,
+  DealIcon,
   formatMoney,
+  PersonCell,
   type Deal
 } from "~/registry/lib/data-grid-demo"
 import {
@@ -13,18 +15,27 @@ import {
   DataGridTable,
   type DataGridFeatures
 } from "~/registry/ui/data-grid"
+import { DataGridColumnHeader } from "~/registry/ui/data-grid-controls"
 import { ToggleGroup, ToggleGroupItem } from "~/registry/ui/toggle-group"
 
 const column = createColumnHelper<DataGridFeatures, Deal>()
 
 const columns = column.columns([
-  column.accessor("company", { header: "Company" }),
-  column.accessor("owner", { header: "Owner" }),
-  column.accessor("stage", { header: "Stage" }),
+  column.accessor("company", {
+    meta: { title: "Company", icon: () => <DealIcon name="company" /> }
+  }),
+  column.accessor("owner", {
+    cell: (info) => <PersonCell name={info.getValue()} />,
+    meta: { title: "Owner", icon: () => <DealIcon name="person" /> }
+  }),
   column.accessor("value", {
-    header: "Value",
     cell: (info) => formatMoney(info.getValue()),
-    meta: { align: "end", cellClass: "tabular-nums" }
+    meta: {
+      title: "Value",
+      icon: () => <DealIcon name="value" />,
+      align: "end",
+      cellClass: "tabular-nums"
+    }
   })
 ])
 
@@ -33,7 +44,8 @@ const options = [
   { value: "dense", label: "Dense" },
   { value: "striped", label: "Striped" },
   { value: "cellBorder", label: "Cell Borders" },
-  { value: "headerBackground", label: "Header" }
+  { value: "headerBackground", label: "Header" },
+  { value: "noRowBorder", label: "No Lines" }
 ]
 
 export default function DataGridLayout() {
@@ -42,6 +54,9 @@ export default function DataGridLayout() {
     features: dataGridFeatures,
     columns,
     data,
+    defaultColumn: {
+      header: (info) => <DataGridColumnHeader column={info.column} />
+    },
     getRowId: (deal) => deal.id
   })
   return (
@@ -52,7 +67,8 @@ export default function DataGridLayout() {
         dense: layout().includes("dense"),
         striped: layout().includes("striped"),
         cellBorder: layout().includes("cellBorder"),
-        headerBackground: layout().includes("headerBackground")
+        headerBackground: layout().includes("headerBackground"),
+        rowBorder: !layout().includes("noRowBorder")
       }}
     >
       <ToggleGroup

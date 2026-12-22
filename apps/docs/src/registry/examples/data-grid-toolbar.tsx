@@ -1,13 +1,17 @@
 import { createColumnHelper, createTable } from "@tanstack/solid-table"
 
 import {
+  CountryCell,
   createDeals,
+  DealIcon,
   formatMoney,
   regions,
+  StageBadge,
+  StageDot,
   stages,
   type Deal
 } from "~/registry/lib/data-grid-demo"
-import { Badge } from "~/registry/ui/badge"
+import { Card, CardFooter, CardHeader } from "~/registry/ui/card"
 import {
   DataGrid,
   DataGridContainer,
@@ -21,33 +25,39 @@ import {
   DataGridColumnVisibility,
   DataGridPagination
 } from "~/registry/ui/data-grid-controls"
-import { Input } from "~/registry/ui/input"
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput
+} from "~/registry/ui/input-group"
 
 const column = createColumnHelper<DataGridFeatures, Deal>()
 
 const columns = column.columns([
-  column.accessor("company", { size: 190, meta: { title: "Company" } }),
+  column.accessor("company", {
+    size: 180,
+    meta: { title: "Company", cellClass: "font-medium" }
+  }),
   column.accessor("stage", {
-    size: 130,
+    size: 120,
     filterFn: "arrHas",
-    cell: (info) => <Badge variant="outline">{info.getValue()}</Badge>,
+    cell: (info) => <StageBadge stage={info.getValue()} />,
     meta: { title: "Stage" }
   }),
   column.accessor("region", {
-    size: 120,
+    size: 130,
     filterFn: "arrHas",
+    cell: (info) => <CountryCell country={info.row.original.country} />,
     meta: { title: "Region" }
   }),
   column.accessor("value", {
-    size: 120,
+    size: 100,
     cell: (info) => formatMoney(info.getValue()),
     meta: { title: "Value", align: "end", cellClass: "tabular-nums" }
   })
 ])
 
 const data = createDeals(60)
-const toOptions = (values: readonly string[]) =>
-  values.map((value) => ({ value, label: value }))
 
 export default function DataGridToolbar() {
   const table = createTable({
@@ -62,28 +72,45 @@ export default function DataGridToolbar() {
   })
   return (
     <DataGrid table={table}>
-      <div class="flex flex-wrap items-center gap-2">
-        <Input
-          type="search"
-          aria-label="Search deals"
-          placeholder="Search deals..."
-          class="h-8 w-48"
-          onInput={(event) => table.setGlobalFilter(event.currentTarget.value)}
-        />
-        <DataGridColumnFilter
-          column={table.getColumn("stage")!}
-          options={toOptions(stages)}
-        />
-        <DataGridColumnFilter
-          column={table.getColumn("region")!}
-          options={toOptions(regions)}
-        />
-        <DataGridColumnVisibility class="ms-auto" />
-      </div>
-      <DataGridContainer>
-        <DataGridTable />
-      </DataGridContainer>
-      <DataGridPagination />
+      <Card class="w-full gap-3 py-3.5">
+        <CardHeader class="flex flex-wrap items-center gap-2 px-3">
+          <InputGroup class="w-40">
+            <InputGroupAddon>
+              <DealIcon name="search" />
+            </InputGroupAddon>
+            <InputGroupInput
+              type="search"
+              aria-label="Search deals"
+              placeholder="Search..."
+              onInput={(event) =>
+                table.setGlobalFilter(event.currentTarget.value)
+              }
+            />
+          </InputGroup>
+          <DataGridColumnFilter
+            column={table.getColumn("stage")!}
+            options={stages.map((stage) => ({
+              value: stage,
+              label: stage,
+              icon: () => <StageDot stage={stage} />
+            }))}
+          />
+          <DataGridColumnFilter
+            column={table.getColumn("region")!}
+            options={regions.map((region) => ({
+              value: region,
+              label: region
+            }))}
+          />
+          <DataGridColumnVisibility class="ms-auto" />
+        </CardHeader>
+        <DataGridContainer class="border-y">
+          <DataGridTable />
+        </DataGridContainer>
+        <CardFooter class="border-none bg-transparent px-3 py-0">
+          <DataGridPagination />
+        </CardFooter>
+      </Card>
     </DataGrid>
   )
 }

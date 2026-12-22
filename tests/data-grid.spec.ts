@@ -28,17 +28,16 @@ test("edits, copies, fills and undoes cells @smoke", async ({
   await expect(cell(0, value)).toHaveText("$1,500")
   await expect(cell(1, value)).toBeFocused()
 
-  // A column with options refuses other text.
-  const before = await cell(0, stage).innerText()
+  // A column with options opens a list, which takes the first key as a search.
   await cell(0, stage).click()
-  await page.keyboard.type("Nonsense")
+  await page.keyboard.type("wo")
   await page.keyboard.press("Enter")
-  await expect(cell(0, stage).getByRole("combobox")).toHaveAttribute(
-    "aria-invalid",
-    "true"
-  )
-  await page.keyboard.press("Escape")
-  await expect(cell(0, stage)).toHaveText(before)
+  await expect(cell(0, stage)).toHaveText("Won")
+  await expect(cell(1, stage)).toBeFocused()
+  await page.keyboard.type("le")
+  await page.keyboard.press("Tab")
+  await expect(cell(1, stage)).toHaveText("Lead")
+  await expect(cell(1, stage + 1)).toBeFocused()
 
   await cell(0, value).click()
   await page.keyboard.press("ControlOrMeta+c")
@@ -72,7 +71,7 @@ test("keeps the focus in a virtual grid while its cell is out of view", async ({
   page
 }) => {
   await page.goto("/view/data-grid-pipeline/")
-  const scroller = page.locator('[data-slot="data-grid-container"]')
+  const scroller = page.locator('[data-slot="data-grid-viewport"]')
   const focused = page.locator('[role="gridcell"]:focus')
   const cell = page.getByRole("gridcell", { name: /^\$/ }).first()
   await expect(page.locator("astro-island[ssr]")).toHaveCount(0)
@@ -111,21 +110,62 @@ test("adds a filter by keyboard and drops one left without a value", async ({
   await expect(page.getByPlaceholder("Search fields...")).toBeFocused()
   await page.keyboard.type("company")
   await page.keyboard.press("Enter")
-  await expect(page.getByPlaceholder("Northwind")).toBeFocused()
+  await expect(preview.getByPlaceholder("Northwind")).toBeFocused()
   await page.keyboard.type("optics")
   await page.keyboard.press("Enter")
   await expect(chips).toHaveCount(2)
   for (const row of await preview.locator("tbody tr").all())
     await expect(row).toContainText("Optics")
 
+  // The arrow keys move over the chips, and Delete drops one.
+  await add.press("Shift+Tab")
+  await expect(
+    chips.nth(0).getByRole("button", { name: /^Condition/ })
+  ).toBeFocused()
+  await page.keyboard.press("End")
+  await page.keyboard.press("Delete")
+  await expect(chips).toHaveCount(1)
+  await expect(add).toBeFocused()
+
   await add.press("Enter")
   await page.keyboard.type("value")
   await page.keyboard.press("Enter")
-  await expect(page.getByPlaceholder("50000")).toBeFocused()
+  await expect(preview.getByPlaceholder("50000")).toBeFocused()
   await page.keyboard.press("Escape")
-  await expect(chips).toHaveCount(2)
+  await expect(chips).toHaveCount(1)
 
   await preview.getByRole("button", { name: "Clear" }).click()
   await expect(chips).toHaveCount(0)
   await expect(add).toBeFocused()
+})
+
+test("resizes a column by its edge, and keeps it on Escape", async ({
+  page
+}) => {
+  const grid = await example(page, "data-grid", "data-grid-demo")
+  const head = grid.getByRole("columnheader").nth(1)
+  const width = async () => Math.round((await head.boundingBox())!.width)
+  const drag = async (key?: string) => {
+    const box = (await head.boundingBox())!
+    await page.mouse.move(box.x + box.width - 1, box.y + box.height / 2)
+    await page.mouse.down()
+    await page.mouse.move(box.x + box.width - 41, box.y + 10, { steps: 4 })
+    if (key) await page.keyboard.press(key)
+    await page.mouse.up()
+  }
+  const before = await width()
+  await drag("Escape")
+  expect(await width()).toBe(before)
+  await drag()
+  await expect.poll(width).toBe(before - 40)
+})
+
+test("keeps the focus in the grid when the selection bar goes", async ({
+  page
+}) => {
+  const grid = await example(page, "data-grid", "data-grid-selection")
+  const bar = grid.locator('[data-slot="data-grid-selection-bar"]')
+  await bar.getByRole("button", { name: "Clear" }).click()
+  await expect(bar).toHaveCount(0)
+  await expect(grid.locator('[data-slot="data-grid-viewport"]')).toBeFocused()
 })
