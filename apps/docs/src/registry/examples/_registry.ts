@@ -9,14 +9,14 @@ export const examples: Registry["items"] = [
   {
     name: "data-grid-editing",
     type: "registry:example",
-    files: [{ path: "examples/data-grid-editing.tsx", type: "registry:example" }]
+    files: [
+      { path: "examples/data-grid-editing.tsx", type: "registry:example" }
+    ]
   },
   {
     name: "data-grid-large",
     type: "registry:example",
-    files: [
-      { path: "examples/data-grid-large.tsx", type: "registry:example" }
-    ]
+    files: [{ path: "examples/data-grid-large.tsx", type: "registry:example" }]
   },
   {
     name: "data-grid-toolbar",
@@ -99,6 +99,11 @@ export const examples: Registry["items"] = [
     name: "filters-custom",
     type: "registry:example",
     files: [{ path: "examples/filters-custom.tsx", type: "registry:example" }]
+  },
+  {
+    name: "data-table-demo",
+    type: "registry:example",
+    files: [{ path: "examples/data-table-demo.tsx", type: "registry:example" }]
   },
   {
     name: "attachment-states",

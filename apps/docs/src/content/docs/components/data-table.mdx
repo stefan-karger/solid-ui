@@ -1,0 +1,112 @@
+---
+title: Data Table
+description: Your own table with sorting, search and pages, built from Table and TanStack Table.
+component: true
+new: true
+---
+
+<ComponentPreview
+  name="data-table-demo"
+  align="start"
+  previewClassName="h-auto"
+/>
+
+## Introduction
+
+This is a guide, not a component to install. It joins [Table](/docs/components/table) with [TanStack Table](https://tanstack.com/table), which keeps the state and leaves the markup to you.
+
+For pinned and resizable columns, virtual rows or spreadsheet editing, use the finished [Data Grid](/docs/components/data-grid).
+
+## Installation
+
+```bash
+npx solidui-cli@latest add table button input
+npm install @tanstack/solid-table
+```
+
+## Columns
+
+Choose the features you need, then describe the columns with them.
+
+```tsx showLineNumbers
+const features = tableFeatures({
+  rowSortingFeature,
+  sortedRowModel: createSortedRowModel(),
+  sortFns
+})
+
+const column = createColumnHelper<typeof features, Payment>()
+
+const columns = column.columns([
+  column.accessor("status", { header: "Status" }),
+  column.accessor("amount", {
+    header: "Amount",
+    cell: (info) => `$${info.getValue()}`
+  })
+])
+```
+
+## Table
+
+`FlexRender` renders what a column defines for a header or a cell.
+
+```tsx showLineNumbers
+const table = createTable({
+  features,
+  columns,
+  get data() {
+    return payments()
+  },
+  getRowId: (payment) => payment.id
+})
+
+<For each={table.getRowModel().rows} keyed={(row) => row.id}>
+  {(row) => (
+    <TableRow>
+      <For each={row().getAllCells()}>
+        {(cell) => (
+          <TableCell>
+            <FlexRender cell={cell} />
+          </TableCell>
+        )}
+      </For>
+    </TableRow>
+  )}
+</For>
+```
+
+## Sorting
+
+Call `toggleSorting` from a button in the header, and set `aria-sort` on the `TableHead` around it.
+
+```tsx showLineNumbers
+column.accessor("email", {
+  header: (info) => (
+    <Button variant="ghost" onClick={() => info.column.toggleSorting()}>
+      Email
+    </Button>
+  )
+})
+```
+
+## Search
+
+Add `columnFilteringFeature`, `globalFilteringFeature`, `filteredRowModel` and `filterFns`, then pass the text on.
+
+```tsx showLineNumbers
+<Input
+  type="search"
+  aria-label="Search payments"
+  onInput={(event) => table.setGlobalFilter(event.currentTarget.value)}
+/>
+```
+
+## Pages
+
+Add `rowPaginationFeature` and `paginatedRowModel`. `getCanPreviousPage` and `getCanNextPage` say when to disable a button.
+
+```tsx showLineNumbers
+<Button disabled={!table.getCanNextPage()} onClick={() => table.nextPage()}>
+  Next
+</Button>
+```

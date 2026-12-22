@@ -162,8 +162,7 @@ const defaultLabels = {
   columns: "Columns",
   resizeColumn: (column: string) => `Resize ${column}`,
   dragColumn: (column: string) => `Move ${column}`,
-  dragHint:
-    "Press Space to pick up, the arrow keys to move and Space to drop.",
+  dragHint: "Press Space to pick up, the arrow keys to move and Space to drop.",
   selectAll: "Select all rows",
   selectRow: "Select row",
   expandRow: "Expand row",
@@ -236,6 +235,14 @@ const DataGridCellContext =
 function getColumnTitle(column: Column<DataGridFeatures, AnyData, unknown>) {
   const { header, meta } = column.columnDef
   return meta?.title ?? (typeof header === "string" ? header : column.id)
+}
+
+/** Focuses what `selector` finds in the grid around `from`, once a move has rendered it anew. */
+function refocus(from: EventTarget | null, selector: string) {
+  const grid = (from as Element | null)?.closest("[data-slot=data-grid]")
+  requestAnimationFrame(() =>
+    grid?.querySelector<HTMLElement>(selector)?.focus()
+  )
 }
 
 const alignment = {
@@ -536,14 +543,12 @@ const DataGridResizeHandle = (props: {
   const grid = useDataGrid()
   const column = () => props.header.column
   const resizeBy = (delta: number) => {
-    const { minSize = 20, maxSize = Number.MAX_SAFE_INTEGER } =
-      column().columnDef
+    const { id, columnDef } = column()
+    const { minSize = 20, maxSize = Number.MAX_SAFE_INTEGER } = columnDef
+    const size = Math.max(minSize, column().getSize() + delta)
     grid.table.setColumnSizing((sizing) => ({
       ...sizing,
-      [column().id]: Math.min(
-        maxSize,
-        Math.max(minSize, column().getSize() + delta)
-      )
+      [id]: Math.min(maxSize, size)
     }))
   }
   return (
@@ -766,7 +771,8 @@ const DataGridCell = (props: {
   const CellPart = useContext(DataGridCellContext)
   const cell = () =>
     props.row.getAllCellsByColumnId()[props.column.id] as
-      Cell<DataGridFeatures, AnyData, unknown> | undefined
+      | Cell<DataGridFeatures, AnyData, unknown>
+      | undefined
   const className = () =>
     cn(
       "cn-table-cell truncate",
@@ -783,27 +789,29 @@ const DataGridCell = (props: {
   const content = () => (
     <Show when={cell()}>{(shown) => <FlexRender cell={shown()} />}</Show>
   )
-  if (CellPart)
-    return (
-      <CellPart
-        row={props.row}
-        column={props.column}
-        rowIndex={props.rowIndex}
-        style={pinnedStyle(props.column)}
-        class={className()}
-      >
-        {content()}
-      </CellPart>
-    )
   return (
-    <td
-      data-slot="data-grid-cell"
-      data-pinned={props.column.getIsPinned() || undefined}
-      style={pinnedStyle(props.column)}
-      class={className()}
-    >
-      {content()}
-    </td>
+    <>
+      {CellPart ? (
+        <CellPart
+          row={props.row}
+          column={props.column}
+          rowIndex={props.rowIndex}
+          style={pinnedStyle(props.column)}
+          class={className()}
+        >
+          {content()}
+        </CellPart>
+      ) : (
+        <td
+          data-slot="data-grid-cell"
+          data-pinned={props.column.getIsPinned() || undefined}
+          style={pinnedStyle(props.column)}
+          class={className()}
+        >
+          {content()}
+        </td>
+      )}
+    </>
   )
 }
 
@@ -890,9 +898,7 @@ const DataGridPinnedRows = (props: {
 }) => {
   const grid = useDataGrid()
   const rows = () =>
-    props.side === "top"
-      ? grid.table.getTopRows()
-      : grid.table.getBottomRows()
+    props.side === "top" ? grid.table.getTopRows() : grid.table.getBottomRows()
   const offset = () =>
     props.side === "top"
       ? 0
@@ -1047,11 +1053,7 @@ const DataGridFooter = () => {
                 <td
                   data-pinned={column.getIsPinned() || undefined}
                   style={pinnedStyle(column)}
-                  class={cn(
-                    "cn-table-cell",
-                    pinnedClass,
-                    alignClass(column)
-                  )}
+                  class={cn("cn-table-cell", pinnedClass, alignClass(column))}
                 >
                   <Show when={cells().get(column.id)}>
                     {(header) => <FlexRender footer={header()} />}
@@ -1078,7 +1080,10 @@ function orderColumns(table: DataGridInstance, ids: string[]) {
   )
 }
 
-type DataGridTableProps = Omit<ComponentProps<"table">, "children" | "class"> & {
+type DataGridTableProps = Omit<
+  ComponentProps<"table">,
+  "children" | "class"
+> & {
   class?: string
 }
 
@@ -1118,16 +1123,17 @@ const DataGridTableFrame = (
     }
   }
   const content = (order?: Accessor<string[]>) => {
+    const ordered = createMemo(() => {
+      const columns = props.view?.center() ?? center()
+      if (!order) return columns
+      const places = new Map(order().map((id, index) => [id, index]))
+      return columns.toSorted(
+        (a, b) => (places.get(a.id) ?? 0) - (places.get(b.id) ?? 0)
+      )
+    })
     const view: DataGridView = {
       start: () => table().getStartVisibleLeafColumns(),
-      center: createMemo(() => {
-        const columns = props.view?.center() ?? center()
-        if (!order) return columns
-        const places = new Map(order().map((id, index) => [id, index]))
-        return columns.toSorted(
-          (a, b) => (places.get(a.id) ?? 0) - (places.get(b.id) ?? 0)
-        )
-      }),
+      center: ordered,
       end: () => table().getEndVisibleLeafColumns(),
       before: () => props.view?.before() ?? 0,
       after: () => props.view?.after() ?? 0
@@ -1313,12 +1319,19 @@ const DataGridTableRowPin = <TData extends RowData>(
       variant="ghost"
       size="icon-xs"
       class={cn(props.class)}
+      data-pin-row={props.row.id}
       aria-pressed={pinned() ? "true" : "false"}
       aria-label={
         props["aria-label"] ??
         (pinned() ? grid.labels.unpinRow : grid.labels.pinRow)
       }
-      onClick={() => props.row.pin(pinned() ? false : "top")}
+      onClick={(event) => {
+        props.row.pin(pinned() ? false : "top")
+        refocus(
+          event.currentTarget,
+          `[data-pin-row="${CSS.escape(props.row.id)}"]`
+        )
+      }}
     >
       <svg
         width="24"
@@ -1374,6 +1387,7 @@ export {
   DataGridTableRowSelectAll,
   getColumnTitle,
   orderColumns,
+  refocus,
   useCenterOffset,
   useCenterRows,
   useColumnCount,

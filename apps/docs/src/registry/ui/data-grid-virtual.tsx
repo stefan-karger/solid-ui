@@ -137,8 +137,7 @@ const DataGridTableVirtual = (props: DataGridTableVirtualProps) => {
   const columnWindow = createVirtualizer({
     count: () => untrack(columns).length,
     key: (index) => untrack(columns)[index]?.id ?? String(index),
-    estimate: (index) =>
-      untrack(() => columns()[index]?.getSize()) ?? 0,
+    estimate: (index) => untrack(() => columns()[index]?.getSize()) ?? 0,
     horizontal: true,
     overscan,
     get scrollMargin() {
@@ -174,13 +173,14 @@ const DataGridTableVirtual = (props: DataGridTableVirtualProps) => {
     () => columns().map((column) => column.getSize()),
     () => columnWindow.reset()
   )
+  const reveal = (row: number, columnId: string) => {
+    const index = row - offset()
+    if (index >= 0 && index < rows().length) rowWindow.scrollToIndex(index)
+    const place = columns().findIndex(({ id }) => id === columnId)
+    if (columnsWindowed() && place >= 0) columnWindow.scrollToIndex(place)
+  }
   onSettled(() => {
-    grid.reveal.current = (row, columnId) => {
-      const index = row - offset()
-      if (index >= 0 && index < rows().length) rowWindow.scrollToIndex(index)
-      const place = columns().findIndex(({ id }) => id === columnId)
-      if (columnsWindowed() && place >= 0) columnWindow.scrollToIndex(place)
-    }
+    grid.reveal.current = reveal
     return () => {
       grid.reveal.current = null
     }

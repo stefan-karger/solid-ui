@@ -406,12 +406,16 @@ const OptionsEditor = (props: FilterEditorProps) => {
               <CommandItem
                 value={option.value}
                 keywords={[option.label]}
-                aria-checked={values().includes(option.value) ? "true" : "false"}
+                aria-checked={
+                  values().includes(option.value) ? "true" : "false"
+                }
                 onSelect={() => choose(option.value)}
               >
                 {option.icon?.()}
                 <span class="flex-1 truncate">{option.label}</span>
-                <span class={values().includes(option.value) ? "" : "invisible"}>
+                <span
+                  class={values().includes(option.value) ? "" : "invisible"}
+                >
                   <Icon name="check" />
                 </span>
               </CommandItem>
@@ -492,7 +496,9 @@ const useValueText = () => {
           String(one)
       )
     if (operator.arity === "range")
-      return texts.length === 2 ? filters.labels.range(texts[0]!, texts[1]!) : ""
+      return texts.length === 2
+        ? filters.labels.range(texts[0]!, texts[1]!)
+        : ""
     return texts.length > 2
       ? filters.labels.selectedCount(texts.length)
       : texts.join(", ")
@@ -512,8 +518,10 @@ const ValuePopover = (props: {
   onSettled(() => {
     setSettled(true)
   })
-  const close = () =>
-    filters.setEditing((id) => (id === props.rule.id ? null : id))
+  const close = () => {
+    const own = props.rule.id
+    filters.setEditing((id) => (id === own ? null : id))
+  }
   // A condition that never got a value was a change of mind.
   const discard = () => {
     if (
@@ -571,7 +579,9 @@ const ValuePopover = (props: {
         aria-label={filters.labels.value(props.field.label)}
       >
         <Switch fallback={<InputEditor {...editor} />}>
-          <Match when={props.field.editor}>{props.field.editor?.(editor)}</Match>
+          <Match when={props.field.editor}>
+            {props.field.editor?.(editor)}
+          </Match>
           <Match when={hasOptions()}>
             <OptionsEditor {...editor} />
           </Match>
@@ -765,25 +775,26 @@ const FilterClear = (props: { class?: string }) => {
 const RuleRow = (props: { rule: FilterRule; groupId: string }) => {
   const filters = useFilters()
   const view = useRule(() => props.rule)
-  const duplicate = () =>
+  const duplicate = () => {
+    const rule = props.rule
     filters.update(props.groupId, (node) => {
       const group = node as FilterGroup
-      const index = group.rules.findIndex(({ id }) => id === props.rule.id)
+      const index = group.rules.findIndex(({ id }) => id === rule.id)
       return {
         ...group,
-        rules: group.rules.toSpliced(index + 1, 0, cloneFilterNode(props.rule))
+        rules: group.rules.toSpliced(index + 1, 0, cloneFilterNode(rule))
       }
     })
+  }
   const setField = (path: string[]) => {
     const field = getFilterFields(filters.fields, path)!.at(-1)!
-    filters.update(props.rule.id, () =>
-      createFilterRule({
-        id: props.rule.id,
-        path,
-        operator: field.defaultOperator ?? filters.operators(field)[0]!.value
-      })
-    )
-    filters.setEditing(props.rule.id)
+    const rule = createFilterRule({
+      id: props.rule.id,
+      path,
+      operator: field.defaultOperator ?? filters.operators(field)[0]!.value
+    })
+    filters.update(rule.id, () => rule)
+    filters.setEditing(rule.id)
   }
   return (
     <Show when={view()}>

@@ -7,8 +7,200 @@ new: true
 
 <ComponentPreview name="filters-demo" align="start" previewClassName="h-auto" />
 
-<ComponentPreview name="filters-builder" align="start" previewClassName="h-auto" />
+## Installation
 
-<ComponentPreview name="filters-data-grid" align="start" previewClassName="h-auto" />
+<CodeTabs>
 
-<ComponentPreview name="filters-custom" align="start" previewClassName="h-auto" />
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+
+<TabsContent value="cli">
+
+```bash
+npx solidui-cli@latest add filters
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps class="mb-0 pt-2">
+
+<Step>Install the following dependencies:</Step>
+
+```bash
+npm install @ui-sdk/solid
+```
+
+<Step>Copy and paste the following code into your project.</Step>
+
+<ComponentSource
+  name="filters"
+  file="lib/filter-query.ts"
+  title="lib/filter-query.ts"
+/>
+
+<ComponentSource
+  name="filters"
+  file="ui/filters.tsx"
+  title="components/ui/filters.tsx"
+/>
+
+<Step>Update the import paths to match your project setup.</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx showLineNumbers
+import { Filters } from "~/components/ui/filters"
+import {
+  createFilterQuery,
+  matchesFilterQuery,
+  type FilterField
+} from "~/lib/filter-query"
+```
+
+```tsx showLineNumbers
+const fields: FilterField[] = [
+  { id: "company", label: "Company" },
+  { id: "value", label: "Value", type: "number" },
+  {
+    id: "stage",
+    label: "Stage",
+    type: "select",
+    options: [
+      { value: "open", label: "Open" },
+      { value: "won", label: "Won" }
+    ]
+  }
+]
+
+const [query, setQuery] = createSignal(createFilterQuery())
+
+<Filters fields={fields} query={query()} onQueryChange={setQuery} />
+```
+
+The query is plain JSON, so you can store it, put it in a URL or send it to your server. A field with its own `fields` becomes a heading in the menu, and the `path` of a rule holds the ids on the way to its field.
+
+## Examples
+
+### Data Grid
+
+For data in the browser, `matchesFilterQuery` tells whether a row passes. It skips conditions that miss a value.
+
+<ComponentPreview
+  name="filters-data-grid"
+  align="start"
+  previewClassName="h-auto"
+/>
+
+### Builder
+
+`FilterBuilder` shows the query as rows, with groups that combine their conditions with And or Or.
+
+<ComponentPreview
+  name="filters-builder"
+  align="start"
+  previewClassName="h-auto"
+/>
+
+### Custom Editor
+
+A field can bring its own `operators`, `format` and `editor`.
+
+<ComponentPreview
+  name="filters-custom"
+  align="start"
+  previewClassName="h-auto"
+/>
+
+## Server Data
+
+`onQueryChange` runs with each step, also while a condition is unfinished. Send the pruned query, and wait for a pause in typing.
+
+```tsx showLineNumbers
+import { pruneFilterQuery } from "~/lib/filter-query"
+
+const body = JSON.stringify(pruneFilterQuery(query()))
+```
+
+```json
+{
+  "id": "lx2k8a0",
+  "type": "group",
+  "combinator": "and",
+  "rules": [
+    {
+      "id": "lx2k8b1",
+      "type": "rule",
+      "path": ["value"],
+      "operator": "between",
+      "value": [50000, 90000]
+    }
+  ]
+}
+```
+
+## Composition
+
+Without children, `Filters` renders the chips, the button and Clear. Arrange them yourself by passing them:
+
+```text
+Filters
+├── FilterChips
+├── FilterAdd
+├── FilterClear
+└── FilterBuilder
+```
+
+## Accessibility
+
+Every part works with the keyboard. Choosing a field moves the focus to its value, and removing a condition moves it back to the button. Leaving a new condition without a value removes it again.
+
+## API Reference
+
+### Filters
+
+| Prop             | Type                           | Default |
+| ---------------- | ------------------------------ | ------- |
+| `fields`         | `FilterField[]`                | -       |
+| `query`          | `FilterQuery`                  | -       |
+| `onQueryChange`  | `(query: FilterQuery) => void` | -       |
+| `labels`         | `Partial<FiltersLabels>`       | English |
+| `operatorLabels` | `Partial<Record<...>>`         | English |
+
+### FilterField
+
+| Key               | Type                                                    | Default   |
+| ----------------- | ------------------------------------------------------- | --------- |
+| `id` `label`      | `string`                                                | -         |
+| `type`            | `text` `number` `date` `select` `multiselect` `boolean` | `text`    |
+| `options`         | `{ value, label, icon }[]`                              | -         |
+| `fields`          | `FilterField[]`                                         | -         |
+| `icon`            | `() => JSX.Element`                                     | -         |
+| `keywords`        | `string[]`                                              | -         |
+| `operators`       | `FilterOperator[]`                                      | By type   |
+| `defaultOperator` | `string`                                                | The first |
+| `placeholder`     | `string`                                                | -         |
+| `format`          | `(value) => string`                                     | -         |
+| `editor`          | `(props: FilterEditorProps) => JSX.Element`             | By type   |
+
+Dates are ISO days such as `2027-03-09`. An operator of your own needs a `value`, a `label` and its `arity`: `none`, `one`, `many` or `range`.
+
+### Query Helpers
+
+| Function             | Use                                           |
+| -------------------- | --------------------------------------------- |
+| `createFilterQuery`  | Starts a query from rules and groups.         |
+| `createFilterRule`   | Creates a condition with an id.               |
+| `createFilterGroup`  | Creates a nested group.                       |
+| `matchesFilterQuery` | Tells whether a row passes.                   |
+| `pruneFilterQuery`   | Drops unfinished conditions and empty groups. |
+| `getFilterRules`     | Lists every condition at any depth.           |

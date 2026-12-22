@@ -139,6 +139,7 @@ const cellsPrimitive = definePrimitive({
     onSelect: "callback",
     labels: "callback"
   },
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- Types the options.
   state: (_options: CellsOptions): CellsState => ({
     active: null,
     range: null,
@@ -163,7 +164,9 @@ const cellsPrimitive = definePrimitive({
       grid,
       ...shared,
       message: ({ top, left, bottom, right }) =>
-        options().labels().selected(bottom - top + 1, right - left + 1)
+        options()
+          .labels()
+          .selected(bottom - top + 1, right - left + 1)
     })
     const edit = createInlineEdit<CellsState>(context, {
       key: "editing",
@@ -188,7 +191,8 @@ const cellsPrimitive = definePrimitive({
         const next = bounds()
         if (JSON.stringify(next) === JSON.stringify(selected)) return
         selected = next
-        options().onSelect(next)
+        // A cell can change the selection while it renders.
+        queueMicrotask(() => options().onSelect(next))
       })
     )
     // A filter or another page can take away the cells that were selected.
@@ -205,12 +209,13 @@ const cellsPrimitive = definePrimitive({
       range,
       edit,
       bounds,
+      reveal: shared.reveal,
       editable: (cell: GridCell) => options().editable(cell),
-      copy: () =>
-        range.text(store.get(), (cell) => options().read(cell)),
+      copy: () => range.text(store.get(), (cell) => options().read(cell)),
       clear() {
         const block = bounds()
-        if (block) write(cellsIn(block).map((cell) => ({ ...cell, text: null })))
+        if (block)
+          write(cellsIn(block).map((cell) => ({ ...cell, text: null })))
       },
       paste(text: string) {
         const source = textToCells(text)
@@ -338,12 +343,11 @@ const cellsPrimitive = definePrimitive({
       attrs: () => ({ tabindex: "-1" }),
       on: {
         // The root holds focus while the active cell is scrolled out of the page.
-        keydown: (event, { el, api }) => {
+        keydown: (event, { el, api, store }) => {
           const cell = api.grid.active()
           if (event.target !== el || !cell) return
-          if (event.key !== "Tab" && !event.ctrlKey && !event.metaKey)
-            api.grid.focus(cell)
           api.keydown(event, cell)
+          if (store.get().editing) api.reveal(cell)
         }
       },
       bind: (el, { api, store }) => {
@@ -352,7 +356,10 @@ const cellsPrimitive = definePrimitive({
         const onClipboard = (event: ClipboardEvent) => {
           const focused = doc.activeElement
           if (!focused || store.get().editing) return
-          if (focused !== el && !(el.contains(focused) && api.grid.placeOf(focused)))
+          if (
+            focused !== el &&
+            !(el.contains(focused) && api.grid.placeOf(focused))
+          )
             return
           event.preventDefault()
           if (event.type === "paste") {
@@ -378,7 +385,9 @@ const cellsPrimitive = definePrimitive({
         editing: ({ props }) => [keyOf(props)],
         invalid: []
       }),
-      state: (state, { props }) => ({ editing: state.editing === keyOf(props) }),
+      state: (state, { props }) => ({
+        editing: state.editing === keyOf(props)
+      }),
       attrs: (state, { props, api }) => {
         const block = api.range.bounds(state)
         const editable = api.editable(props)
@@ -417,7 +426,8 @@ const cellsPrimitive = definePrimitive({
           if (event.target === el) api.keydown(event, props)
         },
         pointerdown: (event, { el, api, props, store }) => {
-          if (event.button || !el || store.get().editing === keyOf(props)) return
+          if (event.button || !el || store.get().editing === keyOf(props))
+            return
           if (api.onHandle(event, el)) api.dragFill(event, el)
           // A finger scrolls the grid, so it selects with a tap instead.
           else if (event.pointerType !== "touch")
@@ -434,7 +444,7 @@ const cellsPrimitive = definePrimitive({
             store.set({ invalid: false })
         }
       },
-      bind: (el, { api, props }) => {
+      bind: (el, { api, props, store }) => {
         const leave = api.range.bind(el, props)
         let focused = false
         const onFocus = () => (focused = true)
@@ -445,11 +455,18 @@ const cellsPrimitive = definePrimitive({
         el.addEventListener("focus", onFocus)
         el.addEventListener("blur", onBlur)
         return () => {
+          const place = api.grid.placeOf(el)
           leave()
           el.removeEventListener("focus", onFocus)
           el.removeEventListener("blur", onBlur)
           const { activeElement, body } = el.ownerDocument
-          if (focused && (activeElement === el || activeElement === body))
+          // Another active cell means that the focus is on its way there.
+          if (
+            focused &&
+            place &&
+            api.grid.isActive(store.get(), place) &&
+            (activeElement === el || activeElement === body)
+          )
             root?.focus({ preventScroll: true })
         }
       }
@@ -496,7 +513,7 @@ const CellEditor = (props: { column: DataGridColumn }) => {
         aria-label={labels().editCell(getColumnTitle(props.column))}
         autocomplete="off"
         list={options() && id}
-        class="absolute inset-0 z-10 size-full bg-background px-2 text-foreground outline-2 -outline-offset-2 outline-primary [text-align:inherit] aria-invalid:outline-destructive"
+        class="absolute inset-0 z-10 size-full bg-background px-2 [text-align:inherit] text-foreground outline-2 -outline-offset-2 outline-primary aria-invalid:outline-destructive"
       />
       <Show when={options()}>
         {(choices) => (

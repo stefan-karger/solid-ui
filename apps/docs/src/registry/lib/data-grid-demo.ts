@@ -50,7 +50,11 @@ export function createDeals(count: number): Deal[] {
       id: `D-${1001 + index}`,
       company: `${companies[index % companies.length]}${suffix ? ` ${suffix + 1}` : ""}`,
       contact,
-      email: `${contact.toLowerCase().normalize("NFD").replace(/[^a-z ]/g, "").replace(" ", ".")}@example.com`,
+      email: `${contact
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[^a-z ]/g, "")
+        .replace(" ", ".")}@example.com`,
       stage: stages[pick(5, stages.length)]!,
       owner: owners[pick(7, owners.length)]!,
       region: regions[pick(11, regions.length)]!,

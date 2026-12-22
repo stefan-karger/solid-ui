@@ -6,7 +6,12 @@ Calendar, date picker, carousel, drawer, OTP, resizable panels, scroll area, and
 
 Chart remains excluded. The upstream implementation uses React Recharts, and UI SDK has no chart engine. Select a Solid 2-compatible chart library before porting that component.
 
-Data Table remains deferred. The upstream guide uses TanStack Table v9, whose Solid adapter targets Solid 1.
+Data Grid, Filters and the Data Table guide run on TanStack Table's open Solid 2 port, [TanStack/table#6648](https://github.com/TanStack/table/pull/6648), as a pnpm patch. The npm package still targets Solid 1, so **don't release them before the port is published**. Then:
+
+- [ ] Update `@tanstack/solid-table`, delete `patches/@tanstack__solid-table@9.3.1.patch`, and declare the released version as the registry dependency.
+- [ ] Check that `FlexRender` still hydrates: the patch wraps its bare function child in a memo, because the server and the client otherwise count different hydration keys.
+- [ ] Check that the adapter's `SERVER_WRITE` warning in development is gone.
+- [ ] Compare Data Grid and Filters with ReUI's UI SDK edition once it is out.
 
 The Forms section covers Formisch. TanStack Form follows once `@tanstack/solid-form` ships a release with a `solid-js` 2 peer; the port is [TanStack/form#2464](https://github.com/TanStack/form/pull/2464). Then add the nine `form-tanstack-*` examples, `/docs/forms/tanstack-form`, and enable its card on `/docs/forms`.
 

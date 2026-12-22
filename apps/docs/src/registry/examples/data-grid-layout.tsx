@@ -65,7 +65,9 @@ export default function DataGridLayout() {
       >
         <For each={options}>
           {(option) => (
-            <ToggleGroupItem value={option.value}>{option.label}</ToggleGroupItem>
+            <ToggleGroupItem value={option.value}>
+              {option.label}
+            </ToggleGroupItem>
           )}
         </For>
       </ToggleGroup>

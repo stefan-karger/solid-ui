@@ -18,6 +18,7 @@ import {
 import {
   getColumnTitle,
   orderColumns,
+  refocus,
   useDataGrid,
   type DataGridColumn,
   type DataGridFeatures
@@ -119,6 +120,13 @@ const DataGridColumnHeader = <TData extends RowData, TValue>(
     ids.splice(index + step, 0, ...ids.splice(index, 1))
     orderColumns(grid.table, ids)
   }
+  const pin = (event: Event, side: "start" | "end" | false) => {
+    column().pin(side)
+    refocus(
+      event.currentTarget,
+      `[data-column-menu="${CSS.escape(column().id)}"]`
+    )
+  }
   const buttonClass = () =>
     cn(
       "-mx-2 h-7 max-w-[calc(100%+1rem)] min-w-0 justify-start gap-1 px-2 has-[>svg]:px-2",
@@ -154,7 +162,13 @@ const DataGridColumnHeader = <TData extends RowData, TValue>(
       <DropdownMenu>
         <DropdownMenuTrigger
           render={(part) => (
-            <Button {...part} variant="ghost" size="sm" class={buttonClass()} />
+            <Button
+              {...part}
+              variant="ghost"
+              size="sm"
+              data-column-menu={column().id}
+              class={buttonClass()}
+            />
           )}
         >
           {content()}
@@ -183,17 +197,17 @@ const DataGridColumnHeader = <TData extends RowData, TValue>(
             <Show
               when={!column().getIsPinned()}
               fallback={
-                <DropdownMenuItem onClick={() => column().pin(false)}>
+                <DropdownMenuItem onClick={(event) => pin(event, false)}>
                   <Icon name="clear" />
                   {grid.labels.unpin}
                 </DropdownMenuItem>
               }
             >
-              <DropdownMenuItem onClick={() => column().pin("start")}>
+              <DropdownMenuItem onClick={(event) => pin(event, "start")}>
                 <Icon name="pinStart" class="rtl:rotate-180" />
                 {grid.labels.pinStart}
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => column().pin("end")}>
+              <DropdownMenuItem onClick={(event) => pin(event, "end")}>
                 <Icon name="pinEnd" class="rtl:rotate-180" />
                 {grid.labels.pinEnd}
               </DropdownMenuItem>
@@ -239,7 +253,12 @@ const DataGridColumnVisibility = (props: {
     <DropdownMenu>
       <DropdownMenuTrigger
         render={(part) => (
-          <Button {...part} variant="outline" size="sm" class={cn(props.class)} />
+          <Button
+            {...part}
+            variant="outline"
+            size="sm"
+            class={cn(props.class)}
+          />
         )}
       >
         {props.children ?? (
@@ -436,9 +455,7 @@ const DataGridPagination = (props: DataGridPaginationProps) => {
           </SelectTrigger>
           <SelectContent>
             <For each={props.sizes ?? [5, 10, 25, 50, 100]}>
-              {(size) => (
-                <SelectItem value={String(size)}>{size}</SelectItem>
-              )}
+              {(size) => <SelectItem value={String(size)}>{size}</SelectItem>}
             </For>
           </SelectContent>
         </Select>

@@ -36,7 +36,12 @@ export type FilterOperator = {
 }
 
 export type FilterValueType =
-  "text" | "number" | "date" | "select" | "multiselect" | "boolean"
+  | "text"
+  | "number"
+  | "date"
+  | "select"
+  | "multiselect"
+  | "boolean"
 
 export type FilterOption = {
   value: string

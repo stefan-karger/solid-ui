@@ -5,28 +5,388 @@ component: true
 new: true
 ---
 
-<ComponentPreview name="data-grid-demo" align="start" previewClassName="h-auto" />
+<ComponentPreview
+  name="data-grid-demo"
+  align="start"
+  previewClassName="h-auto"
+/>
 
-<ComponentPreview name="data-grid-large" align="start" previewClassName="h-auto" />
+## Installation
 
-<ComponentPreview name="data-grid-editing" align="start" previewClassName="h-auto" />
+<CodeTabs>
 
-<ComponentPreview name="data-grid-toolbar" align="start" previewClassName="h-auto" />
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
 
-<ComponentPreview name="data-grid-layout" align="start" previewClassName="h-auto" />
+<TabsContent value="cli">
 
-<ComponentPreview name="data-grid-groups" align="start" previewClassName="h-auto" />
+```bash
+npx solidui-cli@latest add data-grid
+```
 
-<ComponentPreview name="data-grid-pinned" align="start" previewClassName="h-auto" />
+</TabsContent>
 
-<ComponentPreview name="data-grid-reorder" align="start" previewClassName="h-auto" />
+<TabsContent value="manual">
 
-<ComponentPreview name="data-grid-expand" align="start" previewClassName="h-auto" />
+<Steps class="mb-0 pt-2">
 
-<ComponentPreview name="data-grid-tree" align="start" previewClassName="h-auto" />
+<Step>Install the following dependencies:</Step>
 
-<ComponentPreview name="data-grid-row-pin" align="start" previewClassName="h-auto" />
+```bash
+npm install @tanstack/solid-table @ui-sdk/solid @ui-sdk/core
+```
 
-<ComponentPreview name="data-grid-loading" align="start" previewClassName="h-auto" />
+<Step>Copy and paste the following code into your project.</Step>
 
-<ComponentPreview name="data-grid-infinite" align="start" previewClassName="h-auto" />
+<ComponentSource
+  name="data-grid"
+  file="ui/data-grid.tsx"
+  title="components/ui/data-grid.tsx"
+/>
+
+<ComponentSource
+  name="data-grid"
+  file="ui/data-grid-controls.tsx"
+  title="components/ui/data-grid-controls.tsx"
+/>
+
+<Step>Update the import paths to match your project setup.</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+Two more parts install on their own: `data-grid-virtual` for thousands of rows and `data-grid-cells` for spreadsheet editing.
+
+## Usage
+
+The grid renders a [TanStack Table](https://tanstack.com/table). Describe the columns, create the table with `dataGridFeatures`, and pass it to `DataGrid`.
+
+```tsx showLineNumbers
+const column = createColumnHelper<DataGridFeatures, Deal>()
+
+const columns = column.columns([
+  column.accessor("company", {
+    header: (info) => <DataGridColumnHeader column={info.column} />,
+    meta: { title: "Company" }
+  }),
+  column.accessor("value", {
+    header: "Value",
+    size: 120,
+    meta: { align: "end" }
+  })
+])
+```
+
+```tsx showLineNumbers
+const table = createTable({
+  features: dataGridFeatures,
+  columns,
+  get data() {
+    return deals()
+  },
+  getRowId: (deal) => deal.id
+})
+
+<DataGrid table={table}>
+  <DataGridContainer>
+    <DataGridTable />
+  </DataGridContainer>
+  <DataGridPagination />
+</DataGrid>
+```
+
+Read changing data through a getter, as above. Always set `getRowId`, so selection and focus follow a row when the order changes.
+
+For a plain table without these features, see [Data Table](/docs/components/data-table).
+
+## Composition
+
+```text
+DataGrid
+├── DataGridColumnFilter
+├── DataGridColumnVisibility
+├── DataGridCells
+│   └── DataGridContainer
+│       └── DataGridTable or DataGridTableVirtual
+└── DataGridPagination
+```
+
+## Examples
+
+### Toolbar
+
+Search every column, filter by the values of one, and choose the columns to show. A column with a `DataGridColumnFilter` needs `filterFn: "arrHas"`. For free combinations of conditions, use [Filters](/docs/components/filters).
+
+<ComponentPreview
+  name="data-grid-toolbar"
+  align="start"
+  previewClassName="h-auto"
+/>
+
+### Layout
+
+`tableLayout` sets the density, the lines and the stripes. With `width: "auto"` the columns follow their content instead of their `size`.
+
+<ComponentPreview
+  name="data-grid-layout"
+  align="start"
+  previewClassName="h-auto"
+/>
+
+### Pinned Columns
+
+`columnPinning` keeps columns in view while the others scroll, and `columnsPinnable` lets people pin their own from the column menu. `headerSticky` needs a container with a height.
+
+<ComponentPreview
+  name="data-grid-pinned"
+  align="start"
+  previewClassName="h-auto"
+/>
+
+### Column Groups
+
+Groups share a header, and a column with a `footer` adds a last row.
+
+<ComponentPreview
+  name="data-grid-groups"
+  align="start"
+  previewClassName="h-auto"
+/>
+
+### Drag to Reorder
+
+`columnsDraggable` adds a handle to each header. For rows, render a `DataGridRowHandle` and store the order you get in `onRowOrderChange`. Both also work with the keyboard.
+
+<ComponentPreview
+  name="data-grid-reorder"
+  align="start"
+  previewClassName="h-auto"
+/>
+
+### Row Details
+
+`expandedContent` shows more about a row below it.
+
+<ComponentPreview
+  name="data-grid-expand"
+  align="start"
+  previewClassName="h-auto"
+/>
+
+### Nested Rows
+
+With `getSubRows`, `DataGridTableRowExpand` opens the rows inside a row and indents them.
+
+<ComponentPreview
+  name="data-grid-tree"
+  align="start"
+  previewClassName="h-auto"
+/>
+
+### Pinned Rows
+
+<ComponentPreview
+  name="data-grid-row-pin"
+  align="start"
+  previewClassName="h-auto"
+/>
+
+### Loading and Empty
+
+While `isLoading` is set, an empty grid shows skeletons, and a filled one dims its rows. Give a column its own `skeleton` in `meta`.
+
+<ComponentPreview
+  name="data-grid-loading"
+  align="start"
+  previewClassName="h-auto"
+/>
+
+## Large Data
+
+`DataGridTableVirtual` renders only the rows in view. Give the container a height, and the table `manualPagination: true` so it hands over every row. This grid has 10,000.
+
+```bash
+npx solidui-cli@latest add data-grid-virtual
+```
+
+<ComponentPreview
+  name="data-grid-large"
+  align="start"
+  previewClassName="h-auto"
+/>
+
+Set `virtualizeColumns` for a grid with dozens of columns. Rows with `expandedContent` or a drag handle need `DataGridTable`.
+
+### Infinite Scroll
+
+`onFetchMore` runs as the last rows come into view, once for each number of rows.
+
+<ComponentPreview
+  name="data-grid-infinite"
+  align="start"
+  previewClassName="h-auto"
+/>
+
+## Spreadsheet Editing
+
+`DataGridCells` turns the cells inside it into a spreadsheet. People select a block by dragging or with `Shift`, copy and paste to and from other spreadsheets, and drag the corner of the selection to fill the cells around it.
+
+```bash
+npx solidui-cli@latest add data-grid-cells
+```
+
+<ComponentPreview
+  name="data-grid-editing"
+  align="start"
+  previewClassName="h-auto"
+/>
+
+A column becomes writable with `cellEdit` in its `meta`. `parse` turns text into a value and refuses it by returning `undefined`.
+
+```tsx showLineNumbers
+column.accessor("probability", {
+  meta: {
+    title: "Probability",
+    cellEdit: {
+      parse: (text: string) => {
+        const value = Number(text.replace("%", ""))
+        return value >= 0 && value <= 100 ? value : undefined
+      }
+    }
+  }
+})
+```
+
+`onCellsChange` receives every changed cell at once. `applyCellChanges` writes them into your rows.
+
+## Server Data
+
+Let your server sort, filter and page with the `manual` options, and pass the state on to your request.
+
+```tsx showLineNumbers
+const [pagination, setPagination] = createSignal({ pageIndex: 0, pageSize: 25 })
+const page = createMemo(() => fetchDeals(pagination()))
+
+const table = createTable({
+  features: dataGridFeatures,
+  columns,
+  get data() {
+    return page().rows
+  },
+  get rowCount() {
+    return page().total
+  },
+  manualPagination: true,
+  state: {
+    get pagination() {
+      return pagination()
+    }
+  },
+  onPaginationChange: setPagination
+})
+```
+
+Sorting works the same way with `manualSorting` and `onSortingChange`.
+
+## Full Example
+
+A sales pipeline with saved views, filters, 2,000 editable rows, bulk changes and undo. [Open it on its own](/view/data-grid-pipeline).
+
+<ComponentPreview name="data-grid-pipeline" type="block" />
+
+## Accessibility
+
+The grid is a `table`, and sorted columns say so with `aria-sort`. Virtual rows carry their place in the full list. Set `meta.title` when a header is not plain text: menus and screen readers use it as the name of the column.
+
+| Key                          | Action                                                      |
+| ---------------------------- | ----------------------------------------------------------- |
+| `ArrowLeft` `ArrowRight`     | On a column edge, resizes by 10 pixels, with `Shift` by 50. |
+| `Space`, then the arrow keys | On a drag handle, picks up and moves a column or a row.     |
+
+Inside `DataGridCells` the table becomes a `grid` with a single Tab stop:
+
+| Key                     | Action                                                 |
+| ----------------------- | ------------------------------------------------------ |
+| Arrow keys              | Move to another cell, with `Shift` grow the selection. |
+| `Home` `End`            | Go to the ends of the row, with `Ctrl` of the grid.    |
+| `PageUp` `PageDown`     | Move ten rows.                                         |
+| `Ctrl` + `A`            | Selects every cell.                                    |
+| `Shift` + `Space`       | Selects the row. `Ctrl` + `Space` selects the column.  |
+| `Enter`, `F2` or typing | Edits the cell. `Enter` and `Tab` save and move on.    |
+| `Escape`                | Puts the old value back, or drops the selection.       |
+| `Ctrl` + `C`, `X`, `V`  | Copy, cut and paste.                                   |
+| `Delete`                | Clears the selected cells.                             |
+| `Ctrl` + `D`            | Fills the selection with its first row.                |
+
+On a Mac, `Command` works instead of `Ctrl`.
+
+## API Reference
+
+### DataGrid
+
+| Prop               | Type                      | Default         |
+| ------------------ | ------------------------- | --------------- |
+| `table`            | `Table`                   | -               |
+| `tableLayout`      | `DataGridLayout`          | `{}`            |
+| `isLoading`        | `boolean`                 | `false`         |
+| `emptyMessage`     | `JSX.Element`             | `"No results."` |
+| `expandedContent`  | `(row) => JSX.Element`    | -               |
+| `rowClass`         | `(row) => string`         | -               |
+| `onRowClick`       | `(row) => void`           | -               |
+| `onRowOrderChange` | `(ids: string[]) => void` | -               |
+| `labels`           | `Partial<DataGridLabels>` | English         |
+
+Every text of the grid is in `labels`, so you can translate it.
+
+### Table Layout
+
+| Option                                                 | Effect                                                |
+| ------------------------------------------------------ | ----------------------------------------------------- |
+| `dense` `striped` `cellBorder`                         | Change the look of the rows.                          |
+| `rowBorder`                                            | Set it to `false` to hide the lines between rows.     |
+| `headerBackground` `headerSticky`                      | Tint the header, or keep it in view.                  |
+| `width`                                                | `fixed` follows the column sizes, `auto` the content. |
+| `columnsResizable`                                     | Adds an edge to drag. A double-click resets it.       |
+| `columnsDraggable`                                     | Adds a drag handle to each header.                    |
+| `columnsPinnable` `columnsMovable` `columnsVisibility` | Add commands to the column menu.                      |
+| `rowsPinnable`                                         | Shows pinned rows above and below the others.         |
+
+### Column Meta
+
+| Key                       | Effect                                                |
+| ------------------------- | ----------------------------------------------------- |
+| `title`                   | Names the column in menus and for screen readers.     |
+| `align`                   | `start`, `center` or `end`.                           |
+| `headerClass` `cellClass` | Classes for its cells.                                |
+| `skeleton`                | What a cell shows while loading.                      |
+| `cellEdit`                | `parse`, `format`, `options`, `empty` and `editable`. |
+
+### DataGridTableVirtual
+
+| Prop                | Type         | Default |
+| ------------------- | ------------ | ------- |
+| `estimateSize`      | `number`     | `40`    |
+| `overscan`          | `number`     | `6`     |
+| `virtualizeColumns` | `boolean`    | `false` |
+| `onFetchMore`       | `() => void` | -       |
+| `isFetchingMore`    | `boolean`    | `false` |
+| `fetchMoreOffset`   | `number`     | `10`    |
+
+### DataGridCells
+
+| Prop                | Type                                      |
+| ------------------- | ----------------------------------------- |
+| `onCellsChange`     | `(changes: DataGridCellChange[]) => void` |
+| `onSelectionChange` | `(selection) => void`                     |
+| `labels`            | `Partial<DataGridCellsLabels>`            |
+
+A change holds the `rowId`, the `columnId`, the `value` and the `previousValue`. The selection holds the `rowIds` and `columnIds` it covers.
+
+### Row Controls
+
+`DataGridTableRowSelectAll`, `DataGridTableRowSelect`, `DataGridTableRowExpand`, `DataGridTableRowPin` and `DataGridRowHandle` go into a column's `header` or `cell`. All but the first take the `row`.
