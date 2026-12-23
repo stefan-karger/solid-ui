@@ -16,7 +16,7 @@ export function Carousel(
   return (
     <CarouselPrimitive.Carousel
       {...props}
-      class={cn("relative w-full", props.class)}
+      class={cn("group/carousel relative w-full", props.class)}
     />
   )
 }
@@ -84,7 +84,7 @@ export function CarouselPrevious(
       render={(p) => <Button {...p} variant="outline" size="icon" />}
       {...rest}
       class={cn(
-        "cn-carousel-previous absolute start-2 top-1/2 -translate-y-1/2",
+        "cn-carousel-previous absolute start-2 top-1/2 -translate-y-1/2 group-data-[orientation=vertical]/carousel:start-1/2 group-data-[orientation=vertical]/carousel:-top-12 group-data-[orientation=vertical]/carousel:-translate-x-1/2 group-data-[orientation=vertical]/carousel:translate-y-0 group-data-[orientation=vertical]/carousel:rotate-90 rtl:group-data-[orientation=vertical]/carousel:translate-x-1/2",
         props.class
       )}
     >
@@ -99,7 +99,7 @@ export function CarouselPrevious(
           stroke-linecap="round"
           stroke-linejoin="round"
           aria-hidden="true"
-          class="size-4 rtl:rotate-180"
+          class="size-4 rtl:group-data-[orientation=horizontal]/carousel:rotate-180"
         >
           <path d="m15 18-6-6 6-6" />
         </svg>
@@ -123,7 +123,7 @@ export function CarouselNext(
       render={(p) => <Button {...p} variant="outline" size="icon" />}
       {...rest}
       class={cn(
-        "cn-carousel-next absolute end-2 top-1/2 -translate-y-1/2",
+        "cn-carousel-next absolute end-2 top-1/2 -translate-y-1/2 group-data-[orientation=vertical]/carousel:start-1/2 group-data-[orientation=vertical]/carousel:end-auto group-data-[orientation=vertical]/carousel:top-auto group-data-[orientation=vertical]/carousel:-bottom-12 group-data-[orientation=vertical]/carousel:-translate-x-1/2 group-data-[orientation=vertical]/carousel:translate-y-0 group-data-[orientation=vertical]/carousel:rotate-90 rtl:group-data-[orientation=vertical]/carousel:translate-x-1/2",
         props.class
       )}
     >
@@ -138,7 +138,7 @@ export function CarouselNext(
           stroke-linecap="round"
           stroke-linejoin="round"
           aria-hidden="true"
-          class="size-4 rtl:rotate-180"
+          class="size-4 rtl:group-data-[orientation=horizontal]/carousel:rotate-180"
         >
           <path d="m9 18 6-6-6-6" />
         </svg>

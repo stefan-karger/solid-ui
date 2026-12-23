@@ -112,7 +112,7 @@ const blockHref = `/view/${encodeURIComponent(name)}`
   >
     <div
       class={cn(
-        "group relative mt-4 mb-12 flex flex-col overflow-hidden rounded-frame border",
+        "group relative mt-4 mb-12 flex flex-col overflow-clip rounded-frame border",
         className
       )}
       data-slot="component-preview"
@@ -121,7 +121,9 @@ const blockHref = `/view/${encodeURIComponent(name)}`
       <div data-slot="preview">
         <div
           class={cn(
-            "preview relative flex h-72 w-full justify-center p-10",
+            "preview relative flex w-full justify-center p-10",
+            // A height of its own can be lower than the usual one.
+            !/(^|\s)(min-)?h-/.test(previewClassName ?? "") && "min-h-72",
             alignmentClasses[align],
             previewClassName
           )}

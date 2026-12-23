@@ -9,8 +9,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/registry/ui/tabs"
 
 export default function TabsDemo() {
   return (
-    <Tabs defaultValue="overview" class="w-[400px]">
-      <TabsList>
+    <Tabs defaultValue="overview" class="w-full max-w-[400px] min-w-0">
+      <TabsList class="max-w-full scrollbar-none justify-start overflow-x-auto">
         <TabsTrigger value="overview">Overview</TabsTrigger>
         <TabsTrigger value="analytics">Analytics</TabsTrigger>
         <TabsTrigger value="reports">Reports</TabsTrigger>
