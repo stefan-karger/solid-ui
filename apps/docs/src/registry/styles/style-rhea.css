@@ -1833,12 +1833,17 @@
   }
 
   /* MARK: Filters */
+  .cn-filter-chip {
+    @apply h-8 data-[size=sm]:h-7;
+  }
+
   .cn-filter-segment {
     @apply bg-background dark:bg-input/30;
   }
 
+  /* An input among the cells looks like the buttons beside it. */
   .cn-filter-cell {
-    @apply px-3 not-focus-visible:border-border;
+    @apply px-3 not-focus-visible:border-border [&:is(input)]:bg-background dark:[&:is(input)]:bg-transparent;
   }
 
   .cn-filter-editor {

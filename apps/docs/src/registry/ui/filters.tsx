@@ -96,6 +96,8 @@ const defaultLabels = {
   rangeSeparator: "to",
   from: (field: string) => `${field} from`,
   to: (field: string) => `${field} to`,
+  min: "Min",
+  max: "Max",
   dateToday: "Today",
   dateLast7Days: "Last 7 Days",
   dateLast30Days: "Last 30 Days",
@@ -193,6 +195,8 @@ type FiltersContextValue = {
   readonly query: FilterQuery
   readonly labels: FiltersLabels
   readonly disabled: boolean
+  /** Leaves out every control that would change the query. */
+  readonly readOnly: boolean
   readonly size: "default" | "sm"
   /** The size of a button that only holds an icon. */
   readonly iconSize: "icon" | "icon-sm"
@@ -271,6 +275,9 @@ const Filters = (props: FiltersProps) => {
     get disabled() {
       return !!props.disabled
     },
+    get readOnly() {
+      return !!props.readOnly
+    },
     get size() {
       return props.size ?? "default"
     },
@@ -347,7 +354,7 @@ const SegmentButton = (
     {...props}
     class={cn(
       segmentClass,
-      "max-w-52 min-w-0 cursor-default outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50",
+      "min-w-0 shrink-0 cursor-default outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50",
       props.class
     )}
   />
@@ -364,6 +371,7 @@ const CellButton = (props: TriggerProps) => {
       {...others}
       class={cn(
         "cn-filter-cell w-full min-w-0 justify-between gap-1.5 font-normal tracking-normal normal-case @max-[7rem]/cell:gap-0 @max-[5rem]/cell:[&_span>svg]:hidden",
+        filters.readOnly && "data-disabled:opacity-100",
         props.class
       )}
     >
@@ -524,7 +532,7 @@ const NodeMenu = (props: {
   const filters = useFilters()
   const isGroup = () => props.node.type === "group"
   const update = (change: FilterChange) => filters.update(props.node.id, change)
-  return (
+  const Menu = () => (
     <DropdownMenu
       // Wrapping or ungrouping renders a row anew, and its button is gone.
       onOpenChangeComplete={(open) =>
@@ -534,25 +542,13 @@ const NodeMenu = (props: {
       <Show
         when={props.cell}
         fallback={
-          <ToolbarPrimitive.ToolbarButton
-            {...filters.lock}
-            aria-label={filters.labels.menu(props.label)}
-            render={(part) => (
-              <DropdownMenuTrigger
-                {...part}
-                render={(inner) => (
-                  <Button
-                    {...inner}
-                    variant="outline"
-                    size={filters.iconSize}
-                    class="cn-filter-segment"
-                  />
-                )}
-              />
-            )}
+          <Control
+            trigger={DropdownMenuTrigger}
+            label={filters.labels.menu(props.label)}
+            class="px-2"
           >
             <Icon name="menu" />
-          </ToolbarPrimitive.ToolbarButton>
+          </Control>
         }
       >
         <DropdownMenuTrigger
@@ -612,6 +608,11 @@ const NodeMenu = (props: {
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
+  )
+  return (
+    <Show when={!filters.readOnly}>
+      <Menu />
+    </Show>
   )
 }
 
@@ -723,6 +724,7 @@ const InputEditor = (
   )
   const TextInput = (input: {
     label: string
+    placeholder?: string
     initial: unknown
     onValueChange: (value: unknown) => void
   }) => (
@@ -730,7 +732,7 @@ const InputEditor = (
       type={props.field.type === "number" ? "number" : "text"}
       step="any"
       aria-label={input.label}
-      placeholder={props.field.placeholder ?? ""}
+      placeholder={input.placeholder ?? props.field.placeholder ?? ""}
       defaultValue={untrack(() => String(input.initial ?? ""))}
       onInput={(event) =>
         input.onValueChange(readInput(props.field, event.currentTarget.value))
@@ -786,6 +788,7 @@ const InputEditor = (
         <div class="flex items-center gap-1.5">
           <TextInput
             label={filters.labels.from(label())}
+            placeholder={filters.labels.min}
             initial={range[0]}
             onValueChange={(value) => changeRange(0, value)}
           />
@@ -794,6 +797,7 @@ const InputEditor = (
           </span>
           <TextInput
             label={filters.labels.to(label())}
+            placeholder={filters.labels.max}
             initial={range[1]}
             onValueChange={(value) => changeRange(1, value)}
           />
@@ -837,7 +841,7 @@ const DateEditor = (props: FilterEditorProps) => {
   ]
   const value = () => (props.value as string | [string, string]) ?? null
   return (
-    <div class="flex max-sm:flex-col">
+    <div class="flex max-sm:w-min max-sm:flex-col">
       <Show when={isRange()}>
         <div class="flex flex-col gap-1 p-2 max-sm:flex-row max-sm:flex-wrap sm:border-e">
           <For each={presets()}>
@@ -977,7 +981,10 @@ const ValuePopover = (props: {
         trigger={PopoverTrigger}
         cell={props.cell}
         label={`${filters.labels.value(props.field.label)}: ${text() || filters.labels.chooseValue}`}
-        class={text() ? "" : "text-muted-foreground"}
+        class={cn(
+          !props.cell && "max-w-52 min-w-14 shrink-[9]",
+          !text() && "text-muted-foreground"
+        )}
       >
         <Switch
           fallback={
@@ -1129,12 +1136,12 @@ const OperatorMenu = (props: {
         trigger={DropdownMenuTrigger}
         cell={props.cell}
         label={`${filters.labels.operator(props.view.label)}: ${props.view.operator.label}`}
-        class={
-          props.cell ||
-          isFilterRuleComplete(props.rule, props.view.operator.arity)
-            ? "text-muted-foreground"
-            : ""
-        }
+        class={cn(
+          !props.cell && "min-w-14 shrink",
+          (props.cell ||
+            isFilterRuleComplete(props.rule, props.view.operator.arity)) &&
+            "text-muted-foreground"
+        )}
       >
         <span class="truncate">{props.view.operator.label}</span>
       </Control>
@@ -1156,19 +1163,40 @@ const OperatorMenu = (props: {
   )
 }
 
-const RemoveButton = (props: { rule: FilterRule; class?: string }) => {
+/** Removes a condition whose field is gone, from its chip or with `cell` from its row. */
+const RemoveButton = (props: { rule: FilterRule; cell?: boolean }) => {
   const filters = useFilters()
+  const attributes = {
+    get "aria-label"() {
+      return `${filters.labels.remove} ${props.rule.path.join(" / ")}`
+    },
+    onClick: () => filters.remove(props.rule.id)
+  }
   return (
-    <Button
-      {...filters.lock}
-      variant="outline"
-      size={filters.iconSize}
-      class={cn(props.class)}
-      aria-label={`${filters.labels.remove} ${props.rule.path.join(" / ")}`}
-      onClick={() => filters.remove(props.rule.id)}
-    >
-      <Icon name="remove" />
-    </Button>
+    <Show when={!filters.readOnly}>
+      <Show
+        when={props.cell}
+        fallback={
+          <SegmentButton
+            {...attributes}
+            disabled={filters.disabled}
+            class="px-2"
+          >
+            <Icon name="remove" />
+          </SegmentButton>
+        }
+      >
+        <Button
+          {...attributes}
+          {...filters.lock}
+          variant="ghost"
+          size={filters.iconSize}
+          class="text-muted-foreground"
+        >
+          <Icon name="remove" />
+        </Button>
+      </Show>
+    </Show>
   )
 }
 
@@ -1182,7 +1210,8 @@ const Chip = (props: {
   return (
     <ButtonGroup
       data-slot="filter-chip"
-      class="max-w-full"
+      data-size={filters.size}
+      class="cn-filter-chip max-w-full"
       aria-label={props.label}
       onKeyDown={(event) => {
         if (event.key !== "Delete" && event.key !== "Backspace") return
@@ -1216,7 +1245,7 @@ const RuleChip = (props: { rule: FilterRule }) => {
           <ButtonGroupText class={cn(segmentClass, "text-muted-foreground")}>
             {props.rule.path.join(" / ")}
           </ButtonGroupText>
-          <RemoveButton rule={props.rule} class="cn-filter-segment" />
+          <RemoveButton rule={props.rule} />
         </Chip>
       }
     >
@@ -1225,7 +1254,7 @@ const RuleChip = (props: { rule: FilterRule }) => {
           <ButtonGroupText
             class={cn(
               segmentClass,
-              "max-w-52 min-w-0 gap-1.5 [&_svg]:size-3.5",
+              "max-w-40 min-w-16 gap-1.5 [&_svg]:size-3.5",
               filters.disabled && "opacity-50"
             )}
           >
@@ -1302,29 +1331,31 @@ const FilterAdd = (props: { class?: string; children?: JSX.Element }) => {
   const filters = useFilters()
   const isIcon = () => !!filters.query.rules.length && !("children" in props)
   return (
-    <FieldPicker
-      onPick={(path) => filters.add(filters.query.id, path)}
-      trigger={(part) => (
-        <Button
-          {...part}
-          ref={[part.ref as (el: HTMLElement) => void, filters.setHome]}
-          variant="outline"
-          size={isIcon() ? filters.iconSize : filters.size}
-          aria-label={isIcon() ? filters.labels.addFilter : undefined}
-          class={cn(
-            "transition-[color,background-color,border-color,box-shadow]",
-            props.class
-          )}
-        >
-          {props.children ?? (
-            <>
-              <Icon name="addFilter" />
-              <Show when={!isIcon()}>{filters.labels.addFilter}</Show>
-            </>
-          )}
-        </Button>
-      )}
-    />
+    <Show when={!filters.readOnly}>
+      <FieldPicker
+        onPick={(path) => filters.add(filters.query.id, path)}
+        trigger={(part) => (
+          <Button
+            {...part}
+            ref={[part.ref as (el: HTMLElement) => void, filters.setHome]}
+            variant="outline"
+            size={isIcon() ? filters.iconSize : filters.size}
+            aria-label={isIcon() ? filters.labels.addFilter : undefined}
+            class={cn(
+              "transition-[color,background-color,border-color,box-shadow]",
+              props.class
+            )}
+          >
+            {props.children ?? (
+              <>
+                <Icon name="addFilter" />
+                <Show when={!isIcon()}>{filters.labels.addFilter}</Show>
+              </>
+            )}
+          </Button>
+        )}
+      />
+    </Show>
   )
 }
 
@@ -1332,7 +1363,7 @@ const FilterAdd = (props: { class?: string; children?: JSX.Element }) => {
 const FilterClear = (props: { class?: string }) => {
   const filters = useFilters()
   return (
-    <Show when={filters.query.rules.length}>
+    <Show when={!filters.readOnly && filters.query.rules.length}>
       <Button
         {...filters.lock}
         variant="outline"
@@ -1348,9 +1379,9 @@ const FilterClear = (props: { class?: string }) => {
 
 // MARK: Builder
 
-const builderClass = "w-[42rem] max-w-[95vw] p-3"
-const cellClass =
-  "@container/cell flex min-w-0 shrink grow-0 @max-[26rem]/track:grow @max-[26rem]/track:basis-24"
+const builderClass =
+  "max-h-(--available-height) w-[42rem] max-w-[95vw] overflow-y-auto p-3"
+const cellClass = "@container/cell flex min-w-0"
 
 const BuilderContext = createContext<{ readonly reorderable: boolean }>({
   reorderable: false
@@ -1382,7 +1413,7 @@ const CellInput = (props: { rule: FilterRule; field: FilterField }) => {
       ref={(element) => (input = element)}
       type={props.field.type === "number" ? "number" : "text"}
       step="any"
-      class="cn-filter-cell h-full bg-background dark:bg-input/30"
+      class="cn-filter-cell h-full"
       disabled={filters.disabled}
       readonly={filters.lock.disabled}
       aria-label={filters.labels.value(props.field.label)}
@@ -1433,17 +1464,20 @@ const RuleRow = (props: { rule: FilterRule }) => {
           <span class="min-w-0 flex-1 truncate text-sm text-muted-foreground">
             {props.rule.path.join(" / ")}
           </span>
-          <RemoveButton
-            rule={props.rule}
-            class="me-1 border-0 bg-transparent text-muted-foreground shadow-none"
-          />
+          <RemoveButton cell rule={props.rule} />
         </>
       }
     >
       {(view) => (
         <>
-          <div class="flex min-w-0 flex-1 items-center gap-1.5 @max-[26rem]/track:order-last @max-[26rem]/track:basis-full @max-[26rem]/track:flex-wrap">
-            <div class={cn(cellClass, "basis-44")}>
+          {/* In a narrow row the operator and value take a line below, and in a very narrow one the field too. */}
+          <div class="flex min-w-0 flex-1 items-center gap-1.5 @max-[30rem]/track:contents">
+            <div
+              class={cn(
+                cellClass,
+                "basis-34 @max-[30rem]/track:grow @max-[30rem]/track:basis-16 @max-[16rem]/track:order-1 @max-[16rem]/track:basis-full"
+              )}
+            >
               <FieldPicker
                 onPick={setField}
                 trigger={(part) => (
@@ -1456,26 +1490,28 @@ const RuleRow = (props: { rule: FilterRule }) => {
                 )}
               />
             </div>
-            <div class={cn(cellClass, "basis-36")}>
-              <OperatorMenu cell rule={props.rule} view={view()} />
-            </div>
-            <Show when={view().operator.arity !== "none"}>
-              <div class={cn(cellClass, "basis-48 self-stretch")}>
-                <Show
-                  when={isInline(view())}
-                  fallback={
-                    <ValuePopover
-                      cell
-                      rule={props.rule}
-                      field={view().field}
-                      operator={view().operator}
-                    />
-                  }
-                >
-                  <CellInput rule={props.rule} field={view().field} />
-                </Show>
+            <div class="contents gap-1.5 @max-[30rem]/track:order-1 @max-[30rem]/track:flex @max-[30rem]/track:basis-full">
+              <div class={cn(cellClass, "basis-29 @max-[30rem]/track:flex-1")}>
+                <OperatorMenu cell rule={props.rule} view={view()} />
               </div>
-            </Show>
+              <Show when={view().operator.arity !== "none"}>
+                <div class={cn(cellClass, "min-w-22 flex-1 self-stretch")}>
+                  <Show
+                    when={isInline(view())}
+                    fallback={
+                      <ValuePopover
+                        cell
+                        rule={props.rule}
+                        field={view().field}
+                        operator={view().operator}
+                      />
+                    }
+                  >
+                    <CellInput rule={props.rule} field={view().field} />
+                  </Show>
+                </div>
+              </Show>
+            </div>
           </div>
           <RowActions node={props.rule} label={view().label} />
         </>
@@ -1488,16 +1524,18 @@ const RowActions = (props: { node: FilterNode; label: string }) => {
   const filters = useFilters()
   const builder = useContext(BuilderContext)
   return (
-    <div class="ms-auto flex shrink-0 items-center gap-0.5 pe-1 text-muted-foreground">
-      <Show when={builder.reorderable}>
-        <SortableHandle
-          disabled={filters.lock.disabled}
-          aria-label={filters.labels.reorder(props.label)}
-          class={buttonVariants({ variant: "ghost", size: filters.iconSize })}
-        />
-      </Show>
-      <NodeMenu cell node={props.node} label={props.label} />
-    </div>
+    <Show when={!filters.readOnly}>
+      <div class="ms-auto flex shrink-0 items-center gap-0.5 text-muted-foreground">
+        <Show when={builder.reorderable}>
+          <SortableHandle
+            disabled={filters.disabled}
+            aria-label={filters.labels.reorder(props.label)}
+            class={buttonVariants({ variant: "ghost", size: filters.iconSize })}
+          />
+        </Show>
+        <NodeMenu cell node={props.node} label={props.label} />
+      </div>
+    </Show>
   )
 }
 
@@ -1519,7 +1557,7 @@ const Connector = (props: {
   return (
     <div class={cn("me-1.5 w-16 shrink-0", props.class)}>
       <Show
-        when={props.index === 1}
+        when={props.index === 1 && !filters.readOnly}
         fallback={
           <span class="block w-16 truncate px-1 text-center text-sm text-muted-foreground">
             {props.index ? word() : filters.labels.where}
@@ -1563,17 +1601,17 @@ const BuilderRow = (props: {
   return (
     <SortableItem
       value={props.id}
-      class="cn-filter-group flex items-center gap-1.5 data-drag-preview:bg-popover data-moving:bg-popover @max-[26rem]/track:flex-wrap"
+      class="cn-filter-group flex items-center gap-1.5 data-drag-preview:bg-popover! data-moving:bg-popover @max-[30rem]/track:flex-wrap"
     >
       <Connector
         group={props.group}
         index={props.index}
-        class={group() ? "@max-[26rem]/track:w-full" : ""}
+        class={group() ? "@max-[30rem]/track:w-full" : ""}
       />
       <Show when={rule()}>{(rule) => <RuleRow rule={rule()} />}</Show>
       <Show when={group()}>
         {(group) => (
-          <div class="cn-filter-group min-w-0 flex-1 bg-muted/40 py-2 ps-2 inset-ring inset-ring-border @max-[26rem]/track:pe-2">
+          <div class="cn-filter-group min-w-0 flex-1 bg-muted/40 p-2 inset-ring inset-ring-border">
             <GroupEditor group={group()}>
               <RowActions
                 node={group()}
@@ -1624,35 +1662,39 @@ const GroupEditor = (props: {
           )}
         </Sortable>
       </Show>
-      <div class="flex items-center gap-2">
-        <div class="flex min-w-0 flex-wrap items-center gap-2">
-          <FieldPicker
-            onPick={(path) => filters.add(props.group.id, path)}
-            trigger={(part) => (
-              <Button
-                {...part}
-                variant="outline"
-                size={filters.size}
-                class="font-normal"
-              >
-                <Icon name="add" />
-                {filters.labels.addFilter}
-              </Button>
-            )}
-          />
-          <Button
-            {...filters.lock}
-            variant="outline"
-            size={filters.size}
-            class="font-normal"
-            onClick={() => setRules((rules) => [...rules, createFilterGroup()])}
-          >
-            <Icon name="addGroup" />
-            {filters.labels.addGroup}
-          </Button>
+      <Show when={!filters.readOnly}>
+        <div class="flex items-center gap-2">
+          <div class="flex min-w-0 flex-wrap items-center gap-2">
+            <FieldPicker
+              onPick={(path) => filters.add(props.group.id, path)}
+              trigger={(part) => (
+                <Button
+                  {...part}
+                  variant="outline"
+                  size={filters.size}
+                  class="font-normal"
+                >
+                  <Icon name="add" />
+                  {filters.labels.addFilter}
+                </Button>
+              )}
+            />
+            <Button
+              {...filters.lock}
+              variant="outline"
+              size={filters.size}
+              class="font-normal"
+              onClick={() =>
+                setRules((rules) => [...rules, createFilterGroup()])
+              }
+            >
+              <Icon name="addGroup" />
+              {filters.labels.addGroup}
+            </Button>
+          </div>
+          {props.children}
         </div>
-        {props.children}
-      </div>
+      </Show>
     </div>
   )
 }

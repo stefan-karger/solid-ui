@@ -20,11 +20,13 @@ const fields: FilterField[] = [
     type: "multiselect",
     options: people.map((name) => ({ value: name, label: name })),
     renderValue: (props) => (
-      <span class="flex items-center gap-1.5">
+      <span class="flex min-w-0 items-center gap-1.5">
         <Initials name={props.options[0]!.label} class="size-5" />
-        {props.options.length > 1
-          ? `${props.options[0]!.label} and ${props.options.length - 1} more`
-          : props.options[0]!.label}
+        <span class="truncate">
+          {props.options.length > 1
+            ? `${props.options[0]!.label} and ${props.options.length - 1} more`
+            : props.options[0]!.label}
+        </span>
       </span>
     )
   },
@@ -75,7 +77,7 @@ export default function FiltersValues() {
     ])
   )
   return (
-    <div class="flex w-full flex-col gap-4">
+    <div class="flex w-full min-w-0 flex-col gap-4">
       <Filters
         size="sm"
         fields={fields}

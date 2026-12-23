@@ -1816,16 +1816,21 @@
   }
 
   /* MARK: Filters */
-  .cn-filter-segment {
-    @apply rounded-none border-transparent! border-b-input! bg-background dark:bg-input/30;
+  .cn-filter-chip {
+    @apply h-10 data-[size=sm]:h-9;
   }
 
+  .cn-filter-segment {
+    @apply rounded-none border-0! border-b! border-b-input! bg-background dark:bg-input/30;
+  }
+
+  /* An input among the cells looks like the buttons beside it. */
   .cn-filter-cell {
     @apply px-2.5 not-focus-visible:border-border focus-visible:border-ring md:text-xs;
   }
 
   .cn-filter-editor {
-    @apply w-full *:border-transparent *:border-b-input;
+    @apply w-full *:border-0! *:border-b! *:border-b-input;
   }
 
   .cn-filter-group {
