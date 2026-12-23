@@ -519,14 +519,13 @@ const cellsPrimitive = definePrimitive({
         pointerdown: (event, { el, api, props, store }) => {
           if (event.button || !el || store.get().editing === keyOf(props))
             return
-          // A press with Shift keeps the focus, so end an open input here.
-          const focused = el.ownerDocument.activeElement
-          if (
-            store.get().editing &&
-            focused instanceof HTMLElement &&
-            focused.dataset.slot === "data-grid-cells-input"
-          )
-            focused.blur()
+          // A press with Shift keeps the focus, so end an open input here. The
+          // root takes the focus, since saving can sort the row away.
+          const input = el.ownerDocument.activeElement
+          if (input?.matches("[data-slot=data-grid-cells-input]"))
+            input
+              .closest<HTMLElement>("[data-slot=data-grid-cells]")
+              ?.focus({ preventScroll: true })
           if (api.onHandle(event, el)) api.dragFill(event, el)
           // A finger scrolls the grid, so it selects with a tap instead.
           else if (event.pointerType !== "touch")
