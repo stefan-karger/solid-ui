@@ -89,6 +89,8 @@ export function getRegistryDisplayPath(
 ): string {
   if (target) return target
   if (registryPath.startsWith("ui/")) return `components/${registryPath}`
+  if (registryPath.startsWith("blocks/"))
+    return registryPath.replace("blocks/", "components/")
   return registryPath
 }
 

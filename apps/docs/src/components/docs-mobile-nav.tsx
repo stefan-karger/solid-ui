@@ -14,6 +14,7 @@ const mainLinks = [
   { title: "Home", href: "/" },
   { title: "Docs", href: "/docs/installation" },
   { title: "Components", href: "/docs/components" },
+  { title: "Blocks", href: "/blocks" },
   { title: "Create", href: "/create" }
 ]
 

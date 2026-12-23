@@ -64,7 +64,7 @@ refreshes only the registry. The output in `apps/docs/public/r` and
 Blocks live in `apps/docs/src/registry/blocks/<block>/`, are registered in
 `blocks/_registry.ts`, and install to `components/<block>/`. Show one in the docs
 with `<ComponentPreview name="<block>" type="block" />`; it also gets its own page
-at `/view/<block>/`.
+at `/view/<block>/`, and `/blocks/` lists it with its command and code.
 
 | URL                               | Contents                                                 |
 | --------------------------------- | -------------------------------------------------------- |

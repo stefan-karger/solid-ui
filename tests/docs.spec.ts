@@ -9,6 +9,7 @@ type HydrationWindow = Window & {
 
 const pages = [
   "/",
+  "/blocks/",
   "/create/",
   "/preview",
   "/docs/forms/formisch/",

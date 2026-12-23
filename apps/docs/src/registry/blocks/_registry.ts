@@ -5,8 +5,7 @@ export const blocks: Registry["items"] = [
     name: "data-grid-pipeline",
     type: "registry:block",
     title: "Pipeline",
-    description:
-      "A sales pipeline with saved views, filters, 2,000 virtual rows, spreadsheet editing and undo.",
+    description: "A sales pipeline with filters and an editable data grid.",
     files: [
       {
         path: "blocks/data-grid-pipeline/pipeline.tsx",
