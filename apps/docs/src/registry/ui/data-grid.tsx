@@ -49,6 +49,7 @@ import { createParts } from "@ui-sdk/solid/primitive"
 import {
   children,
   createContext,
+  createEffect,
   createMemo,
   createSignal,
   For,
@@ -228,6 +229,10 @@ type DataGridContextValue = {
   focusScroller: () => void
   headerHeight: Accessor<number>
   setHeaderHeight: (height: number) => void
+  /** The side a column sticks to. None sticks while they would fill most of a narrow grid. */
+  pinnedSide: (column: DataGridColumn) => "start" | "end" | false
+  /** How wide the columns are that stick to a side. */
+  pinnedSize: (side: "start" | "end") => number
   /** Where the line stands that shows the new edge of a column being resized. */
   guide: Accessor<ResizeGuide | null>
   setGuide: (guide: ResizeGuide | null) => void
@@ -292,8 +297,11 @@ function alignClass(column: DataGridColumn) {
   return align && alignment[align]
 }
 
-function pinnedStyle(column: DataGridColumn): JSX.CSSProperties {
-  const side = column.getIsPinned()
+function pinnedStyle(
+  column: DataGridColumn,
+  grid: DataGridContextValue
+): JSX.CSSProperties {
+  const side = grid.pinnedSide(column)
   if (side === "start")
     return { "inset-inline-start": `${column.getStart("start")}px` }
   if (side === "end")
@@ -322,8 +330,9 @@ const roundedClass =
   "first:rounded-s-(--data-grid-radius) last:rounded-e-(--data-grid-radius)"
 
 /** The lines beside a column. Each boundary between two columns has one at most. */
-function edgeClass(column: DataGridColumn, { cellBorder }: DataGridLayout) {
-  const side = column.getIsPinned()
+function edgeClass(column: DataGridColumn, grid: DataGridContextValue) {
+  const { cellBorder } = grid.layout
+  const side = grid.pinnedSide(column)
   if (side === "start")
     return (cellBorder || column.getIsLastColumn("start")) && "border-e"
   if (side === "end")
@@ -331,15 +340,17 @@ function edgeClass(column: DataGridColumn, { cellBorder }: DataGridLayout) {
       column.getIsFirstColumn("end") && "border-s",
       cellBorder && !column.getIsLastColumn("end") && "border-e"
     )
-  return cellBorder && !column.getIsLastColumn("center") && "border-e"
+  // The first column that sticks to the end draws the line before it.
+  const place = grid.pinnedSize("end") ? "center" : undefined
+  return cellBorder && !column.getIsLastColumn(place) && "border-e"
 }
 
 /** What body and footer cells of a column have in common. */
-const columnCellClass = (column: DataGridColumn, layout: DataGridLayout) =>
+const columnCellClass = (column: DataGridColumn, grid: DataGridContextValue) =>
   cn(
     cellBase,
-    cellSize(layout.dense),
-    edgeClass(column, layout),
+    cellSize(grid.layout.dense),
+    edgeClass(column, grid),
     alignClass(column)
   )
 
@@ -439,7 +450,7 @@ const {
 })
 
 const handleClass =
-  "cn-sortable-handle inline-flex shrink-0 cursor-grab touch-none items-center text-muted-foreground outline-none select-none"
+  "cn-sortable-handle inline-flex shrink-0 border border-transparent focus-visible:border-ring cursor-grab touch-none items-center text-muted-foreground outline-none select-none"
 
 const GripIcon = (props: { class?: string }) => (
   <svg
@@ -507,6 +518,13 @@ const DataGrid = <TFeatures extends TableFeatures, TData extends RowData>(
   })
   const [headerHeight, setHeaderHeight] = createSignal(0)
   const [guide, setGuide] = createSignal<ResizeGuide | null>(null)
+  const [width, setWidth] = createSignal(0)
+  createEffect(scroller, (element) => {
+    if (!element) return
+    const observer = new ResizeObserver(() => setWidth(element.clientWidth))
+    observer.observe(element)
+    return () => observer.disconnect()
+  })
   const labels = createMemo(() => ({ ...defaultLabels, ...props.labels }))
   const context: DataGridContextValue = {
     get table() {
@@ -550,10 +568,19 @@ const DataGrid = <TFeatures extends TableFeatures, TData extends RowData>(
     },
     headerHeight,
     setHeaderHeight,
+    pinnedSide: (column) => canStick() && column.getIsPinned(),
+    pinnedSize: (side) => (canStick() ? pinned()[side] : 0),
     guide,
     setGuide,
     reveal: { current: null }
   }
+  const pinned = createMemo(() => ({
+    start: context.table.getStartTotalSize(),
+    end: context.table.getEndTotalSize()
+  }))
+  const canStick = createMemo(
+    () => !width() || pinned().start + pinned().end <= width() * 0.6
+  )
   return (
     <DataGridContext value={context}>
       <div
@@ -594,26 +621,40 @@ const DataGridContainer = (props: ComponentProps<typeof ScrollAreaRoot>) => {
           "scroll-padding-top": grid.layout.headerSticky
             ? `${grid.headerHeight()}px`
             : undefined,
-          "scroll-padding-inline": `${grid.table.getStartTotalSize()}px ${grid.table.getEndTotalSize()}px`
+          "scroll-padding-inline": `${grid.pinnedSize("start")}px ${grid.pinnedSize("end")}px`
+        }}
+        // The browser counts what lies under a pinned column as in view.
+        onFocusIn={(event) => {
+          const target = event.target as Element
+          if (
+            target !== event.currentTarget &&
+            target.matches(":focus-visible") &&
+            !target.closest("[data-pinned]")
+          )
+            target.scrollIntoView({ block: "nearest", inline: "nearest" })
         }}
         class="@container h-auto min-h-0 flex-auto focus-visible:ring-inset"
       >
         <ScrollAreaContent>{props.children}</ScrollAreaContent>
       </ScrollAreaViewport>
-      {/* Pinned cells and headers are layers too, so the scrollbars lie above them. */}
+      {/* Pinned cells and headers are layers too, so the scrollbar lies above them. */}
       <ScrollBar
-        class="z-40"
+        class="z-40 data-[orientation=vertical]:h-auto"
+        // Stays between the round corners, the header and the other scrollbar.
         style={{
           "margin-top": grid.layout.headerSticky
             ? `${grid.headerHeight()}px`
-            : undefined
+            : "var(--data-grid-radius)",
+          "margin-bottom":
+            "max(var(--data-grid-radius) - var(--scroll-area-corner-height, 0px), 0px)"
         }}
       />
+      {/* Takes a line of its own, so it never covers the last row. */}
       <ScrollBar
         orientation="horizontal"
-        class="z-40"
+        class="static! shrink-0"
         style={{
-          "margin-inline": `${grid.table.getStartTotalSize()}px ${grid.table.getEndTotalSize()}px`
+          "margin-inline": `max(${grid.pinnedSize("start")}px, var(--data-grid-radius)) max(${grid.pinnedSize("end")}px, var(--data-grid-radius))`
         }}
       />
       <Show when={grid.guide()}>
@@ -709,17 +750,21 @@ const DataGridResizeHandle = (props: {
     if (stop) grid.setGuide(null)
   })
   const column = () => props.header.column
+  // TanStack Table's own minimum of 20 pixels leaves no room for a title.
+  const minSize = () => {
+    const { minSize = 0, size = 60 } = column().columnDef
+    return Math.max(minSize, Math.min(size, 60))
+  }
   const clamp = (size: number) => {
-    const { minSize = 20, maxSize = Number.MAX_SAFE_INTEGER } =
-      column().columnDef
-    return Math.min(maxSize, Math.max(minSize, size))
+    const { maxSize = Number.MAX_SAFE_INTEGER } = column().columnDef
+    return Math.min(maxSize, Math.max(minSize(), size))
   }
   const resize = (size: number) => {
     const { id } = column()
     grid.table.setColumnSizing((sizing) => ({ ...sizing, [id]: size }))
   }
   // An end-pinned column grows away from the edge it sticks to.
-  const atStart = () => column().getIsPinned() === "end"
+  const atStart = () => grid.pinnedSide(column()) === "end"
   const drag = (event: PointerEvent & { currentTarget: HTMLElement }) => {
     if (event.button || !event.isPrimary) return
     event.preventDefault()
@@ -752,7 +797,7 @@ const DataGridResizeHandle = (props: {
   // The line of the column is enough where there is one.
   const isQuiet = () =>
     grid.layout.cellBorder ||
-    column().getIsPinned() ||
+    grid.pinnedSide(column()) ||
     column().getIsLastColumn("center")
   return (
     <div
@@ -761,7 +806,7 @@ const DataGridResizeHandle = (props: {
       aria-orientation="vertical"
       aria-label={grid.labels.resizeColumn(getColumnTitle(column()))}
       aria-valuenow={column().getSize()}
-      aria-valuemin={column().columnDef.minSize ?? 20}
+      aria-valuemin={minSize()}
       aria-valuemax={column().columnDef.maxSize ?? 1000}
       tabindex="0"
       onPointerDown={drag}
@@ -782,8 +827,8 @@ const DataGridResizeHandle = (props: {
           ? grid.layout.dense
             ? "-start-1.5"
             : "-start-2.5"
-          : column().getIsLastColumn() && !grid.layout.columnsResizable
-            ? "end-0"
+          : column().getIsLastColumn()
+            ? "end-0 justify-end"
             : grid.layout.dense
               ? "-end-1.5"
               : "-end-2.5"
@@ -823,22 +868,28 @@ const DataGridHead = (props: { cell: HeadCell; sortable: boolean }) => {
         : undefined
     },
     get "data-pinned"() {
-      return (isLeaf() && column().getIsPinned()) || undefined
+      return (isLeaf() && grid.pinnedSide(column())) || undefined
     },
     get style() {
-      return isLeaf() ? pinnedStyle(column()) : {}
+      return isLeaf() ? pinnedStyle(column(), grid) : {}
     },
     get class() {
       return cn(
         "cn-data-grid-head relative truncate",
         cellBase,
         headSize(grid.layout.dense),
-        "data-pinned:z-20 data-pinned:bg-muted",
+        "data-pinned:z-20",
+        grid.layout.headerBackground
+          ? "bg-muted"
+          : "data-pinned:bg-(--data-grid-surface)",
         edgeClass(
-          props.cell.header.getLeafHeaders().at(-1)?.column ?? column(),
-          grid.layout
+          // The list also holds the headers of the groups in between.
+          props.cell.header
+            .getLeafHeaders()
+            .findLast((header) => !header.subHeaders.length)?.column ??
+            column(),
+          grid
         ),
-        grid.layout.headerBackground && "bg-muted",
         // The handle reaches over the edge between two columns.
         grid.layout.columnsResizable && "overflow-visible",
         !isLeaf() && "border-b text-center",
@@ -877,7 +928,7 @@ const DataGridHead = (props: { cell: HeadCell; sortable: boolean }) => {
             aria-description={grid.labels.dragHint}
             class={cn(
               handleClass,
-              "-ms-1 opacity-60 hover:opacity-100 [&_svg]:size-3.5"
+              "-ms-1 opacity-60 hover:opacity-100 focus-visible:opacity-100 [&_svg]:size-3.5"
             )}
           >
             <GripIcon />
@@ -937,14 +988,20 @@ const DataGridHeader = () => {
       ref={head}
       data-slot="data-grid-header"
       class={cn(
+        // Its controls lie in the scroll padding, so the browser would scroll up
+        // to show one that gets the focus. The margin takes that back.
         grid.layout.headerSticky &&
-          "sticky top-0 z-30 bg-(--data-grid-surface)/90 backdrop-blur-xs"
+          "sticky top-0 z-30 bg-(--data-grid-surface) **:-scroll-mt-40"
       )}
     >
       <Show
         when={groups().length > 1}
         fallback={
-          <tr data-slot="data-grid-header-row" class="[&>*]:border-b">
+          <tr
+            data-slot="data-grid-header-row"
+            // A dragged header takes its line along, so the row fills the gap.
+            class="has-data-dragging:bg-[linear-gradient(to_top,var(--border)_1px,transparent_1px)] [&>*]:border-b"
+          >
             <DataGridColumns
               column={(column) => (
                 <Show when={leaves().get(column.id)}>
@@ -997,7 +1054,7 @@ const DataGridCell = (props: {
       | undefined
   const className = () =>
     cn(
-      columnCellClass(props.column, grid.layout),
+      columnCellClass(props.column, grid),
       cellColor,
       isRounded(grid.layout) && roundedClass,
       // `CellPart` draws lines on the edges of its cell, which this would clip.
@@ -1014,7 +1071,7 @@ const DataGridCell = (props: {
           row={props.row}
           column={props.column}
           rowIndex={props.rowIndex}
-          style={pinnedStyle(props.column)}
+          style={pinnedStyle(props.column, grid)}
           class={className()}
         >
           {content()}
@@ -1022,8 +1079,8 @@ const DataGridCell = (props: {
       ) : (
         <td
           data-slot="data-grid-cell"
-          data-pinned={props.column.getIsPinned() || undefined}
-          style={pinnedStyle(props.column)}
+          data-pinned={grid.pinnedSide(props.column) || undefined}
+          style={pinnedStyle(props.column, grid)}
           class={className()}
         >
           {content()}
@@ -1074,10 +1131,10 @@ const DataGridRow = (props: {
           : !grid.layout.striped
             ? "hover:[--data-grid-tint:40%] data-[state=selected]:[--data-grid-tint:50%]"
             : props.index % 2 === 0
-              ? "[--data-grid-tint:90%] hover:[--data-grid-tint:100%] data-[state=selected]:[--data-grid-tint:100%]"
-              : "data-[state=selected]:[--data-grid-tint:50%]",
+              ? "[--data-grid-tint:50%] hover:[--data-grid-tint:80%] data-[state=selected]:[--data-grid-tint:100%]"
+              : "hover:[--data-grid-tint:40%] data-[state=selected]:[--data-grid-tint:100%]",
         grid.onRowClick && "cursor-pointer",
-        "data-dragging:relative data-dragging:z-20 data-dragging:translate-y-(--drag-y) data-dragging:shadow-md data-dragging:[--data-grid-tint:0%] data-moving:not-data-dragging:[--data-grid-tint:100%]",
+        "data-dragging:relative data-dragging:z-20 data-dragging:translate-y-(--drag-y) data-dragging:shadow-md data-dragging:[--data-grid-tint:0%] data-moving:not-data-dragging:[--data-grid-tint:100%] dark:data-dragging:[--data-grid-tint:60%]",
         grid.rowClass?.(props.row.original)
       )
     }
@@ -1106,7 +1163,10 @@ const DataGridRow = (props: {
       <Show when={grid.expandedContent && props.row.getIsExpanded()}>
         <tr data-slot="data-grid-expanded-row">
           <td colspan={count()} class="p-0">
-            {grid.expandedContent?.(props.row.original)}
+            {/* As wide as the view, so it stays in place in a wide grid. */}
+            <div class="sticky start-0 w-[100cqi]">
+              {grid.expandedContent?.(props.row.original)}
+            </div>
           </td>
         </tr>
       </Show>
@@ -1194,9 +1254,9 @@ const DataGridPlaceholder = () => {
             <DataGridColumns
               column={(column) => (
                 <td
-                  data-pinned={column.getIsPinned() || undefined}
-                  style={pinnedStyle(column)}
-                  class={cn(columnCellClass(column, grid.layout), cellColor)}
+                  data-pinned={grid.pinnedSide(column) || undefined}
+                  style={pinnedStyle(column, grid)}
+                  class={cn(columnCellClass(column, grid), cellColor)}
                 >
                   {column.columnDef.meta?.skeleton?.() ?? (
                     <Skeleton
@@ -1321,10 +1381,10 @@ const DataGridFooter = (props: { children?: JSX.Element }) => {
               <DataGridColumns
                 column={(column) => (
                   <td
-                    data-pinned={column.getIsPinned() || undefined}
-                    style={pinnedStyle(column)}
+                    data-pinned={grid.pinnedSide(column) || undefined}
+                    style={pinnedStyle(column, grid)}
                     class={cn(
-                      columnCellClass(column, grid.layout),
+                      columnCellClass(column, grid),
                       "data-pinned:bg-(--data-grid-surface)"
                     )}
                   >
@@ -1670,7 +1730,7 @@ const DataGridRowHandle = <TData extends RowData>(
         aria-description={props.disabled ? undefined : grid.labels.dragHint}
         class={cn(
           handleClass,
-          "opacity-70 hover:opacity-100 disabled:cursor-not-allowed disabled:opacity-30",
+          "opacity-70 hover:opacity-100 focus-visible:opacity-100 disabled:cursor-not-allowed disabled:opacity-30",
           props.class
         )}
       >
