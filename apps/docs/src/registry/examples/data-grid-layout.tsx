@@ -75,6 +75,8 @@ export default function DataGridLayout() {
         multiple
         size="sm"
         variant="outline"
+        spacing={1}
+        class="flex-wrap"
         aria-label="Table layout"
         value={layout()}
         onValueChange={setLayout}

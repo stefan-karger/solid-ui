@@ -102,6 +102,7 @@ export const columns = column.columns([
     cell: (info) => formatMoney(info.getValue()),
     meta: {
       title: "Weighted",
+      icon: () => <DealIcon name="sum" />,
       align: "end",
       cellClass: "text-muted-foreground tabular-nums"
     }
@@ -140,7 +141,7 @@ export const columns = column.columns([
     }
   }),
   column.accessor("region", {
-    size: 110,
+    size: 145,
     header: (info) => <DataGridColumnHeader column={info.column} />,
     meta: { title: "Region", icon: () => <DealIcon name="region" /> }
   }),
@@ -148,18 +149,23 @@ export const columns = column.columns([
     size: 140,
     header: (info) => <DataGridColumnHeader column={info.column} />,
     cell: (info) => <CountryCell country={info.getValue()} />,
-    meta: { title: "Country" }
+    meta: { title: "Country", icon: () => <DealIcon name="country" /> }
   }),
   column.accessor("contact", {
     size: 170,
     header: (info) => <DataGridColumnHeader column={info.column} />,
-    meta: { title: "Contact", cellEdit: {} }
+    meta: {
+      title: "Contact",
+      icon: () => <DealIcon name="person" />,
+      cellEdit: {}
+    }
   }),
   column.accessor("email", {
     size: 240,
     header: (info) => <DataGridColumnHeader column={info.column} />,
     meta: {
       title: "Email",
+      icon: () => <DealIcon name="email" />,
       cellClass: "text-muted-foreground",
       cellEdit: {}
     }

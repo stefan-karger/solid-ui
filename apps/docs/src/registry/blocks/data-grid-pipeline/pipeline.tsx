@@ -94,13 +94,15 @@ const views: { value: string; label: string; query: FilterQuery }[] = [
   }
 ]
 
+const contentOf = ({ combinator, rules }: FilterQuery) =>
+  JSON.stringify([combinator, rules])
+
 const initialDeals = createDeals(2000)
 const sum = (values: number[]) =>
   values.reduce((total, value) => total + value, 0)
 
 export default function Pipeline() {
   const [deals, setDeals] = createSignal(initialDeals)
-  const [view, setView] = createSignal("all")
   const [query, setQuery] = createSignal(createFilterQuery())
   const [rowSelection, setRowSelection] = createSignal<RowSelectionState>({})
   const [cells, setCells] = createSignal<DataGridSelection | null>(null)
@@ -120,6 +122,9 @@ export default function Pipeline() {
     if (next) setDeals(next)
   }
 
+  const view = () =>
+    views.find((one) => contentOf(one.query) === contentOf(query()))?.value ??
+    null
   const shown = createMemo(() =>
     deals().filter((deal) => matchesFilterQuery(deal, query()))
   )
@@ -143,15 +148,15 @@ export default function Pipeline() {
     onRowSelectionChange: setRowSelection
   })
 
-  const rows = () => table.getRowModel().rows.map((row) => row.original)
+  const rows = () => table.getRowModel().rows
   const numbers = createMemo(() => {
     const { rowIds = [], columnIds = [] } = cells() ?? {}
     const ids = new Set(rowIds)
     return rows()
-      .filter((deal) => ids.has(deal.id))
-      .flatMap((deal) =>
+      .filter((row) => ids.has(row.id))
+      .flatMap((row) =>
         columnIds.flatMap((id) => {
-          const value = deal[id as keyof Deal]
+          const value = row.getValue(id)
           return typeof value === "number" ? value : []
         })
       )
@@ -177,16 +182,14 @@ export default function Pipeline() {
           <h1 class="text-xl font-semibold">Pipeline</h1>
           <p class="text-sm text-muted-foreground tabular-nums">
             {rows().length.toLocaleString("en-US")} deals worth{" "}
-            {formatMoney(sum(rows().map((deal) => deal.value)))}
+            {formatMoney(sum(rows().map((row) => row.original.value)))}
           </p>
         </div>
         <Tabs
           value={view()}
           onValueChange={(value) => {
             const next = views.find((one) => one.value === value)
-            if (!next) return
-            setView(next.value)
-            setQuery(next.query)
+            if (next) setQuery(next.query)
           }}
         >
           <TabsList aria-label="Saved views">
@@ -214,7 +217,7 @@ export default function Pipeline() {
       >
         <Card class="min-h-0 w-full flex-1 gap-3 py-3.5">
           <CardHeader class="flex flex-wrap items-start gap-2 px-3">
-            <InputGroup class="w-52">
+            <InputGroup class="w-52 max-lg:flex-1">
               <InputGroupAddon>
                 <DealIcon name="search" />
               </InputGroupAddon>
@@ -228,7 +231,7 @@ export default function Pipeline() {
               />
             </InputGroup>
             <Filters
-              class="flex-1"
+              class="flex-1 max-lg:order-last max-lg:basis-full"
               fields={fields}
               query={query()}
               onQueryChange={setQuery}
@@ -290,7 +293,7 @@ export default function Pipeline() {
             </span>
           </CardFooter>
         </Card>
-        <DataGridSelectionBar class="absolute bottom-16">
+        <DataGridSelectionBar class="absolute bottom-2">
           <DropdownMenu>
             <DropdownMenuTrigger
               render={(part) => (

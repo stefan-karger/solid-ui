@@ -19,7 +19,7 @@ const column = createColumnHelper<DataGridFeatures, Deal>()
 const columns = column.columns([
   column.accessor("company", {
     header: "Company",
-    size: 150,
+    size: 146,
     footer: "Total"
   }),
   column.group({
@@ -27,7 +27,7 @@ const columns = column.columns([
     header: "People",
     columns: column.columns([
       column.accessor("contact", { header: "Contact", size: 112 }),
-      column.accessor("owner", { header: "Owner", size: 100 })
+      column.accessor("owner", { header: "Owner", size: 112 })
     ])
   }),
   column.group({
@@ -41,7 +41,7 @@ const columns = column.columns([
       }),
       column.accessor("value", {
         header: "Value",
-        size: 92,
+        size: 84,
         cell: (info) => formatMoney(info.getValue()),
         footer: (info) =>
           formatMoney(

@@ -44,7 +44,7 @@ const columns = column.columns([
   }),
   column.display({
     id: "actions",
-    size: 80,
+    size: 96,
     header: () => <span class="sr-only">Actions</span>,
     cell: (info) => (
       <Button

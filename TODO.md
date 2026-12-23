@@ -9,7 +9,7 @@ Chart remains excluded. The upstream implementation uses React Recharts, and UI 
 Data Grid, Filters and the Data Table guide run on TanStack Table's open Solid 2 port, [TanStack/table#6648](https://github.com/TanStack/table/pull/6648), as a pnpm patch. The npm package still targets Solid 1, so **don't release them before the port is published**. Then:
 
 - [ ] Update `@tanstack/solid-table`, delete `patches/@tanstack__solid-table@9.3.1.patch`, and declare the released version as the registry dependency.
-- [ ] Check that `FlexRender` still hydrates: the patch wraps its bare function child in a memo, because the server and the client otherwise count different hydration keys.
+- [ ] Check that `FlexRender` still hydrates: the patch wraps its bare function child in a memo, because the server and the client otherwise count different hydration keys ([TanStack/table#6728](https://github.com/TanStack/table/issues/6728)).
 - [ ] Check that the adapter's `SERVER_WRITE` warning in development is gone.
 - [ ] Compare Data Grid and Filters with ReUI's UI SDK edition once it is out.
 

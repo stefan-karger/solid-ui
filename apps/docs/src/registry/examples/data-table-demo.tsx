@@ -13,7 +13,7 @@ import {
   sortFns,
   tableFeatures
 } from "@tanstack/solid-table"
-import { For } from "solid-js"
+import { For, Show } from "solid-js"
 
 import { Button } from "~/registry/ui/button"
 import { Input } from "~/registry/ui/input"
@@ -57,14 +57,18 @@ const columns = column.columns([
   column.accessor("status", { header: "Status" }),
   column.accessor("email", {
     header: (info) => (
-      <Button
-        variant="ghost"
-        size="sm"
-        class="-ms-3"
+      <button
+        type="button"
+        class="inline-flex items-center gap-1 rounded-sm [text-transform:inherit] outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
         onClick={() => info.column.toggleSorting()}
       >
         Email
-      </Button>
+        <Show when={info.column.getIsSorted()}>
+          {(direction) => (
+            <span aria-hidden="true">{direction() === "asc" ? "↑" : "↓"}</span>
+          )}
+        </Show>
+      </button>
     )
   }),
   column.accessor("amount", {

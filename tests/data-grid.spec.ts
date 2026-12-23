@@ -20,7 +20,7 @@ test("edits, copies, fills and undoes cells @smoke", async ({
   const grid = await example(page, "data-grid", "data-grid-editing")
   const cell = (row: number, column: number) =>
     grid.locator("tbody tr").nth(row).getByRole("gridcell").nth(column)
-  const [company, stage, value] = [1, 2, 4]
+  const [company, stage, date, value] = [1, 2, 3, 4]
 
   await cell(0, value).click()
   await page.keyboard.type("1500")
@@ -38,6 +38,16 @@ test("edits, copies, fills and undoes cells @smoke", async ({
   await page.keyboard.press("Tab")
   await expect(cell(1, stage)).toHaveText("Lead")
   await expect(cell(1, stage + 1)).toBeFocused()
+
+  // A calendar starts at the day of the cell.
+  await expect(cell(0, date)).toHaveText("Nov 1, 2027")
+  await cell(0, date).click()
+  await page.keyboard.press("Enter")
+  await expect(page.locator('[data-slot="calendar-day"]:focus')).toHaveText("1")
+  await page.keyboard.press("ArrowRight")
+  await page.keyboard.press("Enter")
+  await expect(cell(0, date)).toHaveText("Nov 2, 2027")
+  await expect(cell(0, date)).toBeFocused()
 
   await cell(0, value).click()
   await page.keyboard.press("ControlOrMeta+c")
@@ -96,6 +106,33 @@ test("keeps the focus in a virtual grid while its cell is out of view", async ({
     "aria-rowindex",
     "3"
   )
+})
+
+test("follows a row that a paste sorts away, and undoes a delete", async ({
+  page,
+  context
+}) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"])
+  await page.goto("/view/data-grid-pipeline/")
+  await expect(page.locator("astro-island[ssr]")).toHaveCount(0)
+  const row = page.locator("tbody tr[data-row-id]").nth(1)
+  const id = await row.getAttribute("data-row-id")
+  await row.getByRole("gridcell", { name: /^\$/ }).first().click()
+  await page.evaluate(() => navigator.clipboard.writeText("100"))
+  await page.keyboard.press("ControlOrMeta+v")
+  await expect(row).not.toHaveAttribute("data-row-id", id!)
+  await page.keyboard.press("F2")
+  await expect(
+    page.locator(`tr[data-row-id="${id}"]`).getByRole("textbox")
+  ).toHaveValue("100")
+  await page.keyboard.press("Escape")
+
+  const count = page.getByText(/ of [\d,]+ deals$/)
+  await page.getByRole("checkbox", { name: "Select row" }).first().click()
+  await page.getByRole("button", { name: "Delete" }).click()
+  await expect(count).toHaveText("1,999 of 1,999 deals")
+  await page.keyboard.press("ControlOrMeta+z")
+  await expect(count).toHaveText("2,000 of 2,000 deals")
 })
 
 test("adds a filter by keyboard and drops one left without a value", async ({
