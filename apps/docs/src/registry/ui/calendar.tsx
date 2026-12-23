@@ -263,7 +263,7 @@ export function Calendar(
             </Show>
             <CalendarNext />
           </div>
-          <div class="flex gap-4">
+          <div class="flex flex-col gap-4 sm:flex-row">
             <For each={Array.from({ length: props.months ?? 1 }, (_, i) => i)}>
               {(offset) => <CalendarMonth offset={offset} />}
             </For>

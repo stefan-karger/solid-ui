@@ -38,7 +38,7 @@ export default function CardEdgeToEdge() {
           </p>
         </div>
       </CardContent>
-      <CardFooter class="justify-end gap-2">
+      <CardFooter class="justify-end gap-2 border-t">
         <Button variant="outline">Decline</Button>
         <Button>Accept</Button>
       </CardFooter>

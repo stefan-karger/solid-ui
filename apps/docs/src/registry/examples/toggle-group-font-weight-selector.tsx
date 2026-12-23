@@ -18,7 +18,7 @@ export default function ToggleGroupFontWeightSelector() {
       >
         <ToggleGroupItem
           aria-label="Light"
-          class="flex size-16 flex-col items-center justify-center rounded-xl"
+          class="flex size-16 flex-col items-center justify-center"
           value="light"
         >
           <span class="text-2xl leading-none font-light">Aa</span>
@@ -26,7 +26,7 @@ export default function ToggleGroupFontWeightSelector() {
         </ToggleGroupItem>
         <ToggleGroupItem
           aria-label="Normal"
-          class="flex size-16 flex-col items-center justify-center rounded-xl"
+          class="flex size-16 flex-col items-center justify-center"
           value="normal"
         >
           <span class="text-2xl leading-none font-normal">Aa</span>
@@ -34,7 +34,7 @@ export default function ToggleGroupFontWeightSelector() {
         </ToggleGroupItem>
         <ToggleGroupItem
           aria-label="Medium"
-          class="flex size-16 flex-col items-center justify-center rounded-xl"
+          class="flex size-16 flex-col items-center justify-center"
           value="medium"
         >
           <span class="text-2xl leading-none font-medium">Aa</span>
@@ -42,7 +42,7 @@ export default function ToggleGroupFontWeightSelector() {
         </ToggleGroupItem>
         <ToggleGroupItem
           aria-label="Bold"
-          class="flex size-16 flex-col items-center justify-center rounded-xl"
+          class="flex size-16 flex-col items-center justify-center"
           value="bold"
         >
           <span class="text-2xl leading-none font-bold">Aa</span>

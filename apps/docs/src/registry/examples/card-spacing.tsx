@@ -91,7 +91,7 @@ export default function CardSpacing() {
                   <Label for="password-spacing">Password</Label>
                   <a
                     href="#"
-                    class="ml-auto inline-block text-sm underline-offset-4 hover:underline"
+                    class="ms-auto inline-block text-sm underline-offset-4 hover:underline"
                   >
                     Forgot your password?
                   </a>

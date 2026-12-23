@@ -39,7 +39,7 @@ export default function CardDemo() {
               <div class="flex items-center">
                 <Label for="password">Password</Label>
                 <a
-                  class="ml-auto inline-block text-sm underline-offset-4 hover:underline"
+                  class="ms-auto inline-block text-sm underline-offset-4 hover:underline"
                   href="#"
                 >
                   Forgot your password?

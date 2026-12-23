@@ -653,7 +653,10 @@ const SidebarMenuSub: Component<ComponentProps<"ul">> = (props) => (
     data-slot="sidebar-menu-sub"
     data-sidebar="menu-sub"
     {...props}
-    class={cn("cn-sidebar-menu-sub flex min-w-0 flex-col", props.class)}
+    class={cn(
+      "cn-sidebar-menu-sub flex min-w-0 flex-col group-data-[collapsible=icon]:hidden",
+      props.class
+    )}
   />
 )
 

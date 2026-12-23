@@ -284,7 +284,10 @@ const ComboboxChipRemove = (
   <ComboboxPrimitive.ComboboxChipRemove
     aria-label="Remove selection"
     {...props}
-    class={cn("cn-combobox-chip-remove", props.class)}
+    class={cn(
+      "cn-combobox-chip-remove inline-flex items-center justify-center",
+      props.class
+    )}
   >
     {props.children ?? (
       <svg
@@ -297,7 +300,7 @@ const ComboboxChipRemove = (
         stroke-linecap="round"
         stroke-linejoin="round"
         aria-hidden="true"
-        class="cn-combobox-chip-indicator-icon"
+        class="cn-combobox-chip-indicator-icon size-3"
       >
         <path d="M18 6 6 18" />
         <path d="m6 6 12 12" />

@@ -61,7 +61,7 @@ function TranslationPopover() {
         render={(partProps) => (
           <Button {...partProps} variant="ghost" size="icon-sm" />
         )}
-        class="ml-auto size-7"
+        class="ms-auto size-7"
       >
         <svg
           width="24"
