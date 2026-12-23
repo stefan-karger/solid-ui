@@ -91,7 +91,7 @@ type FinishEdit = (options?: {
 }) => void
 
 type CellsOptions = {
-  rows: number
+  rowIds: string[]
   cols: number
   read: (cell: GridCell) => string
   /** Returns how many cells took their new text. */
@@ -156,7 +156,7 @@ const handleSize = 10
 const cellsPrimitive = definePrimitive({
   name: "data-grid-cells",
   options: {
-    rows: "number",
+    rowIds: "list",
     cols: "number",
     read: "callback",
     write: "callback",
@@ -179,7 +179,7 @@ const cellsPrimitive = definePrimitive({
     const { store } = context
     const options = () => context.options()
     const shared = {
-      rows: () => options().rows,
+      rows: () => options().rowIds.length,
       cols: () => options().cols,
       reveal: (cell: GridCell) => options().reveal(cell)
     }
@@ -223,13 +223,36 @@ const cellsPrimitive = definePrimitive({
         queueMicrotask(() => options().onSelect(next))
       })
     )
-    // A filter or another page can take away the cells that were selected.
-    context.onOptions(({ rows, cols }) => {
-      const { active, range } = store.get()
-      const gone = (cell?: GridCell | null) =>
-        !!cell && (cell.row >= rows || cell.col >= cols)
-      if (gone(active) || gone(range?.anchor) || gone(range?.end))
-        store.set({ active: null, range: null, editing: null })
+    // A sort, a filter or another page can put other rows under the selection.
+    // Then only the active cell stays selected, in the row it was in.
+    let { rowIds: before } = options()
+    context.onOptions(({ rowIds, cols }) => {
+      const previous = before
+      before = rowIds
+      const block = bounds()
+      const { active } = store.get()
+      if (!block || !active) return
+      const isSame = previous
+        .slice(block.top, block.bottom + 1)
+        .every((id, index) => id === rowIds[block.top + index])
+      if (isSame && block.right < cols) return
+      const row = rowIds.indexOf(previous[active.row] ?? "")
+      store.set({
+        active: row < 0 || active.col >= cols ? null : { ...active, row },
+        range: null,
+        editing: null
+      })
+      // The focused element can show another row now, or be on its way elsewhere.
+      const focused = document.activeElement
+      if (!focused || !grid.placeOf(focused)) return
+      const root = focused.closest<HTMLElement>("[data-slot=data-grid-cells]")
+      root?.focus({ preventScroll: true })
+      requestAnimationFrame(() => {
+        if (document.activeElement !== root) return
+        root
+          ?.querySelector<HTMLElement>("[data-active]")
+          ?.focus({ preventScroll: true })
+      })
     })
 
     const api = {
@@ -261,9 +284,11 @@ const cellsPrimitive = definePrimitive({
         const target = {
           top,
           left,
-          bottom: Math.min(top + height, options().rows) - 1,
+          bottom: Math.min(top + height, shared.rows()) - 1,
           right: Math.min(left + width, options().cols) - 1
         }
+        // Writing can sort the rows anew, so the selection comes first.
+        if (height * width > 1) range.select(rangeOf(target))
         write(
           cellsIn(target).flatMap((cell) => {
             const row = source[(cell.row - top) % source.length]!
@@ -271,7 +296,6 @@ const cellsPrimitive = definePrimitive({
             return text === undefined ? [] : { ...cell, text }
           })
         )
-        if (height * width > 1) range.select(rangeOf(target))
       },
       /** Repeats the selected block over the cells around it. */
       fill(target: CellBounds) {
@@ -279,18 +303,17 @@ const cellsPrimitive = definePrimitive({
         if (!source) return
         const height = source.bottom - source.top + 1
         const width = source.right - source.left + 1
-        write(
-          cellsIn(target)
-            .filter((cell) => !range.contains(store.get(), cell))
-            .map((cell) => ({
-              ...cell,
-              text: options().read({
-                row: source.top + wrap(cell.row - source.top, height),
-                col: source.left + wrap(cell.col - source.left, width)
-              })
-            }))
-        )
+        const cells = cellsIn(target)
+          .filter((cell) => !range.contains(store.get(), cell))
+          .map((cell) => ({
+            ...cell,
+            text: options().read({
+              row: source.top + wrap(cell.row - source.top, height),
+              col: source.left + wrap(cell.col - source.left, width)
+            })
+          }))
         range.select(rangeOf(target))
+        write(cells)
       },
       /** Whether a press lands on the handle in the corner of the selection. */
       onHandle(event: PointerEvent, el: HTMLElement) {
@@ -685,12 +708,21 @@ const EditorPopover = (props: {
 }) => {
   const { finish, labels } = useContext(CellsContext)
   let marker!: HTMLElement
+  let content!: HTMLDivElement
   // A popover that is open from the start would not take the focus.
   const [cell, setCell] = createSignal<HTMLElement | null>(null)
   onSettled(() => {
     setCell(marker.parentElement)
   })
   const value = () => props.row.getValue(props.column.id)
+  // A calendar starts at its day, not at the button for the month before.
+  const firstField = () =>
+    content.querySelector<HTMLElement>(
+      "[data-slot=calendar-day][tabindex='0']"
+    ) ??
+    content.querySelector<HTMLElement>(
+      "input, textarea, select, button, [tabindex='0']"
+    )
   return (
     <>
       <span ref={marker} hidden />
@@ -704,6 +736,8 @@ const EditorPopover = (props: {
           anchor={cell()}
           align="start"
           sideOffset={0}
+          ref={content}
+          initialFocus={props.edit.editor ? firstField : "auto"}
           // `finish` moves the focus on to the next cell.
           finalFocus="none"
           aria-label={labels().editCell(getColumnTitle(props.column))}
@@ -737,6 +771,7 @@ const EditorPopover = (props: {
 
 const GridCellPart = (props: DataGridCellPartProps) => {
   const cells = useContext(CellsContext)
+  const grid = useDataGrid()
   const index = createMemo(() => cells.columnIndex(props.column.id))
   const popoverEdit = () => {
     const edit = props.column.columnDef.meta?.cellEdit
@@ -749,7 +784,7 @@ const GridCellPart = (props: DataGridCellPartProps) => {
         <td
           role="gridcell"
           data-slot="data-grid-cell"
-          data-pinned={props.column.getIsPinned() || undefined}
+          data-pinned={grid.pinnedSide(props.column) || undefined}
           style={props.style}
           class={props.class}
         >
@@ -761,7 +796,7 @@ const GridCellPart = (props: DataGridCellPartProps) => {
         value={keyOf({ row: props.rowIndex, col: index() ?? 0 })}
         row={props.rowIndex}
         col={index() ?? 0}
-        data-pinned={props.column.getIsPinned() || undefined}
+        data-pinned={grid.pinnedSide(props.column) || undefined}
         style={props.style}
         class={cn(props.class, cellClass)}
       >
@@ -824,6 +859,7 @@ const DataGridCells = (props: DataGridCellsProps) => {
       ? [...grid.table.getTopRows(), ...center(), ...grid.table.getBottomRows()]
       : center()
   )
+  const rowIds = createMemo(() => rows().map((row) => row.id))
   // Columns without data, such as a checkbox, keep their own controls.
   const columns = createMemo((): DataGridColumn[] =>
     [
@@ -906,7 +942,7 @@ const DataGridCells = (props: DataGridCellsProps) => {
       <DataGridCellContext value={GridCellPart}>
         <CellsRoot
           {...others}
-          rows={rows().length}
+          rowIds={rowIds()}
           cols={columns().length}
           read={read}
           write={write}

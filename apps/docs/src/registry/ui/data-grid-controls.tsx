@@ -1,7 +1,7 @@
 // Inline SVG icons from Lucide (https://lucide.dev), ISC License, Copyright (c) Lucide Icons and Contributors.
 import type { ComponentProps, JSX } from "@solidjs/web"
 import type { Column, RowData } from "@tanstack/solid-table"
-import { For, omit, Show } from "solid-js"
+import { For, omit, onSettled, Show } from "solid-js"
 
 import { cn } from "~/lib/utils"
 import { Badge } from "~/registry/ui/badge"
@@ -168,7 +168,10 @@ const ToggleItem = (props: {
   >
     <Icon
       name={props.icon}
-      class="size-3.5 text-muted-foreground rtl:rotate-180"
+      class={cn(
+        "size-3.5 text-muted-foreground",
+        props.icon.startsWith("pin") && "rtl:rotate-180"
+      )}
     />
     {props.children}
   </DropdownMenuCheckboxItem>
@@ -195,15 +198,18 @@ const DataGridColumnHeader = <TData extends RowData, TValue>(
   const canHide = () => !!grid.layout.columnsVisibility
   const siblings = () =>
     grid.table.getCenterVisibleLeafColumns().map(({ id }) => id)
+  const focusMenu = () =>
+    refocus(grid.scroller(), `[data-column-menu="${CSS.escape(column().id)}"]`)
   const move = (step: 1 | -1) => {
     const ids = siblings()
     const index = ids.indexOf(column().id)
     ids.splice(index + step, 0, ...ids.splice(index, 1))
     orderColumns(grid.table, ids)
+    focusMenu()
   }
   const pin = (side: "start" | "end" | false) => {
     column().pin(side)
-    refocus(grid.scroller(), `[data-column-menu="${CSS.escape(column().id)}"]`)
+    focusMenu()
   }
   const sort = (direction: "asc" | "desc", checked: boolean) =>
     checked
@@ -593,6 +599,7 @@ const DataGridPagination = (props: DataGridPaginationProps) => {
     label: string
     page: number
     disabled?: boolean
+    class?: string
     children: JSX.Element
   }) => {
     const isCurrent = () => button.page === pagination().pageIndex
@@ -603,7 +610,8 @@ const DataGridPagination = (props: DataGridPaginationProps) => {
         class={cn(
           "w-auto min-w-fit px-1.5 text-muted-foreground tabular-nums",
           isCurrent() &&
-            "bg-accent text-accent-foreground dark:bg-accent dark:hover:bg-accent"
+            "bg-accent text-accent-foreground dark:bg-accent dark:hover:bg-accent",
+          button.class
         )}
         aria-label={button.label}
         aria-current={isCurrent() ? "page" : undefined}
@@ -629,11 +637,8 @@ const DataGridPagination = (props: DataGridPaginationProps) => {
       <div class="flex flex-wrap items-center justify-between gap-2.5">
         <Show when={!isFirstLoad()} fallback={<Skeleton class="h-8 w-44" />}>
           <div class="flex items-center gap-2.5">
-            {/* A long run of pages needs the room of the text. */}
-            <span
-              aria-hidden="true"
-              class={cn(pages() > 5 && "@max-xl/pagination:hidden")}
-            >
+            {/* The pages need the room of the text. */}
+            <span aria-hidden="true" class="@max-xl/pagination:hidden">
               {grid.labels.rowsPerPage}
             </span>
             <Select
@@ -682,6 +687,8 @@ const DataGridPagination = (props: DataGridPaginationProps) => {
                     <PageButton
                       label={grid.labels.goToPage(item().page + 1)}
                       page={item().page}
+                      // On a phone only the current page fits.
+                      class="not-aria-[current=page]:@max-sm/pagination:hidden"
                     >
                       <Show
                         when={item().type === "page"}
@@ -715,12 +722,25 @@ const DataGridSelectionBar = (props: {
 }) => {
   const grid = useDataGrid()
   const count = () => Object.keys(grid.table.atoms.rowSelection.get()).length
-  return (
-    <Show when={count()}>
+  const Bar = () => {
+    let bar!: HTMLDivElement
+    let hasFocus = false
+    // Its last action empties the selection, and the focus would go with it.
+    onSettled(() => () => {
+      const { activeElement, body } = bar.ownerDocument
+      if (hasFocus && (activeElement === body || bar.contains(activeElement)))
+        grid.focusScroller()
+    })
+    return (
       <div
+        ref={bar}
         data-slot="data-grid-selection-bar"
+        onFocusIn={() => (hasFocus = true)}
+        onFocusOut={(event) => {
+          if (event.relatedTarget) hasFocus = false
+        }}
         class={cn(
-          "sticky inset-x-0 bottom-4 z-40 mx-auto flex w-fit max-w-[calc(100%-2rem)] flex-wrap items-center gap-3 rounded-(--data-grid-radius) border bg-popover px-4 py-2.5 text-popover-foreground shadow-lg",
+          "sticky inset-x-0 bottom-4 z-40 mx-auto flex w-fit max-w-[calc(100%-2rem)] flex-wrap items-center gap-2 rounded-(--data-grid-radius) border bg-popover px-3 py-2 text-popover-foreground shadow-lg",
           props.class
         )}
       >
@@ -731,14 +751,16 @@ const DataGridSelectionBar = (props: {
         <Button
           variant="ghost"
           size="sm"
-          onClick={() => {
-            grid.table.resetRowSelection(true)
-            grid.focusScroller()
-          }}
+          onClick={() => grid.table.resetRowSelection(true)}
         >
           {grid.labels.clearSelection}
         </Button>
       </div>
+    )
+  }
+  return (
+    <Show when={count()}>
+      <Bar />
     </Show>
   )
 }
