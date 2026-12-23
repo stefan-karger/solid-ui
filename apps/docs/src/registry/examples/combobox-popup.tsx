@@ -1,4 +1,4 @@
-import { For } from "solid-js"
+import { createSignal, For } from "solid-js"
 
 import { Button } from "~/registry/ui/button"
 import {
@@ -66,14 +66,22 @@ const countries = [
 ]
 
 export default function ComboboxPopup() {
+  const [button, setButton] = createSignal<HTMLButtonElement | null>(null)
+  const [query, setQuery] = createSignal("")
+
   return (
     <>
       <Combobox<(typeof countries)[number]>
         itemToLabel={(country) => country.label}
         itemToValue={(country) => country.value}
         defaultValue={countries[0]!}
+        query={query()}
+        onQueryChange={setQuery}
+        onOpenChange={(open) => open && setQuery("")}
+        onOpenChangeComplete={(open) => !open && button()?.focus()}
       >
         <ComboboxTrigger
+          ref={setButton}
           render={(part) => (
             <Button
               {...part}
@@ -84,7 +92,7 @@ export default function ComboboxPopup() {
         >
           <ComboboxValue />
         </ComboboxTrigger>
-        <ComboboxContent>
+        <ComboboxContent anchor={button()}>
           <ComboboxInput
             showTrigger={false}
             placeholder="Search"

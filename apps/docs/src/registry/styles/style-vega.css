@@ -204,15 +204,15 @@
 
   /* MARK: Button Group */
   .cn-button-group {
-    @apply has-[>[data-slot=button-group]]:gap-2 has-[select[aria-hidden=true]:last-child]:[&>[data-slot=select-trigger]:last-of-type]:rounded-r-md;
+    @apply has-[>[data-slot=button-group]]:gap-2 has-[select[aria-hidden=true]:last-child]:[&>[data-slot=select-trigger]:last-of-type]:rounded-e-md;
   }
 
   .cn-button-group-orientation-horizontal {
-    @apply [&>[data-slot]:not([aria-hidden=true],[type=hidden],[popover],[data-presentation]):not(:has(~[data-slot]:not([aria-hidden=true],[type=hidden],[popover],[data-presentation])))]:rounded-r-md!;
+    @apply [&>[data-slot]:not([hidden],[aria-hidden=true],[type=hidden],[popover],[data-presentation]):not(:has(~[data-slot]:not([hidden],[aria-hidden=true],[type=hidden],[popover],[data-presentation])))]:rounded-e-md!;
   }
 
   .cn-button-group-orientation-vertical {
-    @apply [&>[data-slot]:not([aria-hidden=true],[type=hidden],[popover],[data-presentation]):not(:has(~[data-slot]:not([aria-hidden=true],[type=hidden],[popover],[data-presentation])))]:rounded-b-md!;
+    @apply [&>[data-slot]:not([hidden],[aria-hidden=true],[type=hidden],[popover],[data-presentation]):not(:has(~[data-slot]:not([hidden],[aria-hidden=true],[type=hidden],[popover],[data-presentation])))]:rounded-b-md!;
   }
 
   .cn-button-group-text {
@@ -334,7 +334,7 @@
   }
 
   .cn-combobox-chip-remove {
-    @apply -ml-1 opacity-50 hover:opacity-100;
+    @apply -ms-0.5 size-4.5 opacity-50 hover:opacity-100;
   }
 
   /* MARK: Command */
@@ -1153,11 +1153,11 @@
   }
 
   .cn-table-head {
-    @apply h-10 px-2 text-left align-middle font-medium whitespace-nowrap text-foreground [&:has([role=checkbox])]:pr-0;
+    @apply h-10 px-2 text-start align-middle font-medium whitespace-nowrap text-foreground [&:has([role=checkbox])]:pe-0;
   }
 
   .cn-table-cell {
-    @apply p-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0;
+    @apply p-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pe-0;
   }
 
   .cn-table-caption {
@@ -1217,7 +1217,7 @@
   }
 
   .cn-toggle-group-item {
-    @apply group-data-[spacing=0]/toggle-group:rounded-none group-data-[spacing=0]/toggle-group:px-2 group-data-[spacing=0]/toggle-group:shadow-none group-data-[spacing=0]/toggle-group:has-data-[icon=inline-end]:pr-1.5 group-data-[spacing=0]/toggle-group:has-data-[icon=inline-start]:pl-1.5 group-data-horizontal/toggle-group:data-[spacing=0]:first:rounded-l-md group-data-vertical/toggle-group:data-[spacing=0]:first:rounded-t-md group-data-horizontal/toggle-group:data-[spacing=0]:last:rounded-r-md group-data-vertical/toggle-group:data-[spacing=0]:last:rounded-b-md data-[state=on]:bg-muted;
+    @apply group-data-[spacing=0]/toggle-group:rounded-none group-data-[spacing=0]/toggle-group:px-2 group-data-[spacing=0]/toggle-group:shadow-none group-data-[spacing=0]/toggle-group:has-data-[icon=inline-end]:pe-1.5 group-data-[spacing=0]/toggle-group:has-data-[icon=inline-start]:ps-1.5 group-data-horizontal/toggle-group:data-[spacing=0]:first:rounded-s-md group-data-vertical/toggle-group:data-[spacing=0]:first:rounded-t-md group-data-horizontal/toggle-group:data-[spacing=0]:last:rounded-e-md group-data-vertical/toggle-group:data-[spacing=0]:last:rounded-b-md data-[state=on]:bg-muted;
   }
 
   /* MARK: Tooltip */

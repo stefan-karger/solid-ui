@@ -26,6 +26,7 @@ export default function SortableDemo() {
     >
       {(task) => (
         <SortableItem
+          class="bg-background"
           value={task.id}
           render={(part) => <Item {...part} variant="outline" size="sm" />}
         >

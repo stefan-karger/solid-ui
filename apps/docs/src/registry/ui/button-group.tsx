@@ -12,15 +12,15 @@ const buttonGroupVariants = cva(
       orientation: {
         horizontal: [
           "cn-button-group-orientation-horizontal",
-          "[&>[data-slot]:not([popover],[data-presentation])]:rounded-r-none",
-          "[&>[data-slot]:not([aria-hidden=true],[type=hidden],[popover],[data-presentation])~[data-slot]:not([aria-hidden=true],[type=hidden],[popover],[data-presentation])]:rounded-l-none",
-          "[&>[data-slot]:not([aria-hidden=true],[type=hidden],[popover],[data-presentation])~[data-slot]:not([aria-hidden=true],[type=hidden],[popover],[data-presentation])]:border-l-0"
+          "[&>[data-slot]:not([popover],[data-presentation])]:rounded-e-none",
+          "[&>[data-slot]:not([hidden],[aria-hidden=true],[type=hidden],[popover],[data-presentation])~[data-slot]:not([hidden],[aria-hidden=true],[type=hidden],[popover],[data-presentation])]:rounded-s-none",
+          "[&>[data-slot]:not([hidden],[aria-hidden=true],[type=hidden],[popover],[data-presentation])~[data-slot]:not([hidden],[aria-hidden=true],[type=hidden],[popover],[data-presentation])]:border-s-0"
         ],
         vertical: [
           "cn-button-group-orientation-vertical flex-col",
           "[&>[data-slot]:not([popover],[data-presentation])]:rounded-b-none",
-          "[&>[data-slot]:not([aria-hidden=true],[type=hidden],[popover],[data-presentation])~[data-slot]:not([aria-hidden=true],[type=hidden],[popover],[data-presentation])]:rounded-t-none",
-          "[&>[data-slot]:not([aria-hidden=true],[type=hidden],[popover],[data-presentation])~[data-slot]:not([aria-hidden=true],[type=hidden],[popover],[data-presentation])]:border-t-0"
+          "[&>[data-slot]:not([hidden],[aria-hidden=true],[type=hidden],[popover],[data-presentation])~[data-slot]:not([hidden],[aria-hidden=true],[type=hidden],[popover],[data-presentation])]:rounded-t-none",
+          "[&>[data-slot]:not([hidden],[aria-hidden=true],[type=hidden],[popover],[data-presentation])~[data-slot]:not([hidden],[aria-hidden=true],[type=hidden],[popover],[data-presentation])]:border-t-0"
         ]
       }
     },
