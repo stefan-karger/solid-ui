@@ -519,6 +519,14 @@ const cellsPrimitive = definePrimitive({
         pointerdown: (event, { el, api, props, store }) => {
           if (event.button || !el || store.get().editing === keyOf(props))
             return
+          // A press with Shift keeps the focus, so end an open input here.
+          const focused = el.ownerDocument.activeElement
+          if (
+            store.get().editing &&
+            focused instanceof HTMLElement &&
+            focused.dataset.slot === "data-grid-cells-input"
+          )
+            focused.blur()
           if (api.onHandle(event, el)) api.dragFill(event, el)
           // A finger scrolls the grid, so it selects with a tap instead.
           else if (event.pointerType !== "touch")
@@ -718,10 +726,10 @@ const EditorPopover = (props: {
   // A calendar starts at its day, not at the button for the month before.
   const firstField = () =>
     content.querySelector<HTMLElement>(
-      "[data-slot=calendar-day][tabindex='0']"
+      `[data-slot=calendar-day][tabindex="0"]`
     ) ??
     content.querySelector<HTMLElement>(
-      "input, textarea, select, button, [tabindex='0']"
+      `input, textarea, select, button, [tabindex="0"]`
     )
   return (
     <>
