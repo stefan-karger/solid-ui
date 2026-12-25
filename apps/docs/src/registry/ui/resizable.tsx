@@ -50,7 +50,7 @@ export function ResizableHandle(
     <ResizablePrimitive.ResizableHandle
       {...rest}
       class={cn(
-        "cn-resizable-handle relative flex w-px shrink-0 items-center justify-center bg-border outline-none focus-visible:ring-1 focus-visible:ring-ring data-[orientation=vertical]:h-px data-[orientation=vertical]:w-full",
+        "cn-resizable-handle relative flex w-px shrink-0 items-center justify-center bg-border outline-none focus-visible:ring-1 focus-visible:ring-ring data-[orientation=vertical]:h-px data-[orientation=vertical]:w-full [&[data-orientation=vertical]>div]:rotate-90",
         props.class
       )}
     >
