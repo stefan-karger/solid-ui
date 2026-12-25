@@ -5,7 +5,7 @@ import {
   createComponentLinks,
   registryCodeTag,
   tagAttribute,
-  toDocsPath,
+  toDocsHref,
   type ComponentListVariant
 } from "~/lib/docs"
 import { getRegistrySource } from "~/lib/registry.server"
@@ -17,13 +17,12 @@ type DocsPage = CollectionEntry<"docs">
 // screenshot, so both are left out.
 export function formatDocsBody(page: DocsPage, pages: readonly DocsPage[]) {
   const descriptions = new Map(
-    pages.map((entry) => [toDocsPath(entry.id), entry.data.description])
+    pages.map((entry) => [toDocsHref(entry.id), entry.data.description])
   )
   const list = (variant: ComponentListVariant) =>
     createComponentLinks(pages, variant)
       .map(
-        ({ title, href }) =>
-          `- [${title}](${href}/) — ${descriptions.get(href)}`
+        ({ title, href }) => `- [${title}](${href}) — ${descriptions.get(href)}`
       )
       .join("\n")
   return (page.body ?? "")
