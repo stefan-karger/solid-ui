@@ -256,14 +256,18 @@ test("file upload lists and removes the chosen files", async ({ page }) => {
   await expect(items).toHaveText([/bill.pdf/])
 })
 
-test("stepper moves focus when Next disappears with its panel", async ({
-  page
-}) => {
+test("stepper names completed steps and only them", async ({ page }) => {
   const preview = await example(page, "stepper", "stepper-vertical")
+  await expect(
+    preview.getByRole("button", { name: "Install the CLI", exact: true })
+  ).toHaveAttribute("aria-current", "step")
   await preview.getByRole("button", { name: "Next" }).click()
   await expect(
-    preview.getByRole("group", { name: "Connect a repository" })
-  ).toBeFocused()
+    preview.getByRole("button", { name: "Install the CLI Completed" })
+  ).toBeVisible()
+  await expect(
+    preview.getByRole("button", { name: "Connect a repository", exact: true })
+  ).toHaveAttribute("aria-current", "step")
 })
 
 test("rating fills its icons up to the score in both directions", async ({

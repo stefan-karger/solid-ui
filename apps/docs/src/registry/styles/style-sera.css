@@ -1623,11 +1623,7 @@
   }
 
   .cn-stepper-item {
-    @apply data-[orientation=vertical]:not-last:pb-6;
-  }
-
-  .cn-stepper-step {
-    @apply gap-(--stepper-gap);
+    @apply gap-x-(--stepper-gap) data-[orientation=vertical]:not-last:pb-6;
   }
 
   .cn-stepper-trigger {
@@ -1651,7 +1647,7 @@
   }
 
   .cn-stepper-separator {
-    @apply group-data-[orientation=horizontal]/stepper-item:mx-3 group-data-[orientation=vertical]/stepper-item:start-[calc(var(--stepper-size)/2)] group-data-[orientation=vertical]/stepper-item:top-[calc(var(--stepper-size)+--spacing(1.5))] group-data-[orientation=vertical]/stepper-item:bottom-1.5;
+    @apply group-data-[orientation=horizontal]/stepper-item:mx-[calc(--spacing(3)-var(--stepper-gap))] group-data-[orientation=vertical]/stepper-item:start-[calc(var(--stepper-size)/2)] group-data-[orientation=vertical]/stepper-item:top-[calc(var(--stepper-size)+--spacing(1.5))] group-data-[orientation=vertical]/stepper-item:bottom-1.5;
   }
 
   .cn-stepper-panel {

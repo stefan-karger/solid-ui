@@ -22,21 +22,17 @@ const steps = [
 
 export default function StepperDemo() {
   return (
-    <Stepper
-      steps={steps.map((step) => step.value)}
-      defaultValue="shipping"
-      class="max-w-lg"
-    >
-      <StepperList aria-label="Checkout">
+    <Stepper aria-label="Checkout" defaultValue="shipping" class="max-w-lg">
+      <StepperList>
         <For each={steps}>
           {(step) => (
             <StepperItem value={step.value}>
               <StepperTrigger>
                 <StepperIndicator />
-                <StepperContent>
-                  <StepperTitle>{step.title}</StepperTitle>
-                </StepperContent>
               </StepperTrigger>
+              <StepperContent>
+                <StepperTitle>{step.title}</StepperTitle>
+              </StepperContent>
               <StepperSeparator />
             </StepperItem>
           )}

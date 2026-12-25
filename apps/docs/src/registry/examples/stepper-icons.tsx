@@ -13,11 +13,11 @@ import {
 export default function StepperIcons() {
   return (
     <Stepper
-      steps={["account", "billing", "alerts"]}
+      aria-label="Workspace setup"
       defaultValue="billing"
       class="max-w-lg"
     >
-      <StepperList aria-label="Workspace setup">
+      <StepperList>
         <StepperItem value="account">
           <StepperTrigger>
             <StepperIndicator>
@@ -36,10 +36,10 @@ export default function StepperIcons() {
                 <circle cx="12" cy="7" r="4" />
               </svg>
             </StepperIndicator>
-            <StepperContent>
-              <StepperTitle>Account</StepperTitle>
-            </StepperContent>
           </StepperTrigger>
+          <StepperContent>
+            <StepperTitle>Account</StepperTitle>
+          </StepperContent>
           <StepperSeparator />
         </StepperItem>
         <StepperItem value="billing">
@@ -60,10 +60,10 @@ export default function StepperIcons() {
                 <path d="M2 10h20" />
               </svg>
             </StepperIndicator>
-            <StepperContent>
-              <StepperTitle>Billing</StepperTitle>
-            </StepperContent>
           </StepperTrigger>
+          <StepperContent>
+            <StepperTitle>Billing</StepperTitle>
+          </StepperContent>
           <StepperSeparator />
         </StepperItem>
         <StepperItem value="alerts">
@@ -84,10 +84,10 @@ export default function StepperIcons() {
                 <path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326" />
               </svg>
             </StepperIndicator>
-            <StepperContent>
-              <StepperTitle>Alerts</StepperTitle>
-            </StepperContent>
           </StepperTrigger>
+          <StepperContent>
+            <StepperTitle>Alerts</StepperTitle>
+          </StepperContent>
           <StepperSeparator />
         </StepperItem>
       </StepperList>
