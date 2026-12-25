@@ -1,5 +1,27 @@
 # docs
 
+## 1.2.3
+
+### Patch Changes
+
+- [#289](https://github.com/stefan-karger/solid-ui/pull/289) [`7dff9d0`](https://github.com/stefan-karger/solid-ui/commit/7dff9d0204c2bb2202b2554e5e50fd8d5fbccb23) Thanks [@wirunekaewjai](https://github.com/wirunekaewjai)! - Centers the Drawer handle when it sits inside a wrapper element. Reinstall Drawer to get the fix.
+
+- [#290](https://github.com/stefan-karger/solid-ui/pull/290) [`a98e2a1`](https://github.com/stefan-karger/solid-ui/commit/a98e2a123fccc391129464b6c21eef13181c9886) Thanks [@wirunekaewjai](https://github.com/wirunekaewjai)! - Turns the Resizable handle to follow the divider in vertical groups. Reinstall Resizable to get the fix.
+
+- [#287](https://github.com/stefan-karger/solid-ui/pull/287) [`961beeb`](https://github.com/stefan-karger/solid-ui/commit/961beebb657b990024904e76081089bc029f84b4) Thanks [@stefan-karger](https://github.com/stefan-karger)! - Fixes visual faults in nine components. Reinstall the ones you use to get them.
+
+  - **Attachment:** the remove button of a thumbnail has a background, so it stays visible on dark images.
+  - **Button Group:** the last button keeps its rounded corners when a closed tooltip or other hidden content follows it. The corners and borders also mirror in right-to-left layouts.
+  - **Calendar:** several months stack on small screens. Mira no longer puts a grey box behind the month's name.
+  - **Carousel:** a vertical carousel has its arrows above and below, pointing up and down.
+  - **Combobox:** the button that removes a chip has a small, centered icon.
+  - **Message Scroller:** the button that scrolls to the end is opaque, so the text no longer shows through it.
+  - **Sidebar:** the line beside a submenu disappears when the sidebar collapses to icons.
+  - **Table:** headers align to the start in right-to-left layouts.
+  - **Toggle Group:** joined toggles mirror their corners and borders in right-to-left layouts.
+
+  The Combobox popup example opens below its button, and tall examples are no longer cut off in the docs.
+
 ## 1.2.2
 
 ### Patch Changes
