@@ -87,6 +87,24 @@ it("submits to a form elsewhere and keeps its ink when a reset is canceled", asy
   }
 })
 
+it("takes focus for a missing required signature with a ref of its own", async () => {
+  const host = document.createElement("div")
+  document.body.append(host)
+  let pad!: HTMLDivElement
+  const dispose = render(
+    () => <SignaturePad required ref={(el) => (pad = el)} />,
+    host
+  )
+  try {
+    await settle()
+    host.querySelector("input")!.focus()
+    expect(document.activeElement).toBe(pad)
+  } finally {
+    dispose()
+    host.remove()
+  }
+})
+
 it("redoes strokes in order until the value changes", async () => {
   const host = document.createElement("div")
   document.body.append(host)

@@ -41,7 +41,7 @@ export default function KanbanColumns() {
         class="w-full flex-nowrap items-stretch"
       >
         {(stage) => (
-          <SortableItem value={stage} class="min-w-40 flex-1 items-stretch">
+          <SortableItem value={stage} class="flex min-w-40 flex-1">
             <KanbanColumn>
               <div class="flex items-center justify-between gap-2">
                 <h3 class="text-sm font-medium">{stage}</h3>

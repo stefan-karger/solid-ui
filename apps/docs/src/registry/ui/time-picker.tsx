@@ -106,8 +106,8 @@ const TimePickerColumns = (props: TimePickerColumnsProps) => {
   const half = () => (isHour12() && hour() >= 12 ? 12 : 0)
   const selected = (option: string) => (props.value ? option : null)
   // A limit can come with seconds, like one from a database.
-  const min = () => props.picker.min?.slice(0, 5) ?? "00:00"
-  const max = () => props.picker.max?.slice(0, 5) ?? "23:59"
+  const min = () => props.picker.min?.slice(0, 5) || "00:00"
+  const max = () => props.picker.max?.slice(0, 5) || "23:59"
   const isOutside = (first: string, last = first) =>
     last < min() || first > max()
   const select = (next: string) =>

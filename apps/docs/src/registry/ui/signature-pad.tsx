@@ -174,7 +174,6 @@ const SignaturePad = (props: SignaturePadProps) => {
     strokes: [] as string[]
   })
   let size = defaultSize
-  let root!: HTMLDivElement
   let input!: HTMLInputElement
   const state: SignaturePadState = {
     value: () => props.value ?? value(),
@@ -227,27 +226,26 @@ const SignaturePad = (props: SignaturePadProps) => {
   })
 
   onSettled(() => {
-    const form = input.form
+    // The form can mount later or change with `form`.
+    const root = input.getRootNode()
     // Waits, since a handler that runs later can still cancel the reset.
     const reset = (event: Event) =>
       setTimeout(() => {
         // Like UI SDK's controls, a controlled pad only resets to a defaultValue.
         if (
+          event.target === input.form &&
           !event.defaultPrevented &&
           (props.value === undefined || props.defaultValue !== undefined)
         )
           state.setValue(props.defaultValue ?? "")
       })
-    form?.addEventListener("reset", reset)
-    return () => form?.removeEventListener("reset", reset)
+    root.addEventListener("reset", reset)
+    return () => root.removeEventListener("reset", reset)
   })
 
   return (
     <SignaturePadContext value={state}>
       <div
-        ref={(el) => {
-          root = el
-        }}
         role="group"
         aria-label="Signature"
         tabindex={-1}
@@ -272,7 +270,7 @@ const SignaturePad = (props: SignaturePadProps) => {
           inputmode="none"
           class="pointer-events-none absolute inset-0 size-full opacity-0"
           // The browser focuses a `required` pad without ink.
-          onFocus={() => root.focus()}
+          onFocus={(event) => event.currentTarget.parentElement!.focus()}
           name={props.name}
           form={props.form}
           required={props.required}
