@@ -50,7 +50,7 @@ export function DrawerHandle(
       aria-label="Resize drawer"
       {...props}
       class={cn(
-        "mx-auto my-3 h-1 w-24 shrink-0 rounded-full bg-muted",
+        "mx-auto my-3 block h-1 w-24 shrink-0 rounded-full bg-muted",
         props.class
       )}
     />
