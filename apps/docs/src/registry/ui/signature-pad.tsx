@@ -233,6 +233,7 @@ const SignaturePad = (props: SignaturePadProps) => {
       setTimeout(() => {
         // Like UI SDK's controls, a controlled pad only resets to a defaultValue.
         if (
+          input.isConnected &&
           event.target === input.form &&
           !event.defaultPrevented &&
           (props.value === undefined || props.defaultValue !== undefined)
@@ -254,7 +255,7 @@ const SignaturePad = (props: SignaturePadProps) => {
         data-disabled={props.disabled ? "" : undefined}
         data-readonly={props.readOnly ? "" : undefined}
         class={cn(
-          "group/signature-pad cn-signature-pad relative flex w-full flex-col text-foreground outline-none in-[fieldset:disabled]:opacity-50 data-disabled:opacity-50",
+          "group/signature-pad cn-signature-pad relative flex w-full flex-col text-foreground outline-none has-[>input:disabled]:opacity-50",
           props.class
         )}
         {...others}
@@ -353,7 +354,13 @@ const SignaturePadArea = (props: SignaturePadAreaProps) => {
         )}
         onPointerDown={(event) => {
           if (pad.isLocked() || event.button !== 0) return
-          if (event.currentTarget.closest("fieldset:disabled")) return
+          // The browser knows whether a `fieldset` disables the pad.
+          if (
+            event.currentTarget.closest(
+              "[data-slot=signature-pad]:has(> input:disabled)"
+            )
+          )
+            return
           // A second finger is ignored. A pen takes over from a resting palm.
           if (pointerId !== undefined && event.pointerType === "touch") return
           event.currentTarget.setPointerCapture(event.pointerId)
