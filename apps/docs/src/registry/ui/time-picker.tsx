@@ -30,10 +30,10 @@ const TimeInput = (props: TimeInputProps) => {
         class="cn-input cn-input-group-input flex min-w-0 flex-1 cursor-text items-center tabular-nums"
       >
         {(state) => (
-          <For each={state.segments}>
+          <For each={state.segments} keyed={(segment) => segment.key}>
             {(segment) => (
               <TimeInputPrimitive.TimeInputSegment
-                segment={segment}
+                segment={segment()}
                 data-ui="input-group-control"
                 class="cn-time-input-segment w-[calc(2ch+4px)] bg-transparent text-center caret-transparent outline-none selection:bg-transparent selection:text-current placeholder:text-muted-foreground focus:bg-primary focus:text-primary-foreground focus:placeholder:text-primary-foreground data-[type=dayPeriod]:w-[calc(3ch+4px)] data-[type=literal]:w-auto data-[type=literal]:whitespace-pre data-[type=literal]:text-muted-foreground"
               />
