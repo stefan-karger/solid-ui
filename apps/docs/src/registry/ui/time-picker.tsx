@@ -156,12 +156,12 @@ const TimePickerColumns = (props: { picker: TimePickerProps }) => {
           if (isOption && !state.isBlocked(next)) return next
         }
   }
-  const inHour = (option: string) =>
-    firstFree(
-      [Number(option) + half()],
-      [minute(), ...minutes()],
-      [second(), ...seconds()]
-    )
+  const inHour = (option: string) => {
+    const hour = Number(option) + half()
+    // Saves going through the minutes of an hour outside the limits.
+    if (!state.clamp(`${pad(hour)}:00:00`).startsWith(pad(hour))) return
+    return firstFree([hour], [minute(), ...minutes()], [second(), ...seconds()])
+  }
   const inMinute = (option: string) =>
     firstFree([hour()], [option], [second(), ...seconds()])
   const inSecond = (option: string) => firstFree([hour()], [minute()], [option])
@@ -270,24 +270,31 @@ const TimePicker = (props: TimePickerProps) => {
       props.isTimeDisabled?.(time)
     return isDisabled === true ? "Choose another time." : isDisabled || ""
   })
-  createEffect(reason, (next) => {
+  const report = (next: string) => {
     const input = addon.parentElement!.querySelector<HTMLInputElement>(
       "[data-slot=time-input-segment]"
     )!
-    if (next || input.validationMessage === problem)
-      input.setCustomValidity(next)
+    if (!next && input.validationMessage !== problem) return
+    input.setCustomValidity(next)
     problem = next
-  })
+  }
+  createEffect(
+    () => ({ time: value(), reason: reason() }),
+    (next) => report(next.reason)
+  )
   return (
     <TimePickerContext value={state}>
       <Popover>
         <TimeInput
-          controller={own}
           {...others}
+          controller={controller()}
           aria-invalid={reason() ? "true" : props["aria-invalid"]}
           onValueChange={(next, details) => {
             props.onValueChange?.(next, details)
-            if (props.value === undefined && !details.canceled) setValue(next)
+            if (details.canceled) return
+            // Before the time input sets its own message, or it keeps this one.
+            report("")
+            if (props.value === undefined) setValue(next)
           }}
         >
           <InputGroupAddon
@@ -349,7 +356,10 @@ const TimePickerNow = (props: TimePickerActionProps) => {
       focusableWhenDisabled
       disabled={props.disabled || picker.isBlocked(now())}
       // The time went on since the button showed.
-      onClick={() => !picker.isBlocked(now()) && picker.setValue(now())}
+      onClick={() => {
+        const time = now()
+        if (!picker.isBlocked(time)) picker.setValue(time)
+      }}
     >
       {props.children ?? "Now"}
     </Button>

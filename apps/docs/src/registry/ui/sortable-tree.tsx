@@ -21,6 +21,7 @@ import {
   For,
   omit,
   onCleanup,
+  onFlush,
   useContext
 } from "solid-js"
 
@@ -66,6 +67,7 @@ const sortableTree = definePrimitive({
   api: (context) => {
     const change = createChange(context)
     return {
+      isDisabled: (key: string) => context.options().isDisabled(key),
       reorder: createTreeReorder(context, {
         key: "rows",
         draft: "moving",
@@ -81,8 +83,9 @@ const sortableTree = definePrimitive({
     item: slot<{ value: string }>({
       props: { value: "string" },
       attrs: (state, { api, key }) => ({
-        "aria-description":
-          "Press Space to pick up, the arrow keys to move and Space to drop.",
+        "aria-description": api.isDisabled(key)
+          ? undefined
+          : "Press Space to pick up, the arrow keys to move and Space to drop.",
         "data-moving": api.reorder.moving(state, key) ? "" : undefined,
         "data-dragging": api.reorder.dragging(state, key) ? "" : undefined
       }),
@@ -246,19 +249,26 @@ const SortableTree = <T extends SortableTreeNode<T>>(
       rows: rows(),
       onRowsChange(next, details) {
         const place = land(next, details.key)
-        if (!place) return details.cancel()
+        const isMoved = place?.rows.some((row, index) => {
+          const before = rows()[index]!
+          return row.key !== before.key || row.depth !== before.depth
+        })
+        if (!place || !isMoved) return details.cancel()
         const { parent, index } = place
         props.onItemsChange(
           toItems(place.rows, nodes()),
           Object.assign(details, { parent, index })
         )
-        if (parent !== null && !details.canceled) controller().expand(parent)
+        // A leaf becomes a branch once the new items are in.
+        if (parent !== null) onFlush(() => controller().expand(parent))
       },
       isDisabled: (key) => !!props.disabled || !!nodes().get(key)?.disabled,
       label: (key) => nodes().get(key)?.label,
       message(message) {
         const moving = handle.state.moving
         const place = moving && land(moving.rows, moving.key)
+        // The rows stay where they were while no level fits.
+        if (message.type === "move" && !place) return ""
         return (props.message ?? treeReorderMessage)(
           place
             ? {
@@ -282,7 +292,9 @@ const SortableTree = <T extends SortableTreeNode<T>>(
 
   const shown = createMemo(() => {
     const draft = moving()
-    return (draft && land(draft.rows, draft.key)?.rows) ?? rows()
+    // An item can go away while another one moves.
+    const isCurrent = draft?.rows.every((row) => nodes().has(row.key))
+    return (isCurrent && land(draft!.rows, draft!.key)?.rows) || rows()
   })
   // The moving item shows even inside a closed branch, where it may land.
   const visible = createMemo(() => {
@@ -323,12 +335,9 @@ const SortableTreeItem = (props: TreeItemProps) => {
     <TreeItem
       {...handle.slot("item", () => ({ value: props.value }), rest)}
       value={props.value}
-      class={cn(
-        "data-drag-preview:shadow-lg data-dragging:opacity-50",
-        props.class
-      )}
+      class={cn("data-dragging:opacity-50", props.class)}
     >
-      <TreeItemLabel class="in-data-drag-preview:bg-popover in-data-moving:bg-accent">
+      <TreeItemLabel class="in-data-drag-preview:bg-popover in-data-drag-preview:shadow-lg in-data-moving:bg-accent">
         {props.children as JSX.Element}
       </TreeItemLabel>
     </TreeItem>

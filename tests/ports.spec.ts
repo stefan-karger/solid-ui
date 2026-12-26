@@ -316,7 +316,8 @@ test("time picker takes a time from its columns and the keyboard", async ({
   await page.keyboard.type("0930A")
   await expect.poll(problem).toBe("This visit is already booked.")
   await visitHour.click()
-  await page.keyboard.type("1130A")
+  await page.keyboard.press("Backspace")
+  await page.keyboard.type("11")
   await expect.poll(problem).toBe("")
 })
 
