@@ -65,10 +65,16 @@ const VirtualRow = (props: {
   row: DataGridRowModel
   index: number
   ariaRowIndex: number
-  measure: (element: HTMLElement) => () => void
+  measure: (index: number, element: HTMLElement) => () => void
+  /** Its place among the rows that `measure` counts. */
+  measureIndex: number
 }) => {
   let element!: HTMLElement
-  onSettled(() => props.measure(element))
+  // A row keeps its element when others come or go above it.
+  createEffect(
+    () => [props.measure, props.measureIndex] as const,
+    ([measure, index]) => measure(index, element)
+  )
   return (
     <DataGridRow
       ref={(row) => (element = row)}
@@ -179,7 +185,7 @@ const DataGridTableVirtual = (props: DataGridTableVirtualProps) => {
     }
   })
   createEffect(
-    () => [rows(), offset(), grid.headerHeight()],
+    () => [rows(), offset(), grid.headerHeight(), grid.pinnedRowsHeight()],
     () => rowWindow.refresh()
   )
   createEffect(
@@ -224,7 +230,7 @@ const DataGridTableVirtual = (props: DataGridTableVirtualProps) => {
       >
         <Show when={rows().length} fallback={<DataGridPlaceholder />}>
           <Spacer size={rowItems().before} />
-          <For each={rowItems().items} keyed={(item) => item.index}>
+          <For each={rowItems().items} keyed={(item) => item.key}>
             {(item) => (
               <Show when={rows()[item().index]}>
                 {(row) => (
@@ -232,9 +238,8 @@ const DataGridTableVirtual = (props: DataGridTableVirtualProps) => {
                     row={row()}
                     index={offset() + item().index}
                     ariaRowIndex={headerRows() + offset() + item().index + 1}
-                    measure={(element) =>
-                      rowWindow.measure(item().index, element)
-                    }
+                    measure={rowWindow.measure}
+                    measureIndex={item().index}
                   />
                 )}
               </Show>

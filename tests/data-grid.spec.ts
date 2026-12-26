@@ -135,6 +135,28 @@ test("follows a row that a paste sorts away, and undoes a delete", async ({
   await expect(count).toHaveText("2,000 of 2,000 deals")
 })
 
+test("saves an edit in its own row when the rows change meanwhile", async ({
+  page
+}) => {
+  await page.goto("/view/data-grid-pipeline/")
+  await expect(page.locator("astro-island[ssr]")).toHaveCount(0)
+  const row = page.locator("tbody tr[data-row-id]").nth(1)
+  const id = await row.getAttribute("data-row-id")
+  await page.getByRole("checkbox", { name: "Select row" }).first().click()
+  await row.getByRole("gridcell").nth(1).click()
+  await page.keyboard.type("Half")
+  // Deletes the row above without a press, which would end the edit.
+  await page
+    .getByRole("button", { name: "Delete" })
+    .evaluate((button: HTMLElement) => button.click())
+  await expect(page.getByText("1,999 of 1,999 deals")).toBeVisible()
+  await page.keyboard.type(" typed")
+  await page.keyboard.press("Enter")
+  await expect(page.locator(`tr[data-row-id="${id}"]`)).toContainText(
+    "Half typed"
+  )
+})
+
 test("adds a filter by keyboard and drops one left without a value", async ({
   page
 }) => {

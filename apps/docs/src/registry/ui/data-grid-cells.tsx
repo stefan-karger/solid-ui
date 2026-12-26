@@ -29,6 +29,7 @@ import {
   omit,
   onSettled,
   Show,
+  untrack,
   useContext
 } from "solid-js"
 
@@ -44,6 +45,7 @@ import {
 import {
   DataGridCellContext,
   getColumnTitle,
+  isOnControl,
   useCenterRows,
   useDataGrid,
   type DataGridCellEdit,
@@ -87,12 +89,12 @@ type FinishEdit = (options?: {
   /** Moves on from the cell like in a spreadsheet. */
   key?: "Enter" | "Tab"
   /** Leaves the focus where a press outside puts it. */
-  keepFocus?: boolean
+  isLeaving?: boolean
 }) => void
 
 type CellsOptions = {
   rowIds: string[]
-  cols: number
+  columnIds: string[]
   read: (cell: GridCell) => string
   /** Returns how many cells took their new text. */
   write: (cells: CellWrite[]) => number
@@ -114,11 +116,9 @@ type CellsState = {
   invalid: boolean
 }
 
-const keyOf = ({ row, col }: GridCell) => `${row}:${col}`
-const cellOf = (key: string): GridCell => {
-  const [row = 0, col = 0] = key.split(":").map(Number)
-  return { row, col }
-}
+// Names a cell by its row and column, so an edit stays with them when they move.
+const keyOf = (rowId: string, columnId: string) =>
+  JSON.stringify([rowId, columnId])
 const rangeOf = ({ top, left, bottom, right }: CellBounds): CellRange => ({
   anchor: { row: top, col: left },
   end: { row: bottom, col: right }
@@ -157,7 +157,7 @@ const cellsPrimitive = definePrimitive({
   name: "data-grid-cells",
   options: {
     rowIds: "list",
-    cols: "number",
+    columnIds: "list",
     read: "callback",
     write: "callback",
     editable: "callback",
@@ -180,8 +180,18 @@ const cellsPrimitive = definePrimitive({
     const options = () => context.options()
     const shared = {
       rows: () => options().rowIds.length,
-      cols: () => options().cols,
+      cols: () => options().columnIds.length,
       reveal: (cell: GridCell) => options().reveal(cell)
+    }
+    const keyAt = ({ row, col }: GridCell) =>
+      keyOf(options().rowIds[row] ?? "", options().columnIds[col] ?? "")
+    /** Where a cell is now, or -1 for a row or a column that is gone. */
+    const cellOf = (key: string): GridCell => {
+      const [rowId, columnId] = JSON.parse(key) as [string, string]
+      return {
+        row: options().rowIds.indexOf(rowId),
+        col: options().columnIds.indexOf(columnId)
+      }
     }
     const grid = createGridFocus<CellsState>(context, {
       key: "active",
@@ -223,25 +233,45 @@ const cellsPrimitive = definePrimitive({
         queueMicrotask(() => options().onSelect(next))
       })
     )
-    // A sort, a filter or another page can put other rows under the selection.
-    // Then only the active cell stays selected, in the row it was in.
-    let { rowIds: before } = options()
-    context.onOptions(({ rowIds, cols }) => {
+    // Without an element to focus the keyboard would leave the grid.
+    const keepFocus = () => {
+      if (document.activeElement === document.body)
+        context.element("root")?.focus({ preventScroll: true })
+    }
+    // A sort, a filter or another page can put other cells under the selection.
+    // Then only the active cell stays selected, in the row and column it was in.
+    let before = options()
+    context.onOptions(({ rowIds, columnIds }) => {
       const previous = before
-      before = rowIds
+      before = options()
       const block = bounds()
-      const { active } = store.get()
+      const { active, editing } = store.get()
+      // An open editor stays with its cell until the row or the column is gone.
+      const edited = editing && cellOf(editing)
+      const isOpen = edited && edited.row >= 0 && edited.col >= 0
+      if (editing && !isOpen) {
+        store.set({ editing: null })
+        keepFocus()
+      }
+      // An input that moved along with its row lost the focus on the way.
+      if (isOpen && document.activeElement === document.body)
+        context.element("input")?.focus()
       if (!block || !active) return
-      const isSame = previous
-        .slice(block.top, block.bottom + 1)
-        .every((id, index) => id === rowIds[block.top + index])
-      if (isSame && block.right < cols) return
-      const row = rowIds.indexOf(previous[active.row] ?? "")
+      const isSame =
+        previous.rowIds
+          .slice(block.top, block.bottom + 1)
+          .every((id, index) => id === rowIds[block.top + index]) &&
+        previous.columnIds
+          .slice(block.left, block.right + 1)
+          .every((id, index) => id === columnIds[block.left + index])
+      if (isSame) return
+      const row = rowIds.indexOf(previous.rowIds[active.row] ?? "")
+      const col = columnIds.indexOf(previous.columnIds[active.col] ?? "")
       store.set({
-        active: row < 0 || active.col >= cols ? null : { ...active, row },
-        range: null,
-        editing: null
+        active: row < 0 || col < 0 ? null : { row, col },
+        range: null
       })
+      if (isOpen) return
       // The focused element can show another row now, or be on its way elsewhere.
       const focused = document.activeElement
       if (!focused || !grid.placeOf(focused)) return
@@ -285,7 +315,7 @@ const cellsPrimitive = definePrimitive({
           top,
           left,
           bottom: Math.min(top + height, shared.rows()) - 1,
-          right: Math.min(left + width, options().cols) - 1
+          right: Math.min(left + width, shared.cols()) - 1
         }
         // Writing can sort the rows anew, so the selection comes first.
         if (height * width > 1) range.select(rangeOf(target))
@@ -358,7 +388,7 @@ const cellsPrimitive = definePrimitive({
       },
       keydown(event: KeyboardEvent, cell: GridCell) {
         const typed = event.key.length === 1 ? event.key : ""
-        if (edit.keydown(event, keyOf(cell))) {
+        if (edit.keydown(event, keyAt(cell))) {
           store.set({ invalid: false, typed })
           return
         }
@@ -387,21 +417,32 @@ const cellsPrimitive = definePrimitive({
       },
       /** Saves or cancels, then moves on like a spreadsheet. */
       inputKeydown(event: KeyboardEvent) {
-        const cell = grid.active()
-        if (!edit.inputKeydown(event) || !cell) return
+        const { editing } = store.get()
+        if (!editing) return
+        const cell = cellOf(editing)
+        if (!edit.inputKeydown(event)) return
         event.stopPropagation()
         if (event.key === "Enter")
           grid.focus({ ...cell, row: cell.row + (event.shiftKey ? -1 : 1) })
         if (event.key === "Tab")
           grid.focus({ ...cell, col: cell.col + (event.shiftKey ? -1 : 1) })
       },
-      finish({ write, key, keepFocus }: Parameters<FinishEdit>[0] = {}) {
+      /** Saves the input that lost the focus, or cancels what it cannot save. */
+      leave(input: HTMLElement) {
+        if (!store.get().editing || document.activeElement === input) return
+        if (!edit.end("focus-out")) edit.cancel()
+        if (!input.isConnected) keepFocus()
+      },
+      finish({ write, key, isLeaving }: Parameters<FinishEdit>[0] = {}) {
         const { editing } = store.get()
         if (!editing) return
         const cell = cellOf(editing)
         if (write) options().write([{ ...cell, ...write }])
         store.set({ editing: null, invalid: false })
-        if (keepFocus) return
+        if (isLeaving) {
+          keepFocus()
+          return
+        }
         grid.focus({
           row: cell.row + (key === "Enter" ? 1 : 0),
           col: cell.col + (key === "Tab" ? 1 : 0)
@@ -429,11 +470,9 @@ const cellsPrimitive = definePrimitive({
         const onClipboard = (event: ClipboardEvent) => {
           const focused = doc.activeElement
           if (!focused || store.get().editing) return
-          if (
-            focused !== el &&
-            !(el.contains(focused) && api.grid.placeOf(focused))
-          )
-            return
+          // A control or a popup in a cell copies its own text.
+          const isCell = focused.matches("[data-slot=data-grid-cells-cell]")
+          if (focused !== el && !(isCell && el.contains(focused))) return
           event.preventDefault()
           if (event.type === "paste") {
             api.paste(event.clipboardData?.getData("text/plain") ?? "")
@@ -458,12 +497,12 @@ const cellsPrimitive = definePrimitive({
         active: byCell,
         range: byCellRange,
         fill: byCellRange,
-        editing: ({ props }) => [keyOf(props)],
+        editing: ({ props }) => [props.value],
         typed: [],
         invalid: []
       }),
       state: (state, { props }) => ({
-        editing: state.editing === keyOf(props),
+        editing: state.editing === props.value,
         typed: state.typed
       }),
       attrs: (state, { props, api }) => {
@@ -490,7 +529,7 @@ const cellsPrimitive = definePrimitive({
           "data-active": api.grid.isActive(state, props) ? "" : undefined,
           "data-fill-handle":
             editable &&
-            state.editing !== keyOf(props) &&
+            state.editing !== props.value &&
             block?.bottom === props.row &&
             block.right === props.col
               ? ""
@@ -517,28 +556,32 @@ const cellsPrimitive = definePrimitive({
           if (event.target === el) api.keydown(event, props)
         },
         pointerdown: (event, { el, api, props, store }) => {
-          if (event.button || !el || store.get().editing === keyOf(props))
-            return
+          if (event.button || !el || store.get().editing === props.value) return
+          if (isOnControl(event, el)) return
           // A press with Shift keeps the focus, so end an open input here. The
           // root takes the focus, since saving can sort the row away.
-          const input = el.ownerDocument.activeElement
-          if (input?.matches("[data-slot=data-grid-cells-input]"))
+          const input = el.ownerDocument.activeElement as HTMLElement | null
+          if (input?.matches("[data-slot=data-grid-cells-input]")) {
             input
               .closest<HTMLElement>("[data-slot=data-grid-cells]")
               ?.focus({ preventScroll: true })
+            api.leave(input)
+          }
           if (api.onHandle(event, el)) api.dragFill(event, el)
           // A finger scrolls the grid, so it selects with a tap instead.
           else if (event.pointerType !== "touch")
             api.range.pointerdown(event, props)
         },
-        click: (event, { api, props, store }) => {
-          if (store.get().editing === keyOf(props)) return
+        click: (event, { el, api, props, store }) => {
+          if (!el || store.get().editing === props.value) return
+          if (isOnControl(event, el)) return
           if ((event as PointerEvent).pointerType !== "touch") return
           api.grid.focus(props, { reason: "item-press", event })
           api.range.select(null)
         },
-        dblclick: (event, { api, props, store }) => {
-          if (api.edit.dblclick(event, keyOf(props)))
+        dblclick: (event, { el, api, props, store }) => {
+          if (!el || isOnControl(event, el)) return
+          if (api.edit.dblclick(event, props.value))
             store.set({ invalid: false })
         }
       },
@@ -577,15 +620,21 @@ const cellsPrimitive = definePrimitive({
       on: {
         keydown: (event, { api }) => api.inputKeydown(event),
         input: (_event, { store }) => store.set({ invalid: false }),
-        focusout: (event, { api }) => {
-          if (!api.edit.end("focus-out", event)) api.edit.cancel()
+        // Waits, since a row that moves takes the focus from its input briefly.
+        focusout: (_event, { el, api }) => {
+          if (el) queueMicrotask(() => api.leave(el))
         }
       },
       bind: (el, { api }) => {
         const input = el as HTMLInputElement
-        const leave = api.edit.bindInput(input)
+        const release = api.edit.bindInput(input)
         input.setSelectionRange(input.value.length, input.value.length)
-        return leave
+        // Scrolling a virtual row away saves its text like leaving the input.
+        return () =>
+          queueMicrotask(() => {
+            api.leave(el)
+            release()
+          })
       }
     })
   })
@@ -720,6 +769,8 @@ const EditorPopover = (props: {
   const [cell, setCell] = createSignal<HTMLElement | null>(null)
   onSettled(() => {
     setCell(marker.parentElement)
+    // A virtual row that scrolls away takes the open editor with it.
+    return () => queueMicrotask(() => finish({ isLeaving: true }))
   })
   const value = () => props.row.getValue(props.column.id)
   // A calendar starts at its day, not at the button for the month before.
@@ -736,7 +787,7 @@ const EditorPopover = (props: {
       <Popover
         open={!!cell()}
         onOpenChange={(isOpen, { reason }) =>
-          !isOpen && finish({ keepFocus: reason !== "escape-key" })
+          !isOpen && finish({ isLeaving: reason !== "escape-key" })
         }
       >
         <PopoverContent
@@ -762,9 +813,13 @@ const EditorPopover = (props: {
             }
           >
             {(editor) =>
-              editor()({
-                value: value() as never,
-                row: props.row.original as never,
+              untrack(editor)({
+                get value() {
+                  return value() as never
+                },
+                get row() {
+                  return props.row.original as never
+                },
                 commit: (value) => finish({ write: { value } }),
                 cancel: () => finish()
               })
@@ -800,7 +855,7 @@ const GridCellPart = (props: DataGridCellPartProps) => {
       }
     >
       <CellPart
-        value={keyOf({ row: props.rowIndex, col: index() ?? 0 })}
+        value={keyOf(props.row.id, props.column.id)}
         row={props.rowIndex}
         col={index() ?? 0}
         data-pinned={grid.pinnedSide(props.column) || undefined}
@@ -950,7 +1005,7 @@ const DataGridCells = (props: DataGridCellsProps) => {
         <CellsRoot
           {...others}
           rowIds={rowIds()}
-          cols={columns().length}
+          columnIds={columns().map((column) => column.id)}
           read={read}
           write={write}
           editable={editable}

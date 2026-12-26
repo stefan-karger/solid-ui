@@ -229,6 +229,9 @@ type DataGridContextValue = {
   focusScroller: () => void
   headerHeight: Accessor<number>
   setHeaderHeight: (height: number) => void
+  /** How tall the rows are that stay at the top and at the bottom. */
+  pinnedRowsHeight: Accessor<{ top: number; bottom: number }>
+  setPinnedRowsHeight: (side: "top" | "bottom", height: number) => void
   /** The side a column sticks to. None sticks while they would fill most of a narrow grid. */
   pinnedSide: (column: DataGridColumn) => "start" | "end" | false
   /** How wide the columns are that stick to a side. */
@@ -517,6 +520,10 @@ const DataGrid = <TFeatures extends TableFeatures, TData extends RowData>(
     ownedWrite: true
   })
   const [headerHeight, setHeaderHeight] = createSignal(0)
+  const [pinnedRowsHeight, setPinnedRowsHeight] = createSignal(
+    { top: 0, bottom: 0 },
+    { ownedWrite: true }
+  )
   const [guide, setGuide] = createSignal<ResizeGuide | null>(null)
   const [width, setWidth] = createSignal(0)
   createEffect(scroller, (element) => {
@@ -568,6 +575,9 @@ const DataGrid = <TFeatures extends TableFeatures, TData extends RowData>(
     },
     headerHeight,
     setHeaderHeight,
+    pinnedRowsHeight,
+    setPinnedRowsHeight: (side, height) =>
+      setPinnedRowsHeight((heights) => ({ ...heights, [side]: height })),
     pinnedSide: (column) => canStick() && column.getIsPinned(),
     pinnedSize: (side) => (canStick() ? pinned()[side] : 0),
     guide,
@@ -604,13 +614,19 @@ const DataGridContainer = (props: ComponentProps<typeof ScrollAreaRoot>) => {
   const others = omit(props, "children", "class")
   const refetching = () =>
     grid.isLoading && grid.table.getRowModel().rows.length > 0
+  const stickyTop = () =>
+    grid.pinnedRowsHeight().top +
+    (grid.layout.headerSticky ? grid.headerHeight() : 0)
   return (
     <ScrollAreaRoot
       type="auto"
       {...others}
       render={(part) => <div {...part} data-slot="data-grid-container" />}
       class={cn(
-        "isolate flex w-full flex-col overflow-hidden [--data-grid-surface:var(--background)] in-data-[slot=card]:[--data-grid-surface:var(--card)]",
+        "isolate flex w-full flex-col overflow-hidden",
+        // The header and the pinned cells would cover a ring of the viewport.
+        "after:pointer-events-none after:absolute after:inset-0 after:z-40 after:rounded-[inherit] after:ring-ring/50 after:ring-inset has-[>[data-slot=data-grid-viewport]:focus-visible]:after:ring-3",
+        "[--data-grid-surface:var(--background)] in-data-[slot=card]:[--data-grid-surface:var(--card)]",
         props.class
       )}
     >
@@ -618,22 +634,22 @@ const DataGridContainer = (props: ComponentProps<typeof ScrollAreaRoot>) => {
         render={(part) => <div {...part} data-slot="data-grid-viewport" />}
         ref={grid.setScroller}
         style={{
-          "scroll-padding-top": grid.layout.headerSticky
-            ? `${grid.headerHeight()}px`
-            : undefined,
+          "scroll-padding-block": `${stickyTop()}px ${grid.pinnedRowsHeight().bottom}px`,
           "scroll-padding-inline": `${grid.pinnedSize("start")}px ${grid.pinnedSize("end")}px`
         }}
         // The browser counts what lies under a pinned column as in view.
         onFocusIn={(event) => {
           const target = event.target as Element
+          const popup = target.closest("[popover],dialog")
           if (
             target !== event.currentTarget &&
+            !(popup && event.currentTarget.contains(popup)) &&
             target.matches(":focus-visible") &&
             !target.closest("[data-pinned]")
           )
             target.scrollIntoView({ block: "nearest", inline: "nearest" })
         }}
-        class="@container h-auto min-h-0 flex-auto focus-visible:ring-inset"
+        class="@container h-auto min-h-0 flex-auto focus-visible:ring-0"
       >
         <ScrollAreaContent>{props.children}</ScrollAreaContent>
       </ScrollAreaViewport>
@@ -1090,9 +1106,14 @@ const DataGridCell = (props: {
   )
 }
 
-// A click on a control in the row belongs to that control alone.
 const interactive =
-  "a,button,input,label,select,textarea,summary,[role=checkbox],[role=menuitem],[role=separator],[contenteditable]"
+  "a,button,input,label,select,textarea,summary,[role=checkbox],[role=menuitem],[role=separator],[role=slider],[contenteditable],[popover],dialog"
+
+/** Whether a press belongs to a control or a popup inside of a row or a cell. */
+const isOnControl = (event: Event, inside: Element) => {
+  const control = (event.target as Element).closest(interactive)
+  return !!control && inside.contains(control)
+}
 
 const DataGridRow = (props: {
   row: DataGridRowModel
@@ -1118,9 +1139,8 @@ const DataGridRow = (props: {
       return props.row.getParentRows().length ? props.row.depth + 1 : undefined
     },
     onClick(event: MouseEvent & { currentTarget: Element }) {
-      const target = event.target as Element
-      if (!grid.onRowClick || target.closest(interactive)) return
-      grid.onRowClick(props.row.original)
+      if (!isOnControl(event, event.currentTarget))
+        grid.onRowClick?.(props.row.original)
     },
     get class() {
       return cn(
@@ -1186,9 +1206,27 @@ const DataGridPinnedRows = (props: {
     props.side === "top"
       ? 0
       : grid.table.getTopRows().length + grid.table.getCenterRows().length
+  const isShown = () => grid.layout.rowsPinnable && rows().length > 0
+  const [body, setBody] = createSignal<HTMLElement>()
+  createEffect(
+    // The ref keeps the element of rows that are no longer pinned.
+    () => [isShown() ? body() : undefined, props.side] as const,
+    ([element, side]) => {
+      if (!element) return
+      const observer = new ResizeObserver(() =>
+        grid.setPinnedRowsHeight(side, element.offsetHeight)
+      )
+      observer.observe(element)
+      return () => {
+        observer.disconnect()
+        grid.setPinnedRowsHeight(side, 0)
+      }
+    }
+  )
   return (
-    <Show when={grid.layout.rowsPinnable && rows().length}>
+    <Show when={isShown()}>
       <tbody
+        ref={setBody}
         data-slot="data-grid-pinned-rows"
         data-side={props.side}
         style={{
@@ -1197,7 +1235,8 @@ const DataGridPinnedRows = (props: {
               ? `${grid.headerHeight()}px`
               : undefined
         }}
-        class="sticky z-20 bg-(--data-grid-surface) data-[side=bottom]:bottom-0 data-[side=bottom]:shadow-[0_-2px_0_rgba(0,0,0,0.03)] data-[side=top]:top-0 data-[side=top]:shadow-[0_2px_0_rgba(0,0,0,0.03)] dark:data-[side=bottom]:shadow-[0_-2px_0_rgba(255,255,255,0.06)] dark:data-[side=top]:shadow-[0_2px_0_rgba(255,255,255,0.06)]"
+        // Like the header, its cells lie in the scroll padding.
+        class="sticky z-20 bg-(--data-grid-surface) **:-scroll-my-60 data-[side=bottom]:bottom-0 data-[side=bottom]:shadow-[0_-2px_0_rgba(0,0,0,0.03)] data-[side=top]:top-0 data-[side=top]:shadow-[0_2px_0_rgba(0,0,0,0.03)] dark:data-[side=bottom]:shadow-[0_-2px_0_rgba(255,255,255,0.06)] dark:data-[side=top]:shadow-[0_2px_0_rgba(255,255,255,0.06)]"
       >
         <For each={rows()} keyed={(row) => row.id}>
           {(row, index) => (
@@ -1758,6 +1797,7 @@ export {
   DataGridTableRowSelect,
   DataGridTableRowSelectAll,
   getColumnTitle,
+  isOnControl,
   orderColumns,
   refocus,
   useCenterOffset,

@@ -218,6 +218,7 @@ const DataGridColumnHeader = <TData extends RowData, TValue>(
   const buttonClass = () =>
     cn(
       "cn-data-grid-head-title -mx-2 h-6 max-w-[calc(100%+1rem)] min-w-0 shrink justify-start gap-1.5 rounded-(--data-grid-control-radius) px-2 text-[length:inherit] tracking-[inherit] hover:bg-secondary hover:text-foreground has-[>svg]:px-2 aria-expanded:bg-secondary aria-expanded:text-foreground dark:hover:bg-secondary",
+      grid.layout.dense && "focus-visible:ring-inset",
       props.class
     )
   const content = () => (
@@ -375,7 +376,7 @@ const DataGridColumnHeader = <TData extends RowData, TValue>(
           onClick={() => pin(false)}
           class={cn(
             "ms-2 -me-1.5 rounded-(--data-grid-control-radius) hover:bg-secondary dark:hover:bg-secondary [&_svg]:size-3.5 [&_svg]:opacity-50 hover:[&_svg]:opacity-100",
-            grid.layout.dense ? "size-6" : "size-7"
+            grid.layout.dense ? "size-6 focus-visible:ring-inset" : "size-7"
           )}
         >
           <Icon name="unpin" />
