@@ -119,8 +119,9 @@ Renders its children once for each item. It also accepts the props of a `div`.
 | `getKey`        | `(item: T) => string`                  | `String`     |
 | `getLabel`      | `(item: T) => string`                  | Its text     |
 | `orientation`   | `"vertical" \| "horizontal" \| "grid"` | `"vertical"` |
+| `message`       | `(message: ReorderMessage) => string`  | English      |
 
-Pass `getKey` when the items are objects. It returns the same key as the `value` of the item's `SortableItem`. `getLabel` is what screen readers call an item as it moves.
+Pass `getKey` when the items are objects. It returns the same key as the `value` of the item's `SortableItem`. `getLabel` is what screen readers call an item as it moves. `message` returns the whole sentence for each step, like in another language.
 
 ### SortableItem
 

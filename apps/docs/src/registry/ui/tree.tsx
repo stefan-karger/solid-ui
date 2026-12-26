@@ -143,6 +143,7 @@ const TreeGroup = (props: TreeGroupProps) => (
     )}
   />
 )
+export { createTreeController, treeFromPaths } from "@ui-sdk/solid/tree"
 export {
   Tree,
   TreeGroup,

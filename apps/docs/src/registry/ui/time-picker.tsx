@@ -30,10 +30,10 @@ const TimeInput = (props: TimeInputProps) => {
         class="cn-input cn-input-group-input flex min-w-0 flex-1 cursor-text items-center tabular-nums"
       >
         {(state) => (
-          <For each={state.segments}>
+          <For each={state.segments} keyed={(segment) => segment.key}>
             {(segment) => (
               <TimeInputPrimitive.TimeInputSegment
-                segment={segment}
+                segment={segment()}
                 data-ui="input-group-control"
                 class="cn-time-input-segment w-[calc(2ch+4px)] bg-transparent text-center caret-transparent outline-none selection:bg-transparent selection:text-current placeholder:text-muted-foreground focus:bg-primary focus:text-primary-foreground focus:placeholder:text-primary-foreground data-[type=dayPeriod]:w-[calc(3ch+4px)] data-[type=literal]:w-auto data-[type=literal]:whitespace-pre data-[type=literal]:text-muted-foreground"
               />
@@ -47,7 +47,7 @@ const TimeInput = (props: TimeInputProps) => {
 }
 
 type TimePickerColumnProps = {
-  label: string
+  label: string | undefined
   options: string[]
   value: string | null
   format: (option: string) => string
@@ -100,26 +100,29 @@ const TimePickerColumns = (props: TimePickerColumnsProps) => {
       .find((part) => part.type === "dayPeriod")?.value
 
   const isHour12 = createMemo(() => period(0) !== undefined)
-  const time = () => props.value ?? props.picker.min ?? "00:00"
+  const time = () => props.value ?? min()
   const hour = () => Number(time().slice(0, 2))
   const minute = () => time().slice(3, 5)
   const half = () => (isHour12() && hour() >= 12 ? 12 : 0)
   const selected = (option: string) => (props.value ? option : null)
+  // A limit can come with seconds, like one from a database.
+  const min = () => props.picker.min?.slice(0, 5) || "00:00"
+  const max = () => props.picker.max?.slice(0, 5) || "23:59"
   const isOutside = (first: string, last = first) =>
-    last < (props.picker.min ?? "00:00") ||
-    first > (props.picker.max ?? "23:59")
-  const select = (next: string) => {
-    if (props.picker.min && next < props.picker.min)
-      props.onSelect(props.picker.min)
-    else if (props.picker.max && next > props.picker.max)
-      props.onSelect(props.picker.max)
-    else props.onSelect(next)
-  }
+    last < min() || first > max()
+  const select = (next: string) =>
+    props.onSelect(next < min() ? min() : next > max() ? max() : next)
+  const names = createMemo(
+    () =>
+      new Intl.DisplayNames(props.picker.locale ?? pageLocale(), {
+        type: "dateTimeField"
+      })
+  )
 
   return (
     <>
       <TimePickerColumn
-        label="Hour"
+        label={names().of("hour")}
         options={steps(isHour12() ? 12 : 24)}
         value={selected(pad(hour() - half()))}
         format={(option) =>
@@ -134,7 +137,7 @@ const TimePickerColumns = (props: TimePickerColumnsProps) => {
         }
       />
       <TimePickerColumn
-        label="Minute"
+        label={names().of("minute")}
         options={steps(60, props.picker.minuteStep ?? 5)}
         value={selected(minute())}
         format={(option) => option}
@@ -143,7 +146,7 @@ const TimePickerColumns = (props: TimePickerColumnsProps) => {
       />
       <Show when={isHour12()}>
         <TimePickerColumn
-          label="AM/PM"
+          label={names().of("dayPeriod")}
           options={["00", "12"]}
           value={selected(pad(half()))}
           format={(option) => period(Number(option)) ?? ""}
