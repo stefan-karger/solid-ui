@@ -1627,7 +1627,7 @@
   }
 
   .cn-signature-pad-area {
-    @apply rounded-md border border-input bg-input/20 transition-colors group-aria-invalid/signature-pad:border-destructive group-aria-invalid/signature-pad:ring-2 group-aria-invalid/signature-pad:ring-destructive/20 dark:bg-input/30 group-aria-invalid/signature-pad:dark:border-destructive/50 group-aria-invalid/signature-pad:dark:ring-destructive/40;
+    @apply rounded-md border border-input bg-input/20 transition-colors group-focus-visible/signature-pad:border-ring group-focus-visible/signature-pad:ring-2 group-focus-visible/signature-pad:ring-ring/30 group-aria-invalid/signature-pad:border-destructive group-aria-invalid/signature-pad:ring-2 group-aria-invalid/signature-pad:ring-destructive/20 dark:bg-input/30 group-aria-invalid/signature-pad:dark:border-destructive/50 group-aria-invalid/signature-pad:dark:ring-destructive/40;
   }
 
   .cn-signature-pad-line {

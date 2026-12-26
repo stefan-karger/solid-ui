@@ -283,7 +283,7 @@ test("rating fills its icons up to the score in both directions", async ({
   )
 })
 
-test("time picker fills the field from its columns within the limits", async ({
+test("time picker takes a time from its columns and the keyboard", async ({
   page
 }) => {
   const preview = await example(page, "time-picker", "time-picker-range")
@@ -292,12 +292,16 @@ test("time picker fills the field from its columns within the limits", async ({
   await preview.getByRole("option", { name: "9" }).click()
   await preview.getByRole("option", { name: "45" }).click()
   await preview.getByRole("option", { name: "PM" }).click()
-  await expect(preview.getByRole("spinbutton", { name: "hour" })).toHaveValue(
-    "05"
-  )
-  await expect(preview.getByRole("spinbutton", { name: "minute" })).toHaveValue(
-    "30"
-  )
+  const hour = preview.getByRole("spinbutton", { name: "hour" })
+  const minute = preview.getByRole("spinbutton", { name: "minute" })
+  await expect(hour).toHaveValue("05")
+  await expect(minute).toHaveValue("30")
+
+  await page.keyboard.press("Escape")
+  await hour.click()
+  await page.keyboard.type("0215")
+  await expect(hour).toHaveValue("02")
+  await expect(minute).toHaveValue("15")
 })
 
 test("sortable moves an item with its handle, by keyboard and pointer", async ({

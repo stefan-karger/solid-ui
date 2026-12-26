@@ -4,9 +4,11 @@ import {
   createChange,
   createTransfer,
   definePrimitive,
+  transferMessage,
   type ChangeDetails,
   type TransferDraft,
   type TransferLists,
+  type TransferMessage,
   type TransferReason
 } from "@ui-sdk/core"
 import { createParts } from "@ui-sdk/solid/primitive"
@@ -29,6 +31,7 @@ type KanbanOptions = {
   accepts?: ((key: string, column: string) => boolean) | undefined
   label?: ((key: string) => string | undefined) | undefined
   columnLabel?: ((column: string) => string | undefined) | undefined
+  message?: ((message: TransferMessage) => string) | undefined
 }
 
 type KanbanState = {
@@ -43,7 +46,8 @@ const kanban = definePrimitive({
     onValueChange: "callback",
     accepts: "callback",
     label: "callback",
-    columnLabel: "callback"
+    columnLabel: "callback",
+    message: "callback"
   },
   controlled: ["value"],
   state: (options: KanbanOptions): KanbanState => ({
@@ -61,6 +65,8 @@ const kanban = definePrimitive({
           context.options().accepts?.(key, column) ?? true,
         label: (key) => context.options().label?.(key),
         listLabel: (column) => context.options().columnLabel?.(column),
+        message: (message) =>
+          (context.options().message ?? transferMessage)(message),
         set: (value, details) => change("value", value, details)
       })
     }
@@ -132,6 +138,8 @@ type KanbanProps<T, Column extends string> = Omit<
   getLabel?: (item: T) => string
   /** What screen readers call a column. Defaults to its key. */
   getColumnLabel?: (column: Column) => string
+  /** What screen readers hear for each step, like in another language. */
+  message?: (message: TransferMessage) => string
   /** Whether a column takes an item, like one at its limit. */
   accepts?: (item: T, column: Column) => boolean
 }

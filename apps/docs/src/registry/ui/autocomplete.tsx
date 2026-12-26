@@ -1,7 +1,14 @@
 // Inline SVG icons from Lucide (https://lucide.dev), ISC License, Copyright (c) Lucide Icons and Contributors.
 import type { ComponentProps, JSX } from "@solidjs/web"
 import * as AutocompletePrimitive from "@ui-sdk/solid/autocomplete"
-import { omit, Show } from "solid-js"
+import {
+  createContext,
+  createSignal,
+  omit,
+  Show,
+  useContext,
+  type Accessor
+} from "solid-js"
 
 import { cn } from "~/lib/utils"
 import {
@@ -12,7 +19,22 @@ import {
 
 type WithClass<T> = Omit<T, "class"> & { class?: string }
 
-const Autocomplete = AutocompletePrimitive.Autocomplete
+// The suggestions line up with the whole field, addons and buttons included.
+const AutocompleteField = createContext<{
+  field: Accessor<HTMLElement | undefined>
+  setField: (field: HTMLElement) => void
+}>()
+
+const Autocomplete = (
+  props: ComponentProps<typeof AutocompletePrimitive.Autocomplete>
+) => {
+  const [field, setField] = createSignal<HTMLElement>()
+  return (
+    <AutocompleteField value={{ field, setField }}>
+      <AutocompletePrimitive.Autocomplete {...props} />
+    </AutocompleteField>
+  )
+}
 
 type AutocompleteInputProps = WithClass<
   ComponentProps<typeof AutocompletePrimitive.AutocompleteInput>
@@ -25,15 +47,19 @@ type AutocompleteInputProps = WithClass<
 
 const AutocompleteInput = (props: AutocompleteInputProps) => {
   const others = omit(props, "class", "children", "showTrigger", "showClear")
+  const { setField } = useContext(AutocompleteField)
   return (
-    <InputGroup class={cn("cn-autocomplete-input w-auto", props.class)}>
+    <InputGroup
+      ref={setField}
+      class={cn("cn-autocomplete-input w-auto", props.class)}
+    >
       <AutocompletePrimitive.AutocompleteInput
         {...others}
         data-ui="input-group-control"
         class="cn-input cn-input-group-input w-full min-w-0 flex-1 outline-none placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50"
       />
       <Show when={props.showTrigger || props.showClear}>
-        <InputGroupAddon align="inline-end">
+        <InputGroupAddon align="inline-end" class="empty:hidden">
           <Show when={props.showClear}>
             <AutocompleteClear />
           </Show>
@@ -119,17 +145,21 @@ type AutocompleteContentProps = WithClass<
   ComponentProps<typeof AutocompletePrimitive.AutocompleteContent>
 >
 
-const AutocompleteContent = (props: AutocompleteContentProps) => (
-  <AutocompletePrimitive.AutocompleteContent
-    sideOffset={6}
-    align="start"
-    {...props}
-    class={cn(
-      "cn-autocomplete-content cn-menu-target cn-menu-translucent group/autocomplete-content relative z-50 max-h-(--available-height) w-(--anchor-width) max-w-(--available-width) origin-(--transform-origin)",
-      props.class
-    )}
-  />
-)
+const AutocompleteContent = (props: AutocompleteContentProps) => {
+  const { field } = useContext(AutocompleteField)
+  return (
+    <AutocompletePrimitive.AutocompleteContent
+      sideOffset={6}
+      align="start"
+      anchor={field() ?? null}
+      {...props}
+      class={cn(
+        "cn-autocomplete-content cn-menu-target cn-menu-translucent group/autocomplete-content relative z-50 max-h-(--available-height) w-(--anchor-width) max-w-(--available-width) origin-(--transform-origin)",
+        props.class
+      )}
+    />
+  )
+}
 
 type AutocompleteListProps = WithClass<
   ComponentProps<typeof AutocompletePrimitive.AutocompleteList>

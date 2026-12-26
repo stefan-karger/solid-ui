@@ -229,6 +229,14 @@ export const examples: Registry["items"] = [
     ]
   },
   {
+    name: "file-upload-saved",
+    type: "registry:example",
+    registryDependencies: ["attachment", "file-upload"],
+    files: [
+      { path: "examples/file-upload-saved.tsx", type: "registry:example" }
+    ]
+  },
+  {
     name: "input-otp-demo",
     type: "registry:example",
     registryDependencies: ["input-otp"],
@@ -267,6 +275,12 @@ export const examples: Registry["items"] = [
     type: "registry:example",
     registryDependencies: ["kanban"],
     files: [{ path: "examples/kanban-limit.tsx", type: "registry:example" }]
+  },
+  {
+    name: "kanban-columns",
+    type: "registry:example",
+    registryDependencies: ["kanban", "sortable"],
+    files: [{ path: "examples/kanban-columns.tsx", type: "registry:example" }]
   },
   {
     name: "number-field-demo",
@@ -513,6 +527,14 @@ export const examples: Registry["items"] = [
     registryDependencies: ["field", "time-picker"],
     files: [
       { path: "examples/time-picker-range.tsx", type: "registry:example" }
+    ]
+  },
+  {
+    name: "time-picker-start-end",
+    type: "registry:example",
+    registryDependencies: ["field", "time-picker"],
+    files: [
+      { path: "examples/time-picker-start-end.tsx", type: "registry:example" }
     ]
   },
   {
@@ -3119,6 +3141,14 @@ export const examples: Registry["items"] = [
         path: "examples/signature-pad-save.tsx",
         type: "registry:example"
       }
+    ]
+  },
+  {
+    name: "signature-pad-type",
+    type: "registry:example",
+    registryDependencies: ["field", "input", "signature-pad", "tabs"],
+    files: [
+      { path: "examples/signature-pad-type.tsx", type: "registry:example" }
     ]
   },
   {

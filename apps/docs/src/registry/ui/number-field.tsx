@@ -170,6 +170,7 @@ const NumberFieldScrubArea = (props: NumberFieldScrubAreaProps) => (
   </NumberInputPrimitive.NumberInputScrubArea>
 )
 
+export { createNumberInputController as createNumberFieldController } from "@ui-sdk/solid/number-input"
 export {
   NumberField,
   NumberFieldDecrement,

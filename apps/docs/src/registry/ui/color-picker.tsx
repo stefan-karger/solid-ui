@@ -32,7 +32,7 @@ const ColorPickerArea = (props: ColorPickerAreaProps) => {
     <ColorPickerPrimitive.ColorPickerArea
       {...others}
       class={cn(
-        "cn-color-picker-area relative h-40 cursor-crosshair touch-none bg-(image:--color-area-background) data-disabled:cursor-not-allowed data-disabled:opacity-50",
+        "cn-color-picker-area relative h-40 cursor-crosshair touch-none bg-(image:--color-area-background) forced-color-adjust-none data-disabled:cursor-not-allowed data-disabled:opacity-50",
         props.class
       )}
     >
@@ -65,7 +65,7 @@ const ColorPickerSlider = (props: ColorPickerSliderProps) => (
   <ColorPickerPrimitive.ColorPickerSlider
     {...props}
     class={cn(
-      "cn-color-picker-slider relative h-4 touch-none bg-[image:var(--color-slider-background),repeating-conic-gradient(#ccc_0_25%,#fff_0_50%)] bg-size-[auto,8px_8px] data-[orientation=vertical]:h-40 data-[orientation=vertical]:w-4 data-disabled:opacity-50",
+      "cn-color-picker-slider relative h-4 touch-none bg-[image:var(--color-slider-background),repeating-conic-gradient(#ccc_0_25%,#fff_0_50%)] bg-size-[auto,8px_8px] forced-color-adjust-none data-[orientation=vertical]:h-40 data-[orientation=vertical]:w-4 data-disabled:opacity-50",
       props.class
     )}
   >
@@ -79,7 +79,7 @@ const ColorPickerSlider = (props: ColorPickerSliderProps) => (
 )
 
 const swatchClass =
-  "cn-color-picker-swatch shrink-0 bg-[image:linear-gradient(var(--color-picker-color),var(--color-picker-color)),repeating-conic-gradient(#ccc_0_25%,#fff_0_50%)] bg-size-[auto,8px_8px] inset-ring inset-ring-foreground/15"
+  "cn-color-picker-swatch shrink-0 forced-color-adjust-none bg-[image:linear-gradient(var(--color-picker-color),var(--color-picker-color)),repeating-conic-gradient(#ccc_0_25%,#fff_0_50%)] bg-size-[auto,8px_8px] inset-ring inset-ring-foreground/15"
 
 type ColorPickerSwatchProps = WithClass<
   ComponentProps<typeof ColorPickerPrimitive.ColorPickerSwatch>
