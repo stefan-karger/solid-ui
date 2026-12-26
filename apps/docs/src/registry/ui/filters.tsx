@@ -1254,7 +1254,7 @@ const RuleChip = (props: { rule: FilterRule }) => {
           <ButtonGroupText
             class={cn(
               segmentClass,
-              "max-w-40 min-w-16 gap-1.5 [&_svg]:size-3.5",
+              "max-w-40 min-w-16 gap-1.5 [&_svg]:size-3.5 [&_svg]:shrink-0",
               filters.disabled && "opacity-50"
             )}
           >
