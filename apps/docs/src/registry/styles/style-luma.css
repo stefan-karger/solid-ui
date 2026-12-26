@@ -707,15 +707,15 @@
   }
 
   .cn-dropdown-menu-checkbox-item {
-    @apply gap-2.5 rounded-2xl py-2 pr-8 pl-3 text-sm font-medium focus:bg-accent focus:text-accent-foreground data-inset:pl-9.5 focus:[&_*]:text-accent-foreground [&_svg:not([class*='size-'])]:size-4;
+    @apply gap-2.5 rounded-2xl py-2 ps-3 pe-8 text-sm font-medium focus:bg-accent focus:text-accent-foreground data-inset:ps-9.5 focus:[&_*]:text-accent-foreground [&_svg:not([class*='size-'])]:size-4;
   }
 
   .cn-dropdown-menu-radio-item {
-    @apply gap-2.5 rounded-2xl py-2 pr-8 pl-3 text-sm font-medium focus:bg-accent focus:text-accent-foreground data-inset:pl-9.5 focus:[&_*]:text-accent-foreground [&_svg:not([class*='size-'])]:size-4;
+    @apply gap-2.5 rounded-2xl py-2 ps-3 pe-8 text-sm font-medium focus:bg-accent focus:text-accent-foreground data-inset:ps-9.5 focus:[&_*]:text-accent-foreground [&_svg:not([class*='size-'])]:size-4;
   }
 
   .cn-dropdown-menu-item-indicator {
-    @apply absolute right-2 flex items-center justify-center;
+    @apply absolute end-2 flex items-center justify-center;
   }
 
   .cn-dropdown-menu-label {
@@ -1809,5 +1809,53 @@
   /* MARK: Tree */
   .cn-tree-label {
     @apply gap-2.5 rounded-2xl py-2 ps-[calc(var(--tree-level)*1.625rem-0.875rem)] pe-3 text-sm font-medium [&_svg:not([class*='size-'])]:size-4;
+  }
+
+  /* MARK: Data Grid */
+  .cn-data-grid {
+    @apply [--data-grid-control-radius:9999px] [--data-grid-radius:var(--radius-3xl)];
+  }
+
+  .cn-data-grid-head {
+    @apply font-medium text-foreground;
+  }
+
+  .cn-data-grid-head-title {
+    @apply font-normal text-secondary-foreground/80;
+  }
+
+  .cn-data-grid-checkbox {
+    @apply not-data-checked:bg-transparent not-data-checked:not-focus-visible:border-muted-foreground/70;
+  }
+
+  .cn-data-grid-page-select {
+    @apply border-border bg-transparent;
+  }
+
+  /* MARK: Filters */
+  .cn-filter-chip {
+    @apply h-9 data-[size=sm]:h-8;
+  }
+
+  .cn-filter-segment {
+    @apply bg-background dark:bg-input/30;
+  }
+
+  /* An input among the cells looks like the buttons beside it. */
+  .cn-filter-cell {
+    @apply px-3 not-focus-visible:border-border [&:is(input)]:bg-background dark:[&:is(input)]:bg-transparent;
+  }
+
+  .cn-filter-editor {
+    @apply w-full;
+  }
+
+  .cn-filter-group {
+    @apply rounded-2xl;
+  }
+
+  /* A search that spans the popover, with a line below it. */
+  .cn-command-flush {
+    @apply [&_[data-ui=command-input-wrapper]]:border-b [&_[data-ui=command-input-wrapper]]:p-0 [&_[data-ui=command-input-wrapper]>div]:rounded-none! [&_[data-ui=command-input-wrapper]>div]:border-0! [&_[data-ui=command-input-wrapper]>div]:bg-transparent! [&_[data-ui=command-input-wrapper]>div]:shadow-none! [&_[data-ui=command-input-wrapper]>div]:ring-0!;
   }
 }

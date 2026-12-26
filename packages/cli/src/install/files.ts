@@ -22,7 +22,7 @@ const FOLDERS: Partial<
   "registry:lib": ["lib/", "lib"],
   "registry:hook": ["hooks/", "hooks"],
   "registry:component": ["components/", "components"],
-  "registry:block": ["components/", "components"]
+  "registry:block": ["blocks/", "components"]
 }
 
 function inside(root: string, target: string) {

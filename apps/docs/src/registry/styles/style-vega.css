@@ -495,15 +495,15 @@
   }
 
   .cn-dropdown-menu-checkbox-item {
-    @apply gap-2 rounded-sm py-1.5 pr-8 pl-2 text-sm focus:bg-accent focus:text-accent-foreground data-inset:pl-8 focus:[&_*]:text-accent-foreground [&_svg:not([class*='size-'])]:size-4;
+    @apply gap-2 rounded-sm py-1.5 ps-2 pe-8 text-sm focus:bg-accent focus:text-accent-foreground data-inset:ps-8 focus:[&_*]:text-accent-foreground [&_svg:not([class*='size-'])]:size-4;
   }
 
   .cn-dropdown-menu-radio-item {
-    @apply gap-2 rounded-sm py-1.5 pr-8 pl-2 text-sm focus:bg-accent focus:text-accent-foreground data-inset:pl-8 focus:[&_*]:text-accent-foreground [&_svg:not([class*='size-'])]:size-4;
+    @apply gap-2 rounded-sm py-1.5 ps-2 pe-8 text-sm focus:bg-accent focus:text-accent-foreground data-inset:ps-8 focus:[&_*]:text-accent-foreground [&_svg:not([class*='size-'])]:size-4;
   }
 
   .cn-dropdown-menu-item-indicator {
-    @apply absolute right-2 flex items-center justify-center;
+    @apply absolute end-2 flex items-center justify-center;
   }
 
   .cn-dropdown-menu-label {
@@ -1805,5 +1805,53 @@
   /* MARK: Tree */
   .cn-tree-label {
     @apply gap-2 rounded-sm py-1.5 ps-[calc(var(--tree-level)*1.5rem-1rem)] pe-2 text-sm [&_svg:not([class*='size-'])]:size-4;
+  }
+
+  /* MARK: Data Grid */
+  .cn-data-grid {
+    @apply [--data-grid-control-radius:var(--radius-md)] [--data-grid-radius:var(--radius-lg)];
+  }
+
+  .cn-data-grid-head {
+    @apply font-medium text-foreground;
+  }
+
+  .cn-data-grid-head-title {
+    @apply font-normal text-secondary-foreground/80;
+  }
+
+  .cn-data-grid-checkbox {
+    @apply not-data-checked:not-focus-visible:border-input;
+  }
+
+  .cn-data-grid-page-select {
+    @apply border-input;
+  }
+
+  /* MARK: Filters */
+  .cn-filter-chip {
+    @apply h-9 data-[size=sm]:h-8;
+  }
+
+  .cn-filter-segment {
+    @apply bg-background dark:bg-input/30;
+  }
+
+  /* An input among the cells looks like the buttons beside it. */
+  .cn-filter-cell {
+    @apply px-2.5 not-focus-visible:border-border dark:not-focus-visible:border-input [&:is(input)]:bg-background dark:[&:is(input)]:bg-input/30;
+  }
+
+  .cn-filter-editor {
+    @apply w-full;
+  }
+
+  .cn-filter-group {
+    @apply rounded-md;
+  }
+
+  /* A search that spans the popover, with a line below it. */
+  .cn-command-flush {
+    @apply [&_[data-ui=command-input-wrapper]]:border-b [&_[data-ui=command-input-wrapper]]:p-0 [&_[data-ui=command-input-wrapper]>div]:rounded-none! [&_[data-ui=command-input-wrapper]>div]:border-0! [&_[data-ui=command-input-wrapper]>div]:bg-transparent! [&_[data-ui=command-input-wrapper]>div]:shadow-none! [&_[data-ui=command-input-wrapper]>div]:ring-0!;
   }
 }

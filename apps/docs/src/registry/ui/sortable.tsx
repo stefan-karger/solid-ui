@@ -10,7 +10,7 @@ import {
   type ReorderReason
 } from "@ui-sdk/core"
 import { createParts } from "@ui-sdk/solid/primitive"
-import { createMemo, For, omit } from "solid-js"
+import { createMemo, For, omit, type Accessor } from "solid-js"
 
 import { cn } from "~/lib/utils"
 
@@ -110,7 +110,7 @@ type SortableProps<T> = Omit<
   getKey?: (item: T) => string
   /** What screen readers call an item as it moves. Defaults to its text. */
   getLabel?: (item: T) => string
-  children: (item: T) => JSX.Element
+  children: (item: T, index: Accessor<number>) => JSX.Element
 }
 
 const Sortable = <T,>(props: SortableProps<T>) => {

@@ -24,3 +24,6 @@ permissions:
     skills: true
   solid-js:
     skills: true
+patchedDependencies:
+  "@tanstack/solid-table@9.3.1": patches/@tanstack__solid-table@9.3.1.patch
+  "@tanstack/table-core@9.3.1": patches/@tanstack__table-core@9.3.1.patch

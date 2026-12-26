@@ -14,6 +14,11 @@ export const lib: Registry["items"] = [
     files: [{ path: "lib/ai-demo-markdown.tsx", type: "registry:lib" }]
   },
   {
+    name: "data-grid-demo-data",
+    type: "registry:lib",
+    files: [{ path: "lib/data-grid-demo.tsx", type: "registry:lib" }]
+  },
+  {
     name: "style-utilities",
     type: "registry:style",
     dependencies: ["tw-animate-css"],

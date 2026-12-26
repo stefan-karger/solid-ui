@@ -2,6 +2,132 @@ import type { Registry } from "@solid-ui/registry/schema"
 
 export const examples: Registry["items"] = [
   {
+    name: "data-grid-demo",
+    type: "registry:example",
+    files: [{ path: "examples/data-grid-demo.tsx", type: "registry:example" }]
+  },
+  {
+    name: "data-grid-editing",
+    type: "registry:example",
+    files: [
+      { path: "examples/data-grid-editing.tsx", type: "registry:example" }
+    ]
+  },
+  {
+    name: "data-grid-large",
+    type: "registry:example",
+    files: [{ path: "examples/data-grid-large.tsx", type: "registry:example" }]
+  },
+  {
+    name: "data-grid-toolbar",
+    type: "registry:example",
+    files: [
+      { path: "examples/data-grid-toolbar.tsx", type: "registry:example" }
+    ]
+  },
+  {
+    name: "data-grid-layout",
+    type: "registry:example",
+    files: [{ path: "examples/data-grid-layout.tsx", type: "registry:example" }]
+  },
+  {
+    name: "data-grid-groups",
+    type: "registry:example",
+    files: [{ path: "examples/data-grid-groups.tsx", type: "registry:example" }]
+  },
+  {
+    name: "data-grid-pinned",
+    type: "registry:example",
+    files: [{ path: "examples/data-grid-pinned.tsx", type: "registry:example" }]
+  },
+  {
+    name: "data-grid-reorder",
+    type: "registry:example",
+    files: [
+      { path: "examples/data-grid-reorder.tsx", type: "registry:example" }
+    ]
+  },
+  {
+    name: "data-grid-expand",
+    type: "registry:example",
+    files: [{ path: "examples/data-grid-expand.tsx", type: "registry:example" }]
+  },
+  {
+    name: "data-grid-tree",
+    type: "registry:example",
+    files: [{ path: "examples/data-grid-tree.tsx", type: "registry:example" }]
+  },
+  {
+    name: "data-grid-row-pin",
+    type: "registry:example",
+    files: [
+      { path: "examples/data-grid-row-pin.tsx", type: "registry:example" }
+    ]
+  },
+  {
+    name: "data-grid-loading",
+    type: "registry:example",
+    files: [
+      { path: "examples/data-grid-loading.tsx", type: "registry:example" }
+    ]
+  },
+  {
+    name: "data-grid-infinite",
+    type: "registry:example",
+    files: [
+      { path: "examples/data-grid-infinite.tsx", type: "registry:example" }
+    ]
+  },
+  {
+    name: "filters-demo",
+    type: "registry:example",
+    files: [{ path: "examples/filters-demo.tsx", type: "registry:example" }]
+  },
+  {
+    name: "filters-builder",
+    type: "registry:example",
+    files: [{ path: "examples/filters-builder.tsx", type: "registry:example" }]
+  },
+  {
+    name: "filters-data-grid",
+    type: "registry:example",
+    files: [
+      { path: "examples/filters-data-grid.tsx", type: "registry:example" }
+    ]
+  },
+  {
+    name: "filters-values",
+    type: "registry:example",
+    files: [{ path: "examples/filters-values.tsx", type: "registry:example" }]
+  },
+  {
+    name: "data-table-demo",
+    type: "registry:example",
+    files: [{ path: "examples/data-table-demo.tsx", type: "registry:example" }]
+  },
+  {
+    name: "data-grid-selection",
+    type: "registry:example",
+    files: [
+      { path: "examples/data-grid-selection.tsx", type: "registry:example" }
+    ]
+  },
+  {
+    name: "data-grid-server",
+    type: "registry:example",
+    files: [{ path: "examples/data-grid-server.tsx", type: "registry:example" }]
+  },
+  {
+    name: "data-grid-totals",
+    type: "registry:example",
+    files: [{ path: "examples/data-grid-totals.tsx", type: "registry:example" }]
+  },
+  {
+    name: "filters-popover",
+    type: "registry:example",
+    files: [{ path: "examples/filters-popover.tsx", type: "registry:example" }]
+  },
+  {
     name: "attachment-states",
     type: "registry:example",
     registryDependencies: ["attachment", "spinner"],

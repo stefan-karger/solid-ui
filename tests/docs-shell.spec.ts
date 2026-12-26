@@ -419,7 +419,12 @@ test("opens a link to a heading below off-screen code on that heading", async ({
 
 test("fits a phone and opens the mobile navigation", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 })
-  for (const path of ["/create/", "/preview", "/docs/components/button/"]) {
+  for (const path of [
+    "/blocks/",
+    "/create/",
+    "/preview",
+    "/docs/components/button/"
+  ]) {
     await page.goto(path)
     await expect
       .poll(() => page.evaluate(() => document.documentElement.scrollWidth), {
