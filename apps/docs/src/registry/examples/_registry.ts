@@ -530,6 +530,30 @@ export const examples: Registry["items"] = [
     ]
   },
   {
+    name: "time-picker-actions",
+    type: "registry:example",
+    registryDependencies: ["field", "time-picker"],
+    files: [
+      { path: "examples/time-picker-actions.tsx", type: "registry:example" }
+    ]
+  },
+  {
+    name: "time-picker-blocked",
+    type: "registry:example",
+    registryDependencies: ["field", "time-picker"],
+    files: [
+      { path: "examples/time-picker-blocked.tsx", type: "registry:example" }
+    ]
+  },
+  {
+    name: "time-picker-seconds",
+    type: "registry:example",
+    registryDependencies: ["time-picker"],
+    files: [
+      { path: "examples/time-picker-seconds.tsx", type: "registry:example" }
+    ]
+  },
+  {
     name: "time-picker-start-end",
     type: "registry:example",
     registryDependencies: ["field", "time-picker"],
@@ -4269,6 +4293,22 @@ export const examples: Registry["items"] = [
     type: "registry:example",
     registryDependencies: ["code-block", "trace"],
     files: [{ path: "examples/trace-turn.tsx", type: "registry:example" }]
+  },
+  {
+    name: "sortable-tree-demo",
+    type: "registry:example",
+    registryDependencies: ["sortable-tree", "tree"],
+    files: [
+      { path: "examples/sortable-tree-demo.tsx", type: "registry:example" }
+    ]
+  },
+  {
+    name: "sortable-tree-files",
+    type: "registry:example",
+    registryDependencies: ["sortable-tree", "tree"],
+    files: [
+      { path: "examples/sortable-tree-files.tsx", type: "registry:example" }
+    ]
   },
   {
     name: "tree-demo",

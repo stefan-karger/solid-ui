@@ -7,9 +7,14 @@ import { switchAppearance } from "./appearance"
 
 async function example(page: Page, slug: string, name = "") {
   await page.goto(`/docs/components/${slug}/`)
+  return shown(page, name || slug)
+}
+
+// Another example on the page that is open.
+async function shown(page: Page, name: string) {
   const island = page
     .locator(
-      `article [data-slot="component-preview"] astro-island[props*="${name || slug}"]`
+      `article [data-slot="component-preview"] astro-island[props*="${name}"]`
     )
     .first()
   await island.scrollIntoViewIfNeeded()
@@ -302,6 +307,18 @@ test("time picker takes a time from its columns and the keyboard", async ({
   await page.keyboard.type("0215")
   await expect(hour).toHaveValue("02")
   await expect(minute).toHaveValue("15")
+
+  const visit = await shown(page, "time-picker-blocked")
+  const visitHour = visit.getByRole("spinbutton", { name: "hour" })
+  const problem = () =>
+    visitHour.evaluate((input: HTMLInputElement) => input.validationMessage)
+  await visitHour.click()
+  await page.keyboard.type("0930A")
+  await expect.poll(problem).toBe("This visit is already booked.")
+  await visitHour.click()
+  await page.keyboard.press("Backspace")
+  await page.keyboard.type("11")
+  await expect.poll(problem).toBe("")
 })
 
 test("sortable moves an item with its handle, by keyboard and pointer", async ({
@@ -355,6 +372,31 @@ test("kanban moves cards between columns up to a column's limit", async ({
   await page.keyboard.press("Space")
   await expect(desk.getByRole("listitem")).toHaveText(["Linus"])
   await expect(ada).toBeFocused()
+})
+
+test("sortable tree moves an item only where it's accepted", async ({
+  page
+}) => {
+  const preview = await example(page, "sortable-tree", "sortable-tree-files")
+  const budget = preview.getByRole("treeitem", { name: "budget.csv" })
+  await expect(budget).toHaveAttribute("aria-level", "1")
+  await budget.focus()
+
+  // A file takes no items, so it stays at the top level.
+  await page.keyboard.press("Space")
+  await page.keyboard.press("ArrowRight")
+  await page.keyboard.press("Space")
+  await expect(budget).toHaveAttribute("aria-level", "1")
+
+  await page.keyboard.press("Space")
+  await page.keyboard.press("ArrowUp")
+  await page.keyboard.press("ArrowRight")
+  await page.keyboard.press("Space")
+  await expect(budget).toHaveAttribute("aria-level", "2")
+  await expect(
+    preview.getByRole("treeitem", { name: "Archive" })
+  ).toHaveAttribute("aria-expanded", "true")
+  await expect(budget).toBeFocused()
 })
 
 test("tree turns, spins and lines up its indicators and checkboxes", async ({
