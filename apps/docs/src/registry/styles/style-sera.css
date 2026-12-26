@@ -1610,7 +1610,7 @@
   }
 
   .cn-signature-pad-area {
-    @apply rounded-none border border-input bg-transparent transition-[color,border-color] group-aria-invalid/signature-pad:border-destructive group-aria-invalid/signature-pad:dark:border-destructive/50;
+    @apply rounded-none border border-input bg-transparent transition-[color,border-color] group-focus-visible/signature-pad:border-b-ring group-aria-invalid/signature-pad:border-destructive group-aria-invalid/signature-pad:dark:border-destructive/50;
   }
 
   .cn-signature-pad-line {

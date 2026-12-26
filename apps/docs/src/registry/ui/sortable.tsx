@@ -4,8 +4,10 @@ import {
   createChange,
   createReorder,
   definePrimitive,
+  reorderMessage,
   type ChangeDetails,
   type ReorderDraft,
+  type ReorderMessage,
   type ReorderOrientation,
   type ReorderReason
 } from "@ui-sdk/core"
@@ -21,6 +23,7 @@ type SortableOptions = {
     | undefined
   orientation?: ReorderOrientation | undefined
   label?: ((key: string) => string | undefined) | undefined
+  message?: ((message: ReorderMessage) => string) | undefined
 }
 
 type SortableState = {
@@ -40,7 +43,8 @@ const sortable = definePrimitive({
     value: "list",
     onValueChange: "callback",
     orientation: "string",
-    label: "callback"
+    label: "callback",
+    message: "callback"
   },
   controlled: ["value"],
   state: (options: SortableOptions): SortableState => ({
@@ -58,6 +62,8 @@ const sortable = definePrimitive({
         preview: true,
         orientation: () => context.store.get().orientation,
         label: (key) => context.options().label?.(key),
+        message: (message) =>
+          (context.options().message ?? reorderMessage)(message),
         set: (value, details) => change("value", value, details)
       })
     }
@@ -110,6 +116,8 @@ type SortableProps<T> = Omit<
   getKey?: (item: T) => string
   /** What screen readers call an item as it moves. Defaults to its text. */
   getLabel?: (item: T) => string
+  /** What screen readers hear for each step, like in another language. */
+  message?: (message: ReorderMessage) => string
   children: (item: T) => JSX.Element
 }
 

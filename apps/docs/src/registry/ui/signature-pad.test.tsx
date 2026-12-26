@@ -46,6 +46,47 @@ it("resets to defaultValue and leaves a controlled pad to its parent", async () 
   }
 })
 
+it("submits to a form elsewhere and keeps its ink when a reset is canceled", async () => {
+  const host = document.createElement("div")
+  document.body.append(host)
+  const dispose = render(
+    () => (
+      <>
+        <form id="contract" />
+        <SignaturePad
+          name="signature"
+          form="contract"
+          defaultValue="M1 1L2 2M3 3L4 4"
+        >
+          <SignaturePadUndo />
+        </SignaturePad>
+      </>
+    ),
+    host
+  )
+  try {
+    await settle()
+    const form = host.querySelector("form")!
+    const submitted = () => new FormData(form).get("signature")
+    host.querySelector("button")!.click()
+    await settle()
+    expect(submitted()).toBe("M1 1L2 2")
+    // The page's own handler runs after the pad's.
+    form.addEventListener("reset", (event) => event.preventDefault(), {
+      once: true
+    })
+    form.reset()
+    await settle()
+    expect(submitted()).toBe("M1 1L2 2")
+    form.reset()
+    await settle()
+    expect(submitted()).toBe("M1 1L2 2M3 3L4 4")
+  } finally {
+    dispose()
+    host.remove()
+  }
+})
+
 it("redoes strokes in order until the value changes", async () => {
   const host = document.createElement("div")
   document.body.append(host)

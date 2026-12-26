@@ -144,6 +144,8 @@ type SignaturePadProps = ComponentProps<"div"> & {
   defaultValue?: string | undefined
   onValueChange?: ((value: string) => void) | undefined
   name?: string | undefined
+  /** The id of a form elsewhere on the page. */
+  form?: string | undefined
   required?: boolean | undefined
   disabled?: boolean | undefined
   readOnly?: boolean | undefined
@@ -158,6 +160,7 @@ const SignaturePad = (props: SignaturePadProps) => {
     "defaultValue",
     "onValueChange",
     "name",
+    "form",
     "required",
     "disabled",
     "readOnly"
@@ -171,6 +174,7 @@ const SignaturePad = (props: SignaturePadProps) => {
     strokes: [] as string[]
   })
   let size = defaultSize
+  let root!: HTMLDivElement
   let input!: HTMLInputElement
   const state: SignaturePadState = {
     value: () => props.value ?? value(),
@@ -224,11 +228,16 @@ const SignaturePad = (props: SignaturePadProps) => {
 
   onSettled(() => {
     const form = input.form
-    const reset = () => {
-      // Like UI SDK's controls, a controlled pad only resets to a defaultValue.
-      if (props.value === undefined || props.defaultValue !== undefined)
-        state.setValue(props.defaultValue ?? "")
-    }
+    // Waits, since a handler that runs later can still cancel the reset.
+    const reset = (event: Event) =>
+      setTimeout(() => {
+        // Like UI SDK's controls, a controlled pad only resets to a defaultValue.
+        if (
+          !event.defaultPrevented &&
+          (props.value === undefined || props.defaultValue !== undefined)
+        )
+          state.setValue(props.defaultValue ?? "")
+      })
     form?.addEventListener("reset", reset)
     return () => form?.removeEventListener("reset", reset)
   })
@@ -236,14 +245,18 @@ const SignaturePad = (props: SignaturePadProps) => {
   return (
     <SignaturePadContext value={state}>
       <div
+        ref={(el) => {
+          root = el
+        }}
         role="group"
         aria-label="Signature"
+        tabindex={-1}
         data-slot="signature-pad"
         data-empty={state.isEmpty() ? "" : undefined}
         data-disabled={props.disabled ? "" : undefined}
         data-readonly={props.readOnly ? "" : undefined}
         class={cn(
-          "group/signature-pad cn-signature-pad relative flex w-full flex-col text-foreground data-disabled:opacity-50",
+          "group/signature-pad cn-signature-pad relative flex w-full flex-col text-foreground outline-none in-[fieldset:disabled]:opacity-50 data-disabled:opacity-50",
           props.class
         )}
         {...others}
@@ -258,7 +271,10 @@ const SignaturePad = (props: SignaturePadProps) => {
           autocomplete="off"
           inputmode="none"
           class="pointer-events-none absolute inset-0 size-full opacity-0"
+          // The browser focuses a `required` pad without ink.
+          onFocus={() => root.focus()}
           name={props.name}
+          form={props.form}
           required={props.required}
           disabled={props.disabled}
           readonly={props.readOnly}
@@ -307,6 +323,11 @@ const SignaturePadArea = (props: SignaturePadAreaProps) => {
   let curve = ""
   let last = { x: 0, y: 0 }
   const stroke = () => `${curve}L${last.x} ${last.y}`
+  const cancel = (event: PointerEvent) => {
+    if (event.pointerId !== pointerId) return
+    pointerId = undefined
+    setDraft("")
+  }
 
   return (
     <div
@@ -334,6 +355,7 @@ const SignaturePadArea = (props: SignaturePadAreaProps) => {
         )}
         onPointerDown={(event) => {
           if (pad.isLocked() || event.button !== 0) return
+          if (event.currentTarget.closest("fieldset:disabled")) return
           // A second finger is ignored. A pen takes over from a resting palm.
           if (pointerId !== undefined && event.pointerType === "touch") return
           event.currentTarget.setPointerCapture(event.pointerId)
@@ -362,11 +384,9 @@ const SignaturePadArea = (props: SignaturePadAreaProps) => {
           setDraft("")
           pad.setValue(pad.value() + stroke())
         }}
-        onPointerCancel={(event) => {
-          if (event.pointerId !== pointerId) return
-          pointerId = undefined
-          setDraft("")
-        }}
+        onPointerCancel={cancel}
+        // A system gesture can take the pointer away without a cancel.
+        onLostPointerCapture={cancel}
         // A long press or Ctrl+click would open the menu in the middle of a stroke.
         onContextMenu={(event) => {
           if (!pad.isLocked()) event.preventDefault()
