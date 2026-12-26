@@ -67,7 +67,6 @@ const sortableTree = definePrimitive({
   api: (context) => {
     const change = createChange(context)
     return {
-      isDisabled: (key: string) => context.options().isDisabled(key),
       reorder: createTreeReorder(context, {
         key: "rows",
         draft: "moving",
@@ -83,9 +82,6 @@ const sortableTree = definePrimitive({
     item: slot<{ value: string }>({
       props: { value: "string" },
       attrs: (state, { api, key }) => ({
-        "aria-description": api.isDisabled(key)
-          ? undefined
-          : "Press Space to pick up, the arrow keys to move and Space to drop.",
         "data-moving": api.reorder.moving(state, key) ? "" : undefined,
         "data-dragging": api.reorder.dragging(state, key) ? "" : undefined
       }),
@@ -157,8 +153,10 @@ const toItems = <T extends SortableTreeNode<T>>(
   return take(0)
 }
 
-const SortableTreeContext =
-  createContext<PrimitiveHandle<typeof sortableTree>>()
+const SortableTreeContext = createContext<{
+  handle: PrimitiveHandle<typeof sortableTree>
+  isDisabled: (key: string) => boolean
+}>()
 
 type SortableTreeProps<T> = Omit<
   ComponentProps<typeof Tree>,
@@ -207,6 +205,9 @@ const SortableTree = <T extends SortableTreeNode<T>>(
     add(props.items)
     return all
   })
+
+  const isDisabled = (key: string) =>
+    !!props.disabled || !!nodes().get(key)?.disabled
 
   // An item goes in as deep as it was put, or further out until `accepts`
   // takes the parent. Nothing when no level fits.
@@ -260,9 +261,10 @@ const SortableTree = <T extends SortableTreeNode<T>>(
           Object.assign(details, { parent, index })
         )
         // A leaf becomes a branch once the new items are in.
-        if (parent !== null) onFlush(() => controller().expand(parent))
+        if (parent !== null && !details.canceled)
+          onFlush(() => controller().expand(parent))
       },
-      isDisabled: (key) => !!props.disabled || !!nodes().get(key)?.disabled,
+      isDisabled,
       label: (key) => nodes().get(key)?.label,
       message(message) {
         const moving = handle.state.moving
@@ -308,7 +310,7 @@ const SortableTree = <T extends SortableTreeNode<T>>(
   })
 
   return (
-    <SortableTreeContext value={handle}>
+    <SortableTreeContext value={{ handle, isDisabled }}>
       <Tree
         {...others}
         controller={controller()}
@@ -329,10 +331,15 @@ const SortableTree = <T extends SortableTreeNode<T>>(
 }
 
 const SortableTreeItem = (props: TreeItemProps) => {
-  const handle = useContext(SortableTreeContext)
+  const { handle, isDisabled } = useContext(SortableTreeContext)
   const rest = omit(props, "children", "class")
   return (
     <TreeItem
+      aria-description={
+        isDisabled(props.value)
+          ? undefined
+          : "Press Space to pick up, the arrow keys to move and Space to drop."
+      }
       {...handle.slot("item", () => ({ value: props.value }), rest)}
       value={props.value}
       class={cn("data-dragging:opacity-50", props.class)}
