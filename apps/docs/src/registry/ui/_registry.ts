@@ -117,6 +117,13 @@ export const ui: Registry["items"] = [
     files: [{ path: "ui/sortable.tsx", type: "registry:ui" }]
   },
   {
+    name: "sortable-tree",
+    type: "registry:ui",
+    dependencies: ["@ui-sdk/solid", "@ui-sdk/core"],
+    registryDependencies: ["tree"],
+    files: [{ path: "ui/sortable-tree.tsx", type: "registry:ui" }]
+  },
+  {
     name: "stepper",
     type: "registry:ui",
     registryDependencies: ["button"],
@@ -125,7 +132,7 @@ export const ui: Registry["items"] = [
   {
     name: "time-picker",
     type: "registry:ui",
-    registryDependencies: ["input-group", "popover"],
+    registryDependencies: ["button", "input-group", "popover"],
     files: [{ path: "ui/time-picker.tsx", type: "registry:ui" }]
   },
   {

@@ -111,6 +111,12 @@ With a separate handle, links and buttons in a card keep working. On touch scree
 
 <ComponentPreview name="kanban-limit" />
 
+### Movable Columns
+
+Wrap the columns in a horizontal [Sortable](/docs/components/sortable) to reorder them too. The arrow keys move a card through the columns in the order of the keys in `value`, so keep that order in step with the screen.
+
+<ComponentPreview name="kanban-columns" />
+
 ## Accessibility
 
 Each column holds a list. Name it with `aria-label`, and name every handle that has no text. Screen readers hear how to move a card, and its column and place after each step.
@@ -137,8 +143,9 @@ Holds the board. It also accepts the props of a `div`.
 | `getLabel`       | `(item: T) => string`                  | Its text |
 | `getColumnLabel` | `(column: Column) => string`           | Its key  |
 | `accepts`        | `(item: T, column: Column) => boolean` | -        |
+| `message`        | `(message: TransferMessage) => string` | English  |
 
-Pass `getKey` when the cards are objects. It returns the same key as the `value` of the card's `KanbanItem`, and no two cards on the board can share one. `getLabel` and `getColumnLabel` are what screen readers hear as a card moves.
+Pass `getKey` when the cards are objects. It returns the same key as the `value` of the card's `KanbanItem`, and no two cards on the board can share one. `getLabel` and `getColumnLabel` are what screen readers hear as a card moves. `message` returns the whole sentence for each step, like in another language.
 
 ### KanbanColumn
 

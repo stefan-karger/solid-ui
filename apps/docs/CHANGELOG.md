@@ -1,5 +1,26 @@
 # docs
 
+## 1.3.0
+
+### Minor Changes
+
+- [#292](https://github.com/stefan-karger/solid-ui/pull/292) [`18f04b9`](https://github.com/stefan-karger/solid-ui/commit/18f04b9704c0e139450cb95d940f984d0133839f) Thanks [@stefan-karger](https://github.com/stefan-karger)! - Add Sortable Tree and more ways to choose a time:
+
+  - **Sortable Tree** is a new component. People move and nest its items by dragging or with the keyboard, and `accepts` decides where an item can go.
+  - **Time Picker**: `granularity` adds seconds or leaves only hours, and `isTimeDisabled` blocks times, like booked ones. `TimePickerNow` and `TimePickerClear` are buttons for the space under the columns.
+
+### Patch Changes
+
+- [#291](https://github.com/stefan-karger/solid-ui/pull/291) [`9b7f113`](https://github.com/stefan-karger/solid-ui/commit/9b7f113d8f7d9e8367c96157505de0ef3e18fc28) Thanks [@stefan-karger](https://github.com/stefan-karger)! - Fix faults in the form and drag components, and add what they lacked:
+
+  - **Signature Pad**: `form` submits it with a form elsewhere on the page. A canceled reset keeps the ink, a `fieldset disabled` stops drawing, a lost pointer no longer blocks the next stroke, and a missing required signature focuses the pad.
+  - **Time Picker**: the field keeps the focus while a time is typed, instead of losing it after the first digit. `min` and `max` with seconds, like `09:00:00`, no longer rule out the first minute. The columns are named in the picker's language.
+  - **Autocomplete**: the suggestions are as wide as the whole field, with its addons and buttons.
+  - **Color Picker**: the colors stay visible in Windows contrast themes.
+  - **Sortable** and **Kanban**: `message` translates what screen readers hear.
+  - **Tree**, **Number Field** and **File Upload** export UI SDK's controllers and helpers.
+  - New examples: movable Kanban columns, start and end times, typing a signature, and files that are already saved.
+
 ## 1.2.3
 
 ### Patch Changes

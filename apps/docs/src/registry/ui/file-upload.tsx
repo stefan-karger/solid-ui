@@ -164,7 +164,8 @@ const FileUploadImage = (props: FileUploadImageProps) => {
 
 export {
   createFileInputController as createFileUploadController,
-  formatFileSize
+  formatFileSize,
+  relativePath
 } from "@ui-sdk/solid/file-input"
 export {
   FileUpload,
