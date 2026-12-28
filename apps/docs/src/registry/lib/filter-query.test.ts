@@ -21,7 +21,8 @@ const row = {
   active: false,
   joined: "2027-03-09T14:00:00Z",
   team: { region: "EMEA" },
-  note: ""
+  note: "",
+  price: "75.50"
 }
 const matches = (path: string, operator: string, value?: unknown) =>
   matchesFilterQuery(
@@ -40,6 +41,11 @@ describe("matchesFilterQuery", () => {
     ["age", "eq", 34, true],
     ["age", "between", [30, 34], true],
     ["age", "not_between", [30, 34], false],
+    // Databases send decimals as text, and an empty one is not zero.
+    ["price", "between", [50, 100], true],
+    ["price", "gt", 100, false],
+    ["price", "eq", 75.5, true],
+    ["note", "eq", 0, false],
     ["tags", "has_all_of", ["vip", "beta"], true],
     ["tags", "has_none_of", ["vip"], false],
     ["active", "is", false, true],

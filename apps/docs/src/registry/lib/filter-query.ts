@@ -322,6 +322,8 @@ const fold = (value: unknown) => String(value ?? "").toLowerCase()
 // Numbers compare as numbers, and ISO dates and other text as text.
 function compare(a: unknown, b: unknown): number {
   if (typeof a === "number") return a - Number(b)
+  // Databases send decimals as text.
+  if (typeof b === "number" && !isBlank(a)) return Number(a) - b
   const left = a instanceof Date ? a.toISOString() : String(a)
   // A day matches every time in it.
   const right = String(b)
@@ -333,7 +335,9 @@ type Test = (actual: unknown, expected: unknown) => boolean
 
 const list = (value: unknown) => (Array.isArray(value) ? value : [value])
 const equals: Test = (actual, expected) =>
-  typeof actual === "string" && !/^\d{4}-\d{2}-\d{2}/.test(actual)
+  typeof actual === "string" &&
+  typeof expected !== "number" &&
+  !/^\d{4}-\d{2}-\d{2}/.test(actual)
     ? fold(actual) === fold(expected)
     : typeof actual === "boolean"
       ? String(actual) === String(expected)
