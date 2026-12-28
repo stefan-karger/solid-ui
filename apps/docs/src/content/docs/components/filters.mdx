@@ -125,6 +125,16 @@ Dates open a calendar, and long lists of options a search. A field can bring its
   previewClassName="h-auto"
 />
 
+### Validation
+
+`validate` on a field checks a finished value and returns what is wrong with it. The chip and the row show the message, and the query keeps the value. `getFilterIssues` lists every issue of a query, also missing values and empty groups, for example to hold back a save.
+
+<ComponentPreview
+  name="filters-validation"
+  align="start"
+  previewClassName="h-auto"
+/>
+
 ## Server Data
 
 `onQueryChange` runs with each step, also while a condition is unfinished. Send the pruned query.
@@ -206,6 +216,7 @@ Every part works with the keyboard. Choosing a field moves the focus to its valu
 | `operators`       | `FilterOperator[]`                                      | By type   |
 | `defaultOperator` | `string`                                                | The first |
 | `placeholder`     | `string`                                                | -         |
+| `validate`        | `(value, operator) => string \| undefined`              | -         |
 | `format`          | `(value) => string`                                     | -         |
 | `searchable`      | `boolean`                                               | From 8 on |
 | `renderValue`     | `(props: FilterValueProps) => JSX.Element`              | -         |
@@ -223,4 +234,5 @@ Dates are ISO days such as `2027-03-09`. An operator of your own needs a `value`
 | `matchesFilterQuery` | Tells whether a row passes.                   |
 | `pruneFilterQuery`   | Drops unfinished conditions and empty groups. |
 | `getFilterRules`     | Lists every condition at any depth.           |
+| `getFilterIssues`    | Lists what is unfinished or wrong.            |
 | `updateFilterNode`   | Changes, replaces or removes a condition.     |

@@ -6,10 +6,12 @@ import {
   createFilterGroup,
   createFilterQuery,
   createFilterRule,
+  getFilterIssues,
   getFilterOperators,
   getOppositeOperator,
   matchesFilterQuery,
   pruneFilterQuery,
+  sortFilterRange,
   updateFilterNode,
   type FilterValueType
 } from "./filter-query"
@@ -142,4 +144,50 @@ it("turns an operator around in both directions", () => {
   expect(getOppositeOperator("gt")).toBe("lte")
   expect(getOppositeOperator("lte")).toBe("gt")
   expect(getOppositeOperator("starts_with")).toBeUndefined()
+})
+
+it("lists what is unfinished or wrong in a query", () => {
+  const rule = (id: string, path: string, operator: string, value?: unknown) =>
+    createFilterRule({ id, path: [path], operator, value })
+  const query = createFilterQuery([
+    rule("fine", "share", "gte", 60),
+    rule("open", "share", "between", [10, undefined]),
+    rule("reversed", "joined", "between", ["2027-03-09", "2027-03-01"]),
+    rule("words", "name", "between", ["Level 2", "Level 10"]),
+    rule("high", "share", "gte", 120),
+    rule("none", "share", "empty"),
+    rule("gone", "removed", "is"),
+    { ...createFilterGroup([createFilterGroup()]), id: "outer" }
+  ])
+  const issues = getFilterIssues(query, [
+    {
+      id: "share",
+      label: "Share",
+      type: "number",
+      validate: (value) =>
+        [value].flat().some((one) => Number(one) > 100)
+          ? "Enter up to 100."
+          : undefined
+    },
+    { id: "joined", label: "Joined", type: "date" },
+    {
+      id: "name",
+      label: "Name",
+      operators: [{ value: "between", label: "between", arity: "range" }]
+    }
+  ])
+  expect(issues.map(({ id, reason }) => [id, reason])).toEqual([
+    ["open", "missing-value"],
+    ["reversed", "reversed-range"],
+    ["high", "invalid"],
+    [expect.any(String), "empty-group"]
+  ])
+  expect(issues[2]!.message).toBe("Enter up to 100.")
+})
+
+it("puts the smaller number of a range first", () => {
+  expect(sortFilterRange([100, 50])).toEqual([50, 100])
+  expect(sortFilterRange([50, 100])).toEqual([50, 100])
+  expect(sortFilterRange(["b", "a"])).toEqual(["b", "a"])
+  expect(sortFilterRange([100, undefined])).toEqual([100, undefined])
 })

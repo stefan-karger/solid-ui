@@ -84,6 +84,8 @@ export type FilterField = {
   /** The operator of a new condition. Defaults to the first one. */
   defaultOperator?: string
   placeholder?: string
+  /** Checks a finished value. Returns what is wrong with it, to show it there. */
+  validate?: (value: unknown, operator: string) => string | undefined
   /** Shows the search of the options. Defaults to true from eight options on. */
   searchable?: boolean
   /** Turns one value into the text of a chip. */
@@ -298,6 +300,16 @@ export function isFilterRuleComplete(
   return !isBlank(rule.value)
 }
 
+/** What the field of a rule says is wrong with its value. */
+export const getFilterMessage = (
+  rule: FilterRule,
+  field: FilterField,
+  arity = getArity(rule.operator)
+) =>
+  arity !== "none" && isFilterRuleComplete(rule, arity)
+    ? field.validate?.(rule.value, rule.operator) || undefined
+    : undefined
+
 /** Drops the rules still missing a value, and the groups left empty by them. */
 export function pruneFilterQuery(query: FilterQuery): FilterQuery {
   return {
@@ -309,6 +321,56 @@ export function pruneFilterQuery(query: FilterQuery): FilterQuery {
     })
   }
 }
+
+export type FilterIssue = {
+  /** The rule or group it is about. */
+  id: string
+  reason: "missing-value" | "reversed-range" | "empty-group" | "invalid"
+  /** What the `validate` of the field returned. */
+  message?: string
+}
+
+/** Lists what is unfinished or wrong in a query, from top to bottom. */
+export function getFilterIssues(
+  query: FilterQuery,
+  fields: FilterField[]
+): FilterIssue[] {
+  return query.rules.flatMap((node): FilterIssue[] => {
+    const { id } = node
+    if (node.type === "group")
+      return node.rules.length
+        ? getFilterIssues(node, fields)
+        : [{ id, reason: "empty-group" }]
+    // Nothing can be said about a rule whose field is gone.
+    const field = getFilterFields(fields, node.path)?.at(-1)
+    if (!field) return []
+    const operator = getFilterOperators(field).find(
+      ({ value }) => value === node.operator
+    )
+    const arity = operator ? (operator.arity ?? "one") : getArity(node.operator)
+    if (!isFilterRuleComplete(node, arity))
+      return [{ id, reason: "missing-value" }]
+    if (arity === "range" && isReversed(node.value as unknown[]))
+      return [{ id, reason: "reversed-range" }]
+    const message = getFilterMessage(node, field, arity)
+    return message ? [{ id, reason: "invalid", message }] : []
+  })
+}
+
+const isDay = (value: unknown) =>
+  typeof value === "string" && /^\d{4}-\d{2}-\d{2}/.test(value)
+
+// Only numbers and days have an order that is safe to tell.
+const isReversed = ([from, to]: unknown[]) =>
+  ((typeof from === "number" && typeof to === "number") ||
+    (isDay(from) && isDay(to))) &&
+  compare(from, to) > 0
+
+/** Puts the smaller number of a range first. */
+export const sortFilterRange = (value: unknown): unknown =>
+  Array.isArray(value) && value.length === 2 && isReversed(value)
+    ? value.toReversed()
+    : value
 
 export const getFilterRules = (query: FilterQuery): FilterRule[] =>
   query.rules.flatMap((node) =>
@@ -335,9 +397,7 @@ type Test = (actual: unknown, expected: unknown) => boolean
 
 const list = (value: unknown) => (Array.isArray(value) ? value : [value])
 const equals: Test = (actual, expected) =>
-  typeof actual === "string" &&
-  typeof expected !== "number" &&
-  !/^\d{4}-\d{2}-\d{2}/.test(actual)
+  typeof actual === "string" && typeof expected !== "number" && !isDay(actual)
     ? fold(actual) === fold(expected)
     : typeof actual === "boolean"
       ? String(actual) === String(expected)

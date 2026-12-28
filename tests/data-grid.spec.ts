@@ -228,3 +228,35 @@ test("keeps the focus in the grid when the selection bar goes", async ({
   await expect(bar).toHaveCount(0)
   await expect(grid.locator('[data-slot="data-grid-viewport"]')).toBeFocused()
 })
+
+test("sorts a reversed range and keeps an invalid filter value open", async ({
+  page
+}) => {
+  const preview = await example(page, "filters", "filters-validation")
+  const chips = preview.locator('[data-slot="filter-chip"]')
+  const save = preview.getByRole("button", { name: "Save View" })
+  await expect(save).toBeDisabled()
+
+  await chips
+    .nth(0)
+    .getByRole("button", { name: /^Value for/ })
+    .click()
+  await page.getByLabel("Value from").fill("900")
+  await page.getByLabel("Value to").fill("500")
+  await page.keyboard.press("Enter")
+  await expect(chips.nth(0)).toContainText("500 to 900")
+
+  const value = chips.nth(1).getByRole("button", { name: /^Value for/ })
+  await value.click()
+  const popup = page.getByRole("dialog", { name: "Value for Probability" })
+  const input = popup.getByRole("spinbutton")
+  await input.fill("150")
+  await input.press("Enter")
+  await expect(popup.getByRole("alert")).toBeVisible()
+  await expect(input).toBeFocused()
+  await input.fill("80")
+  await input.press("Enter")
+  await expect(popup).toBeHidden()
+  await expect(value).not.toHaveAttribute("aria-invalid")
+  await expect(save).toBeEnabled()
+})

@@ -34,10 +34,12 @@ import {
   createFilterGroup,
   createFilterRule,
   getFilterFields,
+  getFilterMessage,
   getFilterOperators,
   getFilterRules,
   getOppositeOperator,
   isFilterRuleComplete,
+  sortFilterRange,
   updateFilterNode,
   type FilterChange,
   type FilterEditorProps,
@@ -170,6 +172,7 @@ const icons = {
   open: ["m6 9 6 6 6-6"],
   next: ["m9 18 6-6-6-6"],
   check: ["M20 6 9 17l-5-5"],
+  invalid: ["M2 12a10 10 0 1 0 20 0a10 10 0 1 0-20 0", "M12 8v4", "M12 16h.01"],
   group: ["M3 5h18", "M7 12h14", "M7 19h14", "M3 12v7"]
 }
 
@@ -370,7 +373,7 @@ const CellButton = (props: TriggerProps) => {
       size={filters.size}
       {...others}
       class={cn(
-        "cn-filter-cell w-full min-w-0 justify-between gap-1.5 font-normal tracking-normal normal-case @max-[7rem]/cell:gap-0 @max-[5rem]/cell:[&_span>svg]:hidden",
+        "cn-filter-cell w-full min-w-0 justify-between gap-1.5 font-normal tracking-normal normal-case aria-invalid:border-destructive! @max-[7rem]/cell:gap-0 @max-[5rem]/cell:[&_span>svg]:hidden",
         filters.readOnly && "data-disabled:opacity-100",
         props.class
       )}
@@ -386,16 +389,27 @@ const Control = (props: {
   trigger: typeof PopoverTrigger | typeof DropdownMenuTrigger
   cell?: boolean | undefined
   label: string
+  /** What is wrong with the value it shows. */
+  message?: string | undefined
   class?: string | undefined
   children: JSX.Element
 }) => {
   const filters = useFilters()
+  const invalid = {
+    get "aria-invalid"() {
+      return props.message ? "true" : undefined
+    },
+    get "aria-description"() {
+      return props.message
+    }
+  }
   return (
     <Show
       when={props.cell}
       fallback={
         <ToolbarPrimitive.ToolbarButton
           {...filters.lock}
+          {...invalid}
           aria-label={props.label}
           render={(part) => (
             <props.trigger
@@ -412,6 +426,7 @@ const Control = (props: {
     >
       <props.trigger
         {...filters.lock}
+        {...invalid}
         aria-label={props.label}
         render={(part: TriggerProps) => (
           <CellButton {...part} class={cn(props.class)} />
@@ -710,6 +725,7 @@ const readInput = (field: FilterField, text: string) => {
 
 const InputEditor = (
   props: Omit<FilterEditorProps, "close"> & {
+    message: string | undefined
     commit: () => void
     cancel: () => void
   }
@@ -732,6 +748,7 @@ const InputEditor = (
       type={props.field.type === "number" ? "number" : "text"}
       step="any"
       aria-label={input.label}
+      aria-invalid={props.message ? "true" : undefined}
       placeholder={input.placeholder ?? props.field.placeholder ?? ""}
       defaultValue={untrack(() => String(input.initial ?? ""))}
       onInput={(event) =>
@@ -911,6 +928,7 @@ const ValuePopover = (props: {
   rule: FilterRule
   field: FilterField
   operator: FilterOperator
+  message: string | undefined
   cell?: boolean | undefined
 }) => {
   const filters = useFilters()
@@ -932,12 +950,19 @@ const ValuePopover = (props: {
   }
   // What the inputs hold until it is applied.
   let draft: { value: unknown } | undefined
-  const commit = () => {
-    const rule = draft && { ...props.rule, ...draft }
+  /** Writes what was typed and returns the condition with it. */
+  const apply = () => {
+    const rule = draft
+      ? { ...props.rule, value: sortFilterRange(draft.value) }
+      : props.rule
+    const isNew = !!draft && isFilterRuleComplete(rule, props.operator.arity)
     draft = undefined
-    if (rule && isFilterRuleComplete(rule, props.operator.arity))
-      write(rule.value)
-    close()
+    if (isNew) write(rule.value)
+    return rule
+  }
+  // An invalid value stays open, next to what is wrong with it.
+  const commit = () => {
+    if (!getFilterMessage(apply(), props.field, props.operator.arity)) close()
   }
   const cancel = () => {
     draft = undefined
@@ -973,7 +998,10 @@ const ValuePopover = (props: {
       onOpenChange={(open, details) => {
         if (open) filters.setEditing(props.rule.id)
         else if (details.reason === "escape-key") cancel()
-        else commit()
+        else {
+          apply()
+          close()
+        }
       }}
       onOpenChangeComplete={(open) => !open && discard()}
     >
@@ -981,11 +1009,16 @@ const ValuePopover = (props: {
         trigger={PopoverTrigger}
         cell={props.cell}
         label={`${filters.labels.value(props.field.label)}: ${text() || filters.labels.chooseValue}`}
+        message={props.message}
         class={cn(
           !props.cell && "max-w-52 min-w-14 shrink-[9]",
-          !text() && "text-muted-foreground"
+          !text() && "text-muted-foreground",
+          !props.cell && props.message && "min-w-20 text-destructive"
         )}
       >
+        <Show when={!props.cell && props.message}>
+          <Icon name="invalid" />
+        </Show>
         <Switch
           fallback={
             <span class="truncate">{text() || filters.labels.chooseValue}</span>
@@ -1039,6 +1072,7 @@ const ValuePopover = (props: {
               field={props.field}
               operator={props.operator}
               value={props.rule.value}
+              message={props.message}
               onValueChange={(value) => (draft = { value })}
               commit={commit}
               cancel={cancel}
@@ -1055,6 +1089,15 @@ const ValuePopover = (props: {
             <DateEditor {...editor} />
           </Match>
         </Switch>
+        {/* Takes the width of the editor instead of widening it. */}
+        <Show when={props.message}>
+          <p
+            role="alert"
+            class="-mt-2 w-0 min-w-full px-2.5 pb-2.5 text-sm text-destructive"
+          >
+            {props.message}
+          </p>
+        </Show>
       </PopoverContent>
     </Popover>
   )
@@ -1069,6 +1112,8 @@ type RuleView = {
   label: string
   operators: FilterOperator[]
   operator: FilterOperator
+  /** What is wrong with the value. */
+  message: string | undefined
 }
 
 // Looks up what a rule points at. A stored rule can outlive its field.
@@ -1080,15 +1125,16 @@ const useRule = (rule: () => FilterRule) => {
     if (!chain || !field) return undefined
     const operators = filters.operators(field)
     const path = chain.map(({ label }) => label)
+    const operator = operators.find(
+      ({ value }) => value === rule().operator
+    ) ?? { value: rule().operator, label: rule().operator }
     return {
       field,
       path,
       label: path.join(" / "),
       operators,
-      operator: operators.find(({ value }) => value === rule().operator) ?? {
-        value: rule().operator,
-        label: rule().operator
-      }
+      operator,
+      message: getFilterMessage(rule(), field, operator.arity)
     }
   })
 }
@@ -1266,6 +1312,7 @@ const RuleChip = (props: { rule: FilterRule }) => {
               rule={props.rule}
               field={view().field}
               operator={view().operator}
+              message={view().message}
             />
           </Show>
           <NodeMenu
@@ -1388,7 +1435,11 @@ const BuilderContext = createContext<{ readonly reorderable: boolean }>({
 })
 
 /** Edits one text or number right in the row. */
-const CellInput = (props: { rule: FilterRule; field: FilterField }) => {
+const CellInput = (props: {
+  rule: FilterRule
+  field: FilterField
+  message: string | undefined
+}) => {
   const filters = useFilters()
   const [draft, setDraft] = createSignal<string | null>(null)
   let input!: HTMLInputElement
@@ -1413,7 +1464,9 @@ const CellInput = (props: { rule: FilterRule; field: FilterField }) => {
       ref={(element) => (input = element)}
       type={props.field.type === "number" ? "number" : "text"}
       step="any"
-      class="cn-filter-cell h-full"
+      class="cn-filter-cell h-full aria-invalid:border-destructive!"
+      aria-invalid={props.message ? "true" : undefined}
+      aria-description={props.message}
       disabled={filters.disabled}
       readonly={filters.lock.disabled}
       aria-label={filters.labels.value(props.field.label)}
@@ -1504,16 +1557,29 @@ const RuleRow = (props: { rule: FilterRule }) => {
                         rule={props.rule}
                         field={view().field}
                         operator={view().operator}
+                        message={view().message}
                       />
                     }
                   >
-                    <CellInput rule={props.rule} field={view().field} />
+                    <CellInput
+                      rule={props.rule}
+                      field={view().field}
+                      message={view().message}
+                    />
                   </Show>
                 </div>
               </Show>
             </div>
           </div>
           <RowActions node={props.rule} label={view().label} />
+          <Show when={view().message}>
+            <p
+              role="alert"
+              class="basis-full ps-19 text-sm text-destructive @max-[30rem]/track:order-2 @max-[30rem]/track:ps-0"
+            >
+              {view().message}
+            </p>
+          </Show>
         </>
       )}
     </Show>
@@ -1601,7 +1667,7 @@ const BuilderRow = (props: {
   return (
     <SortableItem
       value={props.id}
-      class="cn-filter-group flex items-center gap-1.5 data-drag-preview:bg-popover! data-moving:bg-popover @max-[30rem]/track:flex-wrap"
+      class="cn-filter-group flex flex-wrap items-center gap-1.5 data-drag-preview:bg-popover! data-moving:bg-popover"
     >
       <Connector
         group={props.group}

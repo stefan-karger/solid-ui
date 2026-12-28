@@ -96,6 +96,13 @@ export const examples: Registry["items"] = [
     ]
   },
   {
+    name: "filters-validation",
+    type: "registry:example",
+    files: [
+      { path: "examples/filters-validation.tsx", type: "registry:example" }
+    ]
+  },
+  {
     name: "filters-values",
     type: "registry:example",
     files: [{ path: "examples/filters-values.tsx", type: "registry:example" }]
