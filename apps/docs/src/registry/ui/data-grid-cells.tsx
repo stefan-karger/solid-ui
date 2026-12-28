@@ -956,8 +956,13 @@ const DataGridCells = (props: DataGridCellsProps) => {
       String(value ?? "")
     )
   }
-  const parse = (cell: GridCell, text: string | null, previous: unknown) => {
-    const { row, edit } = at(cell)
+  const parse = (
+    cell: GridCell,
+    text: string | null,
+    previous: unknown,
+    known: (columnId: string) => unknown
+  ) => {
+    const { row, column, edit } = at(cell)
     if (text === null) {
       if (edit?.empty !== undefined || edit?.options) return edit.empty
       return typeof previous === "string" ? "" : null
@@ -968,24 +973,32 @@ const DataGridCells = (props: DataGridCellsProps) => {
         (option) => option.toLowerCase() === text.trim().toLowerCase()
       )
     // An empty cell takes what the rest of its column holds.
-    const known =
-      previous ??
-      rows()
-        .map((other) => other.getValue(at(cell).column!.id))
-        .find((value) => value !== null && value !== undefined)
-    if (typeof known !== "number") return text
+    if (typeof (previous ?? known(column!.id)) !== "number") return text
     const number = Number(text)
     return text.trim() && Number.isFinite(number) ? number : undefined
   }
   const write = (cells: CellWrite[]) => {
     let count = 0
     const changes: DataGridCellChange[] = []
+    // The first value of each column, looked up once for the whole write.
+    const firsts = new Map<string, unknown>()
+    const known = (columnId: string) => {
+      if (!firsts.has(columnId)) {
+        const filled = rows().find(
+          (row) => (row.getValue(columnId) ?? undefined) !== undefined
+        )
+        firsts.set(columnId, filled?.getValue(columnId))
+      }
+      return firsts.get(columnId)
+    }
     for (const cell of cells) {
       if (!editable(cell)) continue
       const { row, column } = at(cell)
       const previousValue = row!.getValue(column!.id)
       const value =
-        "value" in cell ? cell.value : parse(cell, cell.text, previousValue)
+        "value" in cell
+          ? cell.value
+          : parse(cell, cell.text, previousValue, known)
       if (value === undefined) continue
       count++
       if (!Object.is(value, previousValue))
