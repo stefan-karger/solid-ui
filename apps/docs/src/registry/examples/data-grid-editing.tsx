@@ -7,6 +7,7 @@ import {
   DealIcon,
   formatDate,
   formatMoney,
+  parseDay,
   StageBadge,
   stages,
   type Deal
@@ -59,6 +60,7 @@ const columns = column.columns([
     cell: (info) => formatDate(info.getValue()),
     meta: {
       cellEdit: {
+        parse: parseDay,
         editor: (props) => (
           <Calendar
             value={props.value}

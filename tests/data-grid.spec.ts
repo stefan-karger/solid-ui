@@ -49,6 +49,16 @@ test("edits, copies, fills and undoes cells @smoke", async ({
   await expect(cell(0, date)).toHaveText("Nov 2, 2027")
   await expect(cell(0, date)).toBeFocused()
 
+  // A day can be cleared, but takes no other text.
+  await cell(1, date).click()
+  await page.keyboard.press("Delete")
+  await expect(cell(1, date)).toHaveText("")
+  await cell(0, company).click()
+  await page.keyboard.press("ControlOrMeta+c")
+  await cell(0, date).click()
+  await page.keyboard.press("ControlOrMeta+v")
+  await expect(cell(0, date)).toHaveText("Nov 2, 2027")
+
   await cell(0, value).click()
   await page.keyboard.press("ControlOrMeta+c")
   await cell(2, value).click()
@@ -193,6 +203,19 @@ test("adds a filter by keyboard and drops one left without a value", async ({
   await page.keyboard.press("Escape")
   await expect(chips).toHaveCount(1)
 
+  // Clicking the value of another chip opens it, and only the new chip goes.
+  await add.press("Enter")
+  await page.keyboard.type("value")
+  await page.keyboard.press("Enter")
+  await expect(preview.getByPlaceholder("50000")).toBeFocused()
+  await chips
+    .nth(0)
+    .getByRole("button", { name: /^Value for/ })
+    .click()
+  await expect(chips).toHaveCount(1)
+  await expect(page.getByRole("dialog")).toBeVisible()
+  await page.keyboard.press("Escape")
+
   await preview.getByRole("button", { name: "Clear" }).click()
   await expect(chips).toHaveCount(0)
   await expect(add).toBeFocused()
@@ -259,4 +282,17 @@ test("sorts a reversed range and keeps an invalid filter value open", async ({
   await expect(popup).toBeHidden()
   await expect(value).not.toHaveAttribute("aria-invalid")
   await expect(save).toBeEnabled()
+
+  // An erased value leaves the chip, and Escape brings the value back.
+  await value.click()
+  await input.fill("")
+  await input.press("Escape")
+  await expect(popup).toBeHidden()
+  await expect(value).toContainText("80")
+  await value.click()
+  await input.fill("")
+  await input.press("Enter")
+  await expect(popup).toBeHidden()
+  await expect(value).toContainText("Choose value")
+  await expect(save).toBeDisabled()
 })

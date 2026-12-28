@@ -967,7 +967,13 @@ const DataGridCells = (props: DataGridCellsProps) => {
       return edit.options.find(
         (option) => option.toLowerCase() === text.trim().toLowerCase()
       )
-    if (typeof previous !== "number") return text
+    // An empty cell takes what the rest of its column holds.
+    const known =
+      previous ??
+      rows()
+        .map((other) => other.getValue(at(cell).column!.id))
+        .find((value) => value !== null && value !== undefined)
+    if (typeof known !== "number") return text
     const number = Number(text)
     return text.trim() && Number.isFinite(number) ? number : undefined
   }
@@ -1045,11 +1051,12 @@ function applyCellChanges<TData extends object>(
   changes: DataGridCellChange[],
   getRowId: (row: TData) => string
 ): TData[] {
-  const values: Record<string, Record<string, unknown>> = {}
+  // Row ids come from the data, so one may be named like a part of an object.
+  const values = new Map<string, Record<string, unknown>>()
   for (const { rowId, columnId, value } of changes)
-    (values[rowId] ??= {})[columnId] = value
+    values.set(rowId, { ...values.get(rowId), [columnId]: value })
   return data.map((row) => {
-    const own = values[getRowId(row)]
+    const own = values.get(getRowId(row))
     return own ? { ...row, ...own } : row
   })
 }

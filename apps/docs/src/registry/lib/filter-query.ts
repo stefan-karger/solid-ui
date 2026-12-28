@@ -31,7 +31,7 @@ export type FilterArity = "none" | "one" | "many" | "range"
 export type FilterOperator = {
   value: string
   label: string
-  /** Defaults to `one`. */
+  /** Defaults to that of the built-in operator of this name, else to `one`. */
   arity?: FilterArity
 }
 
@@ -191,7 +191,11 @@ export function getFilterOperators(
   field: FilterField,
   labels: Partial<Record<FilterOperatorName, string>> = {}
 ): FilterOperator[] {
-  if (field.operators) return field.operators
+  if (field.operators)
+    return field.operators.map((operator) => ({
+      ...operator,
+      arity: operator.arity ?? getArity(operator.value)
+    }))
   return catalog[field.type ?? "text"].map((value) => ({
     value,
     label: labels[value] ?? defaultOperatorLabels[value],
@@ -310,13 +314,31 @@ export const getFilterMessage = (
     ? field.validate?.(rule.value, rule.operator) || undefined
     : undefined
 
-/** Drops the rules still missing a value, and the groups left empty by them. */
-export function pruneFilterQuery(query: FilterQuery): FilterQuery {
+// The field knows how many values an operator of its own takes.
+const getRuleArity = (rule: FilterRule, field: FilterField | undefined) =>
+  (field &&
+    getFilterOperators(field).find(({ value }) => value === rule.operator)
+      ?.arity) ??
+  getArity(rule.operator)
+
+/**
+ * Drops the rules still missing a value, and the groups left empty by them.
+ * Pass the fields when they have operators of their own.
+ */
+export function pruneFilterQuery(
+  query: FilterQuery,
+  fields: FilterField[] = []
+): FilterQuery {
   return {
     ...query,
     rules: query.rules.flatMap((node): FilterNode[] => {
-      if (node.type === "rule") return isFilterRuleComplete(node) ? [node] : []
-      const group = pruneFilterQuery(node)
+      if (node.type === "rule") {
+        const field = getFilterFields(fields, node.path)?.at(-1)
+        return isFilterRuleComplete(node, getRuleArity(node, field))
+          ? [node]
+          : []
+      }
+      const group = pruneFilterQuery(node, fields)
       return group.rules.length ? [group] : []
     })
   }
@@ -344,10 +366,7 @@ export function getFilterIssues(
     // Nothing can be said about a rule whose field is gone.
     const field = getFilterFields(fields, node.path)?.at(-1)
     if (!field) return []
-    const operator = getFilterOperators(field).find(
-      ({ value }) => value === node.operator
-    )
-    const arity = operator ? (operator.arity ?? "one") : getArity(node.operator)
+    const arity = getRuleArity(node, field)
     if (!isFilterRuleComplete(node, arity))
       return [{ id, reason: "missing-value" }]
     if (arity === "range" && isReversed(node.value as unknown[]))
@@ -452,9 +471,7 @@ function matchesRule(rule: FilterRule, read: (path: string[]) => unknown) {
   const actual = read(rule.path)
   const name = rule.operator as FilterOperatorName
   const opposite = opposites[name]
-  const test = tests[opposite ?? name]
-  if (!test)
-    throw new Error(`Filter operator "${rule.operator}" has no built-in match.`)
+  const test = tests[opposite ?? name]!
   if (isBlank(actual) && comparisons.test(name)) return false
   return test(actual, rule.value) !== !!opposite
 }
@@ -462,7 +479,7 @@ function matchesRule(rule: FilterRule, read: (path: string[]) => unknown) {
 /**
  * Whether a row passes a query, for data that is already in the browser. Rules
  * that miss a value are left out. `read` defaults to following the path through
- * the row.
+ * the row. Throws for an operator of your own, which only you can match.
  */
 export function matchesFilterQuery(
   row: unknown,
@@ -481,5 +498,12 @@ export function matchesFilterQuery(
       ? group.rules.every(test)
       : group.rules.some(test)
   }
+  const unknown = getFilterRules(query).find(
+    ({ operator }) => !Object.hasOwn(defaultOperatorLabels, operator)
+  )
+  if (unknown)
+    throw new Error(
+      `Filter operator "${unknown.operator}" has no built-in match.`
+    )
   return matches(pruneFilterQuery(query))
 }

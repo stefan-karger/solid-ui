@@ -170,18 +170,26 @@ const DataGridTableVirtual = (props: DataGridTableVirtualProps) => {
   createEffect(grid.scroller, (scroller) => {
     if (!scroller) return
     connected = true
-    const disconnectRows = rowWindow.connect(scroller)
-    // A scroller counts below zero from right to left, which the window
-    // cannot read, so every column stays there.
-    const horizontal =
-      !!props.virtualizeColumns &&
-      getComputedStyle(scroller).direction !== "rtl"
-    setColumnsWindowed(horizontal)
-    const disconnectColumns = horizontal && columnWindow.connect(scroller)
+    const disconnect = rowWindow.connect(scroller)
     return () => {
       connected = false
-      disconnectRows()
-      if (disconnectColumns) disconnectColumns()
+      disconnect()
+    }
+  })
+  // A group spans its columns, so all of them stay below more than one row of
+  // headers.
+  const columnScroller = createMemo(() =>
+    props.virtualizeColumns && headerRows() === 1 ? grid.scroller() : null
+  )
+  createEffect(columnScroller, (scroller) => {
+    // A scroller counts below zero from right to left, which the window
+    // cannot read, so every column stays there too.
+    if (!scroller || getComputedStyle(scroller).direction === "rtl") return
+    setColumnsWindowed(true)
+    const disconnect = columnWindow.connect(scroller)
+    return () => {
+      setColumnsWindowed(false)
+      disconnect()
     }
   })
   createEffect(

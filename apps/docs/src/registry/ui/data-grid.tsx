@@ -1039,18 +1039,29 @@ const DataGridHeader = () => {
         }
       >
         <For each={rows()}>
-          {(cells) => (
-            <tr data-slot="data-grid-header-row" class="[&>*]:border-b">
-              <For each={cells}>
-                {(cell) => <DataGridHead cell={cell} sortable={false} />}
-              </For>
-              <Show when={grid.layout.columnsResizable}>
-                <FillerCell
-                  class={grid.layout.headerBackground && "bg-muted"}
-                />
-              </Show>
-            </tr>
-          )}
+          {(cells) => {
+            // The filler comes before the columns pinned to the end, as in
+            // the rows below.
+            const end = cells.findIndex(
+              ({ header }) =>
+                header.getLeafHeaders()[0]?.column.getIsPinned() === "end"
+            )
+            const split = end < 0 ? cells.length : end
+            const head = (cell: HeadCell) => (
+              <DataGridHead cell={cell} sortable={false} />
+            )
+            return (
+              <tr data-slot="data-grid-header-row" class="[&>*]:border-b">
+                <For each={cells.slice(0, split)}>{head}</For>
+                <Show when={grid.layout.columnsResizable}>
+                  <FillerCell
+                    class={grid.layout.headerBackground && "bg-muted"}
+                  />
+                </Show>
+                <For each={cells.slice(split)}>{head}</For>
+              </tr>
+            )
+          }}
         </For>
       </Show>
     </thead>

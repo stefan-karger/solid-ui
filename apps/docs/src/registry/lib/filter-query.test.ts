@@ -100,6 +100,10 @@ describe("matchesFilterQuery", () => {
     expect(matchesFilterQuery(row, query)).toBe(true)
     expect(pruneFilterQuery(query).rules).toHaveLength(2)
   })
+
+  it("refuses an operator it cannot match, also without a value", () => {
+    expect(() => matches("name", "is_mine")).toThrow("is_mine")
+  })
 })
 
 it("fits a value to the operator it moves to", () => {
@@ -183,6 +187,33 @@ it("lists what is unfinished or wrong in a query", () => {
     [expect.any(String), "empty-group"]
   ])
   expect(issues[2]!.message).toBe("Enter up to 100.")
+})
+
+it("asks the fields how many values their operators take", () => {
+  const rule = (operator: string, value?: unknown) =>
+    createFilterRule({ path: ["deal", "owner"], operator, value })
+  const query = createFilterQuery([
+    createFilterGroup([
+      rule("is_mine"),
+      rule("within", [1, undefined]),
+      rule("between", [1, undefined])
+    ])
+  ])
+  const owner = {
+    id: "owner",
+    label: "Owner",
+    operators: [
+      { value: "is_mine", label: "is mine", arity: "none" as const },
+      { value: "within", label: "within", arity: "range" as const },
+      // Takes the arity of the built-in operator.
+      { value: "between", label: "from and to" }
+    ]
+  }
+  const fields = [{ id: "deal", label: "Deal", fields: [owner] }]
+  expect(pruneFilterQuery(query, fields).rules).toMatchObject([
+    { rules: [{ operator: "is_mine" }] }
+  ])
+  expect(getFilterIssues(query, fields)).toHaveLength(2)
 })
 
 it("puts the smaller number of a range first", () => {

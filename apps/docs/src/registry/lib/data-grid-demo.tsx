@@ -1,4 +1,5 @@
 // Inline SVG icons from Lucide (https://lucide.dev), ISC License, Copyright (c) Lucide Icons and Contributors.
+import { isISODate } from "@ui-sdk/core/date"
 import { For, Show } from "solid-js"
 
 import { cn } from "~/lib/utils"
@@ -110,7 +111,10 @@ const day = new Intl.DateTimeFormat("en-US", {
   dateStyle: "medium",
   timeZone: "UTC"
 })
-export const formatDate = (iso: string) => day.format(new Date(iso))
+export const formatDate = (iso: string) => iso && day.format(new Date(iso))
+/** Reads a pasted or filled day, and refuses any other text. */
+export const parseDay = (text: string) =>
+  isISODate(text.trim()) ? text.trim() : undefined
 
 // MARK: Cells
 

@@ -939,11 +939,16 @@ const ValuePopover = (props: {
   onSettled(() => {
     setSettled(true)
   })
-  const write = (value: unknown) =>
+  // A chip that never got a value was a change of mind, one that lost it waits
+  // for the next.
+  let isNew = untrack(() => props.rule.value === undefined)
+  const write = (value: unknown) => {
     filters.update(props.rule.id, (node) => ({
       ...(node as FilterRule),
       value
     }))
+    if (value !== undefined) isNew = false
+  }
   const close = () => {
     const own = props.rule.id
     filters.setEditing((id) => (id === own ? null : id))
@@ -952,13 +957,13 @@ const ValuePopover = (props: {
   let draft: { value: unknown } | undefined
   /** Writes what was typed and returns the condition with it. */
   const apply = () => {
-    const rule = draft
-      ? { ...props.rule, value: sortFilterRange(draft.value) }
-      : props.rule
-    const isNew = !!draft && isFilterRuleComplete(rule, props.operator.arity)
+    if (!draft) return props.rule
+    // A range without either end has no value.
+    const isErased = [draft.value].flat().every((one) => one === undefined)
+    const value = isErased ? undefined : sortFilterRange(draft.value)
     draft = undefined
-    if (isNew) write(rule.value)
-    return rule
+    write(value)
+    return { ...props.rule, value }
   }
   // An invalid value stays open, next to what is wrong with it.
   const commit = () => {
@@ -968,14 +973,19 @@ const ValuePopover = (props: {
     draft = undefined
     close()
   }
-  // A chip that never got a value was a change of mind.
   const discard = () => {
     if (
-      !props.cell &&
-      props.rule.value === undefined &&
-      !isFilterRuleComplete(props.rule, props.operator.arity)
+      props.cell ||
+      !isNew ||
+      isFilterRuleComplete(props.rule, props.operator.arity)
     )
-      filters.remove(props.rule.id)
+      return
+    // A click outside may have moved the focus on, where it stays.
+    const active = document.activeElement as HTMLElement | null
+    const chip = active?.closest<HTMLElement>('[data-slot="filter-chip"]')
+    const isElsewhere =
+      active !== document.body && chip?.dataset.node !== props.rule.id
+    filters.remove(props.rule.id, isElsewhere ? active : null)
   }
   const editor: FilterEditorProps = {
     get field() {
@@ -1256,6 +1266,7 @@ const Chip = (props: {
   return (
     <ButtonGroup
       data-slot="filter-chip"
+      data-node={props.node.id}
       data-size={filters.size}
       class="cn-filter-chip max-w-full"
       aria-label={props.label}

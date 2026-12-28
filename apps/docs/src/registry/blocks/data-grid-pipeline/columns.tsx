@@ -7,6 +7,7 @@ import {
   formatMoney,
   Initials,
   owners,
+  parseDay,
   StageBadge,
   stages,
   type Deal
@@ -29,10 +30,6 @@ const parsePercent = (text: string) => {
   const value = Number(text.replace("%", ""))
   return text.trim() && value >= 0 && value <= 100 ? value : undefined
 }
-const parseDay = (text: string) =>
-  /^\d{4}-\d{2}-\d{2}$/.test(text.trim()) && !Number.isNaN(Date.parse(text))
-    ? text.trim()
-    : undefined
 
 export const columns = column.columns([
   column.display({

@@ -87,7 +87,7 @@ The query is plain JSON, so you can store it, put it in a URL or send it to your
 
 ### Data Grid
 
-For data in the browser, `matchesFilterQuery` tells whether a row passes. It skips conditions that miss a value.
+For data in the browser, `matchesFilterQuery` tells whether a row passes. It skips conditions that miss a value, and throws for an operator of your own.
 
 <ComponentPreview
   name="filters-data-grid"
@@ -137,12 +137,12 @@ Dates open a calendar, and long lists of options a search. A field can bring its
 
 ## Server Data
 
-`onQueryChange` runs with each step, also while a condition is unfinished. Send the pruned query.
+`onQueryChange` runs with each step, also while a condition is unfinished. Send the pruned query. The fields tell it how many values an operator of your own takes.
 
 ```tsx showLineNumbers
 import { pruneFilterQuery } from "~/lib/filter-query"
 
-const body = JSON.stringify(pruneFilterQuery(query()))
+const body = JSON.stringify(pruneFilterQuery(query(), fields))
 ```
 
 ```json
@@ -176,7 +176,7 @@ Filters
 
 ## Accessibility
 
-Every part works with the keyboard. Choosing a field moves the focus to its value. Leaving a new chip without a value removes it again.
+Every part works with the keyboard. Choosing a field moves the focus to its value. Leaving a new chip without a value removes it again. A chip whose value you erase stays and waits for the next.
 
 | Key                          | Action                                                     |
 | ---------------------------- | ---------------------------------------------------------- |
@@ -222,7 +222,7 @@ Every part works with the keyboard. Choosing a field moves the focus to its valu
 | `renderValue`     | `(props: FilterValueProps) => JSX.Element`              | -         |
 | `editor`          | `(props: FilterEditorProps) => JSX.Element`             | By type   |
 
-Dates are ISO days such as `2027-03-09`. An operator of your own needs a `value`, a `label` and its `arity`: `none`, `one`, `many` or `range`.
+Dates are ISO days such as `2027-03-09`. An operator of your own needs a `value`, a `label` and its `arity`: `none`, `one` (the default), `many` or `range`.
 
 ### Query Helpers
 
