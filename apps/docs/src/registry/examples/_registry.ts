@@ -326,6 +326,41 @@ export const examples: Registry["items"] = [
     ]
   },
   {
+    name: "event-calendar-loading",
+    type: "registry:example",
+    dependencies: ["@ui-sdk/core"],
+    registryDependencies: ["event-calendar"],
+    files: [
+      { path: "examples/event-calendar-loading.tsx", type: "registry:example" }
+    ]
+  },
+  {
+    name: "event-calendar-settings",
+    type: "registry:example",
+    dependencies: ["@ui-sdk/core"],
+    registryDependencies: [
+      "button",
+      "calendar",
+      "dropdown-menu",
+      "event-calendar",
+      "popover"
+    ],
+    files: [
+      { path: "examples/event-calendar-settings.tsx", type: "registry:example" }
+    ]
+  },
+  {
+    name: "event-calendar-work-week",
+    type: "registry:example",
+    registryDependencies: ["event-calendar"],
+    files: [
+      {
+        path: "examples/event-calendar-work-week.tsx",
+        type: "registry:example"
+      }
+    ]
+  },
+  {
     name: "gantt-demo",
     type: "registry:example",
     registryDependencies: ["gantt"],

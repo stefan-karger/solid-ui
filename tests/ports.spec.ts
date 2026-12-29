@@ -604,6 +604,69 @@ test("event calendar refuses overlaps, and a held finger moves an event", async 
   await context.close()
 })
 
+test("event calendar keeps events in the days and hours that show", async ({
+  page
+}) => {
+  const preview = await example(
+    page,
+    "event-calendar",
+    "event-calendar-work-week"
+  )
+  const event = (name: string) =>
+    preview.getByRole("button", { name: new RegExp(`^${name}, `) })
+
+  // Half an hour is 2rem high, and the day starts at 8.
+  const checkup = (await event("Checkup").boundingBox())!
+  await page.mouse.click(checkup.x + 20, checkup.y - 48)
+  await expect(event("Appointment")).toHaveAccessibleName(
+    "Appointment, Monday, December 14, 2026, 8:00 AM – 8:30 AM"
+  )
+  await event("Appointment").focus()
+  // It stops when nothing of it would show.
+  for (let press = 0; press < 3; press++) await page.keyboard.press("ArrowUp")
+  await expect(event("Appointment")).toHaveAccessibleName(
+    "Appointment, Monday, December 14, 2026, 7:45 AM – 8:15 AM"
+  )
+
+  // The weekend doesn't show, so Monday comes after Friday.
+  await event("Surgery").focus()
+  await page.keyboard.press("ArrowRight")
+  await page.keyboard.press("ArrowRight")
+  await expect(event("Surgery")).toHaveAccessibleName(
+    "Surgery, Monday, December 21, 2026, 1:00 PM – 4:00 PM"
+  )
+  await expect(event("Surgery")).toBeFocused()
+  // Its end stays at the hours that show, and the day ends at 6.
+  for (let press = 0; press < 10; press++)
+    await page.keyboard.press("Shift+ArrowDown")
+  await expect(event("Surgery")).toHaveAccessibleName(
+    "Surgery, Monday, December 21, 2026, 1:00 PM – 6:00 PM"
+  )
+})
+
+test("event calendar loads the events of the days that show", async ({
+  page
+}) => {
+  const preview = await example(
+    page,
+    "event-calendar",
+    "event-calendar-loading"
+  )
+  // A shift every third day, from the first day of the range.
+  const shift = (day: string) =>
+    preview.getByRole("button", { name: `Shift, ${day}, ` })
+  await expect(shift("Sunday, November 29, 2026")).toBeVisible()
+  await preview.getByRole("button", { name: "Agenda" }).click()
+  await expect(shift("Tuesday, December 1, 2026")).toBeVisible()
+  await expect(shift("Thursday, December 31, 2026")).toHaveCount(1)
+
+  const next = preview.getByRole("button", { name: "Next" })
+  await next.click()
+  await next.click()
+  await expect(shift("Monday, February 1, 2027")).toBeVisible()
+  await expect(shift("Friday, January 1, 2027")).toHaveCount(0)
+})
+
 test("gantt moves tasks with their parent, by pointer and keyboard", async ({
   page
 }) => {
