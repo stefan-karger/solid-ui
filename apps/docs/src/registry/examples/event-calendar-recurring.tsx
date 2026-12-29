@@ -55,19 +55,19 @@ export default function EventCalendarRecurring() {
   const [opened, setOpened] = createSignal<EventCalendarEvent>()
   const [title, setTitle] = createSignal("")
   const [isOpen, setIsOpen] = createSignal(false)
-  const renameOne = () => {
+  const rename = (submit: SubmitEvent) => {
+    submit.preventDefault()
+    const { id, recurringEventId = id } = opened()!
     const next = { ...opened()!, title: title() }
-    setEvents((all) => [...all.filter(({ id }) => id !== next.id), next])
-    setIsOpen(false)
-  }
-  const renameAll = () => {
-    const source = opened()!.recurringEventId
+    const isOne = (submit.submitter as HTMLButtonElement).value === "one"
     setEvents((all) =>
-      all.map((event) =>
-        [event.id, event.recurringEventId].includes(source)
-          ? { ...event, title: title() }
-          : event
-      )
+      isOne
+        ? [...all.filter((event) => event.id !== id), next]
+        : all.map((event) =>
+            [event.id, event.recurringEventId].includes(recurringEventId)
+              ? { ...event, title: title() }
+              : event
+          )
     )
     setIsOpen(false)
   }
@@ -95,26 +95,30 @@ export default function EventCalendarRecurring() {
       </EventCalendar>
       <Dialog open={isOpen()} onOpenChange={(open) => setIsOpen(open)}>
         <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Rename the event</DialogTitle>
-            <DialogDescription>
-              It repeats. Change only this one, or all of them.
-            </DialogDescription>
-          </DialogHeader>
-          <Field>
-            <FieldLabel for="recurring-title">Title</FieldLabel>
-            <Input
-              id="recurring-title"
-              value={title()}
-              onValueChange={(next) => setTitle(next)}
-            />
-          </Field>
-          <DialogFooter>
-            <Button variant="outline" onClick={renameOne}>
-              Only this one
-            </Button>
-            <Button onClick={renameAll}>All</Button>
-          </DialogFooter>
+          <form class="contents" onSubmit={rename}>
+            <DialogHeader>
+              <DialogTitle>Rename the event</DialogTitle>
+              <DialogDescription>
+                It repeats. Change only this one, or all of them.
+              </DialogDescription>
+            </DialogHeader>
+            <Field>
+              <FieldLabel for="recurring-title">Title</FieldLabel>
+              <Input
+                id="recurring-title"
+                autofocus
+                required
+                value={title()}
+                onValueChange={(next) => setTitle(next)}
+              />
+            </Field>
+            <DialogFooter>
+              <Button type="submit" value="one" variant="outline">
+                Only this one
+              </Button>
+              <Button type="submit">All</Button>
+            </DialogFooter>
+          </form>
         </DialogContent>
       </Dialog>
     </>

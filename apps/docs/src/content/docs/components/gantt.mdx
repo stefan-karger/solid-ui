@@ -173,7 +173,7 @@ The last two tasks have no dates yet. Drag across their rows to plan them.
 
 ### Several Bars in a Row
 
-A task with `inline` shows its `children` as bars in its own row, like the work of a person or the bookings of a room. Bars whose dates overlap go below each other. With `onCreate`, people drag across the free part of a row, or click it, to add a bar.
+A task with `inline` shows its `children` as bars in its own row, like the work of a person or the bookings of a room. Bars whose dates overlap go below each other. With `onCreate`, people drag across the free part of a row, or click it, to add a bar. `canChange` doesn't run for new bars, so check the dates in `onCreate`. `disabled` on the row keeps people from adding any.
 
 <ComponentPreview name="gantt-team" previewClassName="h-auto p-4" />
 
@@ -191,7 +191,7 @@ Tasks keep the fields you add. The function in `GanttContent` returns what the f
 
 ### Another Language
 
-`locale` sets the language of dates and the first day of the week. `labels` translates the other words, also those for screen readers.
+`locale` sets the language of dates and the first day of the week. `labels` translates the other words, also those for screen readers. `quarterNumber` and `bars` are functions that get a number.
 
 <ComponentPreview name="gantt-locale" previewClassName="h-auto p-4" />
 
@@ -212,7 +212,7 @@ The plan is a [treegrid](https://www.w3.org/WAI/ARIA/apg/patterns/treegrid/) wit
 | `Escape`                                  | Puts a task back while it's dragged.                                        |
 | `Left` / `Right` on the edge of the names | Change how wide the names are.                                              |
 
-On touch screens, fingers scroll, and a tap runs `onTaskClick`. Hold a bar for a moment to drag it.
+With the keyboard, people can only add the first bar of a row, so add a button for more. On touch screens, fingers scroll, and a tap runs `onTaskClick`. Hold a bar for a moment to drag it.
 
 ## API Reference
 
@@ -267,7 +267,7 @@ On touch screens, fingers scroll, and a tap runs `onTaskClick`. Hold a bar for a
 | `baselineStart`, `baselineEnd` | `string`, the dates it was planned for        | -                |
 | `progress`                     | `number`, from 0 to 100                       | from its parts   |
 | `color`                        | `string`, any CSS color                       | `var(--primary)` |
-| `disabled`                     | `boolean`, keeps it from moving               | `false`          |
+| `disabled`                     | `boolean`, keeps it from changing             | `false`          |
 | `dependencies`                 | `string[]`, the ids of tasks it waits for     | -                |
 | `children`                     | `GanttTask[]`, its parts, which set the dates | -                |
 | `inline`                       | `boolean`, shows its parts in its own row     | `false`          |

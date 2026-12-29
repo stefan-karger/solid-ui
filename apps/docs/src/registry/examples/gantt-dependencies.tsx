@@ -50,9 +50,12 @@ const initial: GanttTask[] = [
 const moveWaiting = (tasks: GanttTask[], id: string): GanttTask[] => {
   const { end } = tasks.find((task) => task.id === id)!
   return tasks
-    .filter((task) => task.dependencies?.includes(id) && task.start! < end!)
-    .reduce((all, late) => {
+    .filter((task) => task.dependencies?.includes(id))
+    .reduce((all, waiting) => {
+      // An earlier one can have moved it already.
+      const late = all.find((task) => task.id === waiting.id)!
       const by = daysBetween(late.start!, end!)
+      if (by <= 0) return all
       const moved = {
         ...late,
         start: addDays(late.start!, by),

@@ -5,6 +5,7 @@ import {
   EventCalendarNext,
   EventCalendarPrevious,
   EventCalendarTitle,
+  EventCalendarViews,
   type EventCalendarEvent
 } from "~/registry/ui/event-calendar"
 
@@ -36,15 +37,16 @@ export default function EventCalendarAgenda() {
   return (
     <EventCalendar
       events={events}
-      view="agenda"
+      defaultView="agenda"
       agendaDays={7}
       defaultDate="2026-12-14"
-      class="h-96 w-full max-w-sm"
+      class="h-96 w-full max-w-md"
     >
       <EventCalendarHeader>
         <EventCalendarTitle />
         <EventCalendarPrevious class="ms-auto" />
         <EventCalendarNext />
+        <EventCalendarViews views={["agenda", "day"]} />
       </EventCalendarHeader>
       <EventCalendarContent />
     </EventCalendar>
