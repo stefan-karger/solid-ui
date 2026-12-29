@@ -100,7 +100,17 @@ const [tasks, setTasks] = createSignal([
 </Gantt>
 ```
 
-`onTasksChange` runs once, when a task is dropped or a key changes it. `task` and `action` in its second argument say what happened: `"move"` or `"resize"`. Keep the old tasks to refuse a change. Without `onTasksChange`, the plan is read-only.
+`onTasksChange` runs once, when a task is dropped or a key changes it. `task` and `action` in its second argument say what happened: `"move"` or `"resize"`. Without `onTasksChange`, the plan is read-only.
+
+`canChange` gets the same details. Return `false` and nothing happens. It also runs while people drag, so a bar turns red where it can't go:
+
+```tsx
+<Gantt
+  tasks={tasks()}
+  onTasksChange={(next) => setTasks(next)}
+  canChange={({ task }) => task.end! <= "2027-01-09"}
+/>
+```
 
 Give the Gantt a height, like `h-96`, to scroll a long plan inside it.
 
@@ -152,7 +162,7 @@ The plan is a [treegrid](https://www.w3.org/WAI/ARIA/apg/patterns/treegrid/) wit
 | `Left` / `Right` in it  | Move the task by a day, with `Shift` they change its end.                   |
 | `Escape`                | Puts a task back while it's dragged.                                        |
 
-On touch screens, fingers scroll, and a tap runs `onTaskClick`. Let people change the dates there too.
+On touch screens, fingers scroll, and a tap runs `onTaskClick`. Hold a bar for a moment to drag it.
 
 ## API Reference
 
@@ -162,6 +172,7 @@ On touch screens, fingers scroll, and a tap runs `onTaskClick`. Let people chang
 | ------------------- | ----------------------------------- | --------------- |
 | `tasks`             | `GanttTask[]`                       | required        |
 | `onTasksChange`     | `(tasks, { task, action }) => void` | -               |
+| `canChange`         | `({ task, action }) => boolean`     | -               |
 | `onTaskClick`       | `(task) => void`                    | -               |
 | `scale`             | `"day"`, `"week"` or `"month"`      | -               |
 | `defaultScale`      | the same                            | `"week"`        |

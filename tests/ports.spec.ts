@@ -561,6 +561,49 @@ test("event calendar moves events across weeks, by pointer and keyboard", async 
   await expect(event("New event")).toHaveCount(0)
 })
 
+test("event calendar refuses overlaps, and a held finger moves an event", async ({
+  browser
+}) => {
+  const context = await browser.newContext({ hasTouch: true })
+  const page = await context.newPage()
+  const preview = await example(page, "event-calendar", "event-calendar-rules")
+  const event = preview.getByRole("button", { name: /^Interview, / })
+  const touch = await context.newCDPSession(page)
+  const move = async (x: number, y: number) => {
+    await event.scrollIntoViewIfNeeded()
+    const box = (await event.boundingBox())!
+    const from = { x: box.x + box.width / 2, y: box.y + box.height / 2 }
+    const send = (type: "touchStart" | "touchMove", step = 0) =>
+      touch.send("Input.dispatchTouchEvent", {
+        type,
+        touchPoints: [
+          { x: from.x + (x * step) / 8, y: from.y + (y * step) / 8 }
+        ]
+      })
+    await send("touchStart")
+    await expect(event).toHaveAttribute("data-action", "move")
+    for (let step = 1; step <= 8; step++) await send("touchMove", step)
+  }
+  const drop = () =>
+    touch.send("Input.dispatchTouchEvent", {
+      type: "touchEnd",
+      touchPoints: []
+    })
+  const { width } = (await event.boundingBox())!
+
+  // The workshop of the next day starts at 10, half an hour before this ends.
+  await move(width, 0)
+  await expect(event).toHaveAttribute("data-refused", "")
+  await drop()
+  await expect(event).toHaveAccessibleName(/, December 15, 2026, 9:00 AM/)
+
+  // Its element is another one on another day, and the drag goes on.
+  await move(-width, 64)
+  await drop()
+  await expect(event).toHaveAccessibleName(/, December 14, 2026, 10:00 AM/)
+  await context.close()
+})
+
 test("gantt moves tasks with their parent, by pointer and keyboard", async ({
   page
 }) => {

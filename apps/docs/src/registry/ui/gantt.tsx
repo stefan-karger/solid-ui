@@ -187,6 +187,7 @@ const defaultLabels = {
   task: "Task",
   timeline: "Timeline",
   done: "done",
+  refused: "Not possible here",
   edit: "Enter goes to the bar to change its dates.",
   instructions:
     "Left and right arrow keys move, with Shift they resize. Escape goes back to the plan."
@@ -209,6 +210,7 @@ type GanttContextValue = {
   change: Accessor<
     ((tasks: GanttTask[], details: GanttChange) => void) | undefined
   >
+  canChange: (change: GanttChange) => boolean
   open: Accessor<((task: GanttTask) => void) | undefined>
   /** Scrolls the timeline to a day. The content sets it. */
   timeline: { show?: (day: string) => void }
@@ -220,6 +222,8 @@ type GanttProps<T extends GanttTask> = Omit<ComponentProps<"div">, "class"> & {
   tasks: T[]
   /** Runs when a task is moved or resized. Without it, they stay. */
   onTasksChange?: (tasks: T[], details: GanttChange & { task: T }) => void
+  /** Whether a change can happen. It also runs while a task is dragged. */
+  canChange?: (details: GanttChange & { task: T }) => boolean
   onTaskClick?: (task: T) => void
   scale?: GanttScale
   defaultScale?: GanttScale
@@ -238,6 +242,7 @@ type GanttProps<T extends GanttTask> = Omit<ComponentProps<"div">, "class"> & {
 const Gantt = <T extends GanttTask>(props: GanttProps<T>) => {
   const others = omit(
     props,
+    "canChange",
     "class",
     "collapsed",
     "defaultCollapsed",
@@ -301,6 +306,9 @@ const Gantt = <T extends GanttTask>(props: GanttProps<T>) => {
     today,
     change: () =>
       props.onTasksChange as ReturnType<GanttContextValue["change"]>,
+    canChange: (change) =>
+      props.canChange?.(change as Parameters<typeof props.canChange>[0]) ??
+      true,
     open: () => props.onTaskClick as ReturnType<GanttContextValue["open"]>,
     timeline: {}
   }
@@ -402,6 +410,9 @@ const GanttContent = <T extends GanttTask>(props: GanttContentProps<T>) => {
       const task = place(before, range)
       gantt.change()?.(replaceTask(gantt.tasks(), task), { task, action })
     },
+    isAllowed: (id, range, action) =>
+      (action !== "move" && action !== "resize") ||
+      gantt.canChange({ task: place(saved().get(id)!, range), action }),
     onDraw: () => undefined,
     inset(el) {
       if (el !== scroller) return undefined
@@ -411,7 +422,8 @@ const GanttContent = <T extends GanttTask>(props: GanttContentProps<T>) => {
     message(id) {
       const task = saved().get(id)
       return task ? describe(task) : ""
-    }
+    },
+    refusal: () => gantt.labels().refused
   })
   const trackProps = drag.track(track)
   // The tasks as they look while one is dragged, so its parent follows.
@@ -686,9 +698,9 @@ const GanttBar = (props: {
     "--gantt-color": props.task.color ?? "var(--primary)"
   })
   const item = createMemo(() => props.drag.item(props.task.id, track))
-  const action = () => {
+  const draft = () => {
     const draft = props.drag.draft()
-    return draft?.id === props.task.id ? draft.action : undefined
+    return draft?.id === props.task.id ? draft : undefined
   }
   const done = () => `${props.task.progress ?? 0}%`
   return (
@@ -718,7 +730,8 @@ const GanttBar = (props: {
         tabindex={-1}
         data-slot="gantt-bar"
         data-milestone={isMilestone(props.task) ? "" : undefined}
-        data-action={action()}
+        data-action={draft()?.action}
+        data-refused={draft()?.isRefused ? "" : undefined}
         aria-label={props.label}
         aria-description={
           props.isLocked ? undefined : gantt.labels().instructions
@@ -746,7 +759,7 @@ const GanttBar = (props: {
           "inset-inline-start": props.start,
           width: isMilestone(props.task) ? props.day : props.width
         }}
-        class="cn-gantt-bar group/bar absolute inset-y-1 flex scroll-ms-[calc(var(--gantt-names)+1rem)] items-center overflow-clip bg-[color-mix(in_oklab,var(--gantt-color)_25%,var(--background))] text-start outline-none focus-visible:ring-2 focus-visible:ring-ring data-action:z-10 data-milestone:justify-center data-milestone:overflow-visible data-milestone:bg-transparent data-[action=move]:shadow-lg"
+        class="cn-gantt-bar group/bar absolute inset-y-1 flex scroll-ms-[calc(var(--gantt-names)+1rem)] items-center overflow-clip bg-[color-mix(in_oklab,var(--gantt-color)_25%,var(--background))] text-start outline-none focus-visible:ring-2 focus-visible:ring-ring data-action:z-10 data-milestone:justify-center data-milestone:overflow-visible data-milestone:bg-transparent data-refused:cursor-not-allowed data-refused:opacity-60 data-refused:ring-2 data-refused:ring-destructive data-[action=move]:shadow-lg"
       >
         <Show
           when={!isMilestone(props.task)}
@@ -764,11 +777,11 @@ const GanttBar = (props: {
           <Show when={!props.isLocked}>
             <span
               data-range-edge="start"
-              class="absolute inset-y-0 start-0 w-1.5 max-w-1/4 cursor-ew-resize"
+              class="absolute inset-y-0 start-0 w-1.5 max-w-1/4 cursor-ew-resize pointer-coarse:w-3"
             />
             <span
               data-range-edge="end"
-              class="absolute inset-y-0 end-0 w-1.5 max-w-1/4 cursor-ew-resize"
+              class="absolute inset-y-0 end-0 w-1.5 max-w-1/4 cursor-ew-resize pointer-coarse:w-3"
             />
           </Show>
         </Show>

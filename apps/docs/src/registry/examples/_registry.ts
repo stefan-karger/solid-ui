@@ -318,6 +318,14 @@ export const examples: Registry["items"] = [
     ]
   },
   {
+    name: "event-calendar-rules",
+    type: "registry:example",
+    registryDependencies: ["event-calendar"],
+    files: [
+      { path: "examples/event-calendar-rules.tsx", type: "registry:example" }
+    ]
+  },
+  {
     name: "gantt-demo",
     type: "registry:example",
     registryDependencies: ["gantt"],

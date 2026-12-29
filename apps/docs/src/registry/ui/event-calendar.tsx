@@ -162,6 +162,7 @@ const defaultLabels = {
   allDay: "All day",
   newEvent: "New event",
   deleted: "Deleted",
+  refused: "Not possible here",
   instructions:
     "Arrow keys move, Shift with an arrow key resizes, Delete removes.",
   noEvents: "No events this month.",
@@ -188,7 +189,9 @@ type CalendarContext = {
     | ((events: EventCalendarEvent[], details: EventCalendarChange) => void)
     | undefined
   >
+  canChange: (change: EventCalendarChange) => boolean
   create: Accessor<((range: EventCalendarRange) => void) | undefined>
+  canCreate: (range: EventCalendarRange) => boolean
   open: Accessor<((event: EventCalendarEvent) => void) | undefined>
   time: (time: string, options?: Intl.DateTimeFormatOptions) => string
   describe: (event: EventCalendarEvent) => string
@@ -206,8 +209,12 @@ type EventCalendarProps<T extends EventCalendarEvent> = Omit<
     events: T[],
     details: EventCalendarChange & { event: T }
   ) => void
+  /** Whether a change can happen. It also runs while an event is dragged. */
+  canChange?: (details: EventCalendarChange & { event: T }) => boolean
   /** Runs when people draw a time or click an empty one. */
   onEventCreate?: (range: EventCalendarRange) => void
+  /** Whether people can create an event at a time. */
+  canCreate?: (range: EventCalendarRange) => boolean
   onEventClick?: (event: T) => void
   view?: EventCalendarView
   defaultView?: EventCalendarView
@@ -231,6 +238,8 @@ const EventCalendar = <T extends EventCalendarEvent>(
 ) => {
   const others = omit(
     props,
+    "canChange",
+    "canCreate",
     "class",
     "date",
     "defaultDate",
@@ -303,7 +312,11 @@ const EventCalendar = <T extends EventCalendarEvent>(
     step: () => props.step ?? 15,
     now,
     change: () => props.onEventsChange as ReturnType<CalendarContext["change"]>,
+    canChange: (change) =>
+      props.canChange?.(change as Parameters<typeof props.canChange>[0]) ??
+      true,
     create: () => props.onEventCreate,
+    canCreate: (range) => props.canCreate?.(range) ?? true,
     open: () => props.onEventClick as ReturnType<CalendarContext["open"]>,
     time,
     describe(event) {
@@ -363,10 +376,12 @@ const useEventDrag = (options: {
     const most = isDays
       ? Infinity
       : Math.max(DAY - calendar.step(), end - start)
+    const from =
+      range.end === end ? Math.max(range.start, end - most) : range.start
     return {
       ...event,
-      start: shift(event.start, range.start - start),
-      end: shift(event.end, Math.min(range.end, range.start + most) - end)
+      start: shift(event.start, from - start),
+      end: shift(event.end, Math.min(range.end, from + most) - end)
     }
   }
 
@@ -403,6 +418,10 @@ const useEventDrag = (options: {
           calendar.setDate(dayOf(event.start))
       })
     },
+    isAllowed: (id, range, action) =>
+      action === "draw"
+        ? calendar.canCreate(toDrawn(range))
+        : calendar.canChange({ event: place(find(id)!, range), action }),
     onDraw: () => {
       const create = calendar.create()
       return create && ((range) => create(toDrawn(range)))
@@ -410,7 +429,8 @@ const useEventDrag = (options: {
     message(id) {
       const event = find(id)
       return event ? calendar.describe(event) : calendar.labels().deleted
-    }
+    },
+    refusal: () => calendar.labels().refused
   })
 
   const show = (draft: RangeDraft) =>
@@ -481,13 +501,17 @@ const SegmentButton = (props: {
   drag: EventDrag
   style: JSX.CSSProperties
   class: string
-  /** The ends that people can pull: both across the days, or the last hour. */
+  /** The direction that people can pull its ends in. */
   edges?: "days" | "hours" | undefined
   children: JSX.Element
 }) => {
   const calendar = useContext(EventCalendarContext)
   const isLocked = () =>
     !calendar.change() || props.segment.event.disabled === true
+  const draft = () => {
+    const draft = props.drag.draft()
+    return draft?.id === props.segment.event.id ? draft : undefined
+  }
   return (
     <button
       type="button"
@@ -496,24 +520,26 @@ const SegmentButton = (props: {
       aria-label={calendar.describe(props.segment.event)}
       aria-description={isLocked() ? undefined : calendar.labels().instructions}
       onClick={() => calendar.open()?.(props.segment.event)}
-      data-action={
-        props.drag.draft()?.id === props.segment.event.id
-          ? props.drag.draft()!.action
-          : undefined
-      }
+      data-action={draft()?.action}
+      data-refused={draft()?.isRefused ? "" : undefined}
       {...props.drag.item(props.segment.event.id, props.segment.track)}
       style={{ ...props.style, "--event-color": colorOf(props.segment.event) }}
       class={cn(
-        "cn-event-calendar-event group/event absolute flex overflow-hidden border-2 border-transparent bg-clip-padding text-start outline-none focus-visible:z-10 focus-visible:border-ring data-action:z-20 data-[action=draw]:opacity-70 data-[action=move]:shadow-lg",
+        "cn-event-calendar-event group/event absolute flex overflow-hidden border-2 border-transparent bg-clip-padding text-start outline-none focus-visible:z-10 focus-visible:border-ring data-action:z-20 data-refused:cursor-not-allowed data-refused:opacity-60 data-refused:ring-2 data-refused:ring-destructive data-[action=draw]:opacity-70 data-[action=move]:shadow-lg",
         props.class
       )}
     >
       {props.children}
       <Show when={!isLocked()}>
-        <Show when={props.edges === "days" && props.segment.isStart}>
+        <Show when={props.edges && props.segment.isStart}>
           <span
             data-range-edge="start"
-            class="absolute inset-y-0 start-0 w-1.5 cursor-ew-resize"
+            class={cn(
+              "absolute start-0 top-0",
+              props.edges === "days"
+                ? "bottom-0 w-1.5 cursor-ew-resize"
+                : "end-0 h-1.5 max-h-1/4 cursor-ns-resize pointer-coarse:h-3"
+            )}
           />
         </Show>
         <Show when={props.edges && props.segment.isEnd}>
@@ -523,7 +549,7 @@ const SegmentButton = (props: {
               "absolute end-0 bottom-0",
               props.edges === "days"
                 ? "top-0 w-1.5 cursor-ew-resize"
-                : "start-0 h-1.5 cursor-ns-resize"
+                : "start-0 h-1.5 max-h-1/4 cursor-ns-resize pointer-coarse:h-3"
             )}
           />
         </Show>

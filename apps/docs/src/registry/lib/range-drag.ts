@@ -1,6 +1,7 @@
 import {
   announce,
   bindDrag,
+  bindHold,
   createAutoScroll,
   dragThreshold,
   isRTL,
@@ -16,7 +17,12 @@ import { createSignal, onCleanup } from "solid-js"
 type Range = { start: number; end: number }
 type RangeAction = "move" | "resize" | "delete"
 /** A range as it looks while a pointer draws or changes it. */
-type RangeDraft = Range & { id: string; action: "draw" | "move" | "resize" }
+type RangeDraft = Range & {
+  id: string
+  action: "draw" | "move" | "resize"
+  /** Whether letting go here changes nothing. */
+  isRefused?: boolean
+}
 
 const drawnRange = "drawn-range"
 
@@ -33,12 +39,16 @@ type RangeDragOptions = {
   range: (id: string) => Range | undefined
   isLocked: (id: string) => boolean
   onChange: (id: string, range: Range, action: RangeAction) => void
+  /** Whether a range can go where it's drawn, moved or resized to. */
+  isAllowed: (id: string, range: Range, action: RangeAction | "draw") => boolean
   /** Whether people can draw a range, and what happens with it. */
   onDraw: () => ((range: Range) => void) | undefined
   /** What covers the edges of the element that scrolls, like a fixed column. */
   inset?: AutoScrollOptions["inset"]
   /** What screen readers hear after a key changed a range. */
   message: (id: string) => string
+  /** What they hear when it isn't allowed. */
+  refusal: () => string
 }
 
 const isControl = (event: Event) =>
@@ -90,27 +100,41 @@ const useRangeDrag = (options: RangeDragOptions) => {
       : { start: range.start + Math.min(by, most), end: range.end }
   }
 
+  const isSame = (id: string, { start, end }: Range) => {
+    const range = options.range(id)
+    return range?.start === start && range.end === end
+  }
+
   const drag = (
+    el: HTMLElement,
     event: PointerEvent,
     only: string | undefined,
     toDraft: (from: number, to: number) => RangeDraft,
-    commit: (draft: RangeDraft) => void
+    commit: (draft: RangeDraft) => void,
+    /** What a finger holds before it moves. */
+    held: RangeDraft | false
   ) => {
     let pointer = { x: event.clientX, y: event.clientY }
     const from = stepAt(pointer.x, pointer.y, only)
     // A signal still reads as its old value when the last move and the release
     // come at once.
     let last: RangeDraft | undefined
-    const update = () => {
-      last = toDraft(from, stepAt(pointer.x, pointer.y, only))
+    const show = (next: RangeDraft) => {
+      const { id, action } = next
+      last = {
+        ...next,
+        isRefused: !isSame(id, next) && !options.isAllowed(id, next, action)
+      }
       setDraft(last)
     }
+    const update = () => show(toDraft(from, stepAt(pointer.x, pointer.y, only)))
+    if (held) show(held)
     const scroll = createAutoScroll({
       onScroll: update,
       inset: (scroller) => options.inset?.(scroller)
     })
     stop?.()
-    const release = bindDrag(event.currentTarget as HTMLElement, event, {
+    const release = bindDrag(el, event, {
       threshold: dragThreshold,
       cancelOnEscape: true,
       onMove({ x, y }) {
@@ -121,7 +145,7 @@ const useRangeDrag = (options: RangeDragOptions) => {
       onEnd(_event, isCanceled) {
         scroll.stop()
         setDraft(null)
-        if (last && !isCanceled) commit(last)
+        if (last && !last.isRefused && !isCanceled) commit(last)
       }
     })
     stop = () => {
@@ -131,9 +155,90 @@ const useRangeDrag = (options: RangeDragOptions) => {
   }
 
   const change = (id: string, next: Range, action: RangeAction) => {
-    const range = options.range(id)
-    if (range && (range.start !== next.start || range.end !== next.end))
-      options.onChange(id, next, action)
+    if (!isSame(id, next)) options.onChange(id, next, action)
+  }
+
+  const draw = (el: HTMLElement, event: PointerEvent, track: string) => {
+    const step = options.step()
+    const isHeld = event.pointerType === "touch"
+    drag(
+      el,
+      event,
+      isAcross ? undefined : track,
+      (from, to) => ({
+        id: drawnRange,
+        action: "draw",
+        start: Math.min(from, to) * step,
+        end: (Math.max(from, to) + 1) * step
+      }),
+      ({ start, end }) => options.onDraw()?.({ start, end }),
+      isHeld && { id: drawnRange, action: "draw", ...clicked(event, track) }
+    )
+  }
+
+  /** The range that a click on an empty track makes. */
+  const clicked = ({ clientX, clientY }: MouseEvent, track: string) => {
+    const at = stepAt(clientX, clientY, track) * options.step()
+    const last = (options.tracks().indexOf(track) + 1) * options.length()
+    const start = Math.min(at, last - options.size())
+    return { start, end: start + options.size() }
+  }
+
+  const pull = (
+    el: HTMLElement,
+    event: PointerEvent,
+    id: string,
+    track: string
+  ) => {
+    const range = options.range(id)!
+    const edge = (event.target as Element)
+      .closest("[data-range-edge]")
+      ?.getAttribute("data-range-edge") as "start" | "end" | undefined
+    const action = edge ? "resize" : "move"
+    drag(
+      el,
+      event,
+      edge && !isAcross ? track : undefined,
+      (from, to) => ({
+        id,
+        action,
+        ...changed(range, (to - from) * options.step(), edge)
+      }),
+      ({ start, end }) => change(id, { start, end }, action),
+      event.pointerType === "touch" && { id, action, ...range }
+    )
+  }
+
+  // The page would scroll under a finger that holds something. This stays on an
+  // element that a render replaces, since events of the finger still go there.
+  const keepStill = (event: TouchEvent) => {
+    if (draft() && event.cancelable) event.preventDefault()
+  }
+
+  // A mouse and a pen drag at once. Fingers scroll, so one rests for a moment
+  // before it holds something.
+  const bindPress = (
+    canStart: (event: Event) => boolean,
+    start: (el: HTMLElement, event: PointerEvent) => void
+  ) => {
+    let release: (() => void) | undefined
+    onCleanup(() => release?.())
+    return {
+      ref(el: HTMLElement) {
+        release?.()
+        el.addEventListener("touchmove", keepStill, { passive: false })
+        release = bindHold(el, {
+          delay: 300,
+          keys: [],
+          onPress: ({ input, event }) => input === "touch" && canStart(event),
+          onHold: ({ event }) => start(el, event as PointerEvent)
+        })
+      },
+      onPointerDown(event: PointerEvent) {
+        if (event.button !== 0 || event.pointerType === "touch") return
+        if (canStart(event)) start(event.currentTarget as HTMLElement, event)
+      }
+    }
   }
 
   return {
@@ -144,60 +249,32 @@ const useRangeDrag = (options: RangeDragOptions) => {
       onCleanup(() => {
         if (elements.get(track) === element) elements.delete(track)
       })
+      const press = bindPress(
+        (event) => !isControl(event) && options.onDraw() !== undefined,
+        (el, event) => draw(el, event, track)
+      )
       return {
+        ...press,
         ref(el: HTMLElement) {
           element = el
           elements.set(track, el)
-        },
-        // Fingers scroll, so only a mouse or a pen draws and drags.
-        onPointerDown(event: PointerEvent) {
-          if (event.button !== 0 || event.pointerType === "touch") return
-          if (isControl(event) || !options.onDraw()) return
-          const step = options.step()
-          drag(
-            event,
-            isAcross ? undefined : track,
-            (from, to) => ({
-              id: drawnRange,
-              action: "draw",
-              start: Math.min(from, to) * step,
-              end: (Math.max(from, to) + 1) * step
-            }),
-            ({ start, end }) => options.onDraw()?.({ start, end })
-          )
+          press.ref(el)
         },
         onClick(event: MouseEvent) {
           if (isControl(event)) return
-          const at =
-            stepAt(event.clientX, event.clientY, track) * options.step()
-          const last = (options.tracks().indexOf(track) + 1) * options.length()
-          const start = Math.min(at, last - options.size())
-          options.onDraw()?.({ start, end: start + options.size() })
+          const range = clicked(event, track)
+          if (options.isAllowed(drawnRange, range, "draw"))
+            options.onDraw()?.(range)
         }
       }
     },
     /** Props for a range's button on a track. */
     item: (id: string, track: string) => ({
       "data-range-id": id,
-      onPointerDown(event: PointerEvent) {
-        const range = options.range(id)
-        if (event.button !== 0 || event.pointerType === "touch") return
-        if (!range || options.isLocked(id)) return
-        const edge = (event.target as Element)
-          .closest("[data-range-edge]")
-          ?.getAttribute("data-range-edge") as "start" | "end" | undefined
-        const action = edge ? "resize" : "move"
-        drag(
-          event,
-          edge && !isAcross ? track : undefined,
-          (from, to) => ({
-            id,
-            action,
-            ...changed(range, (to - from) * options.step(), edge)
-          }),
-          ({ start, end }) => change(id, { start, end }, action)
-        )
-      },
+      ...bindPress(
+        () => options.range(id) !== undefined && !options.isLocked(id),
+        (el, event) => pull(el, event, id, track)
+      ),
       onKeyDown(event: KeyboardEvent) {
         const range = options.range(id)
         if (!range || options.isLocked(id)) return
@@ -215,8 +292,14 @@ const useRangeDrag = (options: RangeDragOptions) => {
           })
           queueMicrotask(() => announce(options.message(id)))
         }
+        const isRefused = (next: Range, action: RangeAction) => {
+          if (options.isAllowed(id, next, action)) return false
+          announce(options.refusal())
+          return true
+        }
         if (event.key === "Delete" || event.key === "Backspace") {
           event.preventDefault()
+          if (isRefused(range, "delete")) return
           options.onChange(id, range, "delete")
           return follow("button")
         }
@@ -230,11 +313,10 @@ const useRangeDrag = (options: RangeDragOptions) => {
         event.preventDefault()
         const by =
           (isAlong ? options.step() : options.length()) * (isBack ? -1 : 1)
-        change(
-          id,
-          changed(range, by, event.shiftKey ? "end" : undefined),
-          event.shiftKey ? "resize" : "move"
-        )
+        const next = changed(range, by, event.shiftKey ? "end" : undefined)
+        const action = event.shiftKey ? "resize" : "move"
+        if (!isSame(id, next) && isRefused(next, action)) return
+        change(id, next, action)
         follow(`[data-range-id="${CSS.escape(id)}"]`)
       }
     })
