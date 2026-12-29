@@ -47,7 +47,13 @@ export const ui: Registry["items"] = [
     name: "event-calendar",
     type: "registry:ui",
     dependencies: ["@ui-sdk/core"],
-    registryDependencies: ["button", "popover", "range-drag", "toggle-group"],
+    registryDependencies: [
+      "button",
+      "popover",
+      "range-drag",
+      "time-zone",
+      "toggle-group"
+    ],
     files: [{ path: "ui/event-calendar.tsx", type: "registry:ui" }]
   },
   {

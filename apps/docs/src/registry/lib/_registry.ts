@@ -32,6 +32,11 @@ export const lib: Registry["items"] = [
     ]
   },
   {
+    name: "time-zone",
+    type: "registry:lib",
+    files: [{ path: "lib/time-zone.ts", type: "registry:lib" }]
+  },
+  {
     name: "utils",
     type: "registry:lib",
     dependencies: ["clsx", "tailwind-merge"],

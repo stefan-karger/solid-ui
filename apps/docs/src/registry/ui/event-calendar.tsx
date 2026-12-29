@@ -38,6 +38,7 @@ import {
   useRangeDrag,
   type RangeDraft
 } from "~/registry/lib/range-drag"
+import { isInstant, toClock, toInstants } from "~/registry/lib/time-zone"
 import { Button } from "~/registry/ui/button"
 import { Popover, PopoverContent, PopoverTrigger } from "~/registry/ui/popover"
 import { ToggleGroup, ToggleGroupItem } from "~/registry/ui/toggle-group"
@@ -45,9 +46,10 @@ import { ToggleGroup, ToggleGroupItem } from "~/registry/ui/toggle-group"
 type EventCalendarView = "month" | "week" | "days" | "day" | "agenda"
 
 /**
- * Times are what a clock on the wall shows, like "2026-12-29T09:30", without a
- * time zone. All-day events have plain dates, like "2026-12-29". `end` is the
- * first moment after the event, so an all-day event ends on the next day.
+ * Times are what a clock on the wall shows, like "2026-12-29T09:30". With
+ * `timeZone`, they can also be instants, like "2026-12-29T08:30:00Z". All-day
+ * events have plain dates, like "2026-12-29". `end` is the first moment after
+ * the event, so an all-day event ends on the next day.
  */
 type EventCalendarRange = { start: string; end: string }
 
@@ -186,7 +188,10 @@ const defaultLabels = {
 type EventCalendarLabels = typeof defaultLabels
 
 type CalendarContext = {
+  /** The events with the times that a clock shows. */
   events: Accessor<EventCalendarEvent[]>
+  /** An event as the app has it, with an instant if it had one. */
+  toApp: (event: EventCalendarEvent) => EventCalendarEvent
   view: Accessor<EventCalendarView>
   setView: (view: EventCalendarView) => void
   date: Accessor<string>
@@ -206,6 +211,7 @@ type CalendarContext = {
   step: Accessor<number>
   /** The time now, once the page runs in a browser. */
   now: Accessor<string | undefined>
+  today: () => string
   change: Accessor<
     | ((events: EventCalendarEvent[], details: EventCalendarChange) => void)
     | undefined
@@ -274,6 +280,11 @@ type EventCalendarProps<T extends EventCalendarEvent> = Omit<
     onDateChange?: (date: string) => void
     /** Runs with the days that show, to load their events. `end` is the day after. */
     onRangeChange?: (range: EventCalendarRange) => void
+    /**
+     * The time zone that shows, like "Europe/Berlin". Events with instants move
+     * to its clock, and new and changed ones are instants again.
+     */
+    timeZone?: string | undefined
     /** The language of dates and times. */
     locale?: string
     /** 0 is Sunday. Defaults to the first day of the week in the locale. */
@@ -313,6 +324,7 @@ const EventCalendar = <T extends EventCalendarEvent>(
     "scrollToHour",
     "startHour",
     "step",
+    "timeZone",
     "view",
     "weekLength",
     "weekNumbers",
@@ -322,14 +334,11 @@ const EventCalendar = <T extends EventCalendarEvent>(
     () => props.view ?? props.defaultView ?? "month"
   )
   const [date, setDate] = createSignal(
-    () => props.date ?? props.defaultDate ?? todayDate()
+    () => props.date ?? props.defaultDate ?? todayDate(props.timeZone)
   )
   const [now, setNow] = createSignal<string>()
   onSettled(() => {
-    const tick = () => {
-      const time = new Date()
-      setNow(toTime(todayDate(), time.getHours() * 60 + time.getMinutes()))
-    }
+    const tick = () => setNow(new Date().toISOString())
     tick()
     const timer = setInterval(tick, 30_000)
     return () => clearInterval(timer)
@@ -344,12 +353,38 @@ const EventCalendar = <T extends EventCalendarEvent>(
     dateFormatter(locale(), options).format(new Date(`${value.slice(0, 16)}Z`))
   // Bars go above the timed events of a day, which go by their start.
   const events = createMemo(() =>
-    [...props.events].sort(
-      (a, b) =>
-        Number(isBar(b)) - Number(isBar(a)) ||
-        Number(a.start > b.start) - Number(a.start < b.start)
-    )
+    props.events
+      .map((event) => {
+        const { start, end } = event
+        if (!props.timeZone || !isInstant(start)) return event
+        return {
+          ...event,
+          start: toClock(start, props.timeZone),
+          end: toClock(end, props.timeZone)
+        }
+      })
+      .sort(
+        (a, b) =>
+          Number(isBar(b)) - Number(isBar(a)) ||
+          Number(a.start > b.start) - Number(a.start < b.start)
+      )
   )
+  const sources = createMemo(
+    () => new Map(props.events.map((event) => [event.id, event]))
+  )
+  const toApp = (event: EventCalendarEvent): EventCalendarEvent => {
+    const source = sources().get(event.id)
+    if (!props.timeZone || !source || !isInstant(source.start)) return event
+    const isSame =
+      event.start === toClock(source.start, props.timeZone) &&
+      event.end === toClock(source.end, props.timeZone)
+    if (isSame) return source
+    return { ...event, ...toInstants(event, props.timeZone, source) }
+  }
+  const toAppRange = (range: EventCalendarRange) =>
+    props.timeZone && !isDate(range.start)
+      ? toInstants(range, props.timeZone)
+      : range
   const settings = createMemo<EventCalendarSettings>(() => ({
     weekLength: props.weekLength ?? 7,
     dayCount: props.dayCount ?? 3,
@@ -396,12 +431,31 @@ const EventCalendar = <T extends EventCalendarEvent>(
     () => ({ start: days()[0]!, end: addDays(days().at(-1)!, 1) }),
     { equals: (a, b) => a.start === b.start && a.end === b.end }
   )
-  createEffect(range, (next) => {
-    props.onRangeChange?.(next)
-  })
+  // The same days have other events in another time zone.
+  createEffect(
+    () => ({ next: range(), timeZone: props.timeZone }),
+    ({ next }) => {
+      props.onRangeChange?.(next)
+    }
+  )
   const labels = createMemo(() => ({ ...defaultLabels, ...props.labels }))
+  const change = (
+    all: EventCalendarEvent[],
+    { event, action }: EventCalendarChange
+  ) => {
+    const changed = toApp(event) as T
+    props.onEventsChange?.(
+      all.map((other) => (other === event ? changed : (toApp(other) as T))),
+      { event: changed, action }
+    )
+  }
+  const create = (range: EventCalendarRange) =>
+    props.onEventCreate?.(toAppRange(range))
+  const open = (event: EventCalendarEvent) =>
+    props.onEventClick?.(toApp(event) as T)
   const context: CalendarContext = {
     events,
+    toApp,
     week,
     weeks,
     days,
@@ -423,14 +477,17 @@ const EventCalendar = <T extends EventCalendarEvent>(
     },
     locale,
     step: () => props.step ?? 15,
-    now,
-    change: () => props.onEventsChange as ReturnType<CalendarContext["change"]>,
-    canChange: (change) =>
-      props.canChange?.(change as Parameters<typeof props.canChange>[0]) ??
-      true,
-    create: () => props.onEventCreate,
-    canCreate: (range) => props.canCreate?.(range) ?? true,
-    open: () => props.onEventClick as ReturnType<CalendarContext["open"]>,
+    now: () => {
+      const time = now()
+      return time && toClock(time, props.timeZone)
+    },
+    today: () => todayDate(props.timeZone),
+    change: () => (props.onEventsChange ? change : undefined),
+    canChange: ({ event, action }) =>
+      props.canChange?.({ event: toApp(event) as T, action }) ?? true,
+    create: () => (props.onEventCreate ? create : undefined),
+    canCreate: (range) => props.canCreate?.(toAppRange(range)) ?? true,
+    open: () => (props.onEventClick ? open : undefined),
     time,
     describe(event) {
       const { start, end, title } = event
@@ -1294,7 +1351,12 @@ const EventCalendarContent = <T extends EventCalendarEvent>(
 ) => {
   const calendar = useContext(EventCalendarContext)
   const others = omit(props, "children", "class")
-  const content = () => props.children as EventContent | undefined
+  const content = (): EventContent | undefined => {
+    const { children } = props
+    return (
+      children && ((event, view) => children(calendar.toApp(event) as T, view))
+    )
+  }
   return (
     <div
       data-slot="event-calendar-content"
@@ -1361,7 +1423,7 @@ const EventCalendarToday = (props: ButtonProps) => {
   return (
     <Button
       variant="outline"
-      onClick={() => calendar.setDate(todayDate())}
+      onClick={() => calendar.setDate(calendar.today())}
       {...props}
     >
       {props.children ?? calendar.labels().today}
