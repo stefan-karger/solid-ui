@@ -31,6 +31,7 @@ import {
 } from "solid-js"
 
 import { cn } from "~/lib/utils"
+import { useIsMobile } from "~/registry/hooks/use-mobile"
 import { useRangeDrag } from "~/registry/lib/range-drag"
 import { Button } from "~/registry/ui/button"
 import { ToggleGroup, ToggleGroupItem } from "~/registry/ui/toggle-group"
@@ -469,8 +470,22 @@ const GanttContent = <T extends GanttTask>(props: GanttContentProps<T>) => {
   let scroller!: HTMLDivElement
   let timeline!: HTMLDivElement
   let pane!: HTMLDivElement
-  const columns = () => (props.columns ?? []) as GanttColumn[]
+  let names!: HTMLDivElement
+  // Hidden cells would stop the arrow keys, so small screens leave them out.
+  const isMobile = useIsMobile()
+  const columns = () => ((!isMobile() && props.columns) || []) as GanttColumn[]
   const [namesWidth, setNamesWidth] = createSignal<number>()
+  const [namesRange, setNamesRange] = createSignal<{
+    now: number
+    most: number
+  }>()
+  const measureNames = () => {
+    const now = names.offsetWidth
+    const others = pane.offsetWidth - now
+    // Some of the timeline always shows.
+    const most = Math.max(scroller.clientWidth - others - 128, namesLeast)
+    setNamesRange({ now, most })
+  }
 
   const start = () => gantt.plan().start
   const days = () => daysBetween(start(), gantt.plan().end)
@@ -632,7 +647,7 @@ const GanttContent = <T extends GanttTask>(props: GanttContentProps<T>) => {
   // while the Gantt is hidden, like in a tab, where the timeline has no width.
   let first = 0
   const daysInView = () =>
-    ((scroller.clientWidth - pane.offsetWidth) /
+    (Math.max(scroller.clientWidth - pane.offsetWidth, 0) /
       (timeline.offsetWidth || Infinity)) *
     days()
   const look = () => {
@@ -655,12 +670,18 @@ const GanttContent = <T extends GanttTask>(props: GanttContentProps<T>) => {
     scroller.scrollLeft = isRTL(scroller) ? -left : left
     remember()
   }
-  // Gives a task dates in view: today, if it shows, or the next that it can have.
+  // Gives a task dates in view: today, if it shows, or the nearest that it can have.
   const scheduleInView = (id: string) => {
     const [now, shown] = [daysBetween(start(), todayDate()), daysInView()]
     const isShown = now >= first && now < first + shown
     const from = isShown ? now : Math.ceil(first + shown / 3)
-    for (let day = from; day < first + shown; day++) {
+    const inView = Array.from(
+      { length: Math.floor(shown) },
+      (_, index) => Math.ceil(first) + index
+    )
+    // The days before it come last, from the latest.
+    const before = inView.filter((day) => day < from).reverse()
+    for (const day of [...inView.filter((day) => day >= from), ...before]) {
       const range = { start: day, end: day + cellDays() }
       const task = place(saved().get(id)!, range)
       if (gantt.canChange({ task, action: "schedule" }))
@@ -694,9 +715,11 @@ const GanttContent = <T extends GanttTask>(props: GanttContentProps<T>) => {
       isHidden = !timeline.offsetWidth
       if (wasHidden && !isHidden) restore(days())
       look()
+      measureNames()
     })
     observer.observe(timeline)
     observer.observe(scroller)
+    observer.observe(pane)
     return () => observer.disconnect()
   })
 
@@ -745,11 +768,17 @@ const GanttContent = <T extends GanttTask>(props: GanttContentProps<T>) => {
           <WaterfallPrimitive.WaterfallHeaderRow class="cn-gantt-header-row sticky top-0 z-40 flex border-b bg-background">
             <div
               ref={pane}
-              class="sticky start-0 z-10 flex w-(--gantt-pane) shrink-0 items-end border-e bg-background font-medium"
+              role="none"
+              class="sticky start-0 z-10 flex w-(--gantt-pane) shrink-0 border-e bg-background font-medium"
             >
-              <WaterfallPrimitive.WaterfallColumnHeader class="cn-gantt-name relative w-(--gantt-names) shrink-0 pb-1">
+              <WaterfallPrimitive.WaterfallColumnHeader
+                ref={names}
+                aria-label={gantt.labels().task}
+                class="cn-gantt-name relative flex w-(--gantt-names) shrink-0 items-end pb-1"
+              >
                 {gantt.labels().task}
                 <NamesHandle
+                  range={namesRange()}
                   width={namesWidth()}
                   onWidthChange={(width) => setNamesWidth(width)}
                 />
@@ -757,10 +786,10 @@ const GanttContent = <T extends GanttTask>(props: GanttContentProps<T>) => {
               <For each={columns()} keyed={(column) => column.id}>
                 {(column) => (
                   <WaterfallPrimitive.WaterfallColumnHeader
-                    class="cn-gantt-name shrink-0 truncate pb-1 max-md:hidden"
+                    class="cn-gantt-name flex shrink-0 items-end pb-1 max-md:hidden"
                     style={{ width: column().width ?? "6rem" }}
                   >
-                    {column().header}
+                    <span class="truncate">{column().header}</span>
                   </WaterfallPrimitive.WaterfallColumnHeader>
                 )}
               </For>
@@ -882,7 +911,10 @@ const GanttContent = <T extends GanttTask>(props: GanttContentProps<T>) => {
                   class="group/row relative flex outline-none after:pointer-events-none after:absolute after:inset-0 after:z-30 after:ring-ring after:ring-inset focus-visible:after:ring-2"
                   style={{ height: `${ROW}rem` }}
                 >
-                  <div class="sticky start-0 z-20 flex w-(--gantt-pane) shrink-0 border-e bg-background">
+                  <div
+                    role="none"
+                    class="sticky start-0 z-20 flex w-(--gantt-pane) shrink-0 border-e bg-background"
+                  >
                     <WaterfallPrimitive.WaterfallRowHeader class="cn-gantt-name flex w-(--gantt-names) shrink-0 items-center gap-1 border-b outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset">
                       <Show when={hasParts()}>
                         <WaterfallPrimitive.WaterfallIndicator class="ms-[calc((var(--waterfall-level)-1)*1rem)] flex size-5 shrink-0 items-center justify-center text-muted-foreground not-data-branch:invisible data-expanded:[&_svg]:rotate-90 rtl:data-expanded:[&_svg]:-rotate-90">
@@ -909,10 +941,12 @@ const GanttContent = <T extends GanttTask>(props: GanttContentProps<T>) => {
                     <For each={columns()} keyed={(column) => column.id}>
                       {(column) => (
                         <WaterfallPrimitive.WaterfallCell
-                          class="cn-gantt-name flex shrink-0 items-center truncate border-b outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset max-md:hidden"
+                          class="cn-gantt-name flex shrink-0 items-center border-b outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset max-md:hidden"
                           style={{ width: column().width ?? "6rem" }}
                         >
-                          {column().cell(named())}
+                          <span class="min-w-0 truncate">
+                            {column().cell(named())}
+                          </span>
                         </WaterfallPrimitive.WaterfallCell>
                       )}
                     </For>
@@ -991,25 +1025,22 @@ const GanttContent = <T extends GanttTask>(props: GanttContentProps<T>) => {
   )
 }
 
-/** Changes how wide the first column is. */
+const namesLeast = 96
+/** Changes how wide the first column is, in pixels. */
 const NamesHandle = (props: {
+  range: { now: number; most: number } | undefined
   width: number | undefined
   onWidthChange: (width: number | undefined) => void
 }) => {
   const gantt = useContext(GanttContext)
-  const [initial, setInitial] = createSignal<number>()
   let handle!: HTMLDivElement
   let stop: (() => void) | undefined
   onCleanup(() => stop?.())
   const measure = () => handle.parentElement!.offsetWidth
   const change = (width: number) => {
-    const all = handle.closest<HTMLElement>("[data-slot=gantt-content]")!
-    const most = Math.max(all.clientWidth * 0.6, 96)
-    props.onWidthChange(Math.round(Math.min(Math.max(width, 96), most)))
+    const most = props.range?.most ?? namesLeast
+    props.onWidthChange(Math.round(Math.min(Math.max(width, namesLeast), most)))
   }
-  onSettled(() => {
-    setInitial(measure())
-  })
   return (
     <div
       ref={handle}
@@ -1018,8 +1049,9 @@ const NamesHandle = (props: {
       data-slot="gantt-names-handle"
       aria-label={gantt.labels().resizeNames}
       aria-orientation="vertical"
-      aria-valuenow={props.width ?? initial()}
-      aria-valuemin="96"
+      aria-valuenow={props.range?.now}
+      aria-valuemin={namesLeast}
+      aria-valuemax={props.range?.most}
       onPointerDown={(event) => {
         if (event.button !== 0) return
         const [from, before] = [measure(), props.width]

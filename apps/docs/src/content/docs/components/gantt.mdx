@@ -39,7 +39,7 @@ npm install @ui-sdk/solid @ui-sdk/core
 <Step>Install the required Solid UI dependencies:</Step>
 
 ```bash
-npx solidui-cli@latest add button toggle-group tooltip range-drag
+npx solidui-cli@latest add button toggle-group tooltip range-drag use-mobile
 ```
 
 <Step>Copy and paste the following code into your project.</Step>
@@ -179,18 +179,19 @@ Tasks keep the fields you add. The function in `GanttContent` returns what the f
 
 ## Accessibility
 
-The plan is a [treegrid](https://www.w3.org/WAI/ARIA/apg/patterns/treegrid/) with one tab stop, built on the UI SDK [Waterfall](https://ui-sdk.dev/docs/components/waterfall). Screen readers hear a task's title, dates and progress, and its new dates after a key moves it.
+The plan is a [treegrid](https://www.w3.org/WAI/ARIA/apg/patterns/treegrid/) with one tab stop for its rows, built on the UI SDK [Waterfall](https://ui-sdk.dev/docs/components/waterfall). Screen readers hear a task's title, dates and progress, and its new dates after a key moves it.
 
-| Key                     | Action                                                                      |
-| ----------------------- | --------------------------------------------------------------------------- |
-| `Up` / `Down`           | Go to another task.                                                         |
-| `Right`                 | Shows the parts of a task, then goes to its name and its bar.               |
-| `Left`                  | Goes back, then hides the parts of the task.                                |
-| `Enter` on a row        | Runs `onTaskClick`.                                                         |
-| `Enter` on an empty one | Gives the task dates.                                                       |
-| `Enter` on a bar's cell | Goes into the bar. There, `Enter` runs `onTaskClick` and `Escape` goes out. |
-| `Left` / `Right` in it  | Move the task by a day, with `Shift` they change its end.                   |
-| `Escape`                | Puts a task back while it's dragged.                                        |
+| Key                                       | Action                                                                      |
+| ----------------------------------------- | --------------------------------------------------------------------------- |
+| `Up` / `Down`                             | Go to another task.                                                         |
+| `Right`                                   | Shows the parts of a task, then goes to its name, its columns and its bar.  |
+| `Left`                                    | Goes back, then hides the parts of the task.                                |
+| `Enter` on a row                          | Runs `onTaskClick`.                                                         |
+| `Enter` on a bar's cell                   | Goes into the bar. There, `Enter` runs `onTaskClick` and `Escape` goes out. |
+| `Enter` on a cell without a bar           | Gives the task dates in view.                                               |
+| `Left` / `Right` in it                    | Move the task by a day, with `Shift` they change its end.                   |
+| `Escape`                                  | Puts a task back while it's dragged.                                        |
+| `Left` / `Right` on the edge of the names | Change how wide the names are.                                              |
 
 On touch screens, fingers scroll, and a tap runs `onTaskClick`. Hold a bar for a moment to drag it.
 
