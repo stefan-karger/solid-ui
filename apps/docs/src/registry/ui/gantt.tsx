@@ -32,7 +32,7 @@ import {
 
 import { cn } from "~/lib/utils"
 import { useIsMobile } from "~/registry/hooks/use-mobile"
-import { useRangeDrag } from "~/registry/lib/range-drag"
+import { useRangeDrag, type Range } from "~/registry/lib/range-drag"
 import { Button } from "~/registry/ui/button"
 import { ToggleGroup, ToggleGroupItem } from "~/registry/ui/toggle-group"
 import { Tooltip, TooltipContent, TooltipTrigger } from "~/registry/ui/tooltip"
@@ -62,6 +62,8 @@ type GanttTask = {
   dependencies?: string[]
   /** Its parts. They set the dates of the task. */
   children?: GanttTask[]
+  /** Shows its parts as bars in its own row, like the bookings of a room. */
+  inline?: boolean
 }
 
 type GanttChange = {
@@ -85,6 +87,22 @@ type Dates = { start: string; end: string }
 /** Parts to show, so an empty list is none. */
 const partsOf = ({ children }: GanttTask) =>
   children?.length ? children : undefined
+
+/** The parts that have rows of their own. */
+const rowsOf = (task: GanttTask) => (task.inline ? undefined : partsOf(task))
+/** The parts that are bars in the row of a task. */
+const inlineOf = (task: GanttTask) =>
+  (task.inline && partsOf(task)?.filter((part) => datesOf(part))) || []
+
+/** The bars in a cell by their start. */
+const barsIn = (cell: Element) => {
+  const isBack = isRTL(cell)
+  const startOf = ({ offsetLeft, offsetWidth }: HTMLElement) =>
+    isBack ? -(offsetLeft + offsetWidth) : offsetLeft
+  return [...cell.querySelectorAll("button")].sort(
+    (a, b) => startOf(a) - startOf(b)
+  )
+}
 
 const datesOf = (task: GanttTask): Dates | undefined => {
   const { start, end } = task
@@ -139,13 +157,42 @@ const replaceTask = (tasks: GanttTask[], next: GanttTask): GanttTask[] =>
     return isSame ? task : { ...task, children }
   })
 
+/** The edges of a bar as it is drawn, in rem from the start of the plan. */
+const edgesOf = (
+  task: GanttTask,
+  { start, end }: Range,
+  dayWidth: number
+): Range => {
+  // The diamond of a milestone is in the middle of its day.
+  const middle = (start + 0.5) * dayWidth
+  return isMilestone(task)
+    ? { start: middle - 0.625, end: middle + 0.625 }
+    : {
+        start: start * dayWidth,
+        end: Math.max(end * dayWidth, start * dayWidth + MIN_BAR)
+      }
+}
+
+/** Puts the bars that share a row below each other where they overlap. */
+const packLanes = (bars: (Range & { id: string })[]) => {
+  const ends: number[] = []
+  const lanes = new Map<string, number>()
+  for (const { id, start, end } of bars.toSorted((a, b) => a.start - b.start)) {
+    const free = ends.findIndex((last) => last <= start)
+    const lane = free < 0 ? ends.length : free
+    ends[lane] = end
+    lanes.set(id, lane)
+  }
+  return { lanes, count: Math.max(ends.length, 1) }
+}
+
 const toItems = (tasks: GanttTask[]): WaterfallPrimitive.WaterfallData =>
   tasks.map((task) => ({
     value: task.id,
     label: task.title,
     start: 0,
     duration: 0,
-    ...(partsOf(task) && { children: toItems(partsOf(task)!) })
+    ...(rowsOf(task) && { children: toItems(rowsOf(task)!) })
   }))
 
 type Unit = GanttScale
@@ -270,6 +317,9 @@ const defaultLabels = {
   refused: "Not possible here",
   edit: "Enter goes to the bar to change its dates.",
   schedule: "Enter gives it dates.",
+  bars: (count: number) => (count === 1 ? "1 bar" : `${count} bars`),
+  enter: "Enter goes to the bars, and up and down from one to another.",
+  create: "Enter adds a bar.",
   resizeNames: "Width of the names",
   instructions:
     "Left and right arrow keys move, with Shift they resize. Escape goes back to the plan."
@@ -301,6 +351,7 @@ type GanttContextValue = {
   >
   canChange: (change: GanttChange) => boolean
   open: Accessor<((task: GanttTask) => void) | undefined>
+  create: Accessor<((dates: Dates, task: GanttTask) => void) | undefined>
   /** Scrolls the timeline to a day, or by as much as shows. The content sets it. */
   timeline: { show?: (day: string) => void; step?: (by: 1 | -1) => void }
 }
@@ -314,6 +365,8 @@ type GanttProps<T extends GanttTask> = Omit<ComponentProps<"div">, "class"> & {
   /** Whether a change can happen. It also runs while a task is dragged. */
   canChange?: (details: GanttChange & { task: T }) => boolean
   onTaskClick?: (task: T) => void
+  /** Runs when people draw a bar on the row of a task with `inline`. */
+  onCreate?: (dates: { start: string; end: string }, task: T) => void
   scale?: GanttScale
   defaultScale?: GanttScale
   onScaleChange?: (scale: GanttScale) => void
@@ -345,6 +398,7 @@ const Gantt = <T extends GanttTask>(props: GanttProps<T>) => {
     "locale",
     "onCollapsedChange",
     "onScaleChange",
+    "onCreate",
     "onTaskClick",
     "onTasksChange",
     "scale",
@@ -433,6 +487,7 @@ const Gantt = <T extends GanttTask>(props: GanttProps<T>) => {
       props.canChange?.(change as Parameters<typeof props.canChange>[0]) ??
       true,
     open: () => props.onTaskClick as ReturnType<GanttContextValue["open"]>,
+    create: () => props.onCreate as ReturnType<GanttContextValue["create"]>,
     timeline: {}
   }
 
@@ -448,6 +503,8 @@ const Gantt = <T extends GanttTask>(props: GanttProps<T>) => {
 }
 
 const ROW = 2.25
+// The shortest bar, so people still see it and can press it.
+const MIN_BAR = 0.25
 const track = "timeline"
 
 type GanttContentProps<T extends GanttTask> = Omit<
@@ -530,8 +587,10 @@ const GanttContent = <T extends GanttTask>(props: GanttContentProps<T>) => {
     const from = addDays(start(), day)
     return daysBetween(from, nextUnit(scales[gantt.scale()].unit, from))
   }
-  const canSchedule = (task: GanttTask | undefined) =>
-    task !== undefined && !isLocked(task) && !partsOf(task) && !datesOf(task)
+  const canSchedule = (task: GanttTask) =>
+    !task.inline && !isLocked(task) && !partsOf(task) && !datesOf(task)
+  const canCreate = (task: GanttTask) =>
+    task.inline === true && !task.disabled && gantt.create() !== undefined
   const formatDates = (dates: Dates) => {
     const last = addDays(dates.end, -1)
     return last > dates.start
@@ -544,6 +603,7 @@ const GanttContent = <T extends GanttTask>(props: GanttContentProps<T>) => {
     return [
       task.title,
       ...(dates ? [formatDates(dates)] : []),
+      ...(task.inline ? [gantt.labels().bars(inlineOf(task).length)] : []),
       ...(baseline
         ? [`${gantt.labels().planned} ${formatDates(baseline)}`]
         : []),
@@ -564,10 +624,7 @@ const GanttContent = <T extends GanttTask>(props: GanttContentProps<T>) => {
     start: daysBetween(start(), from),
     end: daysBetween(start(), end)
   })
-  const place = (
-    task: GanttTask,
-    range: { start: number; end: number }
-  ): GanttTask => ({
+  const place = (task: GanttTask, range: Range): GanttTask => ({
     ...task,
     start: addDays(start(), range.start),
     end: addDays(start(), range.end)
@@ -595,13 +652,18 @@ const GanttContent = <T extends GanttTask>(props: GanttContentProps<T>) => {
     isAllowed(id, range, action) {
       const task = saved().get(id)
       if (!task || action === "delete") return false
+      if (task.inline && action === "draw") return true
       return gantt.canChange({
         task: place(task, range),
         action: action === "draw" ? "schedule" : action
       })
     },
-    onDraw: (id) =>
-      canSchedule(saved().get(id)) ? (range) => schedule(id, range) : undefined,
+    onDraw(id) {
+      const task = saved().get(id)
+      if (!task) return undefined
+      if (canCreate(task)) return (range) => create(id, range)
+      return canSchedule(task) ? (range) => schedule(id, range) : undefined
+    },
     inset(el) {
       if (el !== scroller) return undefined
       const width = pane.offsetWidth
@@ -613,7 +675,12 @@ const GanttContent = <T extends GanttTask>(props: GanttContentProps<T>) => {
     },
     refusal: () => gantt.labels().refused
   })
-  const schedule = (id: string, range: { start: number; end: number }) => {
+  const create = (id: string, { start: from, end }: Range) =>
+    gantt.create()?.(
+      { start: addDays(start(), from), end: addDays(start(), end) },
+      saved().get(id)!
+    )
+  const schedule = (id: string, range: Range) => {
     const task = place(saved().get(id)!, range)
     gantt.change()?.(replaceTask(gantt.tasks(), task), {
       task,
@@ -631,21 +698,45 @@ const GanttContent = <T extends GanttTask>(props: GanttContentProps<T>) => {
   const tasks = createMemo(() => {
     const draft = drag.draft()
     const moved = draft && saved().get(draft.id)
-    if (!moved) return saved()
+    // What people draw in a row with bars is no task yet.
+    if (!moved || (moved.inline && draft.action === "draw")) return saved()
     const next = replaceTask(gantt.tasks(), place(moved, draft))
     return new Map(flatten(next).map((task) => [task.id, task]))
   })
 
   const items = createMemo(() => toItems(gantt.tasks()))
-  const hasParts = () => gantt.tasks().some(partsOf)
+  const hasParts = () => gantt.tasks().some(rowsOf)
   const expanded = createMemo(() =>
     [...saved().values()]
-      .filter((task) => partsOf(task) && !gantt.collapsed().includes(task.id))
+      .filter((task) => rowsOf(task) && !gantt.collapsed().includes(task.id))
       .map(({ id }) => id)
   )
   const rows = createMemo(() =>
     WaterfallPrimitive.visibleWaterfallRows(items(), expanded())
   )
+  // Where each task starts from the top, and how high its row is, in lanes.
+  const layout = createMemo(() => {
+    const [tops, heights] = [
+      new Map<string, number>(),
+      new Map<string, number>()
+    ]
+    const dayWidth = scales[gantt.scale()].width
+    let top = 0
+    for (const { item } of rows()) {
+      const task = tasks().get(item.value)!
+      const { lanes, count } = packLanes(
+        inlineOf(task).map((part) => ({
+          id: part.id,
+          ...edgesOf(part, toRange(datesOf(part)!), dayWidth)
+        }))
+      )
+      tops.set(item.value, top)
+      heights.set(item.value, count)
+      for (const [id, lane] of lanes) tops.set(id, top + lane)
+      top += count
+    }
+    return { tops, heights, height: top }
+  })
 
   // The first day that shows. It stays when the scale or the plan changes, and
   // while the Gantt is hidden, like in a tab, where the timeline has no width.
@@ -679,6 +770,8 @@ const GanttContent = <T extends GanttTask>(props: GanttContentProps<T>) => {
     const [now, shown] = [daysBetween(start(), todayDate()), daysInView()]
     const isShown = now >= first && now < first + shown
     const from = isShown ? now : Math.ceil(first + shown / 3)
+    if (canCreate(saved().get(id)!))
+      return create(id, { start: from, end: from + sizeAt(from) })
     const inView = Array.from(
       { length: Math.floor(shown) },
       (_, index) => Math.ceil(first) + index
@@ -751,7 +844,7 @@ const GanttContent = <T extends GanttTask>(props: GanttContentProps<T>) => {
           onExpandedChange={(next) =>
             gantt.setCollapsed(
               [...saved().values()]
-                .filter((task) => partsOf(task) && !next.includes(task.id))
+                .filter((task) => rowsOf(task) && !next.includes(task.id))
                 .map(({ id }) => id)
             )
           }
@@ -895,27 +988,43 @@ const GanttContent = <T extends GanttTask>(props: GanttContentProps<T>) => {
             </Show>
             <Dependencies
               tasks={tasks()}
-              rows={rows().map(({ item }) => item.value)}
+              layout={layout()}
               days={days()}
               toRange={toRange}
             />
           </div>
           <For each={rows()} keyed={(row) => row.item.value}>
             {(row) => {
-              const task = createMemo(() => tasks().get(row().item.value)!)
-              // Its name waits for the drop, so your own content stays as it is.
-              const named = createMemo(() => saved().get(row().item.value)!)
-              const dates = () => datesOf(task())
-              const canEdit = () => !isLocked(task()) && !partsOf(task())
-              const isEmpty = () => canSchedule(named())
-              // These hold a press, so they stay while the task itself changes.
               const id = createMemo(() => row().item.value)
+              const task = createMemo(() => tasks().get(id())!)
+              // Its name waits for the drop, so your own content stays as it is.
+              const named = createMemo(() => saved().get(id())!)
+              const dates = () => datesOf(task())
+              const isEmpty = () => canSchedule(named()) || canCreate(named())
+              const bars = () => (task().inline ? inlineOf(task()) : [task()])
+              const canEnter = () =>
+                task().inline
+                  ? bars().some((bar) => !partsOf(bar))
+                  : dates() !== undefined &&
+                    !isLocked(task()) &&
+                    !partsOf(task())
+              // A drag changes the layout, but few rows and lanes with it.
+              const height = createMemo(() => layout().heights.get(id()) ?? 1)
+              const laneOf = (bar: string) =>
+                (layout().tops.get(bar) ?? 0) - (layout().tops.get(id()) ?? 0)
+              const drawn = () => {
+                const draft = drag.draft()
+                return task().inline && draft?.id === id() ? draft : undefined
+              }
+              // These hold a press, so they stay while the task itself changes.
               const area = createMemo(() => drag.area(track, id()))
               return (
                 <WaterfallPrimitive.WaterfallRow
                   value={row().item.value}
                   class="group/row relative flex outline-none after:pointer-events-none after:absolute after:inset-0 after:z-30 after:ring-ring after:ring-inset focus-visible:after:ring-2"
-                  style={{ height: `${ROW}rem` }}
+                  style={{
+                    height: `${height() * ROW}rem`
+                  }}
                 >
                   <div
                     role="none"
@@ -960,10 +1069,12 @@ const GanttContent = <T extends GanttTask>(props: GanttContentProps<T>) => {
                   <WaterfallPrimitive.WaterfallBar
                     {...area()}
                     aria-description={
-                      isEmpty()
-                        ? gantt.labels().schedule
-                        : canEdit() && dates()
-                          ? gantt.labels().edit
+                      canEnter()
+                        ? gantt.labels()[task().inline ? "enter" : "edit"]
+                        : isEmpty()
+                          ? gantt.labels()[
+                              task().inline ? "create" : "schedule"
+                            ]
                           : undefined
                     }
                     onClick={(event) => {
@@ -972,45 +1083,77 @@ const GanttContent = <T extends GanttTask>(props: GanttContentProps<T>) => {
                       area().onClick(event)
                     }}
                     onKeyDown={(event) => {
-                      if (event.key !== "Enter" || !canEdit()) return
+                      if (event.key !== "Enter") return
+                      if (!canEnter() && !isEmpty()) return
                       event.preventDefault()
                       event.stopPropagation()
                       const cell = event.currentTarget
-                      if (isEmpty()) scheduleInView(id())
+                      if (!canEnter()) scheduleInView(id())
                       // The bar is there once the app has given the task dates.
-                      onFlush(() => cell.querySelector("button")?.focus())
+                      onFlush(() => barsIn(cell)[0]?.focus())
                     }}
                     data-empty={isEmpty() ? "" : undefined}
                     class="relative shrink-0 overflow-x-clip border-b outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset data-empty:cursor-cell"
                     style={{ width: width() }}
                   >
-                    <Show when={baselineOf(task())}>
-                      {(planned) => (
+                    <For each={bars()} keyed={(bar) => bar.id}>
+                      {(bar) => {
+                        const lane = createMemo(() => laneOf(bar().id))
+                        return (
+                          // It is as wide as the plan, so the bars below stay in reach.
+                          <div
+                            class="pointer-events-none absolute inset-x-0"
+                            style={{
+                              top: `${lane() * ROW}rem`,
+                              height: `${ROW}rem`
+                            }}
+                          >
+                            <Show when={baselineOf(bar())}>
+                              {(planned) => (
+                                <span
+                                  data-slot="gantt-baseline"
+                                  class="absolute bottom-0.5 h-1 rounded-full bg-muted-foreground/50"
+                                  style={{
+                                    "inset-inline-start": at(planned().start),
+                                    width: `max(${percent(daysBetween(planned().start, planned().end))}, ${percent(1)}, ${MIN_BAR}rem)`
+                                  }}
+                                />
+                              )}
+                            </Show>
+                            <Show when={datesOf(bar())}>
+                              {(shown) => (
+                                <GanttBar
+                                  task={bar()}
+                                  content={
+                                    props.bar as GanttBarContent | undefined
+                                  }
+                                  dates={formatDates(shown())}
+                                  days={daysBetween(shown().start, shown().end)}
+                                  isInline={task().inline === true}
+                                  isLocked={isLocked(bar())}
+                                  label={describe(bar())}
+                                  start={at(shown().start)}
+                                  width={percent(
+                                    daysBetween(shown().start, shown().end)
+                                  )}
+                                  day={percent(1)}
+                                  drag={drag}
+                                />
+                              )}
+                            </Show>
+                          </div>
+                        )
+                      }}
+                    </For>
+                    <Show when={drawn()}>
+                      {(draft) => (
                         <span
-                          data-slot="gantt-baseline"
-                          class="absolute bottom-0.5 h-1 rounded-full bg-muted-foreground/50"
+                          data-slot="gantt-draft"
+                          class="cn-gantt-bar pointer-events-none absolute inset-y-1 z-10 bg-primary/20 ring-1 ring-primary"
                           style={{
-                            "inset-inline-start": at(planned().start),
-                            width: `max(${percent(daysBetween(planned().start, planned().end))}, ${percent(1)}, 0.25rem)`
+                            "inset-inline-start": percent(draft().start),
+                            width: percent(draft().end - draft().start)
                           }}
-                        />
-                      )}
-                    </Show>
-                    <Show when={dates()}>
-                      {(shown) => (
-                        <GanttBar
-                          task={task()}
-                          content={props.bar as GanttBarContent | undefined}
-                          dates={formatDates(shown())}
-                          days={daysBetween(shown().start, shown().end)}
-                          isLocked={isLocked(task())}
-                          label={describe(task())}
-                          start={at(shown().start)}
-                          width={percent(
-                            daysBetween(shown().start, shown().end)
-                          )}
-                          day={percent(1)}
-                          drag={drag}
                         />
                       )}
                     </Show>
@@ -1093,6 +1236,8 @@ const GanttBar = (props: {
   dates: string
   /** How many days it's long. */
   days: number
+  /** Whether other bars share its row, so there's no room beside it. */
+  isInline: boolean
   isLocked: boolean
   start: string
   width: string
@@ -1101,6 +1246,7 @@ const GanttBar = (props: {
   drag: ReturnType<typeof useRangeDrag>
 }) => {
   const gantt = useContext(GanttContext)
+  const cellOf = (bar: Element) => bar.closest<HTMLElement>("[role=gridcell]")!
   const color = () => ({
     "--gantt-color": props.task.color
   })
@@ -1112,7 +1258,7 @@ const GanttBar = (props: {
     return draft?.id === id() ? draft : undefined
   })
   const width = () =>
-    isMilestone(props.task) ? props.day : `max(${props.width}, 0.25rem)`
+    isMilestone(props.task) ? props.day : `max(${props.width}, ${MIN_BAR}rem)`
   const done = () => `${progressOf(props.task) ?? 0}%`
   const variance = () => {
     const [dates, baseline] = [datesOf(props.task), baselineOf(props.task)]
@@ -1125,7 +1271,8 @@ const GanttBar = (props: {
     !isMilestone(props.task) &&
     text.length * 0.4 + 1 <= props.days * scales[gantt.scale()].width
   const isOutside = () =>
-    isMilestone(props.task) || (!props.content && !fits(props.task.title))
+    !props.isInline &&
+    (isMilestone(props.task) || (!props.content && !fits(props.task.title)))
   const areDatesOutside = () => !fits(`${props.task.title}    ${props.dates}`)
   const draftDates = () => (
     <span class="inline-block rounded-md bg-foreground px-1.5 py-0.5 font-normal text-background tabular-nums">
@@ -1178,17 +1325,25 @@ const GanttBar = (props: {
         onClick={(event) => {
           event.stopPropagation()
           // Without dates to change, the arrow keys go on through the plan.
-          if (props.isLocked) event.currentTarget.parentElement?.focus()
+          if (props.isLocked) cellOf(event.currentTarget).focus()
           gantt.open()?.(props.task)
         }}
         onKeyDown={(event) => {
-          if (event.key === "Escape") event.currentTarget.parentElement?.focus()
+          if (event.key === "Escape") cellOf(event.currentTarget).focus()
           else if (["ArrowLeft", "ArrowRight"].includes(event.key)) {
             const bar = event.currentTarget
             item().onKeyDown(event)
             onFlush(() =>
               bar.scrollIntoView({ block: "nearest", inline: "nearest" })
             )
+          } else if (["ArrowUp", "ArrowDown"].includes(event.key)) {
+            // They go to the other bars of its row.
+            const all = barsIn(cellOf(event.currentTarget))
+            const by = event.key === "ArrowUp" ? -1 : 1
+            const next = all[all.indexOf(event.currentTarget) + by]
+            if (!next) return
+            event.preventDefault()
+            next.focus()
           } else if (event.key !== "Enter" && event.key !== " ") return
           event.stopPropagation()
         }}
@@ -1197,7 +1352,7 @@ const GanttBar = (props: {
           "inset-inline-start": props.start,
           width: width()
         }}
-        class="cn-gantt-bar group/bar absolute inset-y-1 flex scroll-ms-[calc(var(--gantt-pane)+1rem)] items-center overflow-clip bg-[color-mix(in_oklab,var(--gantt-color)_25%,var(--background))] text-start outline-none [--gantt-color:var(--primary)] focus-visible:ring-2 focus-visible:ring-ring data-action:z-10 data-baseline:bottom-2 data-milestone:justify-center data-milestone:overflow-visible data-milestone:bg-transparent data-refused:cursor-not-allowed data-refused:opacity-60 data-refused:ring-destructive data-refused:not-data-milestone:ring-2 data-[action=move]:shadow-lg"
+        class="cn-gantt-bar group/bar pointer-events-auto absolute inset-y-1 flex scroll-ms-[calc(var(--gantt-pane)+1rem)] items-center overflow-clip bg-[color-mix(in_oklab,var(--gantt-color)_25%,var(--background))] text-start outline-none [--gantt-color:var(--primary)] focus-visible:ring-2 focus-visible:ring-ring data-action:z-10 data-baseline:bottom-2 data-milestone:justify-center data-milestone:overflow-visible data-milestone:bg-transparent data-refused:cursor-not-allowed data-refused:opacity-60 data-refused:ring-destructive data-refused:not-data-milestone:ring-2 data-[action=move]:shadow-lg"
       >
         <Show
           when={!isMilestone(props.task)}
@@ -1254,30 +1409,28 @@ const GanttBar = (props: {
 /** Arrows from the end of a task to the start of those that wait for it. */
 const Dependencies = (props: {
   tasks: Map<string, GanttTask>
-  /** The ids of the tasks that show, from the top. */
-  rows: string[]
+  /** Where the tasks that show start from the top, in rows. */
+  layout: { tops: Map<string, number>; height: number }
   days: number
-  toRange: (dates: Dates) => { start: number; end: number }
+  toRange: (dates: Dates) => Range
 }) => {
   const gantt = useContext(GanttContext)
   // In pixels at the default text size. The view box scales them.
   const row = ROW * 16
   const day = () => scales[gantt.scale()].width * 16
-  const places = createMemo(
-    () => new Map(props.rows.map((id, index) => [id, index]))
-  )
   const boxOf = (id: string) => {
-    const index = places().get(id)
+    const index = props.layout.tops.get(id)
     const task = props.tasks.get(id)
     const dates = task && datesOf(task)
     if (index === undefined || !dates) return undefined
-    const { start, end } = props.toRange(dates)
-    // The diamond of a milestone is in the middle of its day.
-    const [from, to] = isMilestone(task)
-      ? [(start + 0.5) * day() - 10, (start + 0.5) * day() + 10]
-      : // The shortest bar is 0.25rem wide.
-        [start * day(), Math.max(end * day(), start * day() + 4)]
-    return { from, to, y: (index + 0.5) * row, top: index * row }
+    const { width } = scales[gantt.scale()]
+    const { start, end } = edgesOf(task, props.toRange(dates), width)
+    return {
+      from: start * 16,
+      to: end * 16,
+      y: (index + 0.5) * row,
+      top: index * row
+    }
   }
   const lines = () =>
     [...props.tasks.values()].flatMap(({ id, dependencies = [] }) =>
@@ -1296,7 +1449,7 @@ const Dependencies = (props: {
       aria-hidden="true"
       data-slot="gantt-dependencies"
       width="100%"
-      viewBox={`0 0 ${props.days * day()} ${Math.max(props.rows.length, 1) * row}`}
+      viewBox={`0 0 ${props.days * day()} ${Math.max(props.layout.height, 1) * row}`}
       fill="none"
       stroke="currentColor"
       stroke-width="1.5"

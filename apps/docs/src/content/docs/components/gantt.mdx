@@ -165,6 +165,12 @@ The last two tasks have no dates yet. Drag across their rows to plan them.
 
 <ComponentPreview name="gantt-baseline" previewClassName="h-auto p-4" />
 
+### Several bars in a row
+
+A task with `inline` shows its `children` as bars in its own row, like the work of a person or the bookings of a room. Bars whose dates overlap go below each other. With `onCreate`, people drag across the free part of a row, or click it, to add a bar.
+
+<ComponentPreview name="gantt-team" previewClassName="h-auto p-4" />
+
 ### Working days
 
 `isOffDay` marks days without work in the scales of days and weeks. It doesn't keep tasks away from them: use `canChange` for that, as here, where no task starts on a day off. `weekNumbers` shows the ISO number of each week in the scale of weeks.
@@ -188,8 +194,9 @@ The plan is a [treegrid](https://www.w3.org/WAI/ARIA/apg/patterns/treegrid/) wit
 | `Left`                                    | Goes back, then hides the parts of the task.                                |
 | `Enter` on a row                          | Runs `onTaskClick`.                                                         |
 | `Enter` on a bar's cell                   | Goes into the bar. There, `Enter` runs `onTaskClick` and `Escape` goes out. |
-| `Enter` on a cell without a bar           | Gives the task dates in view.                                               |
+| `Up` / `Down` in it                       | Go to the other bars of the row.                                            |
 | `Left` / `Right` in it                    | Move the task by a day, with `Shift` they change its end.                   |
+| `Enter` on a cell without a bar           | Gives the task dates in view, or runs `onCreate`.                           |
 | `Escape`                                  | Puts a task back while it's dragged.                                        |
 | `Left` / `Right` on the edge of the names | Change how wide the names are.                                              |
 
@@ -205,6 +212,7 @@ On touch screens, fingers scroll, and a tap runs `onTaskClick`. Hold a bar for a
 | `onTasksChange`     | `(tasks, { task, action }) => void` | -               |
 | `canChange`         | `({ task, action }) => boolean`     | -               |
 | `onTaskClick`       | `(task) => void`                    | -               |
+| `onCreate`          | `(dates, task) => void`             | -               |
 | `scale`             | `GanttScale`                        | -               |
 | `defaultScale`      | the same                            | `"week"`        |
 | `onScaleChange`     | `(scale) => void`                   | -               |
@@ -250,6 +258,7 @@ On touch screens, fingers scroll, and a tap runs `onTaskClick`. Hold a bar for a
 | `disabled`                     | `boolean`, keeps it from moving               | `false`          |
 | `dependencies`                 | `string[]`, the ids of tasks it waits for     | -                |
 | `children`                     | `GanttTask[]`, its parts, which set the dates | -                |
+| `inline`                       | `boolean`, shows its parts in its own row     | `false`          |
 
 ### GanttScales
 

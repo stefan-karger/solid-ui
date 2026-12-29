@@ -862,3 +862,39 @@ test("gantt gives dates to a task by pointer and keyboard", async ({
   await page.keyboard.press("Enter")
   await expect(bar("Book the ads")).toBeFocused()
 })
+
+test("gantt puts bars that overlap below each other and adds one", async ({
+  page
+}) => {
+  const preview = await example(page, "gantt", "gantt-team")
+  const plan = preview.getByRole("treegrid")
+  const cell = (name: string) =>
+    plan.getByRole("gridcell", { name: new RegExp(`^${name}, `) })
+  const top = async (name: string) =>
+    (await plan
+      .getByRole("button", { name: new RegExp(`^${name}, `) })
+      .boundingBox())!.y
+
+  expect(await top("Support")).toBeGreaterThan(await top("Online shop"))
+  await cell("Leo").focus()
+  await page.keyboard.press("Enter")
+  await page.keyboard.press("ArrowDown")
+  // Two weeks later, it fits beside the other one.
+  for (let i = 0; i < 14; i++) await page.keyboard.press("ArrowRight")
+  await expect
+    .poll(async () => (await top("Support")) - (await top("Online shop")))
+    .toBe(0)
+
+  // A bar in the same lane doesn't cover the ones before it.
+  const online = plan.getByRole("button", { name: /^Online shop, / })
+  const box = (await online.boundingBox())!
+  await page.mouse.move(box.x + box.width / 2, box.y + 10)
+  await page.mouse.down()
+  await page.mouse.move(box.x + box.width / 2 - 24, box.y + 10, { steps: 4 })
+  await page.mouse.up()
+  await expect(online).toHaveAccessibleName(/Dec 15, 2026/)
+
+  await cell("Ada").focus()
+  await page.keyboard.press("Enter")
+  await expect(plan.getByRole("button", { name: /^New work, / })).toBeFocused()
+})
