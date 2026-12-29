@@ -79,7 +79,6 @@ const PhoneInput = (props: PhoneInputProps) => {
     "countries",
     "defaultCountry",
     "defaultValue",
-    "form",
     "labels",
     "locale",
     "name",
