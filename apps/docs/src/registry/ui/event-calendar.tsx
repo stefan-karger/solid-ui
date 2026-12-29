@@ -254,14 +254,13 @@ type EventCalendarProps<T extends EventCalendarEvent> = Omit<
     class?: string
     events: T[]
     /** Runs when an event is moved, resized or deleted. Without it, they stay. */
-    onEventsChange?: (
-      events: T[],
-      details: EventCalendarChange & { event: T }
-    ) => void
+    onEventsChange?:
+      | ((events: T[], details: EventCalendarChange & { event: T }) => void)
+      | undefined
     /** Whether a change can happen. It also runs while an event is dragged. */
     canChange?: (details: EventCalendarChange & { event: T }) => boolean
     /** Runs when people draw a time or click an empty one. */
-    onEventCreate?: (range: EventCalendarRange) => void
+    onEventCreate?: ((range: EventCalendarRange) => void) | undefined
     /** Whether people can create an event at a time. */
     canCreate?: (range: EventCalendarRange) => boolean
     onEventClick?: (event: T) => void
@@ -499,15 +498,14 @@ const useEventDrag = (options: {
     }
   }
 
-  // Whether a part of a range is at days and hours that show.
-  const isShown = (start: number, end: number) => {
+  // The days that show a part of a range, now or after a step to another week.
+  const shownDays = (start: number, end: number) => {
     const from = Math.floor((start + first()) / DAY)
     const to = Math.floor((end + first() - 1) / DAY)
-    for (let day = from; day <= to; day++) {
-      const isIn = start < day * DAY + length() && end > day * DAY
-      if (isIn && calendar.isShown(addDays(origin(), day))) return true
-    }
-    return false
+    return Array.from({ length: to - from + 1 }, (_, index) => from + index)
+      .filter((day) => start < day * DAY + length() && end > day * DAY)
+      .map((day) => addDays(origin(), day))
+      .filter(calendar.isShown)
   }
 
   const drag = useRangeDrag({
@@ -516,7 +514,8 @@ const useEventDrag = (options: {
     length,
     every: () => (isDays ? 7 * DAY : DAY),
     step: () => (isDays ? DAY : calendar.step()),
-    size: () => (isDays ? DAY : calendar.settings().interval),
+    size: () =>
+      isDays ? DAY : Math.min(calendar.settings().interval, length()),
     // An event of a day would turn into a bar and leave the hours.
     max: () => (isDays ? Infinity : DAY - calendar.step()),
     range(id) {
@@ -531,13 +530,10 @@ const useEventDrag = (options: {
       if (isDays && isResize) return { start, end }
       // Across days, the day it starts on has to show. An end that grows stays
       // at the hours that show, and else a part of the event does.
+      const from = !isDays && isResize && by > 0 ? end - 1 : start
+      const to = isDays ? start + 1 : Math.max(end, start + 1)
       const isShownAt = (move: number) =>
-        isDays
-          ? isShown(start + move, start + move + 1)
-          : isShown(
-              isResize && by > 0 ? end - 1 : start + move,
-              Math.max(end, start + 1) + move
-            )
+        shownDays(from + move, to + move).length > 0
       if (Math.abs(by) < DAY) return isShownAt(0) ? { start, end } : undefined
       let move = 0
       while (!isShownAt(move)) move += Math.sign(by) * DAY
@@ -554,13 +550,13 @@ const useEventDrag = (options: {
           ),
         { event, action }
       )
-      const after = addDays(options.tracks().at(-1)!, options.days())
-      const isOut = lastDay(event) < origin() || dayOf(event.start) >= after
-      if (action !== "move" || !isOut) return
+      const end = isDays && !isBar(event) ? range.start + 1 : range.end
+      const shown = shownDays(range.start, Math.max(end, range.start + 1))
+      const isOut = !shown.some((day) => calendar.days().includes(day))
+      if (action !== "move" || !isOut || !shown[0]) return
       // Follows the event, unless the app refused the change.
       onFlush(() => {
-        if (find(id)?.start === event.start)
-          calendar.setDate(dayOf(event.start))
+        if (find(id)?.start === event.start) calendar.setDate(shown[0]!)
       })
     },
     isAllowed: (id, range, action) =>

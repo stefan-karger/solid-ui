@@ -45,7 +45,8 @@ export default function EventCalendarLoading() {
   return (
     <EventCalendar
       events={events()}
-      onEventsChange={(next) => setEvents(next)}
+      // The events that arrive would undo a change.
+      onEventsChange={isLoading() ? undefined : (next) => setEvents(next)}
       onRangeChange={(range) => void load(range)}
       defaultDate="2026-12-15"
       class="h-144 w-full"

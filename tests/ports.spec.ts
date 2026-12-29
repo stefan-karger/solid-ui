@@ -644,6 +644,29 @@ test("event calendar keeps events in the days and hours that show", async ({
   )
 })
 
+test("event calendar loads the events of the days that show", async ({
+  page
+}) => {
+  const preview = await example(
+    page,
+    "event-calendar",
+    "event-calendar-loading"
+  )
+  // A shift every third day, from the first day of the range.
+  const shift = (day: string) =>
+    preview.getByRole("button", { name: `Shift, ${day}, ` })
+  await expect(shift("Sunday, November 29, 2026")).toBeVisible()
+  await preview.getByRole("button", { name: "Agenda" }).click()
+  await expect(shift("Tuesday, December 1, 2026")).toBeVisible()
+  await expect(shift("Thursday, December 31, 2026")).toHaveCount(1)
+
+  const next = preview.getByRole("button", { name: "Next" })
+  await next.click()
+  await next.click()
+  await expect(shift("Monday, February 1, 2027")).toBeVisible()
+  await expect(shift("Friday, January 1, 2027")).toHaveCount(0)
+})
+
 test("gantt moves tasks with their parent, by pointer and keyboard", async ({
   page
 }) => {
