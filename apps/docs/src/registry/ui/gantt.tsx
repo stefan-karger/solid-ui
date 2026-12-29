@@ -434,34 +434,43 @@ const GanttContent = <T extends GanttTask>(props: GanttContentProps<T>) => {
     WaterfallPrimitive.visibleWaterfallRows(items(), expanded())
   )
 
-  // Keeps the first day that shows when the scale or the plan changes.
+  // The first day that shows. It stays when the scale or the plan changes, and
+  // while the Gantt is hidden, like in a tab, where the timeline has no width.
   let first = 0
-  // The timeline has no width while the Gantt is hidden, like in a tab.
   const remember = () => {
     if (timeline.offsetWidth)
       first = (Math.abs(scroller.scrollLeft) / timeline.offsetWidth) * days()
   }
-  const scrollTo = (day: number, width: number) => {
-    scroller.scrollLeft = day * width * (isRTL(scroller) ? -1 : 1)
+  const restore = (count: number) => {
+    const left = (first / count) * timeline.offsetWidth
+    scroller.scrollLeft = isRTL(scroller) ? -left : left
   }
   createEffect(
     () => ({ start: start(), days: days(), scale: gantt.scale() }),
     (now, before) => {
       if (!before) return
-      const day = first + daysBetween(now.start, before.start)
-      scrollTo(day, timeline.offsetWidth / now.days)
+      first += daysBetween(now.start, before.start)
+      restore(now.days)
     }
   )
   onSettled(() => {
     gantt.timeline.show = (day) => {
-      const width = timeline.offsetWidth / days()
-      if (!width) return
-      const shown = (scroller.clientWidth - names.offsetWidth) / width
-      scrollTo(daysBetween(start(), day) - shown / 3, width)
-      remember()
+      const shown = scroller.clientWidth - names.offsetWidth
+      const before = (shown / 3 / (timeline.offsetWidth || Infinity)) * days()
+      first = Math.max(daysBetween(start(), day) - before, 0)
+      restore(days())
     }
     const today = todayDate()
     if (today >= start() && today < gantt.plan().end) gantt.timeline.show(today)
+
+    let isHidden = !timeline.offsetWidth
+    const observer = new ResizeObserver(() => {
+      const wasHidden = isHidden
+      isHidden = !timeline.offsetWidth
+      if (wasHidden && !isHidden) restore(days())
+    })
+    observer.observe(timeline)
+    return () => observer.disconnect()
   })
 
   return (
@@ -688,11 +697,12 @@ const GanttBar = (props: {
       fallback={
         <span
           data-slot="gantt-summary"
-          class="absolute top-1/2 h-2 -translate-y-1/2 overflow-hidden rounded-full bg-[color-mix(in_oklab,var(--gantt-color)_30%,var(--background))]"
+          class="absolute top-1/2 h-2 min-w-2 -translate-y-1/2 overflow-hidden rounded-full bg-[color-mix(in_oklab,var(--gantt-color)_30%,var(--background))]"
           style={{
             ...color(),
             "inset-inline-start": props.start,
-            width: props.width
+            // One with nothing but a milestone has no length of its own.
+            width: `max(${props.width}, ${props.day})`
           }}
         >
           <span
