@@ -87,7 +87,7 @@ const renderItem = (item: FileTreeItem): JSX.Element => {
             stroke-linecap="round"
             stroke-linejoin="round"
             aria-hidden="true"
-            class="size-4 transition-transform group-data-[expanded]/collapsible-trigger:rotate-90"
+            class="size-4 transition-transform group-data-open/collapsible-trigger:rotate-90"
           >
             <path d="m9 18 6-6-6-6" />
           </svg>

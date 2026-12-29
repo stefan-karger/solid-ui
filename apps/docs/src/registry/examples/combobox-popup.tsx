@@ -78,10 +78,16 @@ export default function ComboboxPopup() {
         query={query()}
         onQueryChange={setQuery}
         onOpenChange={(open) => open && setQuery("")}
-        onOpenChangeComplete={(open) => !open && button()?.focus()}
+        onOpenChangeComplete={(open) => {
+          // Another field that was clicked keeps the focus.
+          if (!open && document.activeElement === document.body) {
+            button()?.focus()
+          }
+        }}
       >
         <ComboboxTrigger
           ref={setButton}
+          aria-label="Country"
           render={(part) => (
             <Button
               {...part}
@@ -94,6 +100,7 @@ export default function ComboboxPopup() {
         </ComboboxTrigger>
         <ComboboxContent anchor={button()}>
           <ComboboxInput
+            autofocus
             showTrigger={false}
             placeholder="Search"
             aria-label="Search"

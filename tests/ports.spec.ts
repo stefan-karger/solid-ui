@@ -463,3 +463,22 @@ test("autocomplete fills in a suggestion and keeps any other text", async ({
   await page.keyboard.press("Escape")
   await expect(input).toHaveValue("Chief of Staff")
 })
+
+test("combobox popup searches right away and leaves the focus where you click", async ({
+  page
+}) => {
+  const preview = await example(page, "combobox", "combobox-popup")
+  const trigger = preview.getByRole("button", { name: "Country" })
+  await trigger.click()
+  await page.keyboard.type("germ")
+  await expect(page.getByRole("option")).toHaveText(["Germany"])
+  await page.keyboard.press("Escape")
+  await expect(trigger).toBeFocused()
+
+  await trigger.click()
+  await expect(page.getByRole("option").first()).toBeVisible()
+  const other = page.getByRole("combobox", { name: "Timezone" }).last()
+  await other.click()
+  await expect(trigger).toHaveAttribute("aria-expanded", "false")
+  await expect(other).toBeFocused()
+})

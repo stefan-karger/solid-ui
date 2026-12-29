@@ -29,6 +29,15 @@ export default function MessagePattern() {
     }
   )
 
+  const copyReply = async () => {
+    try {
+      await navigator.clipboard.writeText(reply)
+    } catch {
+      return
+    }
+    setCopied(true)
+  }
+
   return (
     <div class="mx-auto flex w-full max-w-md flex-col gap-8 py-6 text-sm">
       <Message align="end">
@@ -81,10 +90,7 @@ export default function MessagePattern() {
           <MessageFooter class="px-0">
             <MessageAction
               label={copied() ? "Copied" : "Copy"}
-              onClick={() => {
-                navigator.clipboard.writeText(reply)
-                setCopied(true)
-              }}
+              onClick={copyReply}
             >
               {copied() ? (
                 <svg

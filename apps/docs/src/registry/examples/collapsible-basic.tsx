@@ -21,7 +21,7 @@ export default function CollapsibleBasic() {
           stroke-linecap="round"
           stroke-linejoin="round"
           aria-hidden="true"
-          class="size-4 shrink-0 text-muted-foreground transition-transform group-data-[expanded]/collapsible-trigger:rotate-180"
+          class="size-4 shrink-0 text-muted-foreground transition-transform group-data-open/collapsible-trigger:rotate-180"
         >
           <path d="m6 9 6 6 6-6" />
         </svg>
