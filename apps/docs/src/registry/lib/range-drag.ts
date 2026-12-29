@@ -69,7 +69,15 @@ const isControl = (event: Event) =>
   (event.target as Element).closest("button, a, [popover]") !== null
 
 const useRangeDrag = (options: RangeDragOptions) => {
-  const [draft, setDraft] = createSignal<RangeDraft | null>(null)
+  // It changes with a step, not with every pixel.
+  const [draft, setDraft] = createSignal<RangeDraft | null>(null, {
+    equals: (a, b) =>
+      a?.id === b?.id &&
+      a?.action === b?.action &&
+      a?.start === b?.start &&
+      a?.end === b?.end &&
+      a?.isRefused === b?.isRefused
+  })
   const elements = new Map<string, HTMLElement>()
   let stop: (() => void) | undefined
   onCleanup(() => stop?.())

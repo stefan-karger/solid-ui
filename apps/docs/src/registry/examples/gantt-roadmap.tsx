@@ -21,9 +21,9 @@ const projects: Project[] = [
     title: "Mobile app",
     team: "Apps",
     owner: "AK",
-    start: "2026-09-01",
-    end: "2027-02-01",
-    progress: 70
+    start: "2026-05-01",
+    end: "2027-10-01",
+    progress: 45
   },
   {
     id: "billing",
@@ -31,8 +31,8 @@ const projects: Project[] = [
     team: "Payments",
     owner: "JM",
     start: "2026-11-15",
-    end: "2027-04-01",
-    progress: 25,
+    end: "2028-02-01",
+    progress: 10,
     color: "var(--chart-2)"
   },
   {
@@ -40,8 +40,8 @@ const projects: Project[] = [
     title: "Security audit",
     team: "Platform",
     owner: "LS",
-    start: "2027-04-01",
-    end: "2027-05-15",
+    start: "2028-02-01",
+    end: "2028-12-01",
     color: "var(--chart-4)",
     dependencies: ["billing"]
   },
@@ -49,8 +49,8 @@ const projects: Project[] = [
     id: "europe",
     title: "Open in Europe",
     owner: "AK",
-    start: "2027-06-01",
-    end: "2027-06-01",
+    start: "2029-01-15",
+    end: "2029-01-15",
     color: "var(--destructive)",
     dependencies: ["audit"]
   }
@@ -58,7 +58,7 @@ const projects: Project[] = [
 
 export default function GanttRoadmap() {
   return (
-    <Gantt tasks={projects} defaultScale="month" class="w-full">
+    <Gantt tasks={projects} defaultScale="quarter" class="w-full">
       <GanttHeader>
         <GanttToday />
         <GanttPrevious />

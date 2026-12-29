@@ -60,16 +60,12 @@ const initial: GanttTask[] = [
   }
 ]
 
-// A task that ends after its plan turns red.
-const colorOf = ({ end, baselineEnd }: GanttTask) =>
-  end! > baselineEnd! ? "var(--destructive)" : "var(--primary)"
-
 export default function GanttBaseline() {
   const [tasks, setTasks] = createSignal(initial)
 
   return (
     <Gantt
-      tasks={tasks().map((task) => ({ ...task, color: colorOf(task) }))}
+      tasks={tasks()}
       onTasksChange={(next) => setTasks(next)}
       class="w-full"
     >
@@ -79,7 +75,7 @@ export default function GanttBaseline() {
         <GanttNext />
         <GanttTitle />
       </GanttHeader>
-      <GanttContent />
+      <GanttContent class="**:data-[variance=late]:[--gantt-color:var(--destructive)]" />
     </Gantt>
   )
 }

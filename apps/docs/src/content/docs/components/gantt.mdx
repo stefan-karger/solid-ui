@@ -153,7 +153,7 @@ Gantt
 
 ### Planned dates
 
-`baselineStart` and `baselineEnd` draw a line below the bar for the dates that were planned. The bar gets `data-variance`: `"early"`, `"on-time"` or `"late"`, by when it ends.
+`baselineStart` and `baselineEnd` draw a line below the bar for the dates that were planned. The bar gets `data-variance`: `"early"`, `"on-time"` or `"late"`, by when it ends. Here, a class turns late ones red, also while people drag them.
 
 <ComponentPreview name="gantt-baseline" previewClassName="h-auto p-4" />
 
@@ -165,7 +165,7 @@ Gantt
 
 ### Roadmap
 
-Tasks keep the fields you add. The function in `GanttContent` returns what the first column shows, and `bar` what the bars show. Set the width of the column with `--gantt-names`, as in `class="[--gantt-names:16rem]"`. For years ahead, let people choose the scales `"quarter"` and `"year"`.
+Tasks keep the fields you add. The function in `GanttContent` returns what the first column shows, and `bar` what the bars show. A title goes beside a bar that is too short, but your own content stays in it. Set the width of the column with `--gantt-names`, as in `class="[--gantt-names:16rem]"`. For years ahead, let people choose the scales `"quarter"` and `"year"`.
 
 <ComponentPreview name="gantt-roadmap" previewClassName="h-auto p-4" />
 
