@@ -90,6 +90,19 @@ const partsOf = ({ children }: GanttTask) =>
 
 /** The parts that have rows of their own. */
 const rowsOf = (task: GanttTask) => (task.inline ? undefined : partsOf(task))
+/** The parts that are bars in the row of a task. */
+const inlineOf = (task: GanttTask) =>
+  (task.inline && partsOf(task)?.filter((part) => datesOf(part))) || []
+
+/** The bars in a cell by their start. */
+const barsIn = (cell: Element) => {
+  const isBack = isRTL(cell)
+  const startOf = ({ offsetLeft, offsetWidth }: HTMLElement) =>
+    isBack ? -(offsetLeft + offsetWidth) : offsetLeft
+  return [...cell.querySelectorAll("button")].sort(
+    (a, b) => startOf(a) - startOf(b)
+  )
+}
 
 const datesOf = (task: GanttTask): Dates | undefined => {
   const { start, end } = task
@@ -578,7 +591,7 @@ const GanttContent = <T extends GanttTask>(props: GanttContentProps<T>) => {
     return [
       task.title,
       ...(dates ? [formatDates(dates)] : []),
-      ...(task.inline ? [gantt.labels().bars(partsOf(task)?.length ?? 0)] : []),
+      ...(task.inline ? [gantt.labels().bars(inlineOf(task).length)] : []),
       ...(baseline
         ? [`${gantt.labels().planned} ${formatDates(baseline)}`]
         : []),
@@ -676,7 +689,8 @@ const GanttContent = <T extends GanttTask>(props: GanttContentProps<T>) => {
   const tasks = createMemo(() => {
     const draft = drag.draft()
     const moved = draft && saved().get(draft.id)
-    if (!moved) return saved()
+    // What people draw in a row with bars is no task yet.
+    if (!moved || (moved.inline && draft.action === "draw")) return saved()
     const next = replaceTask(gantt.tasks(), place(moved, draft))
     return new Map(flatten(next).map((task) => [task.id, task]))
   })
@@ -685,7 +699,7 @@ const GanttContent = <T extends GanttTask>(props: GanttContentProps<T>) => {
   const hasParts = () => gantt.tasks().some(rowsOf)
   const expanded = createMemo(() =>
     [...saved().values()]
-      .filter((task) => partsOf(task) && !gantt.collapsed().includes(task.id))
+      .filter((task) => rowsOf(task) && !gantt.collapsed().includes(task.id))
       .map(({ id }) => id)
   )
   const rows = createMemo(() =>
@@ -700,7 +714,7 @@ const GanttContent = <T extends GanttTask>(props: GanttContentProps<T>) => {
     let top = 0
     for (const { item } of rows()) {
       const task = tasks().get(item.value)!
-      const { lanes, count } = packLanes((task.inline && partsOf(task)) || [])
+      const { lanes, count } = packLanes(inlineOf(task))
       tops.set(item.value, top)
       heights.set(item.value, count)
       for (const [id, lane] of lanes) tops.set(id, top + lane)
@@ -815,7 +829,7 @@ const GanttContent = <T extends GanttTask>(props: GanttContentProps<T>) => {
           onExpandedChange={(next) =>
             gantt.setCollapsed(
               [...saved().values()]
-                .filter((task) => partsOf(task) && !next.includes(task.id))
+                .filter((task) => rowsOf(task) && !next.includes(task.id))
                 .map(({ id }) => id)
             )
           }
@@ -972,14 +986,15 @@ const GanttContent = <T extends GanttTask>(props: GanttContentProps<T>) => {
               const named = createMemo(() => saved().get(id())!)
               const dates = () => datesOf(task())
               const isEmpty = () => canSchedule(named()) || canCreate(named())
-              const bars = () =>
-                task().inline ? (partsOf(task()) ?? []) : [task()]
+              const bars = () => (task().inline ? inlineOf(task()) : [task()])
               const canEnter = () =>
                 task().inline
-                  ? bars().length > 0
+                  ? bars().some((bar) => !partsOf(bar))
                   : dates() !== undefined &&
                     !isLocked(task()) &&
                     !partsOf(task())
+              // A drag changes the layout, but few rows and lanes with it.
+              const height = createMemo(() => layout().heights.get(id()) ?? 1)
               const laneOf = (bar: string) =>
                 (layout().tops.get(bar) ?? 0) - (layout().tops.get(id()) ?? 0)
               const drawn = () => {
@@ -993,7 +1008,7 @@ const GanttContent = <T extends GanttTask>(props: GanttContentProps<T>) => {
                   value={row().item.value}
                   class="group/row relative flex outline-none after:pointer-events-none after:absolute after:inset-0 after:z-30 after:ring-ring after:ring-inset focus-visible:after:ring-2"
                   style={{
-                    height: `${(layout().heights.get(id()) ?? 1) * ROW}rem`
+                    height: `${height() * ROW}rem`
                   }}
                 >
                   <div
@@ -1060,56 +1075,60 @@ const GanttContent = <T extends GanttTask>(props: GanttContentProps<T>) => {
                       const cell = event.currentTarget
                       if (!canEnter()) scheduleInView(id())
                       // The bar is there once the app has given the task dates.
-                      onFlush(() => cell.querySelector("button")?.focus())
+                      onFlush(() => barsIn(cell)[0]?.focus())
                     }}
                     data-empty={isEmpty() ? "" : undefined}
                     class="relative shrink-0 overflow-x-clip border-b outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset data-empty:cursor-cell"
                     style={{ width: width() }}
                   >
                     <For each={bars()} keyed={(bar) => bar.id}>
-                      {(bar) => (
-                        <div
-                          class="absolute inset-x-0"
-                          style={{
-                            top: `${laneOf(bar().id) * ROW}rem`,
-                            height: `${ROW}rem`
-                          }}
-                        >
-                          <Show when={baselineOf(bar())}>
-                            {(planned) => (
-                              <span
-                                data-slot="gantt-baseline"
-                                class="absolute bottom-0.5 h-1 rounded-full bg-muted-foreground/50"
-                                style={{
-                                  "inset-inline-start": at(planned().start),
-                                  width: `max(${percent(daysBetween(planned().start, planned().end))}, ${percent(1)}, 0.25rem)`
-                                }}
-                              />
-                            )}
-                          </Show>
-                          <Show when={datesOf(bar())}>
-                            {(shown) => (
-                              <GanttBar
-                                task={bar()}
-                                content={
-                                  props.bar as GanttBarContent | undefined
-                                }
-                                dates={formatDates(shown())}
-                                days={daysBetween(shown().start, shown().end)}
-                                isInline={task().inline === true}
-                                isLocked={isLocked(bar())}
-                                label={describe(bar())}
-                                start={at(shown().start)}
-                                width={percent(
-                                  daysBetween(shown().start, shown().end)
-                                )}
-                                day={percent(1)}
-                                drag={drag}
-                              />
-                            )}
-                          </Show>
-                        </div>
-                      )}
+                      {(bar) => {
+                        const lane = createMemo(() => laneOf(bar().id))
+                        return (
+                          // It is as wide as the plan, so the bars below stay in reach.
+                          <div
+                            class="pointer-events-none absolute inset-x-0"
+                            style={{
+                              top: `${lane() * ROW}rem`,
+                              height: `${ROW}rem`
+                            }}
+                          >
+                            <Show when={baselineOf(bar())}>
+                              {(planned) => (
+                                <span
+                                  data-slot="gantt-baseline"
+                                  class="absolute bottom-0.5 h-1 rounded-full bg-muted-foreground/50"
+                                  style={{
+                                    "inset-inline-start": at(planned().start),
+                                    width: `max(${percent(daysBetween(planned().start, planned().end))}, ${percent(1)}, 0.25rem)`
+                                  }}
+                                />
+                              )}
+                            </Show>
+                            <Show when={datesOf(bar())}>
+                              {(shown) => (
+                                <GanttBar
+                                  task={bar()}
+                                  content={
+                                    props.bar as GanttBarContent | undefined
+                                  }
+                                  dates={formatDates(shown())}
+                                  days={daysBetween(shown().start, shown().end)}
+                                  isInline={task().inline === true}
+                                  isLocked={isLocked(bar())}
+                                  label={describe(bar())}
+                                  start={at(shown().start)}
+                                  width={percent(
+                                    daysBetween(shown().start, shown().end)
+                                  )}
+                                  day={percent(1)}
+                                  drag={drag}
+                                />
+                              )}
+                            </Show>
+                          </div>
+                        )
+                      }}
                     </For>
                     <Show when={drawn()}>
                       {(draft) => (
@@ -1304,10 +1323,7 @@ const GanttBar = (props: {
             )
           } else if (["ArrowUp", "ArrowDown"].includes(event.key)) {
             // They go to the other bars of its row.
-            const cell = cellOf(event.currentTarget)
-            const all = [...cell.querySelectorAll("button")].sort(
-              (a, b) => a.offsetLeft - b.offsetLeft
-            )
+            const all = barsIn(cellOf(event.currentTarget))
             const by = event.key === "ArrowUp" ? -1 : 1
             const next = all[all.indexOf(event.currentTarget) + by]
             if (!next) return
@@ -1321,7 +1337,7 @@ const GanttBar = (props: {
           "inset-inline-start": props.start,
           width: width()
         }}
-        class="cn-gantt-bar group/bar absolute inset-y-1 flex scroll-ms-[calc(var(--gantt-pane)+1rem)] items-center overflow-clip bg-[color-mix(in_oklab,var(--gantt-color)_25%,var(--background))] text-start outline-none [--gantt-color:var(--primary)] focus-visible:ring-2 focus-visible:ring-ring data-action:z-10 data-baseline:bottom-2 data-milestone:justify-center data-milestone:overflow-visible data-milestone:bg-transparent data-refused:cursor-not-allowed data-refused:opacity-60 data-refused:ring-destructive data-refused:not-data-milestone:ring-2 data-[action=move]:shadow-lg"
+        class="cn-gantt-bar group/bar pointer-events-auto absolute inset-y-1 flex scroll-ms-[calc(var(--gantt-pane)+1rem)] items-center overflow-clip bg-[color-mix(in_oklab,var(--gantt-color)_25%,var(--background))] text-start outline-none [--gantt-color:var(--primary)] focus-visible:ring-2 focus-visible:ring-ring data-action:z-10 data-baseline:bottom-2 data-milestone:justify-center data-milestone:overflow-visible data-milestone:bg-transparent data-refused:cursor-not-allowed data-refused:opacity-60 data-refused:ring-destructive data-refused:not-data-milestone:ring-2 data-[action=move]:shadow-lg"
       >
         <Show
           when={!isMilestone(props.task)}

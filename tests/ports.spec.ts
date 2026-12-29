@@ -885,6 +885,15 @@ test("gantt puts bars that overlap below each other and adds one", async ({
     .poll(async () => (await top("Support")) - (await top("Online shop")))
     .toBe(0)
 
+  // A bar in the same lane doesn't cover the ones before it.
+  const online = plan.getByRole("button", { name: /^Online shop, / })
+  const box = (await online.boundingBox())!
+  await page.mouse.move(box.x + box.width / 2, box.y + 10)
+  await page.mouse.down()
+  await page.mouse.move(box.x + box.width / 2 - 24, box.y + 10, { steps: 4 })
+  await page.mouse.up()
+  await expect(online).toHaveAccessibleName(/Dec 15, 2026/)
+
   await cell("Ada").focus()
   await page.keyboard.press("Enter")
   await expect(plan.getByRole("button", { name: /^New work, / })).toBeFocused()
