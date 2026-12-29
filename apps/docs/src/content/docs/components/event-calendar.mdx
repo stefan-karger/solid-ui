@@ -100,7 +100,7 @@ const [events, setEvents] = createSignal([
 
 Give the calendar a height. The hours and weeks scroll inside it.
 
-`onEventsChange` runs once, when an event is dropped or a key changes it. `event` and `action` in its second argument say what happened: `"move"`, `"resize"` or `"delete"`. Keep the old events to refuse a change. Without `onEventsChange`, the calendar is read-only.
+`onEventsChange` runs once, when an event is dropped or a key changes it. `event` and `action` in its second argument say what happened: `"move"`, `"resize"` or `"delete"`. Without `onEventsChange`, the calendar is read-only.
 
 ### Dates and Times
 
@@ -131,6 +131,12 @@ EventCalendar
 
 <ComponentPreview name="event-calendar-dialog" previewClassName="h-auto p-4" />
 
+### Rules
+
+`canChange` gets the same details as `onEventsChange` and `canCreate` the same range as `onEventCreate`. Return `false` and nothing happens. Both also run while people drag, so an event turns red where it can't go. Here, two bookings of a room can't overlap.
+
+<ComponentPreview name="event-calendar-rules" previewClassName="h-auto p-4" />
+
 ### Your Own Events
 
 Events keep the fields you add. The function in `EventCalendarContent` returns what shows inside an event, and its second argument is the view.
@@ -159,7 +165,7 @@ The days are one tab stop, and each event is another. Screen readers hear an eve
 
 In the agenda and in the list of a full day, events only open.
 
-People can't draw with the keyboard, so add a button that creates an event. On touch screens, fingers scroll: a tap on an empty place creates an event, and a tap on an event opens it to change its time there.
+People can't draw with the keyboard, so add a button that creates an event. On touch screens, fingers scroll. Hold an event for a moment to drag it, or an empty place to draw one. A tap on an empty place creates an event too, and a tap on an event opens it.
 
 ## API Reference
 
@@ -170,6 +176,8 @@ People can't draw with the keyboard, so add a button that creates an event. On t
 | `events`         | `EventCalendarEvent[]`                     | required        |
 | `onEventsChange` | `(events, { event, action }) => void`      | -               |
 | `onEventCreate`  | `(range: { start, end }) => void`          | -               |
+| `canChange`      | `({ event, action }) => boolean`           | -               |
+| `canCreate`      | `({ start, end }) => boolean`              | -               |
 | `onEventClick`   | `(event) => void`                          | -               |
 | `view`           | `"month"`, `"week"`, `"day"` or `"agenda"` | -               |
 | `defaultView`    | the same                                   | `"month"`       |
