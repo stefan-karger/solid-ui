@@ -424,6 +424,12 @@ export const examples: Registry["items"] = [
     files: [{ path: "examples/gantt-roadmap.tsx", type: "registry:example" }]
   },
   {
+    name: "gantt-team",
+    type: "registry:example",
+    registryDependencies: ["gantt"],
+    files: [{ path: "examples/gantt-team.tsx", type: "registry:example" }]
+  },
+  {
     name: "gantt-workdays",
     type: "registry:example",
     registryDependencies: ["gantt"],
