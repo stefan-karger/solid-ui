@@ -525,7 +525,11 @@ const GanttContent = <T extends GanttTask>(props: GanttContentProps<T>) => {
   )
   const isLocked = (task: GanttTask) =>
     !gantt.change() || task.disabled === true
-  const cellDays = () => daysBetween(cells()[0]!.start, cells()[0]!.end)
+  // As long as a cell of the scale, like from one day of a month to the next.
+  const sizeAt = (day: number) => {
+    const from = addDays(start(), day)
+    return daysBetween(from, nextUnit(scales[gantt.scale()].unit, from))
+  }
   const canSchedule = (task: GanttTask | undefined) =>
     task !== undefined && !isLocked(task) && !partsOf(task) && !datesOf(task)
   const formatDates = (dates: Dates) => {
@@ -574,7 +578,7 @@ const GanttContent = <T extends GanttTask>(props: GanttContentProps<T>) => {
     length: days,
     step: () => 1,
     // A click gives a task a day, a week or whatever a cell shows.
-    size: () => cellDays(),
+    size: sizeAt,
     range(id) {
       const task = saved().get(id)
       const dates = task && datesOf(task)
@@ -682,7 +686,7 @@ const GanttContent = <T extends GanttTask>(props: GanttContentProps<T>) => {
     // The days before it come last, from the latest.
     const before = inView.filter((day) => day < from).reverse()
     for (const day of [...inView.filter((day) => day >= from), ...before]) {
-      const range = { start: day, end: day + cellDays() }
+      const range = { start: day, end: day + sizeAt(day) }
       const task = place(saved().get(id)!, range)
       if (gantt.canChange({ task, action: "schedule" }))
         return schedule(id, range)
@@ -761,7 +765,9 @@ const GanttContent = <T extends GanttTask>(props: GanttContentProps<T>) => {
             "--gantt-columns": `calc(0rem ${columns()
               .map((column) => `+ ${column.width ?? "6rem"}`)
               .join(" ")})`,
-            "--gantt-names": namesWidth() && `${namesWidth()}px`
+            "--gantt-names":
+              namesWidth() &&
+              `${Math.min(namesWidth()!, namesRange()?.most ?? Infinity)}px`
           }}
           class="relative w-max min-w-full select-none [--gantt-pane:var(--gantt-names)] md:[--gantt-pane:calc(var(--gantt-names)+var(--gantt-columns))]"
         >

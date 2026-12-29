@@ -40,7 +40,7 @@ type RangeDragOptions = {
   every?: () => number
   step: () => number
   /** How long a range a click on an empty track makes. */
-  size: () => number
+  size: (start: number) => number
   range: (id: string) => Range | undefined
   /** How long a range can get. */
   max?: () => number
@@ -286,8 +286,9 @@ const useRangeDrag = (options: RangeDragOptions) => {
       if (!create || isControl(event)) return
       const at = stepAt(event.clientX, event.clientY, track)
       const last = options.tracks().indexOf(track) * every() + options.length()
-      const start = Math.min(at, last - options.size())
-      const range = { start, end: start + options.size() }
+      const size = options.size(at)
+      const start = Math.min(at, last - size)
+      const range = { start, end: start + size }
       if (options.isAllowed(id, range, "draw")) create(range)
     }
   })
