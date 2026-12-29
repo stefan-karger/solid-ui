@@ -408,12 +408,10 @@ const EventCalendar = <T extends EventCalendarEvent>(
     const source = sources().get(event.id)
     if (!props.timeZone || !source || !isInstant(source.start)) return event
     const { start, end } = toClocks(source, props.timeZone)
-    const isSame =
-      event.start === start &&
-      event.end === end &&
-      event.resourceId === source.resourceId
-    if (isSame) return source
-    return { ...event, ...toInstants(event, props.timeZone, source) }
+    if (event.start !== start || event.end !== end)
+      return { ...event, ...toInstants(event, props.timeZone, source) }
+    const { resourceId } = event
+    return resourceId === source.resourceId ? source : { ...source, resourceId }
   }
   const toAppRange = (range: EventCalendarRange) =>
     props.timeZone && !isDate(range.start)
