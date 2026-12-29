@@ -22,6 +22,7 @@ import {
   createSignal,
   For,
   Match,
+  merge,
   omit,
   onFlush,
   onSettled,
@@ -333,12 +334,18 @@ const EventCalendar = <T extends EventCalendarEvent>(
   const [view, setView] = createSignal<EventCalendarView>(
     () => props.view ?? props.defaultView ?? "month"
   )
-  const [date, setDate] = createSignal(
-    () => props.date ?? props.defaultDate ?? todayDate(props.timeZone)
+  const [date, setDate] = createSignal<string>(
+    // Another time zone keeps the day.
+    (last) =>
+      props.date ?? last ?? props.defaultDate ?? todayDate(props.timeZone)
   )
-  const [now, setNow] = createSignal<string>()
+  const [instant, setInstant] = createSignal<string>()
+  const now = createMemo(() => {
+    const time = instant()
+    return time && toClock(time, props.timeZone)
+  })
   onSettled(() => {
-    const tick = () => setNow(new Date().toISOString())
+    const tick = () => setInstant(new Date().toISOString())
     tick()
     const timer = setInterval(tick, 30_000)
     return () => clearInterval(timer)
@@ -357,11 +364,10 @@ const EventCalendar = <T extends EventCalendarEvent>(
       .map((event) => {
         const { start, end } = event
         if (!props.timeZone || !isInstant(start)) return event
-        return {
-          ...event,
+        return merge(event, {
           start: toClock(start, props.timeZone),
           end: toClock(end, props.timeZone)
-        }
+        })
       })
       .sort(
         (a, b) =>
@@ -431,11 +437,11 @@ const EventCalendar = <T extends EventCalendarEvent>(
     () => ({ start: days()[0]!, end: addDays(days().at(-1)!, 1) }),
     { equals: (a, b) => a.start === b.start && a.end === b.end }
   )
-  // The same days have other events in another time zone.
+  // The same days have other events in another time zone, so that is a new range.
   createEffect(
     () => ({ next: range(), timeZone: props.timeZone }),
     ({ next }) => {
-      props.onRangeChange?.(next)
+      props.onRangeChange?.({ ...next })
     }
   )
   const labels = createMemo(() => ({ ...defaultLabels, ...props.labels }))
@@ -477,10 +483,7 @@ const EventCalendar = <T extends EventCalendarEvent>(
     },
     locale,
     step: () => props.step ?? 15,
-    now: () => {
-      const time = now()
-      return time && toClock(time, props.timeZone)
-    },
+    now,
     today: () => todayDate(props.timeZone),
     change: () => (props.onEventsChange ? change : undefined),
     canChange: ({ event, action }) =>
@@ -598,6 +601,7 @@ const useEventDrag = (options: {
     },
     onChange(id, range, action) {
       const before = find(id)!
+      const { start } = before
       const event = place(before, range)
       calendar.change()?.(
         calendar
@@ -613,7 +617,7 @@ const useEventDrag = (options: {
       if (action !== "move" || !isOut || !shown[0]) return
       // Follows the event, unless the app refused the change.
       onFlush(() => {
-        if (find(id)?.start === event.start) calendar.setDate(shown[0]!)
+        if ((find(id)?.start ?? start) !== start) calendar.setDate(shown[0]!)
       })
     },
     isAllowed: (id, range, action) =>
@@ -1081,8 +1085,11 @@ const DayPopover = (props: {
         aria-label={name()}
       >
         <p class="px-1.5 py-1 text-sm font-medium">{name()}</p>
-        <For each={calendar.events().filter((event) => isOn(event, props.day))}>
-          {(event) => <EventRow event={event} content={props.content} />}
+        <For
+          each={calendar.events().filter((event) => isOn(event, props.day))}
+          keyed={(event) => event.id}
+        >
+          {(event) => <EventRow event={event()} content={props.content} />}
         </For>
       </PopoverContent>
     </Popover>
@@ -1351,12 +1358,9 @@ const EventCalendarContent = <T extends EventCalendarEvent>(
 ) => {
   const calendar = useContext(EventCalendarContext)
   const others = omit(props, "children", "class")
-  const content = (): EventContent | undefined => {
-    const { children } = props
-    return (
-      children && ((event, view) => children(calendar.toApp(event) as T, view))
-    )
-  }
+  const render: EventContent = (event, view) =>
+    props.children?.(calendar.toApp(event) as T, view)
+  const content = () => (props.children ? render : undefined)
   return (
     <div
       data-slot="event-calendar-content"

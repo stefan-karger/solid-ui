@@ -39,6 +39,16 @@ it("keeps the length of an event when the clock changes in it", () => {
     start: "2026-03-29T01:30:00.000Z",
     end: "2026-03-29T02:00:00.000Z"
   })
+  // It starts later now, at the 2:30 that the day doesn't have.
+  expect(
+    toInstants({ start: "2026-03-29T02:30", end: "2026-03-29T03:30" }, zone, {
+      start: "2026-03-29T00:00:00Z",
+      end: "2026-03-29T01:30:00Z"
+    })
+  ).toEqual({
+    start: "2026-03-29T01:30:00.000Z",
+    end: "2026-03-29T02:30:00.000Z"
+  })
   // From the first 2:45 to the second 2:15, a day later.
   expect(
     toInstants({ start: "2026-10-26T02:45", end: "2026-10-26T02:15" }, zone, {
@@ -53,8 +63,12 @@ it("keeps the length of an event when the clock changes in it", () => {
 
 it("follows the clock on the days it changes", () => {
   for (const day of ["2026-03-29", "2026-10-25"])
-    for (const time of ["00:00", "01:59", "03:00", "23:45"])
+    for (const time of ["00:00", "01:59", "03:00", "23:45"]) {
+      expect(toInstant(`${day}T${time}:00`, zone)).toBe(
+        toInstant(`${day}T${time}`, zone)
+      )
       expect(toClock(toInstant(`${day}T${time}`, zone), zone)).toBe(
         `${day}T${time}`
       )
+    }
 })

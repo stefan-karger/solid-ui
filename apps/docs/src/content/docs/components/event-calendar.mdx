@@ -151,7 +151,7 @@ EventCalendar
 
 ### Time Zones
 
-`timeZone` is the zone the calendar shows, like `"Europe/Berlin"`. Events whose times are instants, which end in `Z` or an offset like `+01:00`, move to its clock. Times without an offset and all-day events stay as they are. New events and the ones that change get instants in UTC. For the zone of the device, pass `Intl.DateTimeFormat().resolvedOptions().timeZone`.
+`timeZone` is the zone the calendar shows, like `"Europe/Berlin"`. Events whose times are instants, which end in `Z` or an offset like `+01:00`, move to its clock. Times without an offset and all-day events stay as they are. What people draw at a time, or change on such an event, comes back as an instant in UTC. `Intl.DateTimeFormat().resolvedOptions().timeZone` is the zone of the device. On a server it's that of the server, so send the zone along or set it in the browser.
 
 <ComponentPreview
   name="event-calendar-time-zone"

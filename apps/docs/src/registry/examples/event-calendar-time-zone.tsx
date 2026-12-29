@@ -56,6 +56,7 @@ export default function EventCalendarTimeZone() {
         ])
       }
       defaultView="week"
+      scrollToHour={11}
       defaultDate="2026-12-15"
       class="h-144 w-full"
     >

@@ -663,6 +663,11 @@ test("event calendar shows and changes instants in a time zone", async ({
   await expect(planning).toHaveAccessibleName(/, 10:15 PM – 11:15 PM$/)
   await zone.selectOption("America/New_York")
   await expect(planning).toHaveAccessibleName(/, 8:15 AM – 9:15 AM$/)
+
+  // Another zone keeps the days that show.
+  await preview.getByRole("button", { name: "Next" }).click()
+  await zone.selectOption("Europe/Berlin")
+  await expect(preview.getByRole("heading")).toHaveText("Dec 20 – 26, 2026")
 })
 
 test("event calendar loads the events of the days that show", async ({

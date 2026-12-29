@@ -31,7 +31,7 @@ const offsetAt = (time: number, timeZone: string) => {
 }
 
 /** Whether a time says its offset from UTC, like "Z" or "+01:00". */
-const isInstant = (time: string) => /T.*(?:Z|[+-]\d{2}:?\d{2})$/i.test(time)
+const isInstant = (time: string) => /T.*(?:Z|[+-]\d{2}:\d{2})$/i.test(time)
 
 /** What a clock shows at an instant, in a time zone or in that of the device. */
 const toClock = (instant: string, timeZone?: string) =>
@@ -43,13 +43,14 @@ const toClock = (instant: string, timeZone?: string) =>
  * `near`. A time that the clock skips moves on by as much as it skips.
  */
 const toInstant = (clock: string, timeZone: string, near?: string) => {
-  if (near && toClock(near, timeZone) === clock) return near
+  if (near && toClock(near, timeZone) === clock)
+    return new Date(near).toISOString()
   const time = Date.parse(`${clock}Z`)
   const before = offsetAt(time - DAY, timeZone)
   const offsets = [before, offsetAt(time + DAY, timeZone)]
   if (near) offsets.unshift(offsetAt(Date.parse(near), timeZone))
   const offset = offsets.find(
-    (offset) => clockAt(time - offset, timeZone) === clock
+    (offset) => clockAt(time - offset, timeZone) === clock.slice(0, 16)
   )
   return new Date(time - (offset ?? before)).toISOString()
 }
@@ -65,10 +66,11 @@ const toInstants = (
   const from = toInstant(start, timeZone, near?.start)
   const to = toInstant(end, timeZone, near?.end)
   if (Date.parse(to) > Date.parse(from)) return { start: from, end: to }
-  // The clock was set in between, so the length counts.
-  const length = near
-    ? Date.parse(near.end) - Date.parse(near.start)
-    : Date.parse(`${end}Z`) - Date.parse(`${start}Z`)
+  // The clock is set in between, so the length counts: the one it shows, or
+  // the one from before when it shows an end before the start.
+  const shown = Date.parse(`${end}Z`) - Date.parse(`${start}Z`)
+  const length =
+    shown > 0 || !near ? shown : Date.parse(near.end) - Date.parse(near.start)
   return {
     start: from,
     end: new Date(Date.parse(from) + length).toISOString()
