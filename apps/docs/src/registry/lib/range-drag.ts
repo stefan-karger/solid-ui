@@ -4,7 +4,8 @@ import {
   createAutoScroll,
   dragThreshold,
   isRTL,
-  keepFocus
+  keepFocus,
+  type AutoScrollOptions
 } from "@ui-sdk/core"
 import { createSignal, onCleanup } from "solid-js"
 
@@ -34,6 +35,8 @@ type RangeDragOptions = {
   onChange: (id: string, range: Range, action: RangeAction) => void
   /** Whether people can draw a range, and what happens with it. */
   onDraw: () => ((range: Range) => void) | undefined
+  /** What covers the edges of the element that scrolls, like a fixed column. */
+  inset?: AutoScrollOptions["inset"]
   /** What screen readers hear after a key changed a range. */
   message: (id: string) => string
 }
@@ -102,7 +105,10 @@ const useRangeDrag = (options: RangeDragOptions) => {
       last = toDraft(from, stepAt(pointer.x, pointer.y, only))
       setDraft(last)
     }
-    const scroll = createAutoScroll({ onScroll: update })
+    const scroll = createAutoScroll({
+      onScroll: update,
+      inset: (scroller) => options.inset?.(scroller)
+    })
     stop?.()
     const release = bindDrag(event.currentTarget as HTMLElement, event, {
       threshold: dragThreshold,

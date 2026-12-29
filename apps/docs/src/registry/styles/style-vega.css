@@ -1769,6 +1769,31 @@
     @apply rounded-md text-xs font-medium;
   }
 
+  /* MARK: Gantt */
+  .cn-gantt {
+    @apply gap-3;
+  }
+
+  .cn-gantt-header {
+    @apply gap-2;
+  }
+
+  .cn-gantt-content {
+    @apply rounded-lg text-sm;
+  }
+
+  .cn-gantt-header-row {
+    @apply text-xs;
+  }
+
+  .cn-gantt-name {
+    @apply px-2;
+  }
+
+  .cn-gantt-bar {
+    @apply rounded-sm text-xs;
+  }
+
   /* MARK: Kanban */
   .cn-kanban {
     @apply gap-4;

@@ -560,3 +560,41 @@ test("event calendar moves events across weeks, by pointer and keyboard", async 
   await more.getByText("Wednesday, December 9, 2026").click()
   await expect(event("New event")).toHaveCount(0)
 })
+
+test("gantt moves tasks with their parent, by pointer and keyboard", async ({
+  page
+}) => {
+  const preview = await example(page, "gantt", "gantt-demo")
+  const plan = preview.getByRole("treegrid")
+  const bar = (name: string) =>
+    plan.getByRole("button", { name: new RegExp(`^${name}, `) })
+
+  // A day is 0.75rem wide.
+  await bar("API").scrollIntoViewIfNeeded()
+  const box = (await bar("API").boundingBox())!
+  const [x, y] = [box.x + box.width - 30, box.y + box.height / 2]
+  await page.mouse.move(x, y)
+  await page.mouse.down()
+  await page.mouse.move(x - 24, y, { steps: 6 })
+  await page.mouse.up()
+  await expect(bar("API")).toHaveAccessibleName(/^API, Dec 12, 2026 – Jan 6/)
+  await expect(
+    plan.getByRole("gridcell", { name: /^Build, Dec 12, 2026/ })
+  ).toBeVisible()
+
+  // From the cell of a bar, Enter goes into the bar and Escape back out.
+  await page.keyboard.press("Escape")
+  await page.keyboard.press("ArrowDown")
+  await page.keyboard.press("Enter")
+  await page.keyboard.press("ArrowRight")
+  await page.keyboard.press("Shift+ArrowRight")
+  await expect(bar("App")).toHaveAccessibleName(/^App, Dec 22, 2026 – Jan 24/)
+  await expect(bar("App")).toBeFocused()
+
+  // Another scale keeps the place in the plan.
+  const isShown = () => expect(bar("App")).toBeInViewport()
+  await preview.getByRole("button", { name: "Month", exact: true }).click()
+  await isShown()
+  await preview.getByRole("button", { name: "Day", exact: true }).click()
+  await isShown()
+})

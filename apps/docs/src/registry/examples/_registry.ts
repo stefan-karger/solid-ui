@@ -318,6 +318,24 @@ export const examples: Registry["items"] = [
     ]
   },
   {
+    name: "gantt-demo",
+    type: "registry:example",
+    registryDependencies: ["gantt"],
+    files: [{ path: "examples/gantt-demo.tsx", type: "registry:example" }]
+  },
+  {
+    name: "gantt-dialog",
+    type: "registry:example",
+    registryDependencies: ["button", "dialog", "field", "gantt", "input"],
+    files: [{ path: "examples/gantt-dialog.tsx", type: "registry:example" }]
+  },
+  {
+    name: "gantt-roadmap",
+    type: "registry:example",
+    registryDependencies: ["avatar", "gantt"],
+    files: [{ path: "examples/gantt-roadmap.tsx", type: "registry:example" }]
+  },
+  {
     name: "kanban-demo",
     type: "registry:example",
     registryDependencies: ["kanban"],
