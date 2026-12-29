@@ -1,19 +1,25 @@
+import { Show } from "solid-js"
+
 import { Avatar, AvatarFallback } from "~/registry/ui/avatar"
 import {
   Gantt,
   GanttContent,
   GanttHeader,
+  GanttNext,
+  GanttPrevious,
   GanttScales,
+  GanttTitle,
   GanttToday,
   type GanttTask
 } from "~/registry/ui/gantt"
 
-type Project = GanttTask & { owner?: string }
+type Project = GanttTask & { owner?: string; team?: string }
 
 const projects: Project[] = [
   {
     id: "mobile",
     title: "Mobile app",
+    team: "Apps",
     owner: "AK",
     start: "2026-09-01",
     end: "2027-02-01",
@@ -22,6 +28,7 @@ const projects: Project[] = [
   {
     id: "billing",
     title: "New billing",
+    team: "Payments",
     owner: "JM",
     start: "2026-11-15",
     end: "2027-04-01",
@@ -31,6 +38,7 @@ const projects: Project[] = [
   {
     id: "audit",
     title: "Security audit",
+    team: "Platform",
     owner: "LS",
     start: "2027-04-01",
     end: "2027-05-15",
@@ -53,9 +61,21 @@ export default function GanttRoadmap() {
     <Gantt tasks={projects} defaultScale="month" class="w-full">
       <GanttHeader>
         <GanttToday />
-        <GanttScales scales={["week", "month"]} class="ms-auto" />
+        <GanttPrevious />
+        <GanttNext />
+        <GanttTitle />
+        <GanttScales scales={["month", "quarter", "year"]} class="ms-auto" />
       </GanttHeader>
-      <GanttContent>
+      <GanttContent
+        bar={(project: Project) => (
+          <>
+            {project.team}
+            <Show when={project.progress}>
+              {(progress) => <span class="ms-2 opacity-70">{progress()}%</span>}
+            </Show>
+          </>
+        )}
+      >
         {(project: Project) => (
           <>
             <Avatar class="size-5">

@@ -805,3 +805,31 @@ test("gantt moves tasks with their parent, by pointer and keyboard", async ({
   await preview.getByRole("button", { name: "Day", exact: true }).click()
   await isShown()
 })
+
+test("gantt names the dates in view and shows those of a dragged bar", async ({
+  page
+}) => {
+  const preview = await example(page, "gantt", "gantt-demo")
+  const title = preview.getByRole("heading")
+  await preview.getByRole("button", { name: "Today" }).click()
+  const now = (await title.textContent())!
+  expect(now).not.toBe("")
+  for (let i = 0; i < 3; i++)
+    await preview.getByRole("button", { name: "Next" }).click()
+  await expect(title).not.toHaveText(now)
+  for (let i = 0; i < 3; i++)
+    await preview.getByRole("button", { name: "Previous" }).click()
+  await expect(title).toHaveText(now)
+
+  const bar = preview.getByRole("button", { name: /^API, / })
+  await bar.scrollIntoViewIfNeeded()
+  await bar.hover()
+  const tooltip = page.getByRole("tooltip")
+  await expect(tooltip).toContainText("Dec 14, 2026")
+  const box = (await bar.boundingBox())!
+  await page.mouse.down()
+  await page.mouse.move(box.x + box.width / 2 + 24, box.y + 10, { steps: 4 })
+  await expect(tooltip).toBeHidden()
+  await expect(bar).toContainText("Dec 16, 2026")
+  await page.mouse.up()
+})
