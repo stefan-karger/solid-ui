@@ -362,8 +362,9 @@ const Gantt = <T extends GanttTask>(props: GanttProps<T>) => {
   const labels = createMemo(() => ({ ...defaultLabels, ...props.labels }))
   // Leaves a unit free on both sides, so tasks can move out of the plan.
   const plan = createMemo(() => {
-    const { unit, days } = scales[scale()]
-    const planned = flatten(props.tasks).flatMap((task) => {
+    const { unit, days, width } = scales[scale()]
+    const tasks = flatten(props.tasks)
+    const planned = tasks.flatMap((task) => {
       const baseline = baselineOf(task)
       return baseline ? { id: "", title: "", ...baseline } : []
     })
@@ -380,9 +381,15 @@ const Gantt = <T extends GanttTask>(props: GanttProps<T>) => {
     )
     const last = unitStart(free, all?.end ?? first, weekStartsOn())
     const start = unitStart(free, addDays(first, -1), weekStartsOn())
-    const least = addDays(start, days)
-    const end = nextUnit(free, nextUnit(free, last))
-    return { start, end: end > least ? end : least }
+    // The title beside the last bar needs room too.
+    const longest = Math.max(0, ...tasks.map(({ title }) => title.length))
+    const room = Math.ceil((longest * 0.5 + 2) / width)
+    const ends = [
+      nextUnit(free, nextUnit(free, last)),
+      addDays(start, days),
+      addDays(all?.end ?? start, room)
+    ]
+    return { start, end: ends.reduce((a, b) => (b > a ? b : a)) }
   })
   const context: GanttContextValue = {
     tasks: () => props.tasks,
@@ -1078,7 +1085,8 @@ const Dependencies = (props: {
     // The diamond of a milestone is in the middle of its day.
     const [from, to] = isMilestone(task)
       ? [(start + 0.5) * day() - 10, (start + 0.5) * day() + 10]
-      : [start * day(), end * day()]
+      : // The shortest bar is 0.25rem wide.
+        [start * day(), Math.max(end * day(), start * day() + 4)]
     return { from, to, y: (index + 0.5) * row, top: index * row }
   }
   const lines = () =>

@@ -809,6 +809,8 @@ test("gantt moves tasks with their parent, by pointer and keyboard", async ({
 test("gantt names the dates in view and shows those of a dragged bar", async ({
   page
 }) => {
+  // Today is in the plan, so there's room to go on and back.
+  await page.clock.setFixedTime("2026-12-29T12:00:00")
   const preview = await example(page, "gantt", "gantt-demo")
   const title = preview.getByRole("heading")
   await preview.getByRole("button", { name: "Today" }).click()
