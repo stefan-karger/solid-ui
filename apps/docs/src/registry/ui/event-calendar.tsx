@@ -39,7 +39,12 @@ import {
   useRangeDrag,
   type RangeDraft
 } from "~/registry/lib/range-drag"
-import { isInstant, toClock, toInstants } from "~/registry/lib/time-zone"
+import {
+  isInstant,
+  toClock,
+  toClocks,
+  toInstants
+} from "~/registry/lib/time-zone"
 import { Button } from "~/registry/ui/button"
 import { Popover, PopoverContent, PopoverTrigger } from "~/registry/ui/popover"
 import { ToggleGroup, ToggleGroupItem } from "~/registry/ui/toggle-group"
@@ -362,12 +367,8 @@ const EventCalendar = <T extends EventCalendarEvent>(
   const events = createMemo(() =>
     props.events
       .map((event) => {
-        const { start, end } = event
-        if (!props.timeZone || !isInstant(start)) return event
-        return merge(event, {
-          start: toClock(start, props.timeZone),
-          end: toClock(end, props.timeZone)
-        })
+        if (!props.timeZone || !isInstant(event.start)) return event
+        return merge(event, toClocks(event, props.timeZone))
       })
       .sort(
         (a, b) =>
@@ -381,10 +382,8 @@ const EventCalendar = <T extends EventCalendarEvent>(
   const toApp = (event: EventCalendarEvent): EventCalendarEvent => {
     const source = sources().get(event.id)
     if (!props.timeZone || !source || !isInstant(source.start)) return event
-    const isSame =
-      event.start === toClock(source.start, props.timeZone) &&
-      event.end === toClock(source.end, props.timeZone)
-    if (isSame) return source
+    const { start, end } = toClocks(source, props.timeZone)
+    if (event.start === start && event.end === end) return source
     return { ...event, ...toInstants(event, props.timeZone, source) }
   }
   const toAppRange = (range: EventCalendarRange) =>

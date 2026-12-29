@@ -30,6 +30,9 @@ const offsetAt = (time: number, timeZone: string) => {
   return Date.parse(`${clockAt(minute, timeZone)}Z`) - minute
 }
 
+const addTo = (instant: string, length: number) =>
+  new Date(Date.parse(instant) + length).toISOString()
+
 /** Whether a time says its offset from UTC, like "Z" or "+01:00". */
 const isInstant = (time: string) => /T.*(?:Z|[+-]\d{2}:\d{2})$/i.test(time)
 
@@ -57,6 +60,18 @@ const toInstant = (clock: string, timeZone: string, near?: string) => {
 
 type Times = { start: string; end: string }
 
+/**
+ * What a clock shows from a start to an end. When the clock is set back in
+ * between and the end would come first, it shows the length instead.
+ */
+const toClocks = ({ start, end }: Times, timeZone: string): Times => {
+  const from = toClock(start, timeZone)
+  const to = toClock(end, timeZone)
+  if (to > from) return { start: from, end: to }
+  const length = Date.parse(end) - Date.parse(start)
+  return { start: from, end: addTo(`${from}Z`, length).slice(0, 16) }
+}
+
 /** The instants of a start and an end, near those that they had. */
 const toInstants = (
   { start, end }: Times,
@@ -65,16 +80,15 @@ const toInstants = (
 ): Times => {
   const from = toInstant(start, timeZone, near?.start)
   const to = toInstant(end, timeZone, near?.end)
-  if (Date.parse(to) > Date.parse(from)) return { start: from, end: to }
-  // The clock is set in between, so the length counts: the one it shows, or
-  // the one from before when it shows an end before the start.
-  const shown = Date.parse(`${end}Z`) - Date.parse(`${start}Z`)
-  const length =
-    shown > 0 || !near ? shown : Date.parse(near.end) - Date.parse(near.start)
-  return {
-    start: from,
-    end: new Date(Date.parse(from) + length).toISOString()
-  }
+  const last = near && toClocks(near, timeZone)
+  // The length counts when the clock skips the start, unless only that changed,
+  // and when it already did in what the clock showed.
+  const isSkipped = toClock(from, timeZone) !== start && last?.end !== end
+  const isLength = near && last?.end !== toClock(near.end, timeZone)
+  if (!isSkipped && !isLength && Date.parse(to) > Date.parse(from))
+    return { start: from, end: to }
+  const length = Date.parse(`${end}Z`) - Date.parse(`${start}Z`)
+  return { start: from, end: addTo(from, length) }
 }
 
-export { isInstant, toClock, toInstant, toInstants }
+export { isInstant, toClock, toClocks, toInstant, toInstants }

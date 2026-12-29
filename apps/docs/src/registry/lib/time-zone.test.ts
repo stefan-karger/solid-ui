@@ -1,6 +1,6 @@
 import { expect, it } from "vitest"
 
-import { toClock, toInstant, toInstants } from "./time-zone"
+import { toClock, toClocks, toInstant, toInstants } from "./time-zone"
 
 const zone = "Europe/Berlin"
 
@@ -31,30 +31,54 @@ it("takes the first of two equal times, or the one with the offset it had", () =
   )
 })
 
-it("keeps the length of an event when the clock changes in it", () => {
-  // From 2:30 to 3:00 on the day that has no 2:30.
-  expect(
-    toInstants({ start: "2026-03-29T02:30", end: "2026-03-29T03:00" }, zone)
-  ).toEqual({
-    start: "2026-03-29T01:30:00.000Z",
-    end: "2026-03-29T02:00:00.000Z"
-  })
-  // It starts later now, at the 2:30 that the day doesn't have.
-  expect(
-    toInstants({ start: "2026-03-29T02:30", end: "2026-03-29T03:30" }, zone, {
-      start: "2026-03-29T00:00:00Z",
-      end: "2026-03-29T01:30:00Z"
+it("keeps the length of events that start at a time the clock skips", () => {
+  const near = { start: "2026-03-29T00:00:00Z", end: "2026-03-29T01:30:00Z" }
+  const at = (start: string, end: string, last?: typeof near) =>
+    toInstants(
+      { start: `2026-03-29T${start}`, end: `2026-03-29T${end}` },
+      zone,
+      last
+    )
+  for (const [end, instant] of [
+    ["03:00", "02:00"],
+    ["03:30", "02:30"],
+    ["03:45", "02:45"]
+  ] as const)
+    expect(at("02:30", end)).toEqual({
+      start: "2026-03-29T01:30:00.000Z",
+      end: `2026-03-29T${instant}:00.000Z`
     })
-  ).toEqual({
-    start: "2026-03-29T01:30:00.000Z",
-    end: "2026-03-29T02:30:00.000Z"
-  })
-  // From the first 2:45 to the second 2:15, a day later.
+  // Only the start changed, so the end stays, unless it would come first.
   expect(
-    toInstants({ start: "2026-10-26T02:45", end: "2026-10-26T02:15" }, zone, {
-      start: "2026-10-25T00:45:00Z",
-      end: "2026-10-25T01:15:00Z"
-    })
+    at("02:30", "05:00", { ...near, end: "2026-03-29T03:00:00Z" }).end
+  ).toBe("2026-03-29T03:00:00.000Z")
+  expect(at("02:30", "03:30", near).end).toBe("2026-03-29T02:30:00.000Z")
+})
+
+it("shows and changes the length of an event when the clock is set back in it", () => {
+  // From the first 2:45 to the second 2:15.
+  const event = { start: "2026-10-25T00:45:00Z", end: "2026-10-25T01:15:00Z" }
+  expect(toClocks(event, zone)).toEqual({
+    start: "2026-10-25T02:45",
+    end: "2026-10-25T03:15"
+  })
+  // It ends 15 minutes sooner, and then moves on by a day.
+  expect(
+    toInstants(
+      { start: "2026-10-25T02:45", end: "2026-10-25T03:00" },
+      zone,
+      event
+    )
+  ).toEqual({
+    start: "2026-10-25T00:45:00.000Z",
+    end: "2026-10-25T01:00:00.000Z"
+  })
+  expect(
+    toInstants(
+      { start: "2026-10-26T02:45", end: "2026-10-26T03:15" },
+      zone,
+      event
+    )
   ).toEqual({
     start: "2026-10-26T01:45:00.000Z",
     end: "2026-10-26T02:15:00.000Z"
