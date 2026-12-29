@@ -43,8 +43,12 @@ type RangeDragOptions = {
   max?: () => number
   isLocked: (id: string) => boolean
   canResize: (id: string) => boolean
-  /** Takes a range that a key moved by some steps to a place that shows. */
-  settle?: (range: Range, by: number) => Range
+  /** Takes a range that a key changed to a place that shows, if there is one. */
+  settle?: (
+    range: Range,
+    by: number,
+    action: "move" | "resize"
+  ) => Range | undefined
   onChange: (id: string, range: Range, action: RangeAction) => void
   /** Whether a range can go where it's drawn, moved or resized to. */
   isAllowed: (id: string, range: Range, action: RangeAction | "draw") => boolean
@@ -70,7 +74,7 @@ const useRangeDrag = (options: RangeDragOptions) => {
   const isAcross = options.axis === "x"
   const every = () => options.every?.() ?? options.length()
 
-  // The step under the pointer, on the given track or on the nearest one.
+  // The start of the step under the pointer, on the given or nearest track.
   const stepAt = (x: number, y: number, only?: string) => {
     const boxes = options.tracks().flatMap((track, index) => {
       const el = elements.get(track)
@@ -89,8 +93,9 @@ const useRangeDrag = (options: RangeDragOptions) => {
       ? (isRTL(el) ? box.right - x : x - box.left) / box.width
       : (y - box.top) / box.height
     const steps = options.length() / options.step()
-    const step = Math.min(Math.max(Math.floor(along * steps), 0), steps - 1)
-    return (index * every()) / options.step() + step
+    const last = Math.ceil(steps) - 1
+    const step = Math.min(Math.max(Math.floor(along * steps), 0), last)
+    return index * every() + step * options.step()
   }
 
   // Moves both ends, or one, which stops a step from the other or at the most.
@@ -172,17 +177,21 @@ const useRangeDrag = (options: RangeDragOptions) => {
   }
 
   const draw = (el: HTMLElement, event: PointerEvent, track: string) => {
-    const step = options.step()
     drag(
       el,
       event,
       isAcross ? undefined : track,
-      (from, to) => ({
-        id: drawnRange,
-        action: "draw",
-        start: Math.min(from, to) * step,
-        end: (Math.max(from, to) + 1) * step
-      }),
+      (from, to) => {
+        const start = Math.min(from, to)
+        const end = Math.max(from, to) + options.step()
+        const most = start + (options.max?.() ?? Infinity)
+        return {
+          id: drawnRange,
+          action: "draw",
+          start,
+          end: Math.min(end, most)
+        }
+      },
       ({ start, end }) => options.onDraw()?.({ start, end })
     )
   }
@@ -205,7 +214,7 @@ const useRangeDrag = (options: RangeDragOptions) => {
       (from, to) => ({
         id,
         action,
-        ...changed(range, (to - from) * options.step(), edge)
+        ...changed(range, to - from, edge)
       }),
       ({ start, end }) => change(id, { start, end }, action)
     )
@@ -272,8 +281,7 @@ const useRangeDrag = (options: RangeDragOptions) => {
         onClick(event: MouseEvent) {
           const create = options.onDraw()
           if (!create || isControl(event)) return
-          const at =
-            stepAt(event.clientX, event.clientY, track) * options.step()
+          const at = stepAt(event.clientX, event.clientY, track)
           const last =
             options.tracks().indexOf(track) * every() + options.length()
           const start = Math.min(at, last - options.size())
@@ -327,9 +335,9 @@ const useRangeDrag = (options: RangeDragOptions) => {
         event.preventDefault()
         const by = (isAlong ? options.step() : every()) * (isBack ? -1 : 1)
         const moved = changed(range, by, event.shiftKey ? "end" : undefined)
-        const next =
-          event.shiftKey || !options.settle ? moved : options.settle(moved, by)
         const action = event.shiftKey ? "resize" : "move"
+        const next = options.settle ? options.settle(moved, by, action) : moved
+        if (!next) return announce(options.refusal())
         if (!isSame(id, next) && isRefused(next, action)) return
         change(id, next, action)
         follow(`[data-range-id="${CSS.escape(id)}"]`)

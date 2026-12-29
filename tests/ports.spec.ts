@@ -636,6 +636,12 @@ test("event calendar keeps events in the days and hours that show", async ({
     "Surgery, Monday, December 21, 2026, 1:00 PM – 4:00 PM"
   )
   await expect(event("Surgery")).toBeFocused()
+  // Its end stays at the hours that show, and the day ends at 6.
+  for (let press = 0; press < 10; press++)
+    await page.keyboard.press("Shift+ArrowDown")
+  await expect(event("Surgery")).toHaveAccessibleName(
+    "Surgery, Monday, December 21, 2026, 1:00 PM – 6:00 PM"
+  )
 })
 
 test("gantt moves tasks with their parent, by pointer and keyboard", async ({
