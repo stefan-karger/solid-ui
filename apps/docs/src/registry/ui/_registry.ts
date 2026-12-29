@@ -44,6 +44,13 @@ export const ui: Registry["items"] = [
     files: [{ path: "ui/file-upload.tsx", type: "registry:ui" }]
   },
   {
+    name: "phone-input",
+    type: "registry:ui",
+    dependencies: ["libphonenumber-js"],
+    registryDependencies: ["combobox", "input-group"],
+    files: [{ path: "ui/phone-input.tsx", type: "registry:ui" }]
+  },
+  {
     name: "kanban",
     type: "registry:ui",
     dependencies: ["@ui-sdk/solid", "@ui-sdk/core"],

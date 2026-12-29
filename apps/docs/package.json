@@ -50,6 +50,7 @@
     "chrono-node": "2.10.3",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
+    "libphonenumber-js": "1.13.19",
     "micromark": "4.0.3",
     "rehype-pretty-code": "0.14.6",
     "shiki": "4.6.1",

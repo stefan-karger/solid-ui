@@ -259,6 +259,27 @@ export const examples: Registry["items"] = [
     ]
   },
   {
+    name: "phone-input-demo",
+    type: "registry:example",
+    registryDependencies: ["field", "phone-input"],
+    files: [{ path: "examples/phone-input-demo.tsx", type: "registry:example" }]
+  },
+  {
+    name: "phone-input-form",
+    type: "registry:example",
+    dependencies: ["libphonenumber-js"],
+    registryDependencies: ["button", "field", "phone-input"],
+    files: [{ path: "examples/phone-input-form.tsx", type: "registry:example" }]
+  },
+  {
+    name: "phone-input-countries",
+    type: "registry:example",
+    registryDependencies: ["field", "phone-input"],
+    files: [
+      { path: "examples/phone-input-countries.tsx", type: "registry:example" }
+    ]
+  },
+  {
     name: "kanban-demo",
     type: "registry:example",
     registryDependencies: ["kanban"],

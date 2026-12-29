@@ -1,0 +1,104 @@
+---
+title: Phone Input
+description: Lets people type a phone number the way they know it and gives you one format to store.
+component: true
+new: true
+---
+
+<ComponentPreview name="phone-input-demo" />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+
+<TabsContent value="cli">
+
+```bash
+npx solidui-cli@latest add phone-input
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps class="mb-0 pt-2">
+
+<Step>Install the following dependencies:</Step>
+
+```bash
+npm install libphonenumber-js
+```
+
+<Step>Install the required Solid UI dependencies:</Step>
+
+```bash
+npx solidui-cli@latest add combobox input-group
+```
+
+<Step>Copy and paste the following code into your project.</Step>
+
+<ComponentSource name="phone-input" title="components/ui/phone-input.tsx" />
+
+<Step>Update the import paths to match your project setup.</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx showLineNumbers
+import { PhoneInput } from "~/components/ui/phone-input"
+```
+
+```tsx showLineNumbers
+<PhoneInput id="phone" name="phone" defaultCountry="US" />
+```
+
+Numbers are formatted as they're typed, by the rules of the chosen country. The value, and what a form with `name` submits, is always in E.164 form, such as `+12015550123`. While the number isn't complete, the value holds the part that is there.
+
+A number that starts with `+`, typed or pasted, chooses its country. `defaultCountry` is for all the others.
+
+## Examples
+
+### Validation
+
+The input accepts any number. Check it with `isValidPhoneNumber` from [libphonenumber-js](https://gitlab.com/catamphetamine/libphonenumber-js) before you save it, and send a code when you need to know that it's reachable.
+
+<ComponentPreview name="phone-input-form" />
+
+### Countries and Language
+
+`countries` limits which ones can be chosen, in the order you pass. `locale` translates their names, and `labels` the other words.
+
+<ComponentPreview name="phone-input-countries" />
+
+## Flags
+
+The flags are emoji. Windows has none for countries and shows two letters such as "DE" instead. To show the same flags everywhere, draw your own in `toFlag`.
+
+## API Reference
+
+### PhoneInput
+
+Other props go to the text field, such as `id`, `placeholder`, `required` and `aria-invalid`.
+
+| Prop             | Type                                                 | Default  |
+| ---------------- | ---------------------------------------------------- | -------- |
+| `defaultCountry` | `CountryCode`, such as `"US"`                        | required |
+| `value`          | `string`                                             | -        |
+| `defaultValue`   | `string`                                             | `""`     |
+| `onValueChange`  | `(value: string) => void`                            | -        |
+| `countries`      | `CountryCode[]`                                      | all      |
+| `locale`         | `string`                                             | `"en"`   |
+| `labels`         | `{ country: string, search: string, empty: string }` | English  |
+| `name`           | `string`                                             | -        |
+
+See the [UI SDK Combobox API](https://ui-sdk.dev/docs/solid/components/combobox) for the country list.

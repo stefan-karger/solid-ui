@@ -482,3 +482,34 @@ test("combobox popup searches right away and leaves the focus where you click", 
   await expect(trigger).toHaveAttribute("aria-expanded", "false")
   await expect(other).toBeFocused()
 })
+
+test("phone input formats a number and follows its country", async ({
+  page
+}) => {
+  const preview = await example(page, "phone-input", "phone-input-demo")
+  const number = preview.getByLabel("Phone", { exact: true })
+  const country = preview.getByRole("button", { name: /^Country: / })
+  const saved = preview.locator('[data-slot="field-description"]')
+
+  // The bracket and dash of the format don't stop deleting.
+  await number.click()
+  await page.keyboard.press("End")
+  for (let i = 0; i < 14; i++) await page.keyboard.press("Backspace")
+  await expect(number).toHaveValue("")
+  await page.keyboard.type("4155550132x")
+  await expect(number).toHaveValue("(415) 555-0132")
+
+  // Typing in the middle keeps the caret there.
+  for (let i = 0; i < 6; i++) await page.keyboard.press("ArrowLeft")
+  await page.keyboard.press("Backspace")
+  await page.keyboard.type("9")
+  await expect(saved).toHaveText("Saved as +14155950132")
+
+  await number.fill("+49 1512 3456789")
+  await expect(country).toHaveAccessibleName("Country: Germany")
+  await country.click()
+  await page.keyboard.type("+43")
+  await page.getByRole("option", { name: "Austria" }).click()
+  await expect(number).toBeFocused()
+  await expect(saved).toHaveText("Saved as +4315123456789")
+})
