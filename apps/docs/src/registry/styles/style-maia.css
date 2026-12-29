@@ -1749,6 +1749,27 @@
     @apply rounded-xl focus-visible:ring-[3px] focus-visible:ring-ring/50 [&_svg:not([class*='size-'])]:size-4;
   }
 
+  /* MARK: Event Calendar */
+  .cn-event-calendar {
+    @apply gap-3;
+  }
+
+  .cn-event-calendar-header {
+    @apply gap-2;
+  }
+
+  .cn-event-calendar-content {
+    @apply rounded-2xl;
+  }
+
+  .cn-event-calendar-event {
+    @apply rounded-lg text-xs;
+  }
+
+  .cn-event-calendar-day {
+    @apply rounded-full text-xs font-medium;
+  }
+
   /* MARK: Kanban */
   .cn-kanban {
     @apply gap-4;

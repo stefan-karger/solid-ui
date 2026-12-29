@@ -280,6 +280,44 @@ export const examples: Registry["items"] = [
     ]
   },
   {
+    name: "event-calendar-demo",
+    type: "registry:example",
+    registryDependencies: ["event-calendar"],
+    files: [
+      { path: "examples/event-calendar-demo.tsx", type: "registry:example" }
+    ]
+  },
+  {
+    name: "event-calendar-dialog",
+    type: "registry:example",
+    registryDependencies: [
+      "button",
+      "dialog",
+      "event-calendar",
+      "field",
+      "input"
+    ],
+    files: [
+      { path: "examples/event-calendar-dialog.tsx", type: "registry:example" }
+    ]
+  },
+  {
+    name: "event-calendar-locale",
+    type: "registry:example",
+    registryDependencies: ["event-calendar"],
+    files: [
+      { path: "examples/event-calendar-locale.tsx", type: "registry:example" }
+    ]
+  },
+  {
+    name: "event-calendar-people",
+    type: "registry:example",
+    registryDependencies: ["avatar", "event-calendar", "toggle-group"],
+    files: [
+      { path: "examples/event-calendar-people.tsx", type: "registry:example" }
+    ]
+  },
+  {
     name: "kanban-demo",
     type: "registry:example",
     registryDependencies: ["kanban"],
