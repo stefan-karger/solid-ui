@@ -513,7 +513,7 @@ const useEventDrag = (options: {
     // Days can't change the length of an event that is shorter than one.
     canResize: (id) => !isDays || isBar(find(id)!),
     settle({ start, end }, by) {
-      const day = addDays(origin(), Math.floor(start / DAY))
+      const day = addDays(origin(), Math.floor((start + first()) / DAY))
       const more = daysBetween(day, calendar.shownDay(day, by)) * DAY
       // Stops at the hours that show, unless a part of it still does.
       const from = ((start % DAY) + DAY) % DAY

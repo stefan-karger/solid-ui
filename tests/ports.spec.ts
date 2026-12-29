@@ -622,8 +622,11 @@ test("event calendar keeps events in the days and hours that show", async ({
     "Appointment, Monday, December 14, 2026, 8:00 AM – 8:30 AM"
   )
   await event("Appointment").focus()
-  await page.keyboard.press("ArrowUp")
-  await expect(event("Appointment")).toHaveAccessibleName(/8:00 AM – 8:30 AM$/)
+  // It stops when nothing of it would show.
+  for (let press = 0; press < 3; press++) await page.keyboard.press("ArrowUp")
+  await expect(event("Appointment")).toHaveAccessibleName(
+    "Appointment, Monday, December 14, 2026, 7:45 AM – 8:15 AM"
+  )
 
   // The weekend doesn't show, so Monday comes after Friday.
   await event("Surgery").focus()
