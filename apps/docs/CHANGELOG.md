@@ -1,5 +1,24 @@
 # docs
 
+## 1.4.0
+
+### Minor Changes
+
+- [#297](https://github.com/stefan-karger/solid-ui/pull/297) [`97e6259`](https://github.com/stefan-karger/solid-ui/commit/97e62596ee0f5cd84dbcf4f795be9049ee33779c) Thanks [@stefan-karger](https://github.com/stefan-karger)! - Combobox gets three more parts, and there are eight examples for common app patterns:
+
+  - **Combobox**: `ComboboxSelectAll` chooses every matching option or a whole group, `ComboboxCreate` adds an option that isn't there yet, and `ComboboxChipsOverflow` keeps the chips on one line.
+  - **New examples**: assign a person, rows per page, a form in a sheet with fixed buttons, a date range with presets, a password with its rules, a question before unsaved changes are lost, a locked checkbox that says why, and a Kanban board that puts a card back when saving fails.
+
+- [#298](https://github.com/stefan-karger/solid-ui/pull/298) [`ce0db6c`](https://github.com/stefan-karger/solid-ui/commit/ce0db6c1877ce318c5ffb4210cf5ea34bc498d10) Thanks [@stefan-karger](https://github.com/stefan-karger)! - Add **Phone Input**, which formats a phone number as it's typed and gives you one format to store, such as `+12015550123`. People choose the country from a searchable list, or type or paste a number that starts with `+`. Country names follow the `locale` you set.
+
+### Patch Changes
+
+- [#295](https://github.com/stefan-karger/solid-ui/pull/295) [`dbfd2be`](https://github.com/stefan-karger/solid-ui/commit/dbfd2beaea7808e9475e4f17a358a50a16b62b1a) Thanks [@stefan-karger](https://github.com/stefan-karger)! - Correct faults in five examples:
+
+  - **Combobox**: the search field in the popup takes the focus as it opens, so you can type right away. Clicking another field closes the popup without pulling the focus back.
+  - **Collapsible** and **Sidebar**: chevrons turn and menu buttons stay highlighted while they're open.
+  - **Input Group** and the AI message example: the copy buttons no longer say "Copied" when the browser has no clipboard, as on plain `http`.
+
 ## 1.3.0
 
 ### Minor Changes
