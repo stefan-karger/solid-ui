@@ -11,6 +11,9 @@ import {
   type EventCalendarRange
 } from "~/registry/ui/event-calendar"
 
+// An all-day event starts at midnight.
+const at = (time: string) => (time.length === 10 ? `${time}T00:00` : time)
+
 export default function EventCalendarRules() {
   const [bookings, setBookings] = createSignal<EventCalendarEvent[]>([
     {
@@ -36,7 +39,9 @@ export default function EventCalendarRules() {
   const isFree = (range: EventCalendarRange, id?: string) =>
     bookings().every(
       (other) =>
-        other.id === id || range.end <= other.start || range.start >= other.end
+        other.id === id ||
+        at(range.end) <= at(other.start) ||
+        at(range.start) >= at(other.end)
     )
 
   return (

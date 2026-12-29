@@ -402,12 +402,11 @@ const GanttContent = <T extends GanttTask>(props: GanttContentProps<T>) => {
       return dates && toRange(dates)
     },
     isLocked: (id) => isLocked(saved().get(id)!),
+    // A milestone has no length to change.
+    canResize: (id) => !isMilestone(saved().get(id)!),
     onChange(id, range, action) {
-      const before = saved().get(id)!
-      // A milestone has no length to change.
-      if (action === "delete" || (action === "resize" && isMilestone(before)))
-        return
-      const task = place(before, range)
+      if (action === "delete") return
+      const task = place(saved().get(id)!, range)
       gantt.change()?.(replaceTask(gantt.tasks(), task), { task, action })
     },
     isAllowed: (id, range, action) =>
@@ -697,7 +696,9 @@ const GanttBar = (props: {
   const color = () => ({
     "--gantt-color": props.task.color ?? "var(--primary)"
   })
-  const item = createMemo(() => props.drag.item(props.task.id, track))
+  // Its props hold a press, so they stay while the task itself changes.
+  const id = createMemo(() => props.task.id)
+  const item = createMemo(() => props.drag.item(id(), track))
   const draft = () => {
     const draft = props.drag.draft()
     return draft?.id === props.task.id ? draft : undefined
@@ -759,12 +760,12 @@ const GanttBar = (props: {
           "inset-inline-start": props.start,
           width: isMilestone(props.task) ? props.day : props.width
         }}
-        class="cn-gantt-bar group/bar absolute inset-y-1 flex scroll-ms-[calc(var(--gantt-names)+1rem)] items-center overflow-clip bg-[color-mix(in_oklab,var(--gantt-color)_25%,var(--background))] text-start outline-none focus-visible:ring-2 focus-visible:ring-ring data-action:z-10 data-milestone:justify-center data-milestone:overflow-visible data-milestone:bg-transparent data-refused:cursor-not-allowed data-refused:opacity-60 data-refused:ring-2 data-refused:ring-destructive data-[action=move]:shadow-lg"
+        class="cn-gantt-bar group/bar absolute inset-y-1 flex scroll-ms-[calc(var(--gantt-names)+1rem)] items-center overflow-clip bg-[color-mix(in_oklab,var(--gantt-color)_25%,var(--background))] text-start outline-none focus-visible:ring-2 focus-visible:ring-ring data-action:z-10 data-milestone:justify-center data-milestone:overflow-visible data-milestone:bg-transparent data-refused:cursor-not-allowed data-refused:opacity-60 data-refused:ring-destructive data-refused:not-data-milestone:ring-2 data-[action=move]:shadow-lg"
       >
         <Show
           when={!isMilestone(props.task)}
           fallback={
-            <span class="size-3.5 shrink-0 rotate-45 rounded-[2px] bg-(--gantt-color)" />
+            <span class="size-3.5 shrink-0 rotate-45 rounded-[2px] bg-(--gantt-color) group-data-refused/bar:ring-2 group-data-refused/bar:ring-destructive" />
           }
         >
           <span

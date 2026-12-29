@@ -37,7 +37,10 @@ type RangeDragOptions = {
   /** How long a range a click on an empty track makes. */
   size: () => number
   range: (id: string) => Range | undefined
+  /** How long a range can get. */
+  max?: () => number
   isLocked: (id: string) => boolean
+  canResize: (id: string) => boolean
   onChange: (id: string, range: Range, action: RangeAction) => void
   /** Whether a range can go where it's drawn, moved or resized to. */
   isAllowed: (id: string, range: Range, action: RangeAction | "draw") => boolean
@@ -85,7 +88,7 @@ const useRangeDrag = (options: RangeDragOptions) => {
     return index * steps + step
   }
 
-  // Moves both ends, or one, which stops a step from the other.
+  // Moves both ends, or one, which stops a step from the other or at the most.
   const changed = (
     range: Range,
     by: number,
@@ -93,11 +96,12 @@ const useRangeDrag = (options: RangeDragOptions) => {
   ): Range => {
     const step = options.step()
     if (!edge) return { start: range.start + by, end: range.end + by }
-    const steps = Math.floor((range.end - range.start) / step)
-    const most = Math.max(steps - 1, 0) * step
+    const length = range.end - range.start
+    const most = Math.max(Math.floor(length / step) - 1, 0) * step
+    const room = Math.max((options.max?.() ?? Infinity) - length, 0)
     return edge === "end"
-      ? { start: range.start, end: range.end + Math.max(by, -most) }
-      : { start: range.start + Math.min(by, most), end: range.end }
+      ? { ...range, end: range.end + Math.min(Math.max(by, -most), room) }
+      : { ...range, start: range.start + Math.max(Math.min(by, most), -room) }
   }
 
   const isSame = (id: string, { start, end }: Range) => {
@@ -110,16 +114,17 @@ const useRangeDrag = (options: RangeDragOptions) => {
     event: PointerEvent,
     only: string | undefined,
     toDraft: (from: number, to: number) => RangeDraft,
-    commit: (draft: RangeDraft) => void,
-    /** What a finger holds before it moves. */
-    held: RangeDraft | false
+    commit: (draft: RangeDraft) => void
   ) => {
+    // A finger has already rested on it, so it holds the range at once.
+    const isHeld = event.pointerType === "touch"
     let pointer = { x: event.clientX, y: event.clientY }
     const from = stepAt(pointer.x, pointer.y, only)
     // A signal still reads as its old value when the last move and the release
     // come at once.
     let last: RangeDraft | undefined
-    const show = (next: RangeDraft) => {
+    const update = () => {
+      const next = toDraft(from, stepAt(pointer.x, pointer.y, only))
       const { id, action } = next
       last = {
         ...next,
@@ -127,15 +132,15 @@ const useRangeDrag = (options: RangeDragOptions) => {
       }
       setDraft(last)
     }
-    const update = () => show(toDraft(from, stepAt(pointer.x, pointer.y, only)))
-    if (held) show(held)
     const scroll = createAutoScroll({
       onScroll: update,
       inset: (scroller) => options.inset?.(scroller)
     })
     stop?.()
+    setDraft(null)
+    if (isHeld) update()
     const release = bindDrag(el, event, {
-      threshold: dragThreshold,
+      threshold: isHeld ? 0 : dragThreshold,
       cancelOnEscape: true,
       onMove({ x, y }) {
         pointer = { x, y }
@@ -160,7 +165,6 @@ const useRangeDrag = (options: RangeDragOptions) => {
 
   const draw = (el: HTMLElement, event: PointerEvent, track: string) => {
     const step = options.step()
-    const isHeld = event.pointerType === "touch"
     drag(
       el,
       event,
@@ -171,17 +175,8 @@ const useRangeDrag = (options: RangeDragOptions) => {
         start: Math.min(from, to) * step,
         end: (Math.max(from, to) + 1) * step
       }),
-      ({ start, end }) => options.onDraw()?.({ start, end }),
-      isHeld && { id: drawnRange, action: "draw", ...clicked(event, track) }
+      ({ start, end }) => options.onDraw()?.({ start, end })
     )
-  }
-
-  /** The range that a click on an empty track makes. */
-  const clicked = ({ clientX, clientY }: MouseEvent, track: string) => {
-    const at = stepAt(clientX, clientY, track) * options.step()
-    const last = (options.tracks().indexOf(track) + 1) * options.length()
-    const start = Math.min(at, last - options.size())
-    return { start, end: start + options.size() }
   }
 
   const pull = (
@@ -204,8 +199,7 @@ const useRangeDrag = (options: RangeDragOptions) => {
         action,
         ...changed(range, (to - from) * options.step(), edge)
       }),
-      ({ start, end }) => change(id, { start, end }, action),
-      event.pointerType === "touch" && { id, action, ...range }
+      ({ start, end }) => change(id, { start, end }, action)
     )
   }
 
@@ -231,7 +225,14 @@ const useRangeDrag = (options: RangeDragOptions) => {
           delay: 300,
           keys: [],
           onPress: ({ input, event }) => input === "touch" && canStart(event),
-          onHold: ({ event }) => start(el, event as PointerEvent)
+          onHold({ event }) {
+            if (!canStart(event)) return
+            // It can be a part that a render removes on its own.
+            event.target?.addEventListener("touchmove", keepStill as never, {
+              passive: false
+            })
+            start(el, event as PointerEvent)
+          }
         })
       },
       onPointerDown(event: PointerEvent) {
@@ -261,10 +262,14 @@ const useRangeDrag = (options: RangeDragOptions) => {
           press.ref(el)
         },
         onClick(event: MouseEvent) {
-          if (isControl(event)) return
-          const range = clicked(event, track)
-          if (options.isAllowed(drawnRange, range, "draw"))
-            options.onDraw()?.(range)
+          const create = options.onDraw()
+          if (!create || isControl(event)) return
+          const at =
+            stepAt(event.clientX, event.clientY, track) * options.step()
+          const last = (options.tracks().indexOf(track) + 1) * options.length()
+          const start = Math.min(at, last - options.size())
+          const range = { start, end: start + options.size() }
+          if (options.isAllowed(drawnRange, range, "draw")) create(range)
         }
       }
     },
@@ -309,7 +314,7 @@ const useRangeDrag = (options: RangeDragOptions) => {
         const isAlong = key < 2 === isAcross
         const isBack =
           (key % 2 === 0) !== (key < 2 && isRTL(event.currentTarget as Element))
-        if (event.shiftKey && !isAlong) return
+        if (event.shiftKey && !(isAlong && options.canResize(id))) return
         event.preventDefault()
         const by =
           (isAlong ? options.step() : options.length()) * (isBack ? -1 : 1)

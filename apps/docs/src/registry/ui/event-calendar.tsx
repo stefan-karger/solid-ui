@@ -372,16 +372,10 @@ const useEventDrag = (options: {
     range: { start: number; end: number }
   ) => {
     const { start, end } = toRange(event)
-    // An event of a day would turn into a bar and leave the hours.
-    const most = isDays
-      ? Infinity
-      : Math.max(DAY - calendar.step(), end - start)
-    const from =
-      range.end === end ? Math.max(range.start, end - most) : range.start
     return {
       ...event,
-      start: shift(event.start, from - start),
-      end: shift(event.end, Math.min(range.end, from + most) - end)
+      start: shift(event.start, range.start - start),
+      end: shift(event.end, range.end - end)
     }
   }
 
@@ -391,16 +385,18 @@ const useEventDrag = (options: {
     length: () => options.days() * DAY,
     step: () => (isDays ? DAY : calendar.step()),
     size: () => (isDays ? DAY : 60),
+    // An event of a day would turn into a bar and leave the hours.
+    max: () => (isDays ? Infinity : DAY - calendar.step()),
     range(id) {
       const event = find(id)
       return event && toRange(event)
     },
     isLocked: (id) => !calendar.change() || find(id)?.disabled === true,
+    // Days can't change the length of an event that is shorter than one.
+    canResize: (id) => !isDays || isBar(find(id)!),
     onChange(id, range, action) {
       const before = find(id)!
       const event = place(before, range)
-      // Days can't change the length of an event that is shorter than one.
-      if (action === "resize" && isDays && !isBar(before)) return
       calendar.change()?.(
         calendar
           .events()
@@ -512,6 +508,10 @@ const SegmentButton = (props: {
     const draft = props.drag.draft()
     return draft?.id === props.segment.event.id ? draft : undefined
   }
+  // Its props hold a press, so they stay while the event itself changes.
+  const id = createMemo(() => props.segment.event.id)
+  const track = createMemo(() => props.segment.track)
+  const item = createMemo(() => props.drag.item(id(), track()))
   return (
     <button
       type="button"
@@ -522,7 +522,7 @@ const SegmentButton = (props: {
       onClick={() => calendar.open()?.(props.segment.event)}
       data-action={draft()?.action}
       data-refused={draft()?.isRefused ? "" : undefined}
-      {...props.drag.item(props.segment.event.id, props.segment.track)}
+      {...item()}
       style={{ ...props.style, "--event-color": colorOf(props.segment.event) }}
       class={cn(
         "cn-event-calendar-event group/event absolute flex overflow-hidden border-2 border-transparent bg-clip-padding text-start outline-none focus-visible:z-10 focus-visible:border-ring data-action:z-20 data-refused:cursor-not-allowed data-refused:opacity-60 data-refused:ring-2 data-refused:ring-destructive data-[action=draw]:opacity-70 data-[action=move]:shadow-lg",
@@ -537,7 +537,7 @@ const SegmentButton = (props: {
             class={cn(
               "absolute start-0 top-0",
               props.edges === "days"
-                ? "bottom-0 w-1.5 cursor-ew-resize"
+                ? "bottom-0 w-1.5 max-w-1/4 cursor-ew-resize pointer-coarse:w-3"
                 : "end-0 h-1.5 max-h-1/4 cursor-ns-resize pointer-coarse:h-3"
             )}
           />
@@ -548,7 +548,7 @@ const SegmentButton = (props: {
             class={cn(
               "absolute end-0 bottom-0",
               props.edges === "days"
-                ? "top-0 w-1.5 cursor-ew-resize"
+                ? "top-0 w-1.5 max-w-1/4 cursor-ew-resize pointer-coarse:w-3"
                 : "start-0 h-1.5 max-h-1/4 cursor-ns-resize pointer-coarse:h-3"
             )}
           />
