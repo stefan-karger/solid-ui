@@ -131,6 +131,30 @@ EventCalendar
 
 <ComponentPreview name="event-calendar-dialog" previewClassName="h-auto p-4" />
 
+### Work Week
+
+`weekStartsOn` and `weekLength` choose the days of a week, so a week of five days that starts on Monday has no weekend. `startHour` and `endHour` choose the hours, and `interval` the minutes from line to line. The `"days"` view shows `dayCount` days from the date on. An event outside these days and hours doesn't show.
+
+<ComponentPreview
+  name="event-calendar-work-week"
+  previewClassName="h-auto p-4"
+/>
+
+### Settings and Holidays
+
+`isOffDay` marks days without work, and `weekNumbers` shows the ISO number of each week. Here, people choose what shows from a [Dropdown Menu](/docs/components/dropdown-menu), and the title opens a [Calendar](/docs/components/calendar) to go to a date.
+
+<ComponentPreview
+  name="event-calendar-settings"
+  previewClassName="h-auto p-4"
+/>
+
+### Load Events
+
+`onRangeChange` runs with the days that show, at first and after each change. Load the events of these days and set `aria-busy` while you wait.
+
+<ComponentPreview name="event-calendar-loading" previewClassName="h-auto p-4" />
+
 ### Rules
 
 `canChange` gets the same details as `onEventsChange` and `canCreate` the same range as `onEventCreate`. Return `false` and nothing happens. Both also run while people drag, so an event turns red where it can't go. Here, two bookings of a room can't overlap.
@@ -171,24 +195,36 @@ People can't draw with the keyboard, so add a button that creates an event. On t
 
 ### EventCalendar
 
-| Prop             | Type                                       | Default         |
-| ---------------- | ------------------------------------------ | --------------- |
-| `events`         | `EventCalendarEvent[]`                     | required        |
-| `onEventsChange` | `(events, { event, action }) => void`      | -               |
-| `onEventCreate`  | `(range: { start, end }) => void`          | -               |
-| `canChange`      | `({ event, action }) => boolean`           | -               |
-| `canCreate`      | `({ start, end }) => boolean`              | -               |
-| `onEventClick`   | `(event) => void`                          | -               |
-| `view`           | `"month"`, `"week"`, `"day"` or `"agenda"` | -               |
-| `defaultView`    | the same                                   | `"month"`       |
-| `onViewChange`   | `(view) => void`                           | -               |
-| `date`           | `string`, a day in the time that shows     | -               |
-| `defaultDate`    | `string`                                   | today           |
-| `onDateChange`   | `(date: string) => void`                   | -               |
-| `locale`         | `string`                                   | `"en-US"`       |
-| `weekStartsOn`   | `number`, 0 is Sunday                      | from the locale |
-| `step`           | `number`, the minutes times snap to        | `15`            |
-| `labels`         | `Partial<EventCalendarLabels>`             | English         |
+| Prop             | Type                                                 | Default         |
+| ---------------- | ---------------------------------------------------- | --------------- |
+| `events`         | `EventCalendarEvent[]`                               | required        |
+| `onEventsChange` | `(events, { event, action }) => void`                | -               |
+| `onEventCreate`  | `(range: { start, end }) => void`                    | -               |
+| `canChange`      | `({ event, action }) => boolean`                     | -               |
+| `canCreate`      | `({ start, end }) => boolean`                        | -               |
+| `onEventClick`   | `(event) => void`                                    | -               |
+| `view`           | `"month"`, `"week"`, `"days"`, `"day"` or `"agenda"` | -               |
+| `defaultView`    | the same                                             | `"month"`       |
+| `onViewChange`   | `(view) => void`                                     | -               |
+| `date`           | `string`, a day in the time that shows               | -               |
+| `defaultDate`    | `string`                                             | today           |
+| `onDateChange`   | `(date: string) => void`                             | -               |
+| `onRangeChange`  | `({ start, end }) => void`, plain dates              | -               |
+| `dayCount`       | `number`, the days of the `"days"` view              | `3`             |
+| `agendaDays`     | `number`, the days the agenda lists                  | the month       |
+| `weekLength`     | `number`, how many days of a week show               | `7`             |
+| `weekNumbers`    | `boolean`                                            | `false`         |
+| `fixedWeeks`     | `boolean`, six weeks for every month                 | `false`         |
+| `maxEvents`      | `number`, how many a day of the month shows          | `3`             |
+| `isOffDay`       | `(day: string) => boolean`                           | -               |
+| `startHour`      | `number`                                             | `0`             |
+| `endHour`        | `number`                                             | `24`            |
+| `scrollToHour`   | `number`, the hour at the top at first               | `7.5`           |
+| `interval`       | `number`, the minutes from line to line              | `60`            |
+| `locale`         | `string`                                             | `"en-US"`       |
+| `weekStartsOn`   | `number`, 0 is Sunday                                | from the locale |
+| `step`           | `number`, the minutes times snap to                  | `15`            |
+| `labels`         | `Partial<EventCalendarLabels>`                       | English         |
 
 ### EventCalendarEvent
 
@@ -203,6 +239,6 @@ People can't draw with the keyboard, so add a button that creates an event. On t
 
 ### EventCalendarViews
 
-| Prop    | Type                  | Default |
-| ------- | --------------------- | ------- |
-| `views` | `EventCalendarView[]` | all     |
+| Prop    | Type                  | Default          |
+| ------- | --------------------- | ---------------- |
+| `views` | `EventCalendarView[]` | all but `"days"` |

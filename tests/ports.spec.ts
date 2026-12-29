@@ -604,6 +604,37 @@ test("event calendar refuses overlaps, and a held finger moves an event", async 
   await context.close()
 })
 
+test("event calendar keeps events in the days and hours that show", async ({
+  page
+}) => {
+  const preview = await example(
+    page,
+    "event-calendar",
+    "event-calendar-work-week"
+  )
+  const event = (name: string) =>
+    preview.getByRole("button", { name: new RegExp(`^${name}, `) })
+
+  // Half an hour is 2rem high, and the day starts at 8.
+  const checkup = (await event("Checkup").boundingBox())!
+  await page.mouse.click(checkup.x + 20, checkup.y - 48)
+  await expect(event("Appointment")).toHaveAccessibleName(
+    "Appointment, Monday, December 14, 2026, 8:00 AM – 8:30 AM"
+  )
+  await event("Appointment").focus()
+  await page.keyboard.press("ArrowUp")
+  await expect(event("Appointment")).toHaveAccessibleName(/8:00 AM – 8:30 AM$/)
+
+  // The weekend doesn't show, so Monday comes after Friday.
+  await event("Surgery").focus()
+  await page.keyboard.press("ArrowRight")
+  await page.keyboard.press("ArrowRight")
+  await expect(event("Surgery")).toHaveAccessibleName(
+    "Surgery, Monday, December 21, 2026, 1:00 PM – 4:00 PM"
+  )
+  await expect(event("Surgery")).toBeFocused()
+})
+
 test("gantt moves tasks with their parent, by pointer and keyboard", async ({
   page
 }) => {

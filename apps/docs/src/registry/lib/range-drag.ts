@@ -33,6 +33,8 @@ type RangeDragOptions = {
   tracks: () => string[]
   /** How long a track is, and the steps in it that ranges move by. */
   length: () => number
+  /** How far apart tracks start. More than the length when a part is hidden. */
+  every?: () => number
   step: () => number
   /** How long a range a click on an empty track makes. */
   size: () => number
@@ -41,6 +43,8 @@ type RangeDragOptions = {
   max?: () => number
   isLocked: (id: string) => boolean
   canResize: (id: string) => boolean
+  /** Takes a range that a key moved by some steps to a place that shows. */
+  settle?: (range: Range, by: number) => Range
   onChange: (id: string, range: Range, action: RangeAction) => void
   /** Whether a range can go where it's drawn, moved or resized to. */
   isAllowed: (id: string, range: Range, action: RangeAction | "draw") => boolean
@@ -64,6 +68,7 @@ const useRangeDrag = (options: RangeDragOptions) => {
   onCleanup(() => stop?.())
 
   const isAcross = options.axis === "x"
+  const every = () => options.every?.() ?? options.length()
 
   // The step under the pointer, on the given track or on the nearest one.
   const stepAt = (x: number, y: number, only?: string) => {
@@ -85,7 +90,7 @@ const useRangeDrag = (options: RangeDragOptions) => {
       : (y - box.top) / box.height
     const steps = options.length() / options.step()
     const step = Math.min(Math.max(Math.floor(along * steps), 0), steps - 1)
-    return index * steps + step
+    return (index * every()) / options.step() + step
   }
 
   // Moves both ends, or one, which stops a step from the other or at the most.
@@ -269,7 +274,8 @@ const useRangeDrag = (options: RangeDragOptions) => {
           if (!create || isControl(event)) return
           const at =
             stepAt(event.clientX, event.clientY, track) * options.step()
-          const last = (options.tracks().indexOf(track) + 1) * options.length()
+          const last =
+            options.tracks().indexOf(track) * every() + options.length()
           const start = Math.min(at, last - options.size())
           const range = { start, end: start + options.size() }
           if (options.isAllowed(drawnRange, range, "draw")) create(range)
@@ -319,9 +325,10 @@ const useRangeDrag = (options: RangeDragOptions) => {
           (key % 2 === 0) !== (key < 2 && isRTL(event.currentTarget as Element))
         if (event.shiftKey && !(isAlong && options.canResize(id))) return
         event.preventDefault()
-        const by =
-          (isAlong ? options.step() : options.length()) * (isBack ? -1 : 1)
-        const next = changed(range, by, event.shiftKey ? "end" : undefined)
+        const by = (isAlong ? options.step() : every()) * (isBack ? -1 : 1)
+        const moved = changed(range, by, event.shiftKey ? "end" : undefined)
+        const next =
+          event.shiftKey || !options.settle ? moved : options.settle(moved, by)
         const action = event.shiftKey ? "resize" : "move"
         if (!isSame(id, next) && isRefused(next, action)) return
         change(id, next, action)

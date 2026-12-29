@@ -13,10 +13,12 @@ import {
   monthGrid,
   startOfMonth,
   startOfWeek,
-  todayDate
+  todayDate,
+  weekday
 } from "@ui-sdk/core/date"
 import {
   createContext,
+  createEffect,
   createMemo,
   createSignal,
   For,
@@ -41,7 +43,7 @@ import { Button } from "~/registry/ui/button"
 import { Popover, PopoverContent, PopoverTrigger } from "~/registry/ui/popover"
 import { ToggleGroup, ToggleGroupItem } from "~/registry/ui/toggle-group"
 
-type EventCalendarView = "month" | "week" | "day" | "agenda"
+type EventCalendarView = "month" | "week" | "days" | "day" | "agenda"
 
 /**
  * Times are what a clock on the wall shows, like "2026-12-29T09:30", without a
@@ -66,7 +68,6 @@ type EventCalendarChange = {
 }
 
 const DAY = 1440
-const HOURS = Array.from({ length: 24 }, (_, hour) => hour)
 
 const pad = (value: number) => String(value).padStart(2, "0")
 const dayOf = (time: string) => time.slice(0, 10)
@@ -116,14 +117,20 @@ const toBars = (events: EventCalendarEvent[], weeks: string[], count: number) =>
     ])
   })
 
-// Cuts events at midnight.
-const toBlocks = (events: EventCalendarEvent[], days: string[]) =>
+// Cuts events at midnight, or at the first and the last hour that show.
+const toBlocks = (
+  events: EventCalendarEvent[],
+  days: string[],
+  first: number,
+  length: number
+) =>
   events.flatMap((event) =>
-    toSegments(event, days, DAY, (day) => {
-      const start = minutesFrom(day, event.start)
-      const end = minutesFrom(day, event.end)
+    toSegments(event, days, length, (day) => {
+      const start = minutesFrom(day, event.start) - first
+      const end = minutesFrom(day, event.end) - first
       // An event without a length still needs a place to click.
-      return [start, start < 0 ? end : Math.max(end, Math.min(start + 15, DAY))]
+      const least = start < 0 ? end : Math.min(start + 15, length)
+      return [start, Math.max(end, least)]
     })
   )
 
@@ -150,6 +157,14 @@ const toSegments = (
   return segments
 }
 
+// The ISO number of a week, which is that of its Thursday.
+const weekNumber = (first: string) => {
+  const thursday = addDays(first, (11 - weekday(first)) % 7)
+  return (
+    Math.floor(daysBetween(`${thursday.slice(0, 4)}-01-01`, thursday) / 7) + 1
+  )
+}
+
 const defaultLabels = {
   today: "Today",
   previous: "Previous",
@@ -157,6 +172,7 @@ const defaultLabels = {
   view: "View",
   month: "Month",
   week: "Week",
+  days: (count: number) => `${count} days`,
   day: "Day",
   agenda: "Agenda",
   allDay: "All day",
@@ -165,7 +181,7 @@ const defaultLabels = {
   refused: "Not possible here",
   instructions:
     "Arrow keys move, Shift with an arrow key resizes, Delete removes.",
-  noEvents: "No events this month.",
+  noEvents: "No events",
   more: (count: number) => `+${count} more`
 }
 type EventCalendarLabels = typeof defaultLabels
@@ -176,9 +192,15 @@ type CalendarContext = {
   setView: (view: EventCalendarView) => void
   date: Accessor<string>
   setDate: (date: string) => void
-  /** Days of the week around the date. */
+  /** The days that show of the week around the date. */
   week: Accessor<string[]>
-  weekStartsOn: Accessor<number>
+  /** The weeks of the month. */
+  weeks: Accessor<string[][]>
+  /** The days that show in the other views. */
+  days: Accessor<string[]>
+  /** The day that shows next, when the days of the weekend are hidden. */
+  shownDay: (day: string, by: number) => string
+  settings: Accessor<EventCalendarSettings>
   locale: Accessor<string>
   labels: Accessor<EventCalendarLabels>
   /** The minutes that times snap to. */
@@ -196,64 +218,103 @@ type CalendarContext = {
   time: (time: string, options?: Intl.DateTimeFormatOptions) => string
   describe: (event: EventCalendarEvent) => string
 }
+type EventCalendarSettings = {
+  /** How many days of a week show. */
+  weekLength: number
+  /** How many days the "days" view shows. */
+  dayCount: number
+  /** How many days the agenda lists. Defaults to the month. */
+  agendaDays?: number | undefined
+  /** The hours that show in a week or a day. */
+  startHour: number
+  endHour: number
+  /** The hour at the top when a week or a day opens. */
+  scrollToHour: number
+  /** The minutes from line to line in a week or a day. */
+  interval: number
+  /** How many events a day of the month shows before the rest is counted. */
+  maxEvents: number
+  /** Shows six weeks for every month. */
+  fixedWeeks: boolean
+  /** Shows the numbers of the weeks beside the month. */
+  weekNumbers: boolean
+  /** Marks days without work, like a weekend or a holiday. */
+  isOffDay?: ((day: string) => boolean) | undefined
+}
+
 const EventCalendarContext = createContext<CalendarContext>()
 
 type EventCalendarProps<T extends EventCalendarEvent> = Omit<
   ComponentProps<"div">,
   "class"
-> & {
-  class?: string
-  events: T[]
-  /** Runs when an event is moved, resized or deleted. Without it, they stay. */
-  onEventsChange?: (
-    events: T[],
-    details: EventCalendarChange & { event: T }
-  ) => void
-  /** Whether a change can happen. It also runs while an event is dragged. */
-  canChange?: (details: EventCalendarChange & { event: T }) => boolean
-  /** Runs when people draw a time or click an empty one. */
-  onEventCreate?: (range: EventCalendarRange) => void
-  /** Whether people can create an event at a time. */
-  canCreate?: (range: EventCalendarRange) => boolean
-  onEventClick?: (event: T) => void
-  view?: EventCalendarView
-  defaultView?: EventCalendarView
-  onViewChange?: (view: EventCalendarView) => void
-  /** A day in the time that shows, like "2026-12-29". */
-  date?: string
-  /** Defaults to today. Pass it when the page is rendered on a server. */
-  defaultDate?: string
-  onDateChange?: (date: string) => void
-  /** The language of dates and times. */
-  locale?: string
-  /** 0 is Sunday. Defaults to the first day of the week in the locale. */
-  weekStartsOn?: number
-  /** The minutes that times snap to. */
-  step?: number
-  labels?: Partial<EventCalendarLabels>
-}
+> &
+  Partial<EventCalendarSettings> & {
+    class?: string
+    events: T[]
+    /** Runs when an event is moved, resized or deleted. Without it, they stay. */
+    onEventsChange?: (
+      events: T[],
+      details: EventCalendarChange & { event: T }
+    ) => void
+    /** Whether a change can happen. It also runs while an event is dragged. */
+    canChange?: (details: EventCalendarChange & { event: T }) => boolean
+    /** Runs when people draw a time or click an empty one. */
+    onEventCreate?: (range: EventCalendarRange) => void
+    /** Whether people can create an event at a time. */
+    canCreate?: (range: EventCalendarRange) => boolean
+    onEventClick?: (event: T) => void
+    view?: EventCalendarView
+    defaultView?: EventCalendarView
+    onViewChange?: (view: EventCalendarView) => void
+    /** A day in the time that shows, like "2026-12-29". */
+    date?: string
+    /** Defaults to today. Pass it when the page is rendered on a server. */
+    defaultDate?: string
+    onDateChange?: (date: string) => void
+    /** Runs with the days that show, to load their events. `end` is the day after. */
+    onRangeChange?: (range: EventCalendarRange) => void
+    /** The language of dates and times. */
+    locale?: string
+    /** 0 is Sunday. Defaults to the first day of the week in the locale. */
+    weekStartsOn?: number
+    /** The minutes that times snap to. */
+    step?: number
+    labels?: Partial<EventCalendarLabels>
+  }
 
 const EventCalendar = <T extends EventCalendarEvent>(
   props: EventCalendarProps<T>
 ) => {
   const others = omit(
     props,
+    "agendaDays",
     "canChange",
     "canCreate",
     "class",
     "date",
+    "dayCount",
     "defaultDate",
     "defaultView",
+    "endHour",
     "events",
+    "fixedWeeks",
+    "interval",
+    "isOffDay",
     "labels",
     "locale",
+    "maxEvents",
     "onDateChange",
     "onEventClick",
     "onEventCreate",
     "onEventsChange",
+    "onRangeChange",
     "onViewChange",
+    "scrollToHour",
+    "startHour",
     "step",
     "view",
+    "weekLength",
+    "weekNumbers",
     "weekStartsOn"
   )
   const [view, setView] = createSignal<EventCalendarView>(
@@ -288,14 +349,65 @@ const EventCalendar = <T extends EventCalendarEvent>(
         Number(a.start > b.start) - Number(a.start < b.start)
     )
   )
-  const week = createMemo(() => {
-    const first = startOfWeek(date(), weekStartsOn())
-    return Array.from({ length: 7 }, (_, index) => addDays(first, index))
+  const settings = createMemo<EventCalendarSettings>(() => ({
+    weekLength: props.weekLength ?? 7,
+    dayCount: props.dayCount ?? 3,
+    agendaDays: props.agendaDays,
+    startHour: props.startHour ?? 0,
+    endHour: props.endHour ?? 24,
+    scrollToHour: props.scrollToHour ?? 7.5,
+    interval: props.interval ?? 60,
+    maxEvents: props.maxEvents ?? 3,
+    fixedWeeks: props.fixedWeeks ?? false,
+    weekNumbers: props.weekNumbers ?? false,
+    isOffDay: props.isOffDay
+  }))
+  const daysFrom = (first: string, count: number) =>
+    Array.from({ length: count }, (_, index) => addDays(first, index))
+  const isInMonth = (day: string) => isSameMonth(day, date())
+  const week = createMemo(() =>
+    daysFrom(startOfWeek(date(), weekStartsOn()), settings().weekLength)
+  )
+  const weeks = createMemo(() =>
+    monthGrid(startOfMonth(date()), {
+      weekStartsOn: weekStartsOn(),
+      fixedWeeks: settings().fixedWeeks
+    })
+      .map((week) => week.slice(0, settings().weekLength))
+      // Without its weekend, a week can have no day of the month left.
+      .filter((week) => settings().fixedWeeks || week.some(isInMonth))
+  )
+  const days = createMemo(() => {
+    const { agendaDays, dayCount } = settings()
+    if (view() === "month") return weeks().flat()
+    if (view() === "week") return week()
+    if (view() === "day") return [date()]
+    if (view() === "days") return daysFrom(date(), dayCount)
+    return agendaDays
+      ? daysFrom(date(), agendaDays)
+      : daysFrom(startOfMonth(date()), 31).filter(isInMonth)
+  })
+  const range = createMemo(
+    () => ({ start: days()[0]!, end: addDays(days().at(-1)!, 1) }),
+    { equals: (a, b) => a.start === b.start && a.end === b.end }
+  )
+  createEffect(range, (next) => {
+    props.onRangeChange?.(next)
   })
   const labels = createMemo(() => ({ ...defaultLabels, ...props.labels }))
   const context: CalendarContext = {
     events,
     week,
+    weeks,
+    days,
+    shownDay(day, by) {
+      const { weekLength } = settings()
+      if (view() !== "month" && view() !== "week") return day
+      const place = daysBetween(startOfWeek(day, weekStartsOn()), day)
+      if (place < weekLength) return day
+      return addDays(day, (by > 0 ? 7 : weekLength - 1) - place)
+    },
+    settings,
     labels,
     view,
     setView(next) {
@@ -307,7 +419,6 @@ const EventCalendar = <T extends EventCalendarEvent>(
       if (props.date === undefined) setDate(next)
       props.onDateChange?.(next)
     },
-    weekStartsOn,
     locale,
     step: () => props.step ?? 15,
     now,
@@ -355,15 +466,21 @@ const useEventDrag = (options: {
   const calendar = useContext(EventCalendarContext)
   const isDays = options.axis === "x"
   const origin = () => options.tracks()[0]!
+  // The hours that show, in minutes.
+  const first = () => (isDays ? 0 : calendar.settings().startHour * 60)
+  const length = () =>
+    isDays ? options.days() * DAY : calendar.settings().endHour * 60 - first()
   const find = (id: string) =>
     calendar.events().find((event) => event.id === id)
   const toRange = ({ start, end }: EventCalendarRange) => ({
-    start: minutesFrom(origin(), start),
-    end: minutesFrom(origin(), end)
+    start: minutesFrom(origin(), start) - first(),
+    end: minutesFrom(origin(), end) - first()
   })
   const toDrawn = (range: { start: number; end: number }) => {
     const at = (minutes: number) =>
-      isDays ? addDays(origin(), minutes / DAY) : toTime(origin(), minutes)
+      isDays
+        ? addDays(origin(), minutes / DAY)
+        : toTime(origin(), minutes + first())
     return { start: at(range.start), end: at(range.end) }
   }
   // Moves the ends by what changed, so all-day events keep plain dates.
@@ -382,9 +499,10 @@ const useEventDrag = (options: {
   const drag = useRangeDrag({
     axis: options.axis,
     tracks: options.tracks,
-    length: () => options.days() * DAY,
+    length,
+    every: () => (isDays ? 7 * DAY : DAY),
     step: () => (isDays ? DAY : calendar.step()),
-    size: () => (isDays ? DAY : 60),
+    size: () => (isDays ? DAY : calendar.settings().interval),
     // An event of a day would turn into a bar and leave the hours.
     max: () => (isDays ? Infinity : DAY - calendar.step()),
     range(id) {
@@ -394,6 +512,15 @@ const useEventDrag = (options: {
     isLocked: (id) => !calendar.change() || find(id)?.disabled === true,
     // Days can't change the length of an event that is shorter than one.
     canResize: (id) => !isDays || isBar(find(id)!),
+    settle({ start, end }, by) {
+      const day = addDays(origin(), Math.floor(start / DAY))
+      const more = daysBetween(day, calendar.shownDay(day, by)) * DAY
+      // Stops at the hours that show, unless a part of it still does.
+      const from = ((start % DAY) + DAY) % DAY
+      const isHidden = from >= length() && from + end - start <= DAY
+      const change = !isDays && isHidden ? -by : more
+      return { start: start + change, end: end + change }
+    },
     onChange(id, range, action) {
       const before = find(id)!
       const event = place(before, range)
@@ -686,18 +813,23 @@ const DayButton = (props: {
     if (!by || props.isAlone) return
     if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
     event.preventDefault()
-    const day = addDays(props.day, by)
+    const day = calendar.shownDay(addDays(props.day, by), by)
     calendar.setDate(day)
     onFlush(() =>
       root.querySelector<HTMLElement>(`[data-day="${day}"]`)?.focus()
     )
+  }
+  // One day is a stop for Tab, also when the weekend with the date is hidden.
+  const isStop = () => {
+    const [days, date] = [calendar.days(), calendar.date()]
+    return props.day === (days.includes(date) ? date : days[0])
   }
   return (
     <button
       type="button"
       data-slot="event-calendar-day"
       data-day={props.day}
-      tabindex={props.isAlone || props.day === calendar.date() ? 0 : -1}
+      tabindex={props.isAlone || isStop() ? 0 : -1}
       onKeyDown={onKeyDown}
       aria-label={formatDate(props.day, calendar.locale())}
       aria-current={
@@ -716,12 +848,18 @@ const DayButton = (props: {
 
 const dayNumber = (day: string) => Number(day.slice(8))
 
+/** Marks a day without work. */
+const offDay = (calendar: CalendarContext, day: string) => ({
+  "data-off": calendar.settings().isOffDay?.(day) ? "" : undefined
+})
+
 const MonthDay = (props: DayCellProps) => {
   const calendar = useContext(EventCalendarContext)
   return (
     <div
+      {...offDay(calendar, props.day)}
       class={cn(
-        "flex flex-col items-center justify-between p-1 not-nth-7:border-e",
+        "flex flex-col items-center justify-between p-1 not-first:border-s data-off:bg-muted/60",
         !isSameMonth(props.day, calendar.date()) &&
           "bg-muted/30 text-muted-foreground"
       )}
@@ -738,50 +876,72 @@ const MonthDay = (props: DayCellProps) => {
   )
 }
 
-const AllDay = () => <span class="border-s" />
+const AllDay = (props: DayCellProps) => {
+  const calendar = useContext(EventCalendarContext)
+  return (
+    <span
+      {...offDay(calendar, props.day)}
+      class="border-s data-off:bg-muted/60"
+    />
+  )
+}
 
 const MonthView = (props: { content: EventContent | undefined }) => {
   const calendar = useContext(EventCalendarContext)
-  const weeks = createMemo(() =>
-    monthGrid(startOfMonth(calendar.date()), {
-      weekStartsOn: calendar.weekStartsOn(),
-      fixedWeeks: false
-    })
+  const firstDays = createMemo(() => calendar.weeks().map((week) => week[0]!))
+  const length = () => calendar.settings().weekLength
+  const max = () => calendar.settings().maxEvents
+  const drag = useEventDrag({ axis: "x", tracks: firstDays, days: length })
+  const segments = createMemo(() =>
+    toBars(drag.events(), firstDays(), length())
   )
-  const firstDays = createMemo(() => weeks().map((week) => week[0]!))
-  const drag = useEventDrag({ axis: "x", tracks: firstDays, days: () => 7 })
-  const segments = createMemo(() => toBars(drag.events(), firstDays(), 7))
   const lanes = createMemo(() =>
-    stackSpans(toBars(calendar.events(), firstDays(), 7))
+    stackSpans(toBars(calendar.events(), firstDays(), length()))
   )
+  const hasNumbers = () => calendar.settings().weekNumbers
   return (
     <>
       <div
         aria-hidden="true"
-        class="grid grid-cols-7 border-b text-center text-xs text-muted-foreground"
+        class="flex border-b text-center text-xs text-muted-foreground"
       >
+        <Show when={hasNumbers()}>
+          <span class="w-8 shrink-0 border-e" />
+        </Show>
         <For each={calendar.week()}>
           {(day) => (
-            <span class="truncate py-2">
+            <span class="min-w-0 flex-1 truncate py-2">
               {formatDate(day, calendar.locale(), { weekday: "short" })}
             </span>
           )}
         </For>
       </div>
       <div class="flex min-h-0 flex-1 flex-col overflow-y-auto">
-        <For each={weeks()}>
+        <For each={calendar.weeks()}>
           {(week) => (
-            <BarTrack
-              drag={drag}
-              segments={segments()}
-              days={week}
-              lanes={lanes()}
-              max={3}
-              top={2}
-              content={props.content}
-              class="min-h-34 flex-1 not-last:border-b"
-              cell={MonthDay}
-            />
+            <div
+              class="flex flex-1 not-last:border-b"
+              // The day, its events and the count of the others.
+              style={{ "min-height": `${max() * 1.5 + 4}rem` }}
+            >
+              <Show when={hasNumbers()}>
+                <span class="w-8 shrink-0 border-e py-2 text-center text-xs text-muted-foreground tabular-nums">
+                  <span class="sr-only">{calendar.labels().week} </span>
+                  {weekNumber(week[0]!)}
+                </span>
+              </Show>
+              <BarTrack
+                drag={drag}
+                segments={segments()}
+                days={week}
+                lanes={lanes()}
+                max={max()}
+                top={2}
+                content={props.content}
+                class="min-w-0 flex-1"
+                cell={MonthDay}
+              />
+            </div>
           )}
         </For>
       </div>
@@ -853,9 +1013,18 @@ const DayPopover = (props: {
 
 const TimeGrid = (props: { content: EventContent | undefined }) => {
   const calendar = useContext(EventCalendarContext)
-  const days = createMemo(() =>
-    calendar.view() === "day" ? [calendar.date()] : calendar.week()
+  const days = calendar.days
+  const first = () => calendar.settings().startHour * 60
+  const length = () => calendar.settings().endHour * 60 - first()
+  const interval = () => calendar.settings().interval
+  const lines = createMemo(() =>
+    Array.from(
+      { length: Math.ceil(length() / interval()) },
+      (_, index) => first() + index * interval()
+    )
   )
+  // An hour has 4rem, or more when its lines come close.
+  const slot = () => Math.max(interval() / 15, 1.5)
   const firstDay = createMemo(() => [days()[0]!])
   const barDrag = useEventDrag({
     axis: "x",
@@ -874,31 +1043,41 @@ const TimeGrid = (props: { content: EventContent | undefined }) => {
   const blocks = createMemo(() =>
     toBlocks(
       drag.events().filter((event) => !isBar(event)),
-      days()
+      days(),
+      first(),
+      length()
     )
   )
   const lanesOfBlocks = createMemo(() => stackSpans(blocks()))
   const styleOf = ({ id, start, end }: Segment): JSX.CSSProperties => {
     const { lane, lanes } = lanesOfBlocks().get(id)!
     return {
-      top: `${(start / DAY) * 100}%`,
-      height: `${((end - start) / DAY) * 100}%`,
+      top: `${(start / length()) * 100}%`,
+      height: `${((end - start) / length()) * 100}%`,
       "inset-inline-start": `${(lane / lanes) * 100}%`,
       width: `${100 / lanes}%`
     }
   }
 
+  const isNow = (day: string) => {
+    const now = calendar.now()
+    if (!now?.startsWith(day)) return false
+    const time = minutesOf(now) - first()
+    return time >= 0 && time < length()
+  }
+
   let hours!: HTMLDivElement
   onSettled(() => {
-    // Shows the day from half past seven.
     const scroller = hours.closest("[data-slot=event-calendar-times]")!
-    scroller.scrollTop = (hours.clientHeight / 24) * 7.5
+    const top = calendar.settings().scrollToHour * 60 - first()
+    scroller.scrollTop = (hours.clientHeight / length()) * top
   })
 
   return (
     <div
       data-slot="event-calendar-times"
-      class="min-h-0 flex-1 overflow-auto [--hour:4rem]"
+      class="min-h-0 flex-1 overflow-auto"
+      style={{ "--slot": `${slot()}rem` }}
     >
       <div
         class={cn("grid", days().length > 1 && "min-w-xl")}
@@ -949,13 +1128,14 @@ const TimeGrid = (props: { content: EventContent | undefined }) => {
           aria-hidden="true"
           class="sticky start-0 z-20 bg-background"
         >
-          <For each={HOURS}>
-            {(hour) => (
-              <div class="h-(--hour) px-2 text-end text-xs whitespace-nowrap text-muted-foreground tabular-nums">
-                <Show when={hour > 0}>
-                  <span class="block -translate-y-1/2">
-                    {calendar.time(toTime(days()[0]!, hour * 60), {
-                      hour: "numeric"
+          <For each={lines()}>
+            {(line, index) => (
+              <div class="h-(--slot) ps-1 pe-2 text-end text-xs whitespace-nowrap text-muted-foreground tabular-nums">
+                <Show when={line > 0}>
+                  <span class={cn("block", index() > 0 && "-translate-y-1/2")}>
+                    {calendar.time(toTime(days()[0]!, line), {
+                      hour: "numeric",
+                      ...(line % 60 > 0 && { minute: "2-digit" })
                     })}
                   </span>
                 </Show>
@@ -968,7 +1148,9 @@ const TimeGrid = (props: { content: EventContent | undefined }) => {
             <div
               data-slot="event-calendar-times-day"
               {...drag.track(day)}
-              class="relative border-s bg-[linear-gradient(to_bottom,var(--border)_1px,transparent_1px)] bg-size-[100%_var(--hour)] select-none"
+              {...offDay(calendar, day)}
+              class="relative border-s bg-[linear-gradient(to_bottom,var(--border)_1px,transparent_1px)] bg-size-[100%_var(--slot)] select-none data-off:bg-muted/60"
+              style={{ height: `${(length() / interval()) * slot()}rem` }}
             >
               <For
                 each={blocks().filter((segment) => segment.track === day)}
@@ -1006,12 +1188,12 @@ const TimeGrid = (props: { content: EventContent | undefined }) => {
                   </SegmentButton>
                 )}
               </For>
-              <Show when={calendar.now()?.startsWith(day)}>
+              <Show when={isNow(day)}>
                 <span
                   aria-hidden="true"
                   class="pointer-events-none absolute inset-x-0 z-10 h-0.5 -translate-y-1/2 bg-destructive"
                   style={{
-                    top: `${(minutesOf(calendar.now()!) / DAY) * 100}%`
+                    top: `${((minutesOf(calendar.now()!) - first()) / length()) * 100}%`
                   }}
                 />
               </Show>
@@ -1026,9 +1208,8 @@ const TimeGrid = (props: { content: EventContent | undefined }) => {
 const AgendaView = (props: { content: EventContent | undefined }) => {
   const calendar = useContext(EventCalendarContext)
   const days = createMemo(() =>
-    monthGrid(startOfMonth(calendar.date()), { fixedWeeks: false })
-      .flat()
-      .filter((day) => isSameMonth(day, calendar.date()))
+    calendar
+      .days()
       .map((day) => ({
         day,
         events: calendar.events().filter((event) => isOn(event, day))
@@ -1083,7 +1264,7 @@ type EventCalendarContentProps<T extends EventCalendarEvent> = Omit<
   children?: (event: T, view: EventCalendarView) => JSX.Element
 }
 
-/** The month, week, day or agenda. */
+/** The view that shows. Set `aria-busy` while its events load. */
 const EventCalendarContent = <T extends EventCalendarEvent>(
   props: EventCalendarContentProps<T>
 ) => {
@@ -1096,7 +1277,7 @@ const EventCalendarContent = <T extends EventCalendarEvent>(
       data-view={calendar.view()}
       {...others}
       class={cn(
-        "cn-event-calendar-content @container/calendar flex min-h-0 flex-1 flex-col overflow-hidden border bg-background",
+        "cn-event-calendar-content @container/calendar flex min-h-0 flex-1 flex-col overflow-hidden border bg-background transition-opacity aria-busy:pointer-events-none aria-busy:opacity-60",
         props.class
       )}
     >
@@ -1130,11 +1311,14 @@ const EventCalendarTitle = (
 ) => {
   const calendar = useContext(EventCalendarContext)
   const title = () => {
-    const [date, locale] = [calendar.date(), calendar.locale()]
-    if (calendar.view() === "day") return formatDate(date, locale)
-    if (calendar.view() === "week")
-      return formatDateRange(calendar.week()[0]!, calendar.week()[6]!, locale)
-    return formatDate(date, locale, { month: "long", year: "numeric" })
+    const { date, days, locale, settings, view } = calendar
+    if (view() === "day") return formatDate(date(), locale())
+    if (
+      view() === "month" ||
+      (view() === "agenda" && settings().agendaDays === undefined)
+    )
+      return formatDate(date(), locale(), { month: "long", year: "numeric" })
+    return formatDateRange(days()[0]!, days().at(-1)!, locale())
   }
   return (
     <h2
@@ -1168,11 +1352,19 @@ const StepButton = (
   props: ButtonProps & { by: 1 | -1; label: string; icon: string }
 ) => {
   const others = omit(props, "by", "children", "icon", "label")
-  const { date, setDate, view } = useContext(EventCalendarContext)
+  const { date, setDate, settings, view } = useContext(EventCalendarContext)
   const step = () => {
-    if (view() === "week") setDate(addDays(date(), 7 * props.by))
-    else if (view() === "day") setDate(addDays(date(), props.by))
-    else setDate(addMonths(date(), props.by))
+    const { agendaDays, dayCount } = settings()
+    const days = {
+      month: undefined,
+      week: 7,
+      days: dayCount,
+      day: 1,
+      agenda: agendaDays
+    }[view()]
+    setDate(
+      days ? addDays(date(), days * props.by) : addMonths(date(), props.by)
+    )
   }
   return (
     <Button
@@ -1202,7 +1394,7 @@ const StepButton = (
   )
 }
 
-/** Goes back a month, a week or a day, as the view shows. */
+/** Goes back by as much as the view shows. */
 const EventCalendarPrevious = (props: ButtonProps) => {
   const calendar = useContext(EventCalendarContext)
   return (
@@ -1215,7 +1407,7 @@ const EventCalendarPrevious = (props: ButtonProps) => {
   )
 }
 
-/** Goes on a month, a week or a day, as the view shows. */
+/** Goes on by as much as the view shows. */
 const EventCalendarNext = (props: ButtonProps) => {
   const calendar = useContext(EventCalendarContext)
   return (
@@ -1234,7 +1426,7 @@ type EventCalendarViewsProps = Omit<
   ComponentProps<typeof ToggleGroup>,
   "defaultValue" | "onValueChange" | "value"
 > & {
-  /** The views to choose from. */
+  /** The views to choose from. Defaults to all but "days". */
   views?: EventCalendarView[]
 }
 
@@ -1253,7 +1445,9 @@ const EventCalendarViews = (props: EventCalendarViewsProps) => {
       <For each={props.views ?? allViews}>
         {(view) => (
           <ToggleGroupItem value={view}>
-            {calendar.labels()[view]}
+            {view === "days"
+              ? calendar.labels().days(calendar.settings().dayCount)
+              : calendar.labels()[view]}
           </ToggleGroupItem>
         )}
       </For>
