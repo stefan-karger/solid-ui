@@ -19,6 +19,12 @@ export const lib: Registry["items"] = [
     files: [{ path: "lib/data-grid-demo.tsx", type: "registry:lib" }]
   },
   {
+    name: "range-drag",
+    type: "registry:lib",
+    dependencies: ["@ui-sdk/core"],
+    files: [{ path: "lib/range-drag.ts", type: "registry:lib" }]
+  },
+  {
     name: "style-utilities",
     type: "registry:style",
     dependencies: ["tw-animate-css"],

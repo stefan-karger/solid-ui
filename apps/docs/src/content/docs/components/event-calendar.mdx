@@ -1,0 +1,200 @@
+---
+title: Event Calendar
+description: Shows events by month, week, day or as a list, and lets people draw, move and resize them.
+component: true
+new: true
+---
+
+<ComponentPreview name="event-calendar-demo" previewClassName="h-auto p-4" />
+
+To pick a date, use [Calendar](/docs/components/calendar).
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+
+<TabsContent value="cli">
+
+```bash
+npx solidui-cli@latest add event-calendar
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps class="mb-0 pt-2">
+
+<Step>Install the required Solid UI dependencies:</Step>
+
+```bash
+npx solidui-cli@latest add button popover toggle-group range-drag
+```
+
+<Step>Copy and paste the following code into your project.</Step>
+
+<ComponentSource
+  name="event-calendar"
+  title="components/ui/event-calendar.tsx"
+/>
+
+<Step>Update the import paths to match your project setup.</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx showLineNumbers
+import {
+  EventCalendar,
+  EventCalendarContent,
+  EventCalendarHeader,
+  EventCalendarNext,
+  EventCalendarPrevious,
+  EventCalendarTitle,
+  EventCalendarToday,
+  EventCalendarViews
+} from "~/components/ui/event-calendar"
+```
+
+```tsx showLineNumbers
+const [events, setEvents] = createSignal([
+  {
+    id: "review",
+    title: "Design review",
+    start: "2026-12-09T10:00",
+    end: "2026-12-09T11:30"
+  },
+  {
+    id: "conference",
+    title: "Conference",
+    start: "2026-12-10",
+    end: "2026-12-15"
+  }
+])
+
+<EventCalendar
+  events={events()}
+  onEventsChange={(next) => setEvents(next)}
+  class="h-[40rem]"
+>
+  <EventCalendarHeader>
+    <EventCalendarToday />
+    <EventCalendarPrevious />
+    <EventCalendarNext />
+    <EventCalendarTitle />
+    <EventCalendarViews class="ms-auto" />
+  </EventCalendarHeader>
+  <EventCalendarContent />
+</EventCalendar>
+```
+
+Give the calendar a height. The hours and weeks scroll inside it.
+
+`onEventsChange` runs once, when an event is dropped or a key changes it. `event` and `action` in its second argument say what happened: `"move"`, `"resize"` or `"delete"`. Keep the old events to refuse a change. Without `onEventsChange`, the calendar is read-only.
+
+### Dates and Times
+
+An event at a time has a `start` and `end` like `"2026-12-09T10:00"`, the format of `<input type="datetime-local">`. An all-day event has plain dates like `"2026-12-10"`. `end` is the first moment after the event, as in iCalendar, so the conference above runs through December 14.
+
+The times are what a clock on the wall shows. They have no time zone, and the calendar never converts them. If you store instants, convert them to the time zone you want to show before you pass them, and back when they change.
+
+When a server renders the page, pass `date` or `defaultDate`. Today can be another day there.
+
+## Composition
+
+```text
+EventCalendar
+├── EventCalendarHeader
+│   ├── EventCalendarToday
+│   ├── EventCalendarPrevious
+│   ├── EventCalendarNext
+│   ├── EventCalendarTitle
+│   └── EventCalendarViews
+└── EventCalendarContent
+```
+
+## Examples
+
+### Create and Edit
+
+`onEventCreate` runs with the range people draw, or with an hour or a day when they click an empty place. `onEventClick` runs when they open an event. Here, both open a [Dialog](/docs/components/dialog).
+
+<ComponentPreview name="event-calendar-dialog" previewClassName="h-auto p-4" />
+
+### Your Own Events
+
+Events keep the fields you add. The function in `EventCalendarContent` returns what shows inside an event, and its second argument is the view.
+
+<ComponentPreview name="event-calendar-people" previewClassName="h-auto p-4" />
+
+### Another Language
+
+`locale` sets the language of dates, the clock and the first day of the week. `labels` translates the other words.
+
+<ComponentPreview name="event-calendar-locale" previewClassName="h-auto p-4" />
+
+## Accessibility
+
+The days are one tab stop, and each event is another. Screen readers hear an event's title, date and time, and its new time after a key moves it.
+
+| Key                      | Action                                                  |
+| ------------------------ | ------------------------------------------------------- |
+| `Arrow keys` on a day    | Go to another day.                                      |
+| `Enter` on a day         | Opens the day.                                          |
+| `Arrow keys` on an event | Move it. In a week or day, up and down change the time. |
+| `Shift` + `Arrow keys`   | Change when the event ends.                             |
+| `Enter` on an event      | Runs `onEventClick`.                                    |
+| `Delete`                 | Runs `onEventsChange` with the `"delete"` action.       |
+| `Escape`                 | Puts the event back while it's dragged.                 |
+
+In the agenda and in the list of a full day, events only open.
+
+People can't draw with the keyboard, so add a button that creates an event. On touch screens, fingers scroll: a tap on an empty place creates an event, and a tap on an event opens it to change its time there.
+
+## API Reference
+
+### EventCalendar
+
+| Prop             | Type                                       | Default         |
+| ---------------- | ------------------------------------------ | --------------- |
+| `events`         | `EventCalendarEvent[]`                     | required        |
+| `onEventsChange` | `(events, { event, action }) => void`      | -               |
+| `onEventCreate`  | `(range: { start, end }) => void`          | -               |
+| `onEventClick`   | `(event) => void`                          | -               |
+| `view`           | `"month"`, `"week"`, `"day"` or `"agenda"` | -               |
+| `defaultView`    | the same                                   | `"month"`       |
+| `onViewChange`   | `(view) => void`                           | -               |
+| `date`           | `string`, a day in the time that shows     | -               |
+| `defaultDate`    | `string`                                   | today           |
+| `onDateChange`   | `(date: string) => void`                   | -               |
+| `locale`         | `string`                                   | `"en-US"`       |
+| `weekStartsOn`   | `number`, 0 is Sunday                      | from the locale |
+| `step`           | `number`, the minutes times snap to        | `15`            |
+| `labels`         | `Partial<EventCalendarLabels>`             | English         |
+
+### EventCalendarEvent
+
+| Field      | Type                                                   | Default          |
+| ---------- | ------------------------------------------------------ | ---------------- |
+| `id`       | `string`                                               | required         |
+| `title`    | `string`                                               | required         |
+| `start`    | `string`, a time or a date                             | required         |
+| `end`      | `string`, the same kind as `start`                     | required         |
+| `color`    | `string`, any CSS color                                | `var(--primary)` |
+| `disabled` | `boolean`, keeps it from moving and from being deleted | `false`          |
+
+### EventCalendarViews
+
+| Prop    | Type                  | Default |
+| ------- | --------------------- | ------- |
+| `views` | `EventCalendarView[]` | all     |

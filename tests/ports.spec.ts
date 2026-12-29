@@ -463,3 +463,138 @@ test("autocomplete fills in a suggestion and keeps any other text", async ({
   await page.keyboard.press("Escape")
   await expect(input).toHaveValue("Chief of Staff")
 })
+
+test("combobox popup searches right away and leaves the focus where you click", async ({
+  page
+}) => {
+  const preview = await example(page, "combobox", "combobox-popup")
+  const trigger = preview.getByRole("button", { name: "Country" })
+  await trigger.click()
+  await page.keyboard.type("germ")
+  await expect(page.getByRole("option")).toHaveText(["Germany"])
+  await page.keyboard.press("Escape")
+  await expect(trigger).toBeFocused()
+
+  await trigger.click()
+  await expect(page.getByRole("option").first()).toBeVisible()
+  const other = page.getByRole("combobox", { name: "Timezone" }).last()
+  await other.click()
+  await expect(trigger).toHaveAttribute("aria-expanded", "false")
+  await expect(other).toBeFocused()
+})
+
+test("phone input formats a number and follows its country", async ({
+  page
+}) => {
+  const preview = await example(page, "phone-input", "phone-input-demo")
+  const number = preview.getByLabel("Phone", { exact: true })
+  const country = preview.getByRole("button", { name: /^Country: / })
+  const saved = preview.locator('[data-slot="field-description"]')
+
+  // The bracket and dash of the format don't stop deleting.
+  await number.click()
+  await page.keyboard.press("End")
+  for (let i = 0; i < 14; i++) await page.keyboard.press("Backspace")
+  await expect(number).toHaveValue("")
+  await page.keyboard.type("4155550132x")
+  await expect(number).toHaveValue("(415) 555-0132")
+
+  // Typing in the middle keeps the caret there.
+  for (let i = 0; i < 6; i++) await page.keyboard.press("ArrowLeft")
+  await page.keyboard.press("Backspace")
+  await page.keyboard.type("9")
+  await expect(saved).toHaveText("Saved as +14155950132")
+
+  await number.fill("+49 1512 3456789")
+  await expect(country).toHaveAccessibleName("Country: Germany")
+  await country.click()
+  await page.keyboard.type("+43")
+  await page.getByRole("option", { name: "Austria" }).click()
+  await expect(number).toBeFocused()
+  await expect(saved).toHaveText("Saved as +4315123456789")
+})
+
+test("event calendar moves events across weeks, by pointer and keyboard", async ({
+  page
+}) => {
+  const preview = await example(page, "event-calendar", "event-calendar-demo")
+  const event = (name: string) =>
+    preview.getByRole("button", { name: new RegExp(`^${name}, `) })
+  const drag = async (from: Locator, x: number, y: number) => {
+    const box = (await from.boundingBox())!
+    const [startX, startY] = [box.x + 20, box.y + 8]
+    await page.mouse.move(startX, startY)
+    await page.mouse.down()
+    await page.mouse.move(startX + x, startY + y, { steps: 8 })
+    await page.mouse.up()
+  }
+
+  // An hour is 4rem high.
+  await drag(event("Design review"), 0, 64)
+  await expect(event("Design review")).toHaveAccessibleName(
+    "Design review, Wednesday, December 9, 2026, 11:00 AM – 12:30 PM"
+  )
+
+  await preview.getByRole("button", { name: "Month", exact: true }).click()
+  const week = preview.locator('[data-slot="event-calendar-days"]').first()
+  const { width } = (await week.boundingBox())!
+  // From Thursday to Saturday, so most of it is in the next week.
+  await drag(event("Conference").first(), (width / 7) * 2, 0)
+  await expect(event("Conference")).toHaveCount(2)
+  await expect(event("Conference").first()).toHaveAccessibleName(
+    "Conference, Dec 12 – 16, 2026"
+  )
+
+  await event("Conference").first().focus()
+  await page.keyboard.press("ArrowDown")
+  await page.keyboard.press("Shift+ArrowRight")
+  await expect(event("Conference").first()).toHaveAccessibleName(
+    "Conference, Dec 19 – 24, 2026"
+  )
+  await expect(event("Conference").first()).toBeFocused()
+
+  // A click on a day makes an event, but one on the list of the others doesn't.
+  await preview.getByRole("button", { name: /^\+1 more/ }).click()
+  const more = page.getByRole("dialog")
+  await expect(more).toContainText("Call with Lisbon")
+  await more.getByText("Wednesday, December 9, 2026").click()
+  await expect(event("New event")).toHaveCount(0)
+})
+
+test("gantt moves tasks with their parent, by pointer and keyboard", async ({
+  page
+}) => {
+  const preview = await example(page, "gantt", "gantt-demo")
+  const plan = preview.getByRole("treegrid")
+  const bar = (name: string) =>
+    plan.getByRole("button", { name: new RegExp(`^${name}, `) })
+
+  // A day is 0.75rem wide.
+  await bar("API").scrollIntoViewIfNeeded()
+  const box = (await bar("API").boundingBox())!
+  const [x, y] = [box.x + box.width - 30, box.y + box.height / 2]
+  await page.mouse.move(x, y)
+  await page.mouse.down()
+  await page.mouse.move(x - 24, y, { steps: 6 })
+  await page.mouse.up()
+  await expect(bar("API")).toHaveAccessibleName(/^API, Dec 12, 2026 – Jan 6/)
+  await expect(
+    plan.getByRole("gridcell", { name: /^Build, Dec 12, 2026/ })
+  ).toBeVisible()
+
+  // From the cell of a bar, Enter goes into the bar and Escape back out.
+  await page.keyboard.press("Escape")
+  await page.keyboard.press("ArrowDown")
+  await page.keyboard.press("Enter")
+  await page.keyboard.press("ArrowRight")
+  await page.keyboard.press("Shift+ArrowRight")
+  await expect(bar("App")).toHaveAccessibleName(/^App, Dec 22, 2026 – Jan 24/)
+  await expect(bar("App")).toBeFocused()
+
+  // Another scale keeps the place in the plan.
+  const isShown = () => expect(bar("App")).toBeInViewport()
+  await preview.getByRole("button", { name: "Month", exact: true }).click()
+  await isShown()
+  await preview.getByRole("button", { name: "Day", exact: true }).click()
+  await isShown()
+})

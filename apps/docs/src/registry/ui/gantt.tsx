@@ -1,0 +1,904 @@
+// Inline SVG icons from Lucide (https://lucide.dev), ISC License, Copyright (c) Lucide Icons and Contributors.
+import type { ComponentProps, JSX } from "@solidjs/web"
+import { isRTL } from "@ui-sdk/core"
+import {
+  addDays,
+  addMonths,
+  daysBetween,
+  firstDayOfWeek,
+  formatDate,
+  formatDateRange,
+  startOfMonth,
+  startOfWeek,
+  todayDate
+} from "@ui-sdk/core/date"
+import * as WaterfallPrimitive from "@ui-sdk/solid/waterfall"
+import {
+  createContext,
+  createEffect,
+  createMemo,
+  createSignal,
+  For,
+  omit,
+  onFlush,
+  onSettled,
+  Show,
+  useContext,
+  type Accessor
+} from "solid-js"
+
+import { cn } from "~/lib/utils"
+import { useRangeDrag } from "~/registry/lib/range-drag"
+import { Button } from "~/registry/ui/button"
+import { ToggleGroup, ToggleGroupItem } from "~/registry/ui/toggle-group"
+
+type GanttScale = "day" | "week" | "month"
+
+type GanttTask = {
+  id: string
+  title: string
+  /** The first day, like "2026-12-29". A task without dates has no bar. */
+  start?: string
+  /** The day after the last one. A milestone ends on the day it starts. */
+  end?: string
+  /** How much is done, from 0 to 100. */
+  progress?: number
+  /** Any CSS color. Defaults to the primary color. */
+  color?: string
+  /** Keeps the task from being moved and resized. */
+  disabled?: boolean
+  /** The ids of the tasks that this one waits for. */
+  dependencies?: string[]
+  /** Its parts. They set the dates of the task. */
+  children?: GanttTask[]
+}
+
+type GanttChange = {
+  /** The task that changed, as it is now. */
+  task: GanttTask
+  action: "move" | "resize"
+}
+
+type Dates = { start: string; end: string }
+
+/** Parts to show, so an empty list is none. */
+const partsOf = ({ children }: GanttTask) =>
+  children?.length ? children : undefined
+
+const datesOf = (task: GanttTask): Dates | undefined => {
+  const { start, end } = task
+  if (!partsOf(task))
+    return start && end ? { start, end: end < start ? start : end } : undefined
+  const parts = task.children!.flatMap((child) => datesOf(child) ?? [])
+  if (parts.length === 0) return undefined
+  return {
+    start: parts.map(({ start }) => start).reduce((a, b) => (b < a ? b : a)),
+    end: parts.map(({ end }) => end).reduce((a, b) => (b > a ? b : a))
+  }
+}
+
+const isMilestone = (task: GanttTask) => {
+  const dates = datesOf(task)
+  return !partsOf(task) && dates !== undefined && dates.start === dates.end
+}
+
+const flatten = (tasks: GanttTask[]): GanttTask[] =>
+  tasks.flatMap((task) => [task, ...flatten(task.children ?? [])])
+
+const replaceTask = (tasks: GanttTask[], next: GanttTask): GanttTask[] =>
+  tasks.map((task) => {
+    if (task.id === next.id) return next
+    if (!task.children) return task
+    // Tasks that stay the same keep their identity, so their rows do too.
+    const children = replaceTask(task.children, next)
+    const isSame = children.every(
+      (part, index) => part === task.children![index]
+    )
+    return isSame ? task : { ...task, children }
+  })
+
+const toItems = (tasks: GanttTask[]): WaterfallPrimitive.WaterfallData =>
+  tasks.map((task) => ({
+    value: task.id,
+    label: task.title,
+    start: 0,
+    duration: 0,
+    ...(partsOf(task) && { children: toItems(partsOf(task)!) })
+  }))
+
+type Unit = "day" | "week" | "month" | "year"
+
+/** `width` is that of a day in rem, and `days` is the least that shows. */
+const scales: Record<
+  GanttScale,
+  {
+    width: number
+    days: number
+    unit: Unit
+    label: Intl.DateTimeFormatOptions
+    group: Unit
+    groupLabel: Intl.DateTimeFormatOptions
+  }
+> = {
+  day: {
+    width: 2.25,
+    days: 56,
+    unit: "day",
+    label: { day: "numeric" },
+    group: "month",
+    groupLabel: { month: "long", year: "numeric" }
+  },
+  week: {
+    width: 0.75,
+    days: 182,
+    unit: "week",
+    label: { day: "numeric", month: "short" },
+    group: "month",
+    groupLabel: { month: "long", year: "numeric" }
+  },
+  month: {
+    width: 0.1875,
+    days: 730,
+    unit: "month",
+    label: { month: "short" },
+    group: "year",
+    groupLabel: { year: "numeric" }
+  }
+}
+
+const unitStart = (unit: Unit, day: string, weekStartsOn: number) =>
+  ({
+    day,
+    week: startOfWeek(day, weekStartsOn),
+    month: startOfMonth(day),
+    year: `${day.slice(0, 4)}-01-01`
+  })[unit]
+
+const nextUnit = (unit: Unit, day: string) =>
+  ({
+    day: addDays(day, 1),
+    week: addDays(day, 7),
+    month: addMonths(day, 1),
+    year: addMonths(day, 12)
+  })[unit]
+
+/** The units of a stretch of days, cut at its ends. */
+const toUnits = (unit: Unit, { start, end }: Dates, weekStartsOn: number) => {
+  const units: Dates[] = []
+  let day = unitStart(unit, start, weekStartsOn)
+  while (day < end) {
+    const next = nextUnit(unit, day)
+    units.push({
+      start: day < start ? start : day,
+      end: next < end ? next : end
+    })
+    day = next
+  }
+  return units
+}
+
+const defaultLabels = {
+  today: "Today",
+  scale: "Scale",
+  day: "Day",
+  week: "Week",
+  month: "Month",
+  plan: "Plan",
+  task: "Task",
+  timeline: "Timeline",
+  done: "done",
+  edit: "Enter goes to the bar to change its dates.",
+  instructions:
+    "Left and right arrow keys move, with Shift they resize. Escape goes back to the plan."
+}
+type GanttLabels = typeof defaultLabels
+
+type GanttContextValue = {
+  tasks: Accessor<GanttTask[]>
+  scale: Accessor<GanttScale>
+  setScale: (scale: GanttScale) => void
+  collapsed: Accessor<string[]>
+  setCollapsed: (ids: string[]) => void
+  /** The stretch of days that the timeline runs. */
+  plan: Accessor<Dates>
+  weekStartsOn: Accessor<number>
+  locale: Accessor<string>
+  labels: Accessor<GanttLabels>
+  /** Today, once the page runs in a browser. */
+  today: Accessor<string | undefined>
+  change: Accessor<
+    ((tasks: GanttTask[], details: GanttChange) => void) | undefined
+  >
+  open: Accessor<((task: GanttTask) => void) | undefined>
+  /** Scrolls the timeline to a day. The content sets it. */
+  timeline: { show?: (day: string) => void }
+}
+const GanttContext = createContext<GanttContextValue>()
+
+type GanttProps<T extends GanttTask> = Omit<ComponentProps<"div">, "class"> & {
+  class?: string
+  tasks: T[]
+  /** Runs when a task is moved or resized. Without it, they stay. */
+  onTasksChange?: (tasks: T[], details: GanttChange & { task: T }) => void
+  onTaskClick?: (task: T) => void
+  scale?: GanttScale
+  defaultScale?: GanttScale
+  onScaleChange?: (scale: GanttScale) => void
+  /** The ids of the tasks whose parts are hidden. */
+  collapsed?: string[]
+  defaultCollapsed?: string[]
+  onCollapsedChange?: (collapsed: string[]) => void
+  /** The language of dates. */
+  locale?: string
+  /** 0 is Sunday. Defaults to the first day of the week in the locale. */
+  weekStartsOn?: number
+  labels?: Partial<GanttLabels>
+}
+
+const Gantt = <T extends GanttTask>(props: GanttProps<T>) => {
+  const others = omit(
+    props,
+    "class",
+    "collapsed",
+    "defaultCollapsed",
+    "defaultScale",
+    "labels",
+    "locale",
+    "onCollapsedChange",
+    "onScaleChange",
+    "onTaskClick",
+    "onTasksChange",
+    "scale",
+    "tasks",
+    "weekStartsOn"
+  )
+  const [scale, setScale] = createSignal<GanttScale>(
+    () => props.scale ?? props.defaultScale ?? "week"
+  )
+  const [collapsed, setCollapsed] = createSignal<string[]>(
+    () => props.collapsed ?? props.defaultCollapsed ?? []
+  )
+  const [today, setToday] = createSignal<string>()
+  onSettled(() => {
+    setToday(todayDate())
+  })
+
+  const locale = () => props.locale ?? "en-US"
+  const weekStartsOn = () => props.weekStartsOn ?? firstDayOfWeek(locale())
+  const labels = createMemo(() => ({ ...defaultLabels, ...props.labels }))
+  // Leaves a unit free on both sides, so tasks can move out of the plan.
+  const plan = createMemo(() => {
+    const { unit, days } = scales[scale()]
+    const all = datesOf({ id: "", title: "", children: props.tasks })
+    const free = unit === "day" ? "week" : unit
+    const first = unitStart(
+      free,
+      all?.start ?? today() ?? "2000-01-01",
+      weekStartsOn()
+    )
+    const last = unitStart(free, all?.end ?? first, weekStartsOn())
+    const start = unitStart(free, addDays(first, -1), weekStartsOn())
+    const least = addDays(start, days)
+    const end = nextUnit(free, nextUnit(free, last))
+    return { start, end: end > least ? end : least }
+  })
+  const context: GanttContextValue = {
+    tasks: () => props.tasks,
+    scale,
+    setScale(next) {
+      if (props.scale === undefined) setScale(next)
+      props.onScaleChange?.(next)
+    },
+    collapsed,
+    setCollapsed(next) {
+      if (props.collapsed === undefined) setCollapsed(next)
+      props.onCollapsedChange?.(next)
+    },
+    plan,
+    weekStartsOn,
+    locale,
+    labels,
+    today,
+    change: () =>
+      props.onTasksChange as ReturnType<GanttContextValue["change"]>,
+    open: () => props.onTaskClick as ReturnType<GanttContextValue["open"]>,
+    timeline: {}
+  }
+
+  return (
+    <GanttContext value={context}>
+      <div
+        data-slot="gantt"
+        {...others}
+        class={cn("cn-gantt flex min-h-0 min-w-0 flex-col", props.class)}
+      />
+    </GanttContext>
+  )
+}
+
+const ROW = 2.25
+const track = "timeline"
+
+type GanttContentProps<T extends GanttTask> = Omit<
+  ComponentProps<"div">,
+  "children" | "class"
+> & {
+  class?: string
+  /** What the first column shows for a task. Defaults to its title. */
+  children?: (task: T) => JSX.Element
+}
+
+/** The tasks and their bars on the timeline. */
+const GanttContent = <T extends GanttTask>(props: GanttContentProps<T>) => {
+  const gantt = useContext(GanttContext)
+  const others = omit(props, "children", "class")
+  let scroller!: HTMLDivElement
+  let timeline!: HTMLDivElement
+  let names!: HTMLDivElement
+
+  const start = () => gantt.plan().start
+  const days = () => daysBetween(start(), gantt.plan().end)
+  const width = () => `${days() * scales[gantt.scale()].width}rem`
+  const percent = (count: number) => `${(count / days()) * 100}%`
+  const at = (day: string) => percent(daysBetween(start(), day))
+  const cells = createMemo(() => {
+    const { unit } = scales[gantt.scale()]
+    return toUnits(unit, gantt.plan(), gantt.weekStartsOn())
+  })
+  const groups = createMemo(() => {
+    const { group } = scales[gantt.scale()]
+    return toUnits(group, gantt.plan(), gantt.weekStartsOn())
+  })
+
+  const saved = createMemo(
+    () => new Map(flatten(gantt.tasks()).map((task) => [task.id, task]))
+  )
+  const isLocked = (task: GanttTask) =>
+    !gantt.change() || task.disabled === true
+  const describe = (task: GanttTask) => {
+    const dates = datesOf(task)
+    if (!dates) return task.title
+    const last = addDays(dates.end, -1)
+    return [
+      task.title,
+      last > dates.start
+        ? formatDateRange(dates.start, last, gantt.locale())
+        : formatDate(dates.start, gantt.locale()),
+      ...(task.progress === undefined
+        ? []
+        : [`${task.progress}% ${gantt.labels().done}`])
+    ].join(", ")
+  }
+
+  const toRange = ({ start: from, end }: Dates) => ({
+    start: daysBetween(start(), from),
+    end: daysBetween(start(), end)
+  })
+  const place = (
+    task: GanttTask,
+    range: { start: number; end: number }
+  ): GanttTask => ({
+    ...task,
+    start: addDays(start(), range.start),
+    end: addDays(start(), range.end)
+  })
+  const drag = useRangeDrag({
+    axis: "x",
+    tracks: () => [track],
+    length: days,
+    step: () => 1,
+    size: () => 1,
+    range(id) {
+      const task = saved().get(id)
+      const dates = task && datesOf(task)
+      return dates && toRange(dates)
+    },
+    isLocked: (id) => isLocked(saved().get(id)!),
+    onChange(id, range, action) {
+      const before = saved().get(id)!
+      // A milestone has no length to change.
+      if (action === "delete" || (action === "resize" && isMilestone(before)))
+        return
+      const task = place(before, range)
+      gantt.change()?.(replaceTask(gantt.tasks(), task), { task, action })
+    },
+    onDraw: () => undefined,
+    inset(el) {
+      if (el !== scroller) return undefined
+      const width = names.offsetWidth
+      return isRTL(el) ? { right: width } : { left: width }
+    },
+    message(id) {
+      const task = saved().get(id)
+      return task ? describe(task) : ""
+    }
+  })
+  const trackProps = drag.track(track)
+  // The tasks as they look while one is dragged, so its parent follows.
+  const tasks = createMemo(() => {
+    const draft = drag.draft()
+    const moved = draft && saved().get(draft.id)
+    if (!moved) return saved()
+    const next = replaceTask(gantt.tasks(), place(moved, draft))
+    return new Map(flatten(next).map((task) => [task.id, task]))
+  })
+
+  const items = createMemo(() => toItems(gantt.tasks()))
+  const hasParts = () => gantt.tasks().some(partsOf)
+  const expanded = createMemo(() =>
+    [...saved().values()]
+      .filter((task) => partsOf(task) && !gantt.collapsed().includes(task.id))
+      .map(({ id }) => id)
+  )
+  const rows = createMemo(() =>
+    WaterfallPrimitive.visibleWaterfallRows(items(), expanded())
+  )
+
+  // The first day that shows. It stays when the scale or the plan changes, and
+  // while the Gantt is hidden, like in a tab, where the timeline has no width.
+  let first = 0
+  const remember = () => {
+    if (timeline.offsetWidth)
+      first = (Math.abs(scroller.scrollLeft) / timeline.offsetWidth) * days()
+  }
+  const restore = (count: number) => {
+    const left = (first / count) * timeline.offsetWidth
+    scroller.scrollLeft = isRTL(scroller) ? -left : left
+  }
+  createEffect(
+    () => ({ start: start(), days: days(), scale: gantt.scale() }),
+    (now, before) => {
+      if (!before) return
+      first += daysBetween(now.start, before.start)
+      restore(now.days)
+    }
+  )
+  onSettled(() => {
+    gantt.timeline.show = (day) => {
+      const shown = scroller.clientWidth - names.offsetWidth
+      const before = (shown / 3 / (timeline.offsetWidth || Infinity)) * days()
+      first = Math.max(daysBetween(start(), day) - before, 0)
+      restore(days())
+    }
+    const today = todayDate()
+    if (today >= start() && today < gantt.plan().end) gantt.timeline.show(today)
+
+    let isHidden = !timeline.offsetWidth
+    const observer = new ResizeObserver(() => {
+      const wasHidden = isHidden
+      isHidden = !timeline.offsetWidth
+      if (wasHidden && !isHidden) restore(days())
+    })
+    observer.observe(timeline)
+    return () => observer.disconnect()
+  })
+
+  return (
+    <div
+      data-slot="gantt-content"
+      {...others}
+      ref={scroller}
+      onScroll={remember}
+      class={cn(
+        "cn-gantt-content min-h-0 flex-1 overflow-auto border bg-background [--gantt-names:min(12rem,35vw)]",
+        props.class
+      )}
+    >
+      <WaterfallPrimitive.Waterfall
+        aria-label={gantt.labels().plan}
+        items={items()}
+        locale={gantt.locale()}
+        getBarLabel={({ value }) => describe(tasks().get(value)!)}
+        expanded={expanded()}
+        onExpandedChange={(next) =>
+          gantt.setCollapsed(
+            [...saved().values()]
+              .filter((task) => partsOf(task) && !next.includes(task.id))
+              .map(({ id }) => id)
+          )
+        }
+        value={null}
+        onValueChange={(id, details) => {
+          // A row opens its task and never stays selected.
+          details.cancel()
+          gantt.open()?.(saved().get(id!)!)
+        }}
+        class="relative w-max min-w-full select-none"
+      >
+        <WaterfallPrimitive.WaterfallHeaderRow class="cn-gantt-header-row sticky top-0 z-40 flex border-b bg-background">
+          <WaterfallPrimitive.WaterfallColumnHeader
+            ref={names}
+            class="cn-gantt-name sticky start-0 z-10 flex w-(--gantt-names) shrink-0 items-end border-e bg-background pb-1 font-medium"
+          >
+            {gantt.labels().task}
+          </WaterfallPrimitive.WaterfallColumnHeader>
+          <WaterfallPrimitive.WaterfallColumnHeader
+            aria-label={gantt.labels().timeline}
+            class="relative h-12 shrink-0"
+            style={{ width: width() }}
+          >
+            <For each={groups()} keyed={(unit) => unit.start}>
+              {(unit) => (
+                <span
+                  aria-hidden="true"
+                  class="absolute top-0 h-6 border-s"
+                  style={{
+                    "inset-inline-start": at(unit().start),
+                    width: percent(daysBetween(unit().start, unit().end))
+                  }}
+                >
+                  <span class="sticky start-(--gantt-names) inline-block max-w-full truncate px-2 leading-6 font-medium">
+                    {formatDate(
+                      unit().start,
+                      gantt.locale(),
+                      scales[gantt.scale()].groupLabel
+                    )}
+                  </span>
+                </span>
+              )}
+            </For>
+            <For each={cells()} keyed={(unit) => unit.start}>
+              {(unit) => (
+                <span
+                  aria-hidden="true"
+                  class="absolute bottom-0 h-6 truncate text-center leading-6 text-muted-foreground tabular-nums"
+                  style={{
+                    "inset-inline-start": at(unit().start),
+                    width: percent(daysBetween(unit().start, unit().end))
+                  }}
+                >
+                  {formatDate(
+                    unit().start,
+                    gantt.locale(),
+                    scales[gantt.scale()].label
+                  )}
+                </span>
+              )}
+            </For>
+          </WaterfallPrimitive.WaterfallColumnHeader>
+        </WaterfallPrimitive.WaterfallHeaderRow>
+        <div
+          ref={(el) => {
+            timeline = el
+            trackProps.ref(el)
+          }}
+          aria-hidden="true"
+          class="pointer-events-none absolute start-(--gantt-names) top-12 bottom-0"
+          style={{ width: width() }}
+        >
+          <For each={cells()} keyed={(unit) => unit.start}>
+            {(unit) => (
+              <span
+                class="absolute inset-y-0 border-s border-border/50"
+                style={{ "inset-inline-start": at(unit().start) }}
+              />
+            )}
+          </For>
+          <Show
+            when={
+              gantt.today() !== undefined &&
+              gantt.today()! >= start() &&
+              gantt.today()! < gantt.plan().end
+            }
+          >
+            <span
+              class="absolute inset-y-0 w-0.5 -translate-x-1/2 bg-destructive rtl:translate-x-1/2"
+              style={{
+                "inset-inline-start": percent(
+                  daysBetween(start(), gantt.today()!) + 0.5
+                )
+              }}
+            />
+          </Show>
+          <Dependencies
+            tasks={tasks()}
+            rows={rows().map(({ item }) => item.value)}
+            days={days()}
+            toRange={toRange}
+          />
+        </div>
+        <For each={rows()} keyed={(row) => row.item.value}>
+          {(row) => {
+            const task = createMemo(() => tasks().get(row().item.value)!)
+            // Its name waits for the drop, so your own content stays as it is.
+            const named = createMemo(() => saved().get(row().item.value)!)
+            const dates = () => datesOf(task())
+            const canEdit = () => !isLocked(task()) && !partsOf(task())
+            return (
+              <WaterfallPrimitive.WaterfallRow
+                value={row().item.value}
+                class="group/row relative flex outline-none after:pointer-events-none after:absolute after:inset-0 after:z-30 after:ring-ring after:ring-inset focus-visible:after:ring-2"
+                style={{ height: `${ROW}rem` }}
+              >
+                <WaterfallPrimitive.WaterfallRowHeader class="cn-gantt-name sticky start-0 z-20 flex w-(--gantt-names) shrink-0 items-center gap-1 border-e border-b bg-background outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset">
+                  <Show when={hasParts()}>
+                    <WaterfallPrimitive.WaterfallIndicator class="ms-[calc((var(--waterfall-level)-1)*1rem)] flex size-5 shrink-0 items-center justify-center text-muted-foreground not-data-branch:invisible data-expanded:[&_svg]:rotate-90 rtl:data-expanded:[&_svg]:-rotate-90">
+                      <svg
+                        width="24"
+                        height="24"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                        class="size-4 transition-transform rtl:-scale-x-100"
+                      >
+                        <path d="m9 18 6-6-6-6" />
+                      </svg>
+                    </WaterfallPrimitive.WaterfallIndicator>
+                  </Show>
+                  {props.children?.(named() as T) ?? (
+                    <span class="truncate">{named().title}</span>
+                  )}
+                </WaterfallPrimitive.WaterfallRowHeader>
+                <WaterfallPrimitive.WaterfallBar
+                  aria-description={
+                    canEdit() && dates() ? gantt.labels().edit : undefined
+                  }
+                  onKeyDown={(event) => {
+                    if (event.key !== "Enter" || !canEdit()) return
+                    const bar = event.currentTarget.querySelector("button")
+                    if (!bar) return
+                    event.preventDefault()
+                    event.stopPropagation()
+                    bar.focus()
+                  }}
+                  class="relative shrink-0 overflow-x-clip border-b outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+                  style={{ width: width() }}
+                >
+                  <Show when={dates()}>
+                    {(shown) => (
+                      <GanttBar
+                        task={task()}
+                        isLocked={isLocked(task())}
+                        label={describe(task())}
+                        start={at(shown().start)}
+                        width={percent(daysBetween(shown().start, shown().end))}
+                        day={percent(1)}
+                        drag={drag}
+                      />
+                    )}
+                  </Show>
+                </WaterfallPrimitive.WaterfallBar>
+              </WaterfallPrimitive.WaterfallRow>
+            )
+          }}
+        </For>
+      </WaterfallPrimitive.Waterfall>
+    </div>
+  )
+}
+
+const GanttBar = (props: {
+  task: GanttTask
+  label: string
+  isLocked: boolean
+  start: string
+  width: string
+  /** How wide a day is. */
+  day: string
+  drag: ReturnType<typeof useRangeDrag>
+}) => {
+  const gantt = useContext(GanttContext)
+  const color = () => ({
+    "--gantt-color": props.task.color ?? "var(--primary)"
+  })
+  const item = createMemo(() => props.drag.item(props.task.id, track))
+  const action = () => {
+    const draft = props.drag.draft()
+    return draft?.id === props.task.id ? draft.action : undefined
+  }
+  const done = () => `${props.task.progress ?? 0}%`
+  return (
+    <Show
+      when={!partsOf(props.task)}
+      fallback={
+        <span
+          data-slot="gantt-summary"
+          class="absolute top-1/2 h-2 min-w-2 -translate-y-1/2 overflow-hidden rounded-full bg-[color-mix(in_oklab,var(--gantt-color)_30%,var(--background))]"
+          style={{
+            ...color(),
+            "inset-inline-start": props.start,
+            // One with nothing but a milestone has no length of its own.
+            width: `max(${props.width}, ${props.day})`
+          }}
+        >
+          <span
+            class="block h-full bg-(--gantt-color)"
+            style={{ width: done() }}
+          />
+        </span>
+      }
+    >
+      <button
+        type="button"
+        // The cell around it is a stop for the arrow keys, and Enter goes in.
+        tabindex={-1}
+        data-slot="gantt-bar"
+        data-milestone={isMilestone(props.task) ? "" : undefined}
+        data-action={action()}
+        aria-label={props.label}
+        aria-description={
+          props.isLocked ? undefined : gantt.labels().instructions
+        }
+        {...item()}
+        onClick={(event) => {
+          event.stopPropagation()
+          // Without dates to change, the arrow keys go on through the plan.
+          if (props.isLocked) event.currentTarget.parentElement?.focus()
+          gantt.open()?.(props.task)
+        }}
+        onKeyDown={(event) => {
+          if (event.key === "Escape") event.currentTarget.parentElement?.focus()
+          else if (["ArrowLeft", "ArrowRight"].includes(event.key)) {
+            const bar = event.currentTarget
+            item().onKeyDown(event)
+            onFlush(() =>
+              bar.scrollIntoView({ block: "nearest", inline: "nearest" })
+            )
+          } else if (event.key !== "Enter" && event.key !== " ") return
+          event.stopPropagation()
+        }}
+        style={{
+          ...color(),
+          "inset-inline-start": props.start,
+          width: isMilestone(props.task) ? props.day : props.width
+        }}
+        class="cn-gantt-bar group/bar absolute inset-y-1 flex scroll-ms-[calc(var(--gantt-names)+1rem)] items-center overflow-clip bg-[color-mix(in_oklab,var(--gantt-color)_25%,var(--background))] text-start outline-none focus-visible:ring-2 focus-visible:ring-ring data-action:z-10 data-milestone:justify-center data-milestone:overflow-visible data-milestone:bg-transparent data-[action=move]:shadow-lg"
+      >
+        <Show
+          when={!isMilestone(props.task)}
+          fallback={
+            <span class="size-3.5 shrink-0 rotate-45 rounded-[2px] bg-(--gantt-color)" />
+          }
+        >
+          <span
+            class="absolute inset-y-0 start-0 bg-[color-mix(in_oklab,var(--gantt-color)_35%,transparent)]"
+            style={{ width: done() }}
+          />
+          <span class="sticky start-(--gantt-names) truncate px-2 font-medium">
+            {props.task.title}
+          </span>
+          <Show when={!props.isLocked}>
+            <span
+              data-range-edge="start"
+              class="absolute inset-y-0 start-0 w-1.5 max-w-1/4 cursor-ew-resize"
+            />
+            <span
+              data-range-edge="end"
+              class="absolute inset-y-0 end-0 w-1.5 max-w-1/4 cursor-ew-resize"
+            />
+          </Show>
+        </Show>
+      </button>
+    </Show>
+  )
+}
+
+/** Arrows from the end of a task to the start of those that wait for it. */
+const Dependencies = (props: {
+  tasks: Map<string, GanttTask>
+  /** The ids of the tasks that show, from the top. */
+  rows: string[]
+  days: number
+  toRange: (dates: Dates) => { start: number; end: number }
+}) => {
+  const gantt = useContext(GanttContext)
+  // In pixels at the default text size. The view box scales them.
+  const row = ROW * 16
+  const day = () => scales[gantt.scale()].width * 16
+  const places = createMemo(
+    () => new Map(props.rows.map((id, index) => [id, index]))
+  )
+  const boxOf = (id: string) => {
+    const index = places().get(id)
+    const task = props.tasks.get(id)
+    const dates = task && datesOf(task)
+    if (index === undefined || !dates) return undefined
+    const { start, end } = props.toRange(dates)
+    // The diamond of a milestone is in the middle of its day.
+    const [from, to] = isMilestone(task)
+      ? [(start + 0.5) * day() - 10, (start + 0.5) * day() + 10]
+      : [start * day(), end * day()]
+    return { from, to, y: (index + 0.5) * row, top: index * row }
+  }
+  const lines = () =>
+    [...props.tasks.values()].flatMap(({ id, dependencies = [] }) =>
+      dependencies.flatMap((other) => {
+        const [a, b] = [boxOf(other), boxOf(id)]
+        if (!a || !b) return []
+        const turn =
+          b.from - a.to >= 16
+            ? `H${b.from - 8}`
+            : `h8V${b.y > a.y ? b.top : b.top + row}H${b.from - 8}`
+        return `M${a.to} ${a.y}${turn}V${b.y}h7m-4-4l4 4l-4 4`
+      })
+    )
+  return (
+    <svg
+      aria-hidden="true"
+      data-slot="gantt-dependencies"
+      width="100%"
+      viewBox={`0 0 ${props.days * day()} ${Math.max(props.rows.length, 1) * row}`}
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.5"
+      stroke-linejoin="round"
+      class="absolute inset-x-0 top-0 text-muted-foreground rtl:-scale-x-100"
+    >
+      <path d={lines().join("")} />
+    </svg>
+  )
+}
+
+const GanttHeader = (props: ComponentProps<"div"> & { class?: string }) => (
+  <div
+    data-slot="gantt-header"
+    {...props}
+    class={cn("cn-gantt-header flex flex-wrap items-center", props.class)}
+  />
+)
+
+/** Scrolls to today. */
+const GanttToday = (props: ComponentProps<typeof Button>) => {
+  const gantt = useContext(GanttContext)
+  return (
+    <Button
+      variant="outline"
+      onClick={() => gantt.timeline.show?.(todayDate())}
+      {...props}
+    >
+      {props.children ?? gantt.labels().today}
+    </Button>
+  )
+}
+
+const allScales: GanttScale[] = ["day", "week", "month"]
+
+type GanttScalesProps = Omit<
+  ComponentProps<typeof ToggleGroup>,
+  "defaultValue" | "onValueChange" | "value"
+> & {
+  /** The scales to choose from. */
+  scales?: GanttScale[]
+}
+
+const GanttScales = (props: GanttScalesProps) => {
+  const others = omit(props, "scales")
+  const gantt = useContext(GanttContext)
+  return (
+    <ToggleGroup
+      variant="outline"
+      aria-label={gantt.labels().scale}
+      {...others}
+      deselectable={false}
+      value={[gantt.scale()]}
+      onValueChange={([scale]) => gantt.setScale(scale as GanttScale)}
+    >
+      <For each={props.scales ?? allScales}>
+        {(scale) => (
+          <ToggleGroupItem value={scale}>
+            {gantt.labels()[scale]}
+          </ToggleGroupItem>
+        )}
+      </For>
+    </ToggleGroup>
+  )
+}
+
+export {
+  Gantt,
+  GanttContent,
+  GanttHeader,
+  GanttScales,
+  GanttToday,
+  type GanttChange,
+  type GanttContentProps,
+  type GanttLabels,
+  type GanttProps,
+  type GanttScale,
+  type GanttScalesProps,
+  type GanttTask
+}
