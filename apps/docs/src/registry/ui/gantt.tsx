@@ -157,20 +157,30 @@ const replaceTask = (tasks: GanttTask[], next: GanttTask): GanttTask[] =>
     return isSame ? task : { ...task, children }
   })
 
-/** Puts tasks that share a row below each other where their dates overlap. */
-const packLanes = (tasks: GanttTask[]) => {
-  const ends: string[] = []
+/** The edges of a bar as it is drawn, in rem from the start of the plan. */
+const edgesOf = (
+  task: GanttTask,
+  { start, end }: Range,
+  dayWidth: number
+): Range => {
+  // The diamond of a milestone is in the middle of its day.
+  const middle = (start + 0.5) * dayWidth
+  return isMilestone(task)
+    ? { start: middle - 0.625, end: middle + 0.625 }
+    : {
+        start: start * dayWidth,
+        end: Math.max(end * dayWidth, start * dayWidth + MIN_BAR)
+      }
+}
+
+/** Puts the bars that share a row below each other where they overlap. */
+const packLanes = (bars: (Range & { id: string })[]) => {
+  const ends: number[] = []
   const lanes = new Map<string, number>()
-  const all = tasks.flatMap((task) => {
-    const dates = datesOf(task)
-    return dates ? { id: task.id, ...dates } : []
-  })
-  all.sort((a, b) => Number(a.start > b.start) - Number(a.start < b.start))
-  for (const { id, start, end } of all) {
+  for (const { id, start, end } of bars.toSorted((a, b) => a.start - b.start)) {
     const free = ends.findIndex((last) => last <= start)
     const lane = free < 0 ? ends.length : free
-    // A milestone takes its day.
-    ends[lane] = end > start ? end : addDays(start, 1)
+    ends[lane] = end
     lanes.set(id, lane)
   }
   return { lanes, count: Math.max(ends.length, 1) }
@@ -493,6 +503,8 @@ const Gantt = <T extends GanttTask>(props: GanttProps<T>) => {
 }
 
 const ROW = 2.25
+// The shortest bar, so people still see it and can press it.
+const MIN_BAR = 0.25
 const track = "timeline"
 
 type GanttContentProps<T extends GanttTask> = Omit<
@@ -612,10 +624,7 @@ const GanttContent = <T extends GanttTask>(props: GanttContentProps<T>) => {
     start: daysBetween(start(), from),
     end: daysBetween(start(), end)
   })
-  const place = (
-    task: GanttTask,
-    range: { start: number; end: number }
-  ): GanttTask => ({
+  const place = (task: GanttTask, range: Range): GanttTask => ({
     ...task,
     start: addDays(start(), range.start),
     end: addDays(start(), range.end)
@@ -711,10 +720,16 @@ const GanttContent = <T extends GanttTask>(props: GanttContentProps<T>) => {
       new Map<string, number>(),
       new Map<string, number>()
     ]
+    const dayWidth = scales[gantt.scale()].width
     let top = 0
     for (const { item } of rows()) {
       const task = tasks().get(item.value)!
-      const { lanes, count } = packLanes(inlineOf(task))
+      const { lanes, count } = packLanes(
+        inlineOf(task).map((part) => ({
+          id: part.id,
+          ...edgesOf(part, toRange(datesOf(part)!), dayWidth)
+        }))
+      )
       tops.set(item.value, top)
       heights.set(item.value, count)
       for (const [id, lane] of lanes) tops.set(id, top + lane)
@@ -1100,7 +1115,7 @@ const GanttContent = <T extends GanttTask>(props: GanttContentProps<T>) => {
                                   class="absolute bottom-0.5 h-1 rounded-full bg-muted-foreground/50"
                                   style={{
                                     "inset-inline-start": at(planned().start),
-                                    width: `max(${percent(daysBetween(planned().start, planned().end))}, ${percent(1)}, 0.25rem)`
+                                    width: `max(${percent(daysBetween(planned().start, planned().end))}, ${percent(1)}, ${MIN_BAR}rem)`
                                   }}
                                 />
                               )}
@@ -1243,7 +1258,7 @@ const GanttBar = (props: {
     return draft?.id === id() ? draft : undefined
   })
   const width = () =>
-    isMilestone(props.task) ? props.day : `max(${props.width}, 0.25rem)`
+    isMilestone(props.task) ? props.day : `max(${props.width}, ${MIN_BAR}rem)`
   const done = () => `${progressOf(props.task) ?? 0}%`
   const variance = () => {
     const [dates, baseline] = [datesOf(props.task), baselineOf(props.task)]
@@ -1397,7 +1412,7 @@ const Dependencies = (props: {
   /** Where the tasks that show start from the top, in rows. */
   layout: { tops: Map<string, number>; height: number }
   days: number
-  toRange: (dates: Dates) => { start: number; end: number }
+  toRange: (dates: Dates) => Range
 }) => {
   const gantt = useContext(GanttContext)
   // In pixels at the default text size. The view box scales them.
@@ -1408,13 +1423,14 @@ const Dependencies = (props: {
     const task = props.tasks.get(id)
     const dates = task && datesOf(task)
     if (index === undefined || !dates) return undefined
-    const { start, end } = props.toRange(dates)
-    // The diamond of a milestone is in the middle of its day.
-    const [from, to] = isMilestone(task)
-      ? [(start + 0.5) * day() - 10, (start + 0.5) * day() + 10]
-      : // The shortest bar is 0.25rem wide.
-        [start * day(), Math.max(end * day(), start * day() + 4)]
-    return { from, to, y: (index + 0.5) * row, top: index * row }
+    const { width } = scales[gantt.scale()]
+    const { start, end } = edgesOf(task, props.toRange(dates), width)
+    return {
+      from: start * 16,
+      to: end * 16,
+      y: (index + 0.5) * row,
+      top: index * row
+    }
   }
   const lines = () =>
     [...props.tasks.values()].flatMap(({ id, dependencies = [] }) =>
