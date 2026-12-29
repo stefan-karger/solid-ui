@@ -57,13 +57,15 @@ const parseRule = (text: string) => {
     [...values.keys()].every((name) => parts.includes(name))
   if (!isValid) throw new Error(`"${text}" isn't a rule that is supported.`)
   const numbers = (name: string) => values.get(name)?.split(",").map(Number)
-  const [, year, month, day, hour, minute] =
-    until?.match(/^(\d{4})(\d\d)(\d\d)(?:T(\d\d)(\d\d))?/) ?? []
+  const [, year, month, day, hour, minute, second] =
+    until?.match(/^(\d{4})(\d\d)(\d\d)(?:T(\d\d)(\d\d)(\d\d))?/) ?? []
   return {
     freq: values.get("FREQ"),
     interval,
     count,
-    until: year && `${year}-${month}-${day}${hour ? `T${hour}:${minute}` : ""}`,
+    until:
+      year &&
+      `${year}-${month}-${day}${hour ? `T${hour}:${minute}:${second}` : ""}`,
     isUntilInstant: until?.endsWith("Z") === true,
     byDay: values
       .get("BYDAY")
@@ -239,7 +241,13 @@ const expandEvents = <T extends Repeating>(
         start: `${day}${start.slice(10)}`,
         end: `${addDays(day, length)}${end.slice(10)}`
       }
-      const times = timeZone ? toInstants(clocks, timeZone) : clocks
+      // The first keeps its instants, since the clock can show them twice.
+      const times =
+        clocks.start === start
+          ? { start: event.start, end: event.end }
+          : timeZone
+            ? toInstants(clocks, timeZone)
+            : clocks
       const key = keyOf(times.start)
       if (last && Number(key) > last) return []
       if (left.has(key) || changed.has(`${event.id}@${key}`)) return []

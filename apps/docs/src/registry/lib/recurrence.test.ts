@@ -68,7 +68,7 @@ it("repeats at the same time of its own time zone", () => {
       "Europe/Berlin"
     )
   ).toEqual([
-    "2026-03-02T14:00:00.000Z",
+    "2026-03-02T14:00:00Z",
     "2026-03-09T13:00:00.000Z",
     "2026-03-16T13:00:00.000Z"
   ])
@@ -83,7 +83,23 @@ it("stops at an instant in the hour that a clock shows twice", () => {
       ["2026-10-01", "2026-12-01"],
       event
     )
-  ).toEqual(["2026-10-18T00:30:00.000Z", "2026-10-25T00:30:00.000Z"])
+  ).toEqual(["2026-10-18T00:30:00Z", "2026-10-25T00:30:00.000Z"])
+  expect(
+    starts("2026-12-01T14:00:30Z", "FREQ=DAILY;UNTIL=20261202T140059Z", [
+      "2026-12-01",
+      "2026-12-31"
+    ])
+  ).toHaveLength(2)
+})
+
+it("keeps the first occurrence in the hour that a clock shows twice", () => {
+  const start = "2026-10-25T01:30:00Z"
+  const range: [string, string] = ["2026-10-25", "2026-10-26"]
+  const more = { end: "2026-10-25T02:30:00Z", timeZone: "Europe/Berlin" }
+  expect(starts(start, "FREQ=DAILY", range, more)).toEqual([start])
+  expect(
+    starts(start, "FREQ=DAILY", range, { ...more, exdates: [start] })
+  ).toEqual([])
 })
 
 it.each([

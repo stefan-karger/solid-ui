@@ -479,7 +479,12 @@ const EventCalendar = <T extends EventCalendarEvent>(
       : zone
         ? toInstants(event, zone, source)
         : event
-    return { ...source, start, end, ...(resourceId && { resourceId }) }
+    return {
+      ...source,
+      start,
+      end,
+      ...(resourceId !== undefined && { resourceId })
+    }
   }
   const toAppRange = (range: EventCalendarRange) =>
     props.timeZone && !isDate(range.start)
