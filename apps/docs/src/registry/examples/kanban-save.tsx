@@ -33,15 +33,16 @@ export default function KanbanSave() {
   const [fails, setFails] = createSignal(false)
   onCleanup(() => toast.dismiss())
 
+  let saved = tasks
   const move = (next: typeof tasks) => {
-    const previous = board()
     setBoard(next)
-    const saved = save(next, fails())
-    // A later move stays: only the board that failed goes back.
-    saved.catch(() =>
-      setBoard((current) => (current === next ? previous : current))
+    const request = save(next, fails())
+    request.then(
+      () => (saved = next),
+      // A later move is still being saved, so its own answer decides.
+      () => setBoard((current) => (current === next ? saved : current))
     )
-    toast.promise(saved, {
+    toast.promise(request, {
       loading: "Saving…",
       success: "Board saved",
       error: "Couldn't save. The card went back."
