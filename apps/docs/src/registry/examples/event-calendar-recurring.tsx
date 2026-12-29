@@ -1,5 +1,14 @@
 import { createSignal } from "solid-js"
 
+import { Button } from "~/registry/ui/button"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle
+} from "~/registry/ui/dialog"
 import {
   EventCalendar,
   EventCalendarContent,
@@ -10,6 +19,8 @@ import {
   EventCalendarViews,
   type EventCalendarEvent
 } from "~/registry/ui/event-calendar"
+import { Field, FieldLabel } from "~/registry/ui/field"
+import { Input } from "~/registry/ui/input"
 
 export default function EventCalendarRecurring() {
   const [events, setEvents] = createSignal<EventCalendarEvent[]>([
@@ -40,20 +51,72 @@ export default function EventCalendarRecurring() {
     }
   ])
 
+  // The occurrence that people opened, and its title in the form.
+  const [opened, setOpened] = createSignal<EventCalendarEvent>()
+  const [title, setTitle] = createSignal("")
+  const [isOpen, setIsOpen] = createSignal(false)
+  const renameOne = () => {
+    const next = { ...opened()!, title: title() }
+    setEvents((all) => [...all.filter(({ id }) => id !== next.id), next])
+    setIsOpen(false)
+  }
+  const renameAll = () => {
+    const source = opened()!.recurringEventId
+    setEvents((all) =>
+      all.map((event) =>
+        [event.id, event.recurringEventId].includes(source)
+          ? { ...event, title: title() }
+          : event
+      )
+    )
+    setIsOpen(false)
+  }
+
   return (
-    <EventCalendar
-      events={events()}
-      onEventsChange={(next) => setEvents(next)}
-      defaultDate="2026-12-15"
-      class="h-176 w-full"
-    >
-      <EventCalendarHeader>
-        <EventCalendarPrevious />
-        <EventCalendarNext />
-        <EventCalendarTitle />
-        <EventCalendarViews class="ms-auto" />
-      </EventCalendarHeader>
-      <EventCalendarContent />
-    </EventCalendar>
+    <>
+      <EventCalendar
+        events={events()}
+        onEventsChange={(next) => setEvents(next)}
+        onEventClick={(event) => {
+          setOpened(event)
+          setTitle(event.title)
+          setIsOpen(true)
+        }}
+        defaultDate="2026-12-15"
+        class="h-176 w-full"
+      >
+        <EventCalendarHeader>
+          <EventCalendarPrevious />
+          <EventCalendarNext />
+          <EventCalendarTitle />
+          <EventCalendarViews class="ms-auto" />
+        </EventCalendarHeader>
+        <EventCalendarContent />
+      </EventCalendar>
+      <Dialog open={isOpen()} onOpenChange={(open) => setIsOpen(open)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Rename the event</DialogTitle>
+            <DialogDescription>
+              It repeats. Change only this one, or all of them.
+            </DialogDescription>
+          </DialogHeader>
+          <Field>
+            <FieldLabel for="recurring-title">Title</FieldLabel>
+            <Input
+              id="recurring-title"
+              value={title()}
+              onValueChange={(next) => setTitle(next)}
+            />
+          </Field>
+          <DialogFooter>
+            <Button variant="outline" onClick={renameOne}>
+              Only this one
+            </Button>
+            <Button onClick={renameAll}>All</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
   )
 }
