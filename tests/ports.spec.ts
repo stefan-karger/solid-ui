@@ -835,3 +835,30 @@ test("gantt names the dates in view and shows those of a dragged bar", async ({
   await expect(bar).toContainText("Dec 16, 2026")
   await page.mouse.up()
 })
+
+test("gantt gives dates to a task by pointer and keyboard", async ({
+  page
+}) => {
+  const preview = await example(page, "gantt", "gantt-columns")
+  const plan = preview.getByRole("treegrid")
+  const cell = (name: string) =>
+    plan.getByRole("gridcell", { name: new RegExp(`^${name}`) })
+  const bar = (name: string) =>
+    plan.getByRole("button", { name: new RegExp(`^${name}, .* 202`) })
+
+  // The names and the columns cover the start of the cell.
+  const row = (await cell("Write the texts").boundingBox())!
+  const content = (await preview
+    .locator('[data-slot="gantt-content"]')
+    .boundingBox())!
+  const [x, y] = [content.x + content.width - 100, row.y + row.height / 2]
+  await page.mouse.move(x, y)
+  await page.mouse.down()
+  await page.mouse.move(x + 48, y, { steps: 6 })
+  await page.mouse.up()
+  await expect(bar("Write the texts")).toHaveCount(1)
+
+  await cell("Book the ads").focus()
+  await page.keyboard.press("Enter")
+  await expect(bar("Book the ads")).toBeFocused()
+})

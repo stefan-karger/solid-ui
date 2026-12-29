@@ -106,7 +106,7 @@ const [tasks, setTasks] = createSignal([
 </Gantt>
 ```
 
-`onTasksChange` runs once, when a task is dropped or a key changes it. `task` and `action` in its second argument say what happened: `"move"` or `"resize"`. Without `onTasksChange`, the plan is read-only.
+`onTasksChange` runs once, when a task is dropped or a key changes it. `task` and `action` in its second argument say what happened: `"move"`, `"resize"` or `"schedule"`, when a task gets its first dates. Without `onTasksChange`, the plan is read-only.
 
 `canChange` gets the same details. Return `false` and nothing happens. It also runs while people drag, so a bar turns red where it can't go:
 
@@ -122,7 +122,7 @@ Give the Gantt a height, like `h-96`, to scroll a long plan inside it.
 
 ### Tasks
 
-`start` and `end` are dates like `"2026-12-10"`. `end` is the day after the last one, so the research above runs through December 9. A task that ends on the day it starts is a milestone. A task without dates has a row but no bar.
+`start` and `end` are dates like `"2026-12-10"`. `end` is the day after the last one, so the research above runs through December 9. A task that ends on the day it starts is a milestone. A task without dates has a row but no bar: people drag across the row, or click it, to give the task dates.
 
 A task with `children` runs from the first start to the last end of its parts, so only the parts move. Without a `progress` of its own, it shows that of its parts, where longer ones count more.
 
@@ -150,6 +150,14 @@ Gantt
 `onTaskClick` runs when people click a task or press Enter on its row. Here, it opens a [Dialog](/docs/components/dialog), which also gives dates to a task without them.
 
 <ComponentPreview name="gantt-dialog" previewClassName="h-auto p-4" />
+
+### Columns
+
+`columns` adds columns after the names, like an owner or a status. They stay in place while the timeline scrolls, and hide on small screens. Drag the edge of the names to make their column wider.
+
+The last two tasks have no dates yet. Drag across their rows to plan them.
+
+<ComponentPreview name="gantt-columns" previewClassName="h-auto p-4" />
 
 ### Planned dates
 
@@ -179,6 +187,7 @@ The plan is a [treegrid](https://www.w3.org/WAI/ARIA/apg/patterns/treegrid/) wit
 | `Right`                 | Shows the parts of a task, then goes to its name and its bar.               |
 | `Left`                  | Goes back, then hides the parts of the task.                                |
 | `Enter` on a row        | Runs `onTaskClick`.                                                         |
+| `Enter` on an empty one | Gives the task dates.                                                       |
 | `Enter` on a bar's cell | Goes into the bar. There, `Enter` runs `onTaskClick` and `Escape` goes out. |
 | `Left` / `Right` in it  | Move the task by a day, with `Shift` they change its end.                   |
 | `Escape`                | Puts a task back while it's dragged.                                        |
@@ -215,6 +224,16 @@ On touch screens, fingers scroll, and a tap runs `onTaskClick`. Hold a bar for a
 | ---------- | --------------------------- | --------- |
 | `children` | `(task) => JSX`, its name   | the title |
 | `bar`      | `(task) => JSX`, in its bar | the title |
+| `columns`  | `GanttColumn[]`             | -         |
+
+### GanttColumn
+
+| Field    | Type                     | Default  |
+| -------- | ------------------------ | -------- |
+| `id`     | `string`                 | required |
+| `header` | `string`                 | required |
+| `cell`   | `(task) => JSX`          | required |
+| `width`  | `string`, any CSS length | `"6rem"` |
 
 ### GanttTask
 

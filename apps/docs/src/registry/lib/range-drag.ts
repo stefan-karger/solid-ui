@@ -55,8 +55,8 @@ type RangeDragOptions = {
   onChange: (id: string, range: Range, action: RangeAction) => void
   /** Whether a range can go where it's drawn, moved or resized to. */
   isAllowed: (id: string, range: Range, action: RangeAction | "draw") => boolean
-  /** Whether people can draw a range, and what happens with it. */
-  onDraw: () => ((range: Range) => void) | undefined
+  /** Whether people can draw a range with an id, and what happens with it. */
+  onDraw: (id: string) => ((range: Range) => void) | undefined
   /** What covers the edges of the element that scrolls, like a fixed column. */
   inset?: AutoScrollOptions["inset"]
   /** What screen readers hear after a key changed a range. */
@@ -132,8 +132,8 @@ const useRangeDrag = (options: RangeDragOptions) => {
 
   // The app can change its rules or take a range away during a drag.
   const refuses = ({ id, action, ...range }: RangeDraft) => {
-    if (id !== drawnRange && (!options.range(id) || options.isLocked(id)))
-      return true
+    if (action === "draw") return !options.isAllowed(id, range, action)
+    if (!options.range(id) || options.isLocked(id)) return true
     return !isSame(id, range) && !options.isAllowed(id, range, action)
   }
 
@@ -187,7 +187,12 @@ const useRangeDrag = (options: RangeDragOptions) => {
     if (!isSame(id, next)) options.onChange(id, next, action)
   }
 
-  const draw = (el: HTMLElement, event: PointerEvent, track: string) => {
+  const draw = (
+    el: HTMLElement,
+    event: PointerEvent,
+    track: string,
+    id: string
+  ) => {
     drag(
       el,
       event,
@@ -197,13 +202,13 @@ const useRangeDrag = (options: RangeDragOptions) => {
         const end = Math.max(from, to) + options.step()
         const most = start + (options.max?.() ?? Infinity)
         return {
-          id: drawnRange,
+          id,
           action: "draw",
           start,
           end: Math.min(end, most)
         }
       },
-      ({ start, end }) => options.onDraw()?.({ start, end })
+      ({ start, end }) => options.onDraw(id)?.({ start, end })
     )
   }
 
@@ -270,34 +275,39 @@ const useRangeDrag = (options: RangeDragOptions) => {
     }
   }
 
+  /** Props for an element on a track that draws the range with an id. */
+  const area = (track: string, id = drawnRange) => ({
+    ...bindPress(
+      (event) => !isControl(event) && options.onDraw(id) !== undefined,
+      (el, event) => draw(el, event, track, id)
+    ),
+    onClick(event: MouseEvent) {
+      const create = options.onDraw(id)
+      if (!create || isControl(event)) return
+      const at = stepAt(event.clientX, event.clientY, track)
+      const last = options.tracks().indexOf(track) * every() + options.length()
+      const start = Math.min(at, last - options.size())
+      const range = { start, end: start + options.size() }
+      if (options.isAllowed(id, range, "draw")) create(range)
+    }
+  })
+
   return {
     draft,
+    area,
     /** Props for the element a track's ranges sit in. */
     track: (track: string) => {
       let element: HTMLElement | undefined
       onCleanup(() => {
         if (elements.get(track) === element) elements.delete(track)
       })
-      const press = bindPress(
-        (event) => !isControl(event) && options.onDraw() !== undefined,
-        (el, event) => draw(el, event, track)
-      )
+      const press = area(track)
       return {
         ...press,
         ref(el: HTMLElement) {
           element = el
           elements.set(track, el)
           press.ref(el)
-        },
-        onClick(event: MouseEvent) {
-          const create = options.onDraw()
-          if (!create || isControl(event)) return
-          const at = stepAt(event.clientX, event.clientY, track)
-          const last =
-            options.tracks().indexOf(track) * every() + options.length()
-          const start = Math.min(at, last - options.size())
-          const range = { start, end: start + options.size() }
-          if (options.isAllowed(drawnRange, range, "draw")) create(range)
         }
       }
     },

@@ -394,6 +394,12 @@ export const examples: Registry["items"] = [
     ]
   },
   {
+    name: "gantt-columns",
+    type: "registry:example",
+    registryDependencies: ["badge", "checkbox", "gantt"],
+    files: [{ path: "examples/gantt-columns.tsx", type: "registry:example" }]
+  },
+  {
     name: "gantt-demo",
     type: "registry:example",
     registryDependencies: ["gantt"],
