@@ -1,5 +1,13 @@
 # docs
 
+## 1.5.0
+
+### Minor Changes
+
+- [#299](https://github.com/stefan-karger/solid-ui/pull/299) [`3a258aa`](https://github.com/stefan-karger/solid-ui/commit/3a258aa0f7aa9827ca0d3f40bdbc4a1c2377e1ed) Thanks [@stefan-karger](https://github.com/stefan-karger)! - Add **Event Calendar**, which shows events by month, week, day or as a list. People draw a time to create an event, drag events to another time or day, across weeks and midnight too, and pull their ends. Arrow keys do the same. Every view follows the `locale` and right-to-left pages, and events keep the fields you add.
+
+- [#301](https://github.com/stefan-karger/solid-ui/pull/301) [`c96a742`](https://github.com/stefan-karger/solid-ui/commit/c96a742f7a6d3f16971c9910c9e657d90a20ff89) Thanks [@stefan-karger](https://github.com/stefan-karger)! - Add **Gantt**, which shows the tasks of a plan as bars on a timeline of days, weeks or months. People drag tasks to other dates and pull their ends, or use the arrow keys. Tasks nest, and show progress, milestones and arrows to the tasks that wait for them.
+
 ## 1.4.0
 
 ### Minor Changes
