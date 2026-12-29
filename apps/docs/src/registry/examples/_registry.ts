@@ -350,6 +350,17 @@ export const examples: Registry["items"] = [
     ]
   },
   {
+    name: "event-calendar-time-zone",
+    type: "registry:example",
+    registryDependencies: ["event-calendar", "native-select"],
+    files: [
+      {
+        path: "examples/event-calendar-time-zone.tsx",
+        type: "registry:example"
+      }
+    ]
+  },
+  {
     name: "event-calendar-work-week",
     type: "registry:example",
     registryDependencies: ["event-calendar"],

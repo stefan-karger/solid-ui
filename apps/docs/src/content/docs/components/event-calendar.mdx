@@ -33,7 +33,7 @@ npx solidui-cli@latest add event-calendar
 <Step>Install the required Solid UI dependencies:</Step>
 
 ```bash
-npx solidui-cli@latest add button popover toggle-group range-drag
+npx solidui-cli@latest add button popover toggle-group range-drag time-zone
 ```
 
 <Step>Copy and paste the following code into your project.</Step>
@@ -106,7 +106,7 @@ Give the calendar a height. The hours and weeks scroll inside it.
 
 An event at a time has a `start` and `end` like `"2026-12-09T10:00"`, the format of `<input type="datetime-local">`. An all-day event has plain dates like `"2026-12-10"`. `end` is the first moment after the event, as in iCalendar, so the conference above runs through December 14.
 
-The times are what a clock on the wall shows. They have no time zone, and the calendar never converts them. If you store instants, convert them to the time zone you want to show before you pass them, and back when they change.
+These times are what a clock on the wall shows, the same for everyone. If people work in several time zones, store instants like `"2026-12-09T09:00:00Z"` and pass a [`timeZone`](#time-zones).
 
 When a server renders the page, pass `date` or `defaultDate`. Today can be another day there.
 
@@ -149,9 +149,20 @@ EventCalendar
   previewClassName="h-auto p-4"
 />
 
+### Time Zones
+
+`timeZone` is the zone the calendar shows, like `"Europe/Berlin"`. Events whose times are instants, which end in `Z` or an offset like `+01:00`, move to its clock. Times without an offset and all-day events stay as they are. What people draw at a time, or change on such an event, comes back as an instant in UTC. `Intl.DateTimeFormat().resolvedOptions().timeZone` is the zone of the device. On a server it's that of the server, so send the zone along or set it in the browser.
+
+<ComponentPreview
+  name="event-calendar-time-zone"
+  previewClassName="h-auto p-4"
+/>
+
+An event keeps its time on the clock when it moves past a change of the clock. A time that the clock skips moves on, and of two equal times it takes the first.
+
 ### Load Events
 
-`onRangeChange` runs with the days that show, at first and after each change. Load the events of these days and set `aria-busy` on `EventCalendarContent` while you wait.
+`onRangeChange` runs with the days that show, at first and after each change. Load the events of these days and set `aria-busy` on `EventCalendarContent` while you wait. With `timeZone`, the days are those of the zone, and it runs again when the zone changes. `toInstant` from `lib/time-zone` gives you their instants, like ``toInstant(`${start}T00:00`, timeZone)``.
 
 <ComponentPreview name="event-calendar-loading" previewClassName="h-auto p-4" />
 
@@ -222,6 +233,7 @@ People can't draw with the keyboard, so add a button that creates an event. On t
 | `scrollToHour`   | `number`, the hour at the top at first               | `7.5`           |
 | `interval`       | `number`, minutes between lines, and of a click      | `60`            |
 | `locale`         | `string`                                             | `"en-US"`       |
+| `timeZone`       | `string`, like `"Europe/Berlin"`                     | -               |
 | `weekStartsOn`   | `number`, 0 is Sunday                                | from the locale |
 | `step`           | `number`, the minutes times snap to                  | `15`            |
 | `labels`         | `Partial<EventCalendarLabels>`                       | English         |
@@ -232,7 +244,7 @@ People can't draw with the keyboard, so add a button that creates an event. On t
 | ---------- | ------------------------------------------------------ | ---------------- |
 | `id`       | `string`                                               | required         |
 | `title`    | `string`                                               | required         |
-| `start`    | `string`, a time or a date                             | required         |
+| `start`    | `string`, a time, an instant or a date                 | required         |
 | `end`      | `string`, the same kind as `start`                     | required         |
 | `color`    | `string`, any CSS color                                | `var(--primary)` |
 | `disabled` | `boolean`, keeps it from moving and from being deleted | `false`          |

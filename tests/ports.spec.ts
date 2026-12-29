@@ -644,6 +644,32 @@ test("event calendar keeps events in the days and hours that show", async ({
   )
 })
 
+test("event calendar shows and changes instants in a time zone", async ({
+  page
+}) => {
+  const preview = await example(
+    page,
+    "event-calendar",
+    "event-calendar-time-zone"
+  )
+  const planning = preview.getByRole("button", { name: /^Team planning, / })
+  const zone = preview.getByRole("combobox", { name: "Time zone" })
+  await expect(planning).toHaveAccessibleName(
+    "Team planning, Tuesday, December 15, 2026, 2:00 PM – 3:00 PM"
+  )
+  await zone.selectOption("Asia/Tokyo")
+  await expect(planning).toHaveAccessibleName(/, 10:00 PM – 11:00 PM$/)
+  await planning.press("ArrowDown")
+  await expect(planning).toHaveAccessibleName(/, 10:15 PM – 11:15 PM$/)
+  await zone.selectOption("America/New_York")
+  await expect(planning).toHaveAccessibleName(/, 8:15 AM – 9:15 AM$/)
+
+  // Another zone keeps the days that show.
+  await preview.getByRole("button", { name: "Next" }).click()
+  await zone.selectOption("Europe/Berlin")
+  await expect(preview.getByRole("heading")).toHaveText("Dec 20 – 26, 2026")
+})
+
 test("event calendar loads the events of the days that show", async ({
   page
 }) => {
