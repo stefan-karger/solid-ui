@@ -1,5 +1,27 @@
 # docs
 
+## 1.6.0
+
+### Minor Changes
+
+- [#308](https://github.com/stefan-karger/solid-ui/pull/308) [`6f22cf2`](https://github.com/stefan-karger/solid-ui/commit/6f22cf20e35982a11dcc0a702f2d6e55bc47297f) Thanks [@stefan-karger](https://github.com/stefan-karger)! - **Event Calendar** repeats events by a rule of iCalendar in `recurrence`, like `FREQ=WEEKLY;BYDAY=MO,WE`. People change or delete one occurrence and the others stay.
+
+  `onEventsChange` now gets the events in the order you passed them.
+
+- [#307](https://github.com/stefan-karger/solid-ui/pull/307) [`6342054`](https://github.com/stefan-karger/solid-ui/commit/6342054daf6883c92a2784b66883005115e44413) Thanks [@stefan-karger](https://github.com/stefan-karger)! - **Event Calendar** shows people, rooms or other `resources` side by side for a day. Events move between them by pointer and keyboard.
+
+- [#306](https://github.com/stefan-karger/solid-ui/pull/306) [`134f497`](https://github.com/stefan-karger/solid-ui/commit/134f497356a105689fb6b2a4dbc446ec893ec2ef) Thanks [@stefan-karger](https://github.com/stefan-karger)! - **Event Calendar** has a `timeZone`. Events whose times are instants, like `2026-12-29T08:30:00Z`, show at the time of its clock, and new and changed events are instants again.
+
+- [#305](https://github.com/stefan-karger/solid-ui/pull/305) [`d77d4d0`](https://github.com/stefan-karger/solid-ui/commit/d77d4d0a3ace4e51af9128d1a1481f89d00975b5) Thanks [@stefan-karger](https://github.com/stefan-karger)! - **Event Calendar** shows the days and hours you choose: a week without its weekend, a view of a few days, the hours from `startHour` to `endHour` and lines every 15 or 30 minutes. It also marks days off, numbers the weeks and tells you which days show, so you can load their events.
+
+- [#310](https://github.com/stefan-karger/solid-ui/pull/310) [`6994578`](https://github.com/stefan-karger/solid-ui/commit/6994578bf1b91373ec65b999fee3aaf9a2afbd20) Thanks [@stefan-karger](https://github.com/stefan-karger)! - **Gantt** takes more `columns` after the names, and people can drag the edge of the names to make room for long ones. A task without dates gets them when people drag across its row, click it or press Enter there.
+
+- [#309](https://github.com/stefan-karger/solid-ui/pull/309) [`a8e82ea`](https://github.com/stefan-karger/solid-ui/commit/a8e82ea494e6c494200493d69e14ddaeee19654e) Thanks [@stefan-karger](https://github.com/stefan-karger)! - **Gantt** shows more of a plan: scales of quarters and years, the dates that were planned below each bar, days off and the numbers of the weeks. `GanttPrevious`, `GanttNext` and `GanttTitle` go through the timeline, bars have a tooltip and content of your own, titles that don't fit go beside their bars, and a bar shows its dates while people drag it.
+
+- [#311](https://github.com/stefan-karger/solid-ui/pull/311) [`f733f6d`](https://github.com/stefan-karger/solid-ui/commit/f733f6d83e5cca07903ba1559e0e5b61acc06eff) Thanks [@stefan-karger](https://github.com/stefan-karger)! - **Gantt** shows several bars in one row: a task with `inline` has its parts there, like the work of a person or the bookings of a room, and `onCreate` adds new ones.
+
+- [#303](https://github.com/stefan-karger/solid-ui/pull/303) [`7b28ea1`](https://github.com/stefan-karger/solid-ui/commit/7b28ea1c4c39b173d12581a0d9ecaff73746da24) Thanks [@stefan-karger](https://github.com/stefan-karger)! - **Event Calendar** and **Gantt** can refuse changes: `canChange` and `canCreate` also run while people drag, and turn an event or a bar red where it can't go. On touch screens, hold an event, a bar or an empty time for a moment to drag it. Events in the hours can now be pulled at their start too.
+
 ## 1.5.0
 
 ### Minor Changes
