@@ -51,6 +51,13 @@ export const ui: Registry["items"] = [
     files: [{ path: "ui/event-calendar.tsx", type: "registry:ui" }]
   },
   {
+    name: "gantt",
+    type: "registry:ui",
+    dependencies: ["@ui-sdk/solid", "@ui-sdk/core"],
+    registryDependencies: ["button", "range-drag", "toggle-group"],
+    files: [{ path: "ui/gantt.tsx", type: "registry:ui" }]
+  },
+  {
     name: "phone-input",
     type: "registry:ui",
     dependencies: ["libphonenumber-js"],
