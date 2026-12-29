@@ -109,6 +109,13 @@ const useRangeDrag = (options: RangeDragOptions) => {
     return range?.start === start && range.end === end
   }
 
+  // The app can change its rules or take a range away during a drag.
+  const refuses = ({ id, action, ...range }: RangeDraft) => {
+    if (id !== drawnRange && (!options.range(id) || options.isLocked(id)))
+      return true
+    return !isSame(id, range) && !options.isAllowed(id, range, action)
+  }
+
   const drag = (
     el: HTMLElement,
     event: PointerEvent,
@@ -125,11 +132,7 @@ const useRangeDrag = (options: RangeDragOptions) => {
     let last: RangeDraft | undefined
     const update = () => {
       const next = toDraft(from, stepAt(pointer.x, pointer.y, only))
-      const { id, action } = next
-      last = {
-        ...next,
-        isRefused: !isSame(id, next) && !options.isAllowed(id, next, action)
-      }
+      last = { ...next, isRefused: refuses(next) }
       setDraft(last)
     }
     const scroll = createAutoScroll({
@@ -150,7 +153,7 @@ const useRangeDrag = (options: RangeDragOptions) => {
       onEnd(_event, isCanceled) {
         scroll.stop()
         setDraft(null)
-        if (last && !last.isRefused && !isCanceled) commit(last)
+        if (last && !isCanceled && !refuses(last)) commit(last)
       }
     })
     stop = () => {
