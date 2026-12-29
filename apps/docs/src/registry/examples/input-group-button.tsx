@@ -21,9 +21,13 @@ export default function InputGroupButtonExample() {
   let resetCopyTimeout: ReturnType<typeof setTimeout> | undefined
 
   const handleCopy = async () => {
-    await navigator.clipboard?.writeText(
-      "https://github.com/stefan-karger/solid-ui"
-    )
+    try {
+      await navigator.clipboard.writeText(
+        "https://github.com/stefan-karger/solid-ui"
+      )
+    } catch {
+      return
+    }
     setIsCopied(true)
 
     if (resetCopyTimeout) {

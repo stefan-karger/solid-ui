@@ -395,7 +395,7 @@ function TeamSwitcher(props: { teams: typeof data.teams }) {
                 render={(partProps) => (
                   <SidebarMenuButton {...partProps} size="lg" />
                 )}
-                class="data-[expanded]:bg-sidebar-accent data-[expanded]:text-sidebar-accent-foreground"
+                class="data-open:bg-sidebar-accent data-open:text-sidebar-accent-foreground"
               >
                 <div class="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
                   <TeamLogo class="size-4" />
@@ -510,7 +510,7 @@ function NavMain(props: { items: typeof data.navMain }) {
                     stroke-linecap="round"
                     stroke-linejoin="round"
                     aria-hidden="true"
-                    class="ml-auto transition-transform duration-200 group-data-[expanded]/collapsible:rotate-90"
+                    class="ml-auto transition-transform duration-200 group-data-open/collapsible:rotate-90"
                   >
                     <path d="m9 18 6-6-6-6" />
                   </svg>
@@ -683,7 +683,7 @@ function NavUser(props: { user: typeof data.user }) {
             render={(partProps) => (
               <SidebarMenuButton {...partProps} size="lg" />
             )}
-            class="data-[expanded]:bg-sidebar-accent data-[expanded]:text-sidebar-accent-foreground"
+            class="data-open:bg-sidebar-accent data-open:text-sidebar-accent-foreground"
           >
             <Avatar class="size-8 rounded-lg">
               <AvatarImage alt={props.user.name} src={props.user.avatar} />
