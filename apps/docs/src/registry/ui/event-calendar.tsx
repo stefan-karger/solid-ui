@@ -39,6 +39,7 @@ import {
   useRangeDrag,
   type RangeDraft
 } from "~/registry/lib/range-drag"
+import { expandEvents, idOf } from "~/registry/lib/recurrence"
 import {
   isInstant,
   toClock,
@@ -80,6 +81,15 @@ type EventCalendarEvent = EventCalendarRange & {
   color?: string
   /** Keeps the event from being moved, resized and deleted. */
   disabled?: boolean
+  /** How it repeats: a rule of iCalendar, like "FREQ=WEEKLY;BYDAY=MO,WE". */
+  recurrence?: string | undefined
+  /** The starts of the occurrences that are left out. */
+  exdates?: string[] | undefined
+  /** The time zone it repeats in. Defaults to the one that shows. */
+  timeZone?: string | undefined
+  /** The event that this is an occurrence of, and when that one started. */
+  recurringEventId?: string | undefined
+  originalStart?: string | undefined
 }
 
 type EventCalendarChange = {
@@ -240,10 +250,7 @@ type CalendarContext = {
   /** The time now, once the page runs in a browser. */
   now: Accessor<string | undefined>
   today: () => string
-  change: Accessor<
-    | ((events: EventCalendarEvent[], details: EventCalendarChange) => void)
-    | undefined
-  >
+  change: Accessor<((details: EventCalendarChange) => void) | undefined>
   canChange: (change: EventCalendarChange) => boolean
   create: Accessor<((range: EventCalendarRange) => void) | undefined>
   canCreate: (range: EventCalendarRange) => boolean
@@ -388,35 +395,6 @@ const EventCalendar = <T extends EventCalendarEvent>(
     options: Intl.DateTimeFormatOptions = { hour: "numeric", minute: "2-digit" }
   ) =>
     dateFormatter(locale(), options).format(new Date(`${value.slice(0, 16)}Z`))
-  // Bars go above the timed events of a day, which go by their start.
-  const events = createMemo(() =>
-    props.events
-      .map((event) => {
-        if (!props.timeZone || !isInstant(event.start)) return event
-        return merge(event, toClocks(event, props.timeZone))
-      })
-      .sort(
-        (a, b) =>
-          Number(isBar(b)) - Number(isBar(a)) ||
-          Number(a.start > b.start) - Number(a.start < b.start)
-      )
-  )
-  const sources = createMemo(
-    () => new Map(props.events.map((event) => [event.id, event]))
-  )
-  const toApp = (event: EventCalendarEvent): EventCalendarEvent => {
-    const source = sources().get(event.id)
-    if (!props.timeZone || !source || !isInstant(source.start)) return event
-    const { start, end } = toClocks(source, props.timeZone)
-    if (event.start !== start || event.end !== end)
-      return { ...event, ...toInstants(event, props.timeZone, source) }
-    const { resourceId } = event
-    return resourceId === source.resourceId ? source : { ...source, resourceId }
-  }
-  const toAppRange = (range: EventCalendarRange) =>
-    props.timeZone && !isDate(range.start)
-      ? { ...range, ...toInstants(range, props.timeZone) }
-      : range
   const settings = createMemo<EventCalendarSettings>(() => ({
     weekLength: props.weekLength ?? 7,
     dayCount: props.dayCount ?? 3,
@@ -463,6 +441,55 @@ const EventCalendar = <T extends EventCalendarEvent>(
     () => ({ start: days()[0]!, end: addDays(days().at(-1)!, 1) }),
     { equals: (a, b) => a.start === b.start && a.end === b.end }
   )
+  const occurrences = createMemo<EventCalendarEvent[]>(() =>
+    props.events.some((event) => event.recurrence)
+      ? expandEvents(props.events, range(), props.timeZone)
+      : props.events
+  )
+  // Bars go above the timed events of a day, which go by their start.
+  const events = createMemo(() =>
+    occurrences()
+      .map((event) => {
+        // An occurrence keeps its element when the app stores it with a new id.
+        const id = idOf(event)
+        const zone = isInstant(event.start) ? props.timeZone : undefined
+        if (zone) return merge(event, toClocks(event, zone), { id })
+        if (id === event.id) return event
+        return merge(event, { id })
+      })
+      .sort(
+        (a, b) =>
+          Number(isBar(b)) - Number(isBar(a)) ||
+          Number(a.start > b.start) - Number(a.start < b.start)
+      )
+  )
+  const sources = createMemo(
+    () => new Map(occurrences().map((event) => [idOf(event), event]))
+  )
+  const toApp = (event: EventCalendarEvent): EventCalendarEvent => {
+    const source = sources().get(event.id)
+    if (!source || source === event) return event
+    const zone = isInstant(source.start) ? props.timeZone : undefined
+    const last = zone ? toClocks(source, zone) : source
+    const { resourceId } = event
+    const isMoved = event.start !== last.start || event.end !== last.end
+    if (!isMoved && resourceId === source.resourceId) return source
+    const { start, end } = !isMoved
+      ? source
+      : zone
+        ? toInstants(event, zone, source)
+        : event
+    return {
+      ...source,
+      start,
+      end,
+      ...(resourceId !== undefined && { resourceId })
+    }
+  }
+  const toAppRange = (range: EventCalendarRange) =>
+    props.timeZone && !isDate(range.start)
+      ? { ...range, ...toInstants(range, props.timeZone) }
+      : range
   // The same days have other events in another time zone, so that is a new range.
   createEffect(
     () => ({ next: range(), timeZone: props.timeZone }),
@@ -471,15 +498,21 @@ const EventCalendar = <T extends EventCalendarEvent>(
     }
   )
   const labels = createMemo(() => ({ ...defaultLabels, ...props.labels }))
-  const change = (
-    all: EventCalendarEvent[],
-    { event, action }: EventCalendarChange
-  ) => {
-    const changed = toApp(event) as T
-    props.onEventsChange?.(
-      all.map((other) => (other === event ? changed : (toApp(other) as T))),
-      { event: changed, action }
-    )
+  const change = ({ event: next, action }: EventCalendarChange) => {
+    const event = toApp(next) as T
+    const { id, originalStart, recurringEventId } = event
+    const isDelete = action === "delete"
+    const isStored = props.events.some((other) => other.id === id)
+    const events = props.events.flatMap((other) => {
+      if (other.id === id) return isDelete ? [] : event
+      // The event it repeats would show it again.
+      return isDelete && originalStart && other.id === recurringEventId
+        ? { ...other, exdates: [...(other.exdates ?? []), originalStart] }
+        : other
+    })
+    // A changed occurrence is an event of its own from now on.
+    if (!isStored && !isDelete) events.push(event)
+    props.onEventsChange?.(events, { event, action })
   }
   const create = (range: EventCalendarRange) =>
     props.onEventCreate?.(toAppRange(range))
@@ -672,14 +705,7 @@ const useEventDrag = (options: {
       const before = find(id)!
       const { start } = before
       const event = place(before, range)
-      calendar.change()?.(
-        calendar
-          .events()
-          .flatMap((other) =>
-            other !== before ? other : action === "delete" ? [] : event
-          ),
-        { event, action }
-      )
+      calendar.change()?.({ event, action })
       const end = isDays && !isBar(event) ? range.start + 1 : range.end
       const shown = shownDays(range.start, Math.max(end, range.start + 1))
       const isOut = !shown.some((day) => calendar.days().includes(day))

@@ -350,6 +350,17 @@ export const examples: Registry["items"] = [
     ]
   },
   {
+    name: "event-calendar-recurring",
+    type: "registry:example",
+    registryDependencies: ["event-calendar"],
+    files: [
+      {
+        path: "examples/event-calendar-recurring.tsx",
+        type: "registry:example"
+      }
+    ]
+  },
+  {
     name: "event-calendar-resources",
     type: "registry:example",
     registryDependencies: ["event-calendar"],

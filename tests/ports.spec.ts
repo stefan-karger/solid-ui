@@ -644,6 +644,36 @@ test("event calendar keeps events in the days and hours that show", async ({
   )
 })
 
+test("event calendar changes one occurrence of an event", async ({ page }) => {
+  const preview = await example(
+    page,
+    "event-calendar",
+    "event-calendar-recurring"
+  )
+  const planning = (day: string) =>
+    preview.getByRole("button", { name: `Planning, Monday, ${day}, ` })
+  await expect(planning("December 21, 2026")).toHaveCount(0)
+  await planning("December 7, 2026").press("ArrowRight")
+  const moved = preview.getByRole("button", {
+    name: "Planning, Tuesday, December 8, 2026, 9:00 AM – 10:00 AM"
+  })
+  await expect(moved).toBeFocused()
+  await expect(planning("December 7, 2026")).toHaveCount(0)
+  await planning("December 14, 2026").press("Delete")
+  await expect(planning("December 14, 2026")).toHaveCount(0)
+  // Without the one that moved, its event doesn't show there again.
+  await moved.press("Delete")
+  await expect(moved).toHaveCount(0)
+  await expect(planning("December 7, 2026")).toHaveCount(0)
+  await expect(planning("December 28, 2026")).toBeVisible()
+
+  await preview.getByRole("button", { name: "Next" }).click()
+  await expect(planning("January 4, 2027")).toBeVisible()
+  await expect(
+    preview.getByRole("button", { name: "Demo day, Jan 28, 2027" })
+  ).toBeVisible()
+})
+
 test("event calendar moves events between resources", async ({ page }) => {
   const preview = await example(
     page,

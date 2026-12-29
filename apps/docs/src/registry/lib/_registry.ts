@@ -20,6 +20,13 @@ export const lib: Registry["items"] = [
     files: [{ path: "lib/range-drag.ts", type: "registry:lib" }]
   },
   {
+    name: "recurrence",
+    type: "registry:lib",
+    dependencies: ["@ui-sdk/core"],
+    registryDependencies: ["time-zone"],
+    files: [{ path: "lib/recurrence.ts", type: "registry:lib" }]
+  },
+  {
     name: "style-utilities",
     type: "registry:style",
     dependencies: ["tw-animate-css"],

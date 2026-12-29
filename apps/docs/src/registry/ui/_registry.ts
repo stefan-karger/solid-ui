@@ -51,6 +51,7 @@ export const ui: Registry["items"] = [
       "button",
       "popover",
       "range-drag",
+      "recurrence",
       "time-zone",
       "toggle-group"
     ],
