@@ -33,7 +33,7 @@ npx solidui-cli@latest add event-calendar
 <Step>Install the required Solid UI dependencies:</Step>
 
 ```bash
-npx solidui-cli@latest add button popover toggle-group range-drag time-zone
+npx solidui-cli@latest add button popover toggle-group range-drag recurrence time-zone
 ```
 
 <Step>Copy and paste the following code into your project.</Step>
@@ -158,6 +158,24 @@ Pass `resources`, like people or rooms, and the `"resources"` view shows them si
   previewClassName="h-auto p-4"
 />
 
+### Recurring Events
+
+`recurrence` repeats an event. It takes a rule of iCalendar, the format that most calendars store, like `"FREQ=WEEKLY;BYDAY=MO,WE"`. `exdates` lists the starts to leave out.
+
+<ComponentPreview
+  name="event-calendar-recurring"
+  previewClassName="h-auto p-4"
+/>
+
+What people move, resize or delete is one occurrence, and `onEventsChange` gets all events as you store them:
+
+- A changed occurrence joins them as an event of its own. `recurringEventId` is the event it comes from and `originalStart` the time it replaces. Store both. The `id` can be another.
+- A deleted one joins the `exdates` of its event. If it was changed before, its own event goes away too.
+
+`onEventClick` gets the occurrence. To change all of them, change the event with the `id` in `recurringEventId`. If you [load events](#load-events) for the days that show, load every event that repeats as well, since it can have started long before.
+
+Rules can have `FREQ` (`DAILY`, `WEEKLY`, `MONTHLY` or `YEARLY`), `INTERVAL`, `COUNT`, `UNTIL`, `BYDAY`, `BYMONTHDAY`, `BYMONTH`, `BYSETPOS` and `WKST`. Another part throws an error. An event with instants repeats at the time on the clock of its own `timeZone`, so set it: 9 AM in New York stays 9 AM there for everyone who looks.
+
 ### Time Zones
 
 `timeZone` is the zone the calendar shows, like `"Europe/Berlin"`. Events whose times are instants, which end in `Z` or an offset like `+01:00`, move to its clock. Times without an offset and all-day events stay as they are. What people draw at a time, or change on such an event, comes back as an instant in UTC. `Intl.DateTimeFormat().resolvedOptions().timeZone` is the zone of the device. On a server it's that of the server, so send the zone along or set it in the browser.
@@ -250,15 +268,20 @@ People can't draw with the keyboard, so add a button that creates an event. On t
 
 ### EventCalendarEvent
 
-| Field        | Type                                                   | Default          |
-| ------------ | ------------------------------------------------------ | ---------------- |
-| `id`         | `string`                                               | required         |
-| `title`      | `string`                                               | required         |
-| `start`      | `string`, a time, an instant or a date                 | required         |
-| `end`        | `string`, the same kind as `start`                     | required         |
-| `resourceId` | `string`, the resource it belongs to                   | -                |
-| `color`      | `string`, any CSS color                                | `var(--primary)` |
-| `disabled`   | `boolean`, keeps it from moving and from being deleted | `false`          |
+| Field              | Type                                                   | Default              |
+| ------------------ | ------------------------------------------------------ | -------------------- |
+| `id`               | `string`                                               | required             |
+| `title`            | `string`                                               | required             |
+| `start`            | `string`, a time, an instant or a date                 | required             |
+| `end`              | `string`, the same kind as `start`                     | required             |
+| `resourceId`       | `string`, the resource it belongs to                   | -                    |
+| `color`            | `string`, any CSS color                                | `var(--primary)`     |
+| `recurrence`       | `string`, a rule of iCalendar                          | -                    |
+| `exdates`          | `string[]`, starts to leave out                        | -                    |
+| `timeZone`         | `string`, the zone it repeats in                       | that of the calendar |
+| `recurringEventId` | `string`, the event it's an occurrence of              | -                    |
+| `originalStart`    | `string`, the start it had there                       | -                    |
+| `disabled`         | `boolean`, keeps it from moving and from being deleted | `false`              |
 
 ### EventCalendarViews
 
