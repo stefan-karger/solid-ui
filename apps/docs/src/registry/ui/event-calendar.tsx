@@ -396,7 +396,12 @@ const useEventDrag = (options: {
       )
       const after = addDays(options.tracks().at(-1)!, options.days())
       const isOut = lastDay(event) < origin() || dayOf(event.start) >= after
-      if (action === "move" && isOut) calendar.setDate(dayOf(event.start))
+      if (action !== "move" || !isOut) return
+      // Follows the event, unless the app refused the change.
+      onFlush(() => {
+        if (find(id)?.start === event.start)
+          calendar.setDate(dayOf(event.start))
+      })
     },
     onDraw: () => {
       const create = calendar.create()

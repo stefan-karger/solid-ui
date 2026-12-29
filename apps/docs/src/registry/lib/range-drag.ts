@@ -133,35 +133,43 @@ const useRangeDrag = (options: RangeDragOptions) => {
   return {
     draft,
     /** Props for the element a track's ranges sit in. */
-    track: (track: string) => ({
-      ref(el: HTMLElement) {
-        elements.set(track, el)
-      },
-      // Fingers scroll, so only a mouse or a pen draws and drags.
-      onPointerDown(event: PointerEvent) {
-        if (event.button !== 0 || event.pointerType === "touch") return
-        if (isControl(event) || !options.onDraw()) return
-        const step = options.step()
-        drag(
-          event,
-          isAcross ? undefined : track,
-          (from, to) => ({
-            id: drawnRange,
-            action: "draw",
-            start: Math.min(from, to) * step,
-            end: (Math.max(from, to) + 1) * step
-          }),
-          ({ start, end }) => options.onDraw()?.({ start, end })
-        )
-      },
-      onClick(event: MouseEvent) {
-        if (isControl(event)) return
-        const at = stepAt(event.clientX, event.clientY, track) * options.step()
-        const last = (options.tracks().indexOf(track) + 1) * options.length()
-        const start = Math.min(at, last - options.size())
-        options.onDraw()?.({ start, end: start + options.size() })
+    track: (track: string) => {
+      let element: HTMLElement | undefined
+      onCleanup(() => {
+        if (elements.get(track) === element) elements.delete(track)
+      })
+      return {
+        ref(el: HTMLElement) {
+          element = el
+          elements.set(track, el)
+        },
+        // Fingers scroll, so only a mouse or a pen draws and drags.
+        onPointerDown(event: PointerEvent) {
+          if (event.button !== 0 || event.pointerType === "touch") return
+          if (isControl(event) || !options.onDraw()) return
+          const step = options.step()
+          drag(
+            event,
+            isAcross ? undefined : track,
+            (from, to) => ({
+              id: drawnRange,
+              action: "draw",
+              start: Math.min(from, to) * step,
+              end: (Math.max(from, to) + 1) * step
+            }),
+            ({ start, end }) => options.onDraw()?.({ start, end })
+          )
+        },
+        onClick(event: MouseEvent) {
+          if (isControl(event)) return
+          const at =
+            stepAt(event.clientX, event.clientY, track) * options.step()
+          const last = (options.tracks().indexOf(track) + 1) * options.length()
+          const start = Math.min(at, last - options.size())
+          options.onDraw()?.({ start, end: start + options.size() })
+        }
       }
-    }),
+    },
     /** Props for a range's button on a track. */
     item: (id: string, track: string) => ({
       "data-range-id": id,
