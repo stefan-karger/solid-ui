@@ -644,6 +644,51 @@ test("event calendar keeps events in the days and hours that show", async ({
   )
 })
 
+test("event calendar moves events between resources", async ({ page }) => {
+  const preview = await example(
+    page,
+    "event-calendar",
+    "event-calendar-resources"
+  )
+  const event = (name: string) =>
+    preview.getByRole("button", { name: new RegExp(`^${name}, `) })
+  const drag = async (name: string, columns: number, y: number) => {
+    const box = (await event(name).boundingBox())!
+    const from = { x: box.x + box.width / 2, y: box.y + 12 }
+    await page.mouse.move(from.x, from.y)
+    await page.mouse.down()
+    await page.mouse.move(from.x + box.width * columns, from.y + y, {
+      steps: 6
+    })
+    await page.mouse.up()
+  }
+
+  // An hour is 4rem high.
+  await drag("Interview", 2, 64)
+  await expect(event("Interview")).toHaveAccessibleName(
+    "Interview, Studio, Tuesday, December 15, 2026, 10:00 AM – 11:00 AM"
+  )
+  await event("Interview").press("ArrowLeft")
+  await expect(event("Interview")).toHaveAccessibleName(/^Interview, Library, /)
+  await expect(event("Interview")).toBeFocused()
+
+  // An event of three days keeps them and only changes its room.
+  await drag("Closed for painting", -2, 0)
+  await expect(event("Closed for painting")).toHaveAccessibleName(
+    /^Closed for painting, Garden room, Dec 14 – 16, 2026$/
+  )
+  // There is no room before the first, and nothing above or below.
+  await event("Closed for painting").press("ArrowLeft")
+  await event("Closed for painting").press("ArrowDown")
+  await expect(event("Closed for painting")).toHaveAccessibleName(/Garden room/)
+
+  const box = (await event("Workshop").boundingBox())!
+  await page.mouse.click(box.x - 20, box.y + 40)
+  await expect(event("Booking")).toHaveAccessibleName(
+    /^Booking, Garden room, Tuesday, December 15, 2026, 10:00 AM/
+  )
+})
+
 test("event calendar shows and changes instants in a time zone", async ({
   page
 }) => {

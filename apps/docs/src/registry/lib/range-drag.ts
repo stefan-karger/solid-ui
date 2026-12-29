@@ -33,7 +33,10 @@ type RangeDragOptions = {
   tracks: () => string[]
   /** How long a track is, and the steps in it that ranges move by. */
   length: () => number
-  /** How far apart tracks start. More than the length when a part is hidden. */
+  /**
+   * How far apart tracks start. More than the length when a part is hidden, and
+   * 0 when keys can't move a range to another track.
+   */
   every?: () => number
   step: () => number
   /** How long a range a click on an empty track makes. */
@@ -332,8 +335,9 @@ const useRangeDrag = (options: RangeDragOptions) => {
         const isBack =
           (key % 2 === 0) !== (key < 2 && isRTL(event.currentTarget as Element))
         if (event.shiftKey && !(isAlong && options.canResize(id))) return
-        event.preventDefault()
         const by = (isAlong ? options.step() : every()) * (isBack ? -1 : 1)
+        if (!by) return
+        event.preventDefault()
         const moved = changed(range, by, event.shiftKey ? "end" : undefined)
         const action = event.shiftKey ? "resize" : "move"
         const next = options.settle ? options.settle(moved, by, action) : moved
