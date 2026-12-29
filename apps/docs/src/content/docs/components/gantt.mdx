@@ -39,7 +39,7 @@ npm install @ui-sdk/solid @ui-sdk/core
 <Step>Install the required Solid UI dependencies:</Step>
 
 ```bash
-npx solidui-cli@latest add button toggle-group range-drag
+npx solidui-cli@latest add button toggle-group tooltip range-drag
 ```
 
 <Step>Copy and paste the following code into your project.</Step>
@@ -61,7 +61,10 @@ import {
   Gantt,
   GanttContent,
   GanttHeader,
+  GanttNext,
+  GanttPrevious,
   GanttScales,
+  GanttTitle,
   GanttToday
 } from "~/components/ui/gantt"
 ```
@@ -94,6 +97,9 @@ const [tasks, setTasks] = createSignal([
 <Gantt tasks={tasks()} onTasksChange={(next) => setTasks(next)}>
   <GanttHeader>
     <GanttToday />
+    <GanttPrevious />
+    <GanttNext />
+    <GanttTitle />
     <GanttScales class="ms-auto" />
   </GanttHeader>
   <GanttContent />
@@ -118,7 +124,7 @@ Give the Gantt a height, like `h-96`, to scroll a long plan inside it.
 
 `start` and `end` are dates like `"2026-12-10"`. `end` is the day after the last one, so the research above runs through December 9. A task that ends on the day it starts is a milestone. A task without dates has a row but no bar.
 
-A task with `children` runs from the first start to the last end of its parts, so only the parts move.
+A task with `children` runs from the first start to the last end of its parts, so only the parts move. Without a `progress` of its own, it shows that of its parts, where longer ones count more.
 
 `dependencies` draws an arrow from each task that this one waits for. The Gantt never moves the tasks that wait: do that in `onTasksChange` if your plan needs it.
 
@@ -130,6 +136,9 @@ When a server renders the page, today is marked once the page runs in the browse
 Gantt
 ├── GanttHeader
 │   ├── GanttToday
+│   ├── GanttPrevious
+│   ├── GanttNext
+│   ├── GanttTitle
 │   └── GanttScales
 └── GanttContent
 ```
@@ -142,9 +151,21 @@ Gantt
 
 <ComponentPreview name="gantt-dialog" previewClassName="h-auto p-4" />
 
+### Planned dates
+
+`baselineStart` and `baselineEnd` draw a line below the bar for the dates that were planned. The bar gets `data-variance`: `"early"`, `"on-time"` or `"late"`, by when it ends. Here, a class turns late ones red, also while people drag them.
+
+<ComponentPreview name="gantt-baseline" previewClassName="h-auto p-4" />
+
+### Working days
+
+`isOffDay` marks days without work in the scales of days and weeks. It doesn't keep tasks away from them: use `canChange` for that, as here, where no task starts on a day off. `weekNumbers` shows the ISO number of each week in the scale of weeks.
+
+<ComponentPreview name="gantt-workdays" previewClassName="h-auto p-4" />
+
 ### Roadmap
 
-Tasks keep the fields you add. The function in `GanttContent` returns what the first column shows. Set its width with `--gantt-names`, as in `class="[--gantt-names:16rem]"`.
+Tasks keep the fields you add. The function in `GanttContent` returns what the first column shows, and `bar` what the bars show. A title goes beside a bar that is too short, but your own content stays in it. Set the width of the column with `--gantt-names`, as in `class="[--gantt-names:16rem]"`. For years ahead, let people choose the scales `"quarter"` and `"year"`.
 
 <ComponentPreview name="gantt-roadmap" previewClassName="h-auto p-4" />
 
@@ -174,32 +195,48 @@ On touch screens, fingers scroll, and a tap runs `onTaskClick`. Hold a bar for a
 | `onTasksChange`     | `(tasks, { task, action }) => void` | -               |
 | `canChange`         | `({ task, action }) => boolean`     | -               |
 | `onTaskClick`       | `(task) => void`                    | -               |
-| `scale`             | `"day"`, `"week"` or `"month"`      | -               |
+| `scale`             | `GanttScale`                        | -               |
 | `defaultScale`      | the same                            | `"week"`        |
 | `onScaleChange`     | `(scale) => void`                   | -               |
 | `collapsed`         | `string[]`, tasks whose parts hide  | -               |
 | `defaultCollapsed`  | `string[]`                          | `[]`            |
 | `onCollapsedChange` | `(collapsed: string[]) => void`     | -               |
+| `isOffDay`          | `(day: string) => boolean`          | -               |
+| `weekNumbers`       | `boolean`                           | `false`         |
 | `locale`            | `string`                            | `"en-US"`       |
 | `weekStartsOn`      | `number`, 0 is Sunday               | from the locale |
 | `labels`            | `Partial<GanttLabels>`              | English         |
 
+`GanttScale` is `"day"`, `"week"`, `"month"`, `"quarter"` or `"year"`.
+
+### GanttContent
+
+| Prop       | Type                        | Default   |
+| ---------- | --------------------------- | --------- |
+| `children` | `(task) => JSX`, its name   | the title |
+| `bar`      | `(task) => JSX`, in its bar | the title |
+
 ### GanttTask
 
-| Field          | Type                                          | Default          |
-| -------------- | --------------------------------------------- | ---------------- |
-| `id`           | `string`                                      | required         |
-| `title`        | `string`                                      | required         |
-| `start`        | `string`, a date                              | -                |
-| `end`          | `string`, the day after the last one          | -                |
-| `progress`     | `number`, from 0 to 100                       | -                |
-| `color`        | `string`, any CSS color                       | `var(--primary)` |
-| `disabled`     | `boolean`, keeps it from moving               | `false`          |
-| `dependencies` | `string[]`, the ids of tasks it waits for     | -                |
-| `children`     | `GanttTask[]`, its parts, which set the dates | -                |
+| Field                          | Type                                          | Default          |
+| ------------------------------ | --------------------------------------------- | ---------------- |
+| `id`                           | `string`                                      | required         |
+| `title`                        | `string`                                      | required         |
+| `start`                        | `string`, a date                              | -                |
+| `end`                          | `string`, the day after the last one          | -                |
+| `baselineStart`, `baselineEnd` | `string`, the dates it was planned for        | -                |
+| `progress`                     | `number`, from 0 to 100                       | from its parts   |
+| `color`                        | `string`, any CSS color                       | `var(--primary)` |
+| `disabled`                     | `boolean`, keeps it from moving               | `false`          |
+| `dependencies`                 | `string[]`, the ids of tasks it waits for     | -                |
+| `children`                     | `GanttTask[]`, its parts, which set the dates | -                |
 
 ### GanttScales
 
-| Prop     | Type           | Default |
-| -------- | -------------- | ------- |
-| `scales` | `GanttScale[]` | all     |
+| Prop     | Type           | Default                    |
+| -------- | -------------- | -------------------------- |
+| `scales` | `GanttScale[]` | `["day", "week", "month"]` |
+
+### GanttPrevious, GanttNext, GanttTitle
+
+`GanttPrevious` and `GanttNext` scroll by as much as is in view, and take the props of [Button](/docs/components/button). `GanttTitle` is an `h2` with the months or years in view.

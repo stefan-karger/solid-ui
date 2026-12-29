@@ -4,7 +4,10 @@ import {
   Gantt,
   GanttContent,
   GanttHeader,
+  GanttNext,
+  GanttPrevious,
   GanttScales,
+  GanttTitle,
   GanttToday,
   type GanttTask
 } from "~/registry/ui/gantt"
@@ -13,7 +16,6 @@ const initial: GanttTask[] = [
   {
     id: "design",
     title: "Design",
-    progress: 80,
     children: [
       {
         id: "research",
@@ -35,7 +37,6 @@ const initial: GanttTask[] = [
   {
     id: "build",
     title: "Build",
-    progress: 20,
     color: "var(--chart-2)",
     children: [
       {
@@ -86,6 +87,9 @@ export default function GanttDemo() {
     >
       <GanttHeader>
         <GanttToday />
+        <GanttPrevious />
+        <GanttNext />
+        <GanttTitle />
         <GanttScales class="ms-auto" />
       </GanttHeader>
       <GanttContent />

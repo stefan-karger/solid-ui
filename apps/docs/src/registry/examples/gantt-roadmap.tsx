@@ -1,39 +1,47 @@
+import { Show } from "solid-js"
+
 import { Avatar, AvatarFallback } from "~/registry/ui/avatar"
 import {
   Gantt,
   GanttContent,
   GanttHeader,
+  GanttNext,
+  GanttPrevious,
   GanttScales,
+  GanttTitle,
   GanttToday,
   type GanttTask
 } from "~/registry/ui/gantt"
 
-type Project = GanttTask & { owner?: string }
+type Project = GanttTask & { owner?: string; team?: string }
 
 const projects: Project[] = [
   {
     id: "mobile",
     title: "Mobile app",
+    team: "Apps",
     owner: "AK",
-    start: "2026-09-01",
-    end: "2027-02-01",
-    progress: 70
+    start: "2026-05-01",
+    end: "2027-10-01",
+    progress: 45
   },
   {
     id: "billing",
     title: "New billing",
+    team: "Payments",
     owner: "JM",
     start: "2026-11-15",
-    end: "2027-04-01",
-    progress: 25,
+    end: "2028-02-01",
+    progress: 10,
     color: "var(--chart-2)"
   },
   {
     id: "audit",
     title: "Security audit",
+    team: "Platform",
     owner: "LS",
-    start: "2027-04-01",
-    end: "2027-05-15",
+    start: "2028-02-01",
+    end: "2028-12-01",
     color: "var(--chart-4)",
     dependencies: ["billing"]
   },
@@ -41,8 +49,8 @@ const projects: Project[] = [
     id: "europe",
     title: "Open in Europe",
     owner: "AK",
-    start: "2027-06-01",
-    end: "2027-06-01",
+    start: "2029-01-15",
+    end: "2029-01-15",
     color: "var(--destructive)",
     dependencies: ["audit"]
   }
@@ -50,12 +58,24 @@ const projects: Project[] = [
 
 export default function GanttRoadmap() {
   return (
-    <Gantt tasks={projects} defaultScale="month" class="w-full">
+    <Gantt tasks={projects} defaultScale="quarter" class="w-full">
       <GanttHeader>
         <GanttToday />
-        <GanttScales scales={["week", "month"]} class="ms-auto" />
+        <GanttPrevious />
+        <GanttNext />
+        <GanttTitle />
+        <GanttScales scales={["month", "quarter", "year"]} class="ms-auto" />
       </GanttHeader>
-      <GanttContent>
+      <GanttContent
+        bar={(project: Project) => (
+          <>
+            {project.team}
+            <Show when={project.progress}>
+              {(progress) => <span class="ms-2 opacity-70">{progress()}%</span>}
+            </Show>
+          </>
+        )}
+      >
         {(project: Project) => (
           <>
             <Avatar class="size-5">

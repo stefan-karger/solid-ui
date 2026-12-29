@@ -61,7 +61,7 @@ export const ui: Registry["items"] = [
     name: "gantt",
     type: "registry:ui",
     dependencies: ["@ui-sdk/solid", "@ui-sdk/core"],
-    registryDependencies: ["button", "range-drag", "toggle-group"],
+    registryDependencies: ["button", "range-drag", "toggle-group", "tooltip"],
     files: [{ path: "ui/gantt.tsx", type: "registry:ui" }]
   },
   {
