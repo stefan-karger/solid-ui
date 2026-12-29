@@ -181,7 +181,9 @@ test("finds every sidebar page in the command palette", async ({ page }) => {
     )
   ).toEqual(sidebarLinks.map((text) => text.trim()))
   await search.fill("calendar")
-  await expect(dialog.getByRole("option", { name: "Calendar" })).toBeVisible()
+  await expect(
+    dialog.getByRole("option", { name: "Calendar", exact: true })
+  ).toBeVisible()
   await search.press("Enter")
   await expect(
     page.getByRole("heading", { name: "Calendar", level: 1 })

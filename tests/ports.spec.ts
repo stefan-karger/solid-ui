@@ -513,3 +513,50 @@ test("phone input formats a number and follows its country", async ({
   await expect(number).toBeFocused()
   await expect(saved).toHaveText("Saved as +4315123456789")
 })
+
+test("event calendar moves events across weeks, by pointer and keyboard", async ({
+  page
+}) => {
+  const preview = await example(page, "event-calendar", "event-calendar-demo")
+  const event = (name: string) =>
+    preview.getByRole("button", { name: new RegExp(`^${name}, `) })
+  const drag = async (from: Locator, x: number, y: number) => {
+    const box = (await from.boundingBox())!
+    const [startX, startY] = [box.x + 20, box.y + 8]
+    await page.mouse.move(startX, startY)
+    await page.mouse.down()
+    await page.mouse.move(startX + x, startY + y, { steps: 8 })
+    await page.mouse.up()
+  }
+
+  // An hour is 4rem high.
+  await drag(event("Design review"), 0, 64)
+  await expect(event("Design review")).toHaveAccessibleName(
+    "Design review, Wednesday, December 9, 2026, 11:00 AM – 12:30 PM"
+  )
+
+  await preview.getByRole("button", { name: "Month", exact: true }).click()
+  const week = preview.locator('[data-slot="event-calendar-days"]').first()
+  const { width } = (await week.boundingBox())!
+  // From Thursday to Saturday, so most of it is in the next week.
+  await drag(event("Conference").first(), (width / 7) * 2, 0)
+  await expect(event("Conference")).toHaveCount(2)
+  await expect(event("Conference").first()).toHaveAccessibleName(
+    "Conference, Dec 12 – 16, 2026"
+  )
+
+  await event("Conference").first().focus()
+  await page.keyboard.press("ArrowDown")
+  await page.keyboard.press("Shift+ArrowRight")
+  await expect(event("Conference").first()).toHaveAccessibleName(
+    "Conference, Dec 19 – 24, 2026"
+  )
+  await expect(event("Conference").first()).toBeFocused()
+
+  // A click on a day makes an event, but one on the list of the others doesn't.
+  await preview.getByRole("button", { name: /^\+1 more/ }).click()
+  const more = page.getByRole("dialog")
+  await expect(more).toContainText("Call with Lisbon")
+  await more.getByText("Wednesday, December 9, 2026").click()
+  await expect(event("New event")).toHaveCount(0)
+})
