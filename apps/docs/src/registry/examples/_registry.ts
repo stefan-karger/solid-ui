@@ -304,6 +304,12 @@ export const examples: Registry["items"] = [
     files: [{ path: "examples/kanban-columns.tsx", type: "registry:example" }]
   },
   {
+    name: "kanban-save",
+    type: "registry:example",
+    registryDependencies: ["checkbox", "field", "kanban", "toast"],
+    files: [{ path: "examples/kanban-save.tsx", type: "registry:example" }]
+  },
+  {
     name: "number-field-demo",
     type: "registry:example",
     registryDependencies: ["field", "number-field"],
@@ -1540,6 +1546,12 @@ export const examples: Registry["items"] = [
     ]
   },
   {
+    name: "checkbox-locked",
+    type: "registry:example",
+    registryDependencies: ["checkbox", "field", "tooltip"],
+    files: [{ path: "examples/checkbox-locked.tsx", type: "registry:example" }]
+  },
+  {
     name: "checkbox-group",
     type: "registry:example",
     registryDependencies: ["checkbox"],
@@ -1713,6 +1725,28 @@ export const examples: Registry["items"] = [
         path: "examples/combobox-popup.tsx",
         type: "registry:example"
       }
+    ]
+  },
+  {
+    name: "combobox-select-all",
+    type: "registry:example",
+    registryDependencies: ["combobox"],
+    files: [
+      { path: "examples/combobox-select-all.tsx", type: "registry:example" }
+    ]
+  },
+  {
+    name: "combobox-create",
+    type: "registry:example",
+    registryDependencies: ["combobox"],
+    files: [{ path: "examples/combobox-create.tsx", type: "registry:example" }]
+  },
+  {
+    name: "combobox-assignee",
+    type: "registry:example",
+    registryDependencies: ["avatar", "button", "combobox"],
+    files: [
+      { path: "examples/combobox-assignee.tsx", type: "registry:example" }
     ]
   },
   {
@@ -1926,6 +1960,18 @@ export const examples: Registry["items"] = [
     ]
   },
   {
+    name: "dialog-unsaved",
+    type: "registry:example",
+    registryDependencies: [
+      "alert-dialog",
+      "button",
+      "dialog",
+      "field",
+      "textarea"
+    ],
+    files: [{ path: "examples/dialog-unsaved.tsx", type: "registry:example" }]
+  },
+  {
     name: "dialog-close-button",
     type: "registry:example",
     registryDependencies: ["button", "dialog", "input", "label"],
@@ -2135,6 +2181,12 @@ export const examples: Registry["items"] = [
     ]
   },
   {
+    name: "sheet-form",
+    type: "registry:example",
+    registryDependencies: ["button", "field", "input", "sheet", "textarea"],
+    files: [{ path: "examples/sheet-form.tsx", type: "registry:example" }]
+  },
+  {
     name: "sheet-no-close-button",
     type: "registry:example",
     registryDependencies: ["button", "sheet"],
@@ -2287,6 +2339,12 @@ export const examples: Registry["items"] = [
         type: "registry:example"
       }
     ]
+  },
+  {
+    name: "input-password",
+    type: "registry:example",
+    registryDependencies: ["field", "input-group"],
+    files: [{ path: "examples/input-password.tsx", type: "registry:example" }]
   },
   {
     name: "input-basic",
@@ -2889,6 +2947,12 @@ export const examples: Registry["items"] = [
         type: "registry:example"
       }
     ]
+  },
+  {
+    name: "pagination-rows",
+    type: "registry:example",
+    registryDependencies: ["button", "field", "pagination", "select"],
+    files: [{ path: "examples/pagination-rows.tsx", type: "registry:example" }]
   },
   {
     name: "popover-demo",
@@ -4709,6 +4773,14 @@ export const examples: Registry["items"] = [
     registryDependencies: ["button", "calendar", "field", "popover"],
     files: [
       { path: "examples/date-picker-range.tsx", type: "registry:example" }
+    ]
+  },
+  {
+    name: "date-picker-presets",
+    type: "registry:example",
+    registryDependencies: ["button", "calendar", "popover"],
+    files: [
+      { path: "examples/date-picker-presets.tsx", type: "registry:example" }
     ]
   },
   {

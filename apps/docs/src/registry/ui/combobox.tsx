@@ -151,6 +151,8 @@ const ComboboxList = (
     )}
   />
 )
+const itemClass =
+  "cn-combobox-item relative flex w-full cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0"
 const ComboboxItem = (
   props: Omit<
     ComponentProps<typeof ComboboxPrimitive.ComboboxItem>,
@@ -160,13 +162,7 @@ const ComboboxItem = (
     children?: JSX.Element
   }
 ) => (
-  <ComboboxPrimitive.ComboboxItem
-    {...props}
-    class={cn(
-      "cn-combobox-item relative flex w-full cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
-      props.class
-    )}
-  >
+  <ComboboxPrimitive.ComboboxItem {...props} class={cn(itemClass, props.class)}>
     {props.children}
     <ComboboxPrimitive.ComboboxItemIndicator class="cn-combobox-item-indicator">
       <svg
@@ -187,6 +183,78 @@ const ComboboxItem = (
   </ComboboxPrimitive.ComboboxItem>
 )
 const ComboboxItemText = ComboboxPrimitive.ComboboxItemText
+const ComboboxSelectAll = (
+  props: Omit<
+    ComponentProps<typeof ComboboxPrimitive.ComboboxSelectAll>,
+    "class" | "children"
+  > & {
+    class?: string
+    children?: JSX.Element
+  }
+) => (
+  <ComboboxPrimitive.ComboboxSelectAll
+    {...props}
+    class={cn(itemClass, props.class)}
+  >
+    {(state) => (
+      <>
+        {props.children ?? "Select all"}
+        <Show when={state.checked || state.indeterminate}>
+          <span class="cn-combobox-item-indicator">
+            <svg
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              class="cn-combobox-item-indicator-icon pointer-events-none"
+            >
+              <path d={state.checked ? "M20 6 9 17l-5-5" : "M5 12h14"} />
+            </svg>
+          </span>
+        </Show>
+      </>
+    )}
+  </ComboboxPrimitive.ComboboxSelectAll>
+)
+const ComboboxCreate = (
+  props: Omit<
+    ComponentProps<typeof ComboboxPrimitive.ComboboxCreate>,
+    "class"
+  > & {
+    class?: string
+  }
+) => (
+  <ComboboxPrimitive.ComboboxCreate
+    {...props}
+    class={cn(itemClass, "data-pending:opacity-50", props.class)}
+  >
+    {props.children ??
+      ((state) => (
+        <>
+          <svg
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M5 12h14" />
+            <path d="M12 5v14" />
+          </svg>
+          Create “{state.query}”
+        </>
+      ))}
+  </ComboboxPrimitive.ComboboxCreate>
+)
 const ComboboxGroup = (
   props: Omit<
     ComponentProps<typeof ComboboxPrimitive.ComboboxGroup>,
@@ -255,7 +323,10 @@ const ComboboxChips = (
   <ComboboxPrimitive.ComboboxChips
     render={InputGroup}
     {...props}
-    class={cn("cn-combobox-chips flex-wrap", props.class)}
+    class={cn(
+      "cn-combobox-chips flex-wrap has-data-[slot=combobox-chips-overflow]:flex-nowrap has-data-[slot=combobox-chips-overflow]:overflow-hidden",
+      props.class
+    )}
   />
 )
 const ComboboxChip = (
@@ -308,6 +379,21 @@ const ComboboxChipRemove = (
     )}
   </ComboboxPrimitive.ComboboxChipRemove>
 )
+const ComboboxChipsOverflow = (
+  props: Omit<
+    ComponentProps<typeof ComboboxPrimitive.ComboboxChipsOverflow>,
+    "class"
+  > & {
+    class?: string
+  }
+) => (
+  <ComboboxPrimitive.ComboboxChipsOverflow
+    {...props}
+    class={cn("cn-combobox-chip shrink-0", props.class)}
+  >
+    {props.children ?? ((state) => `+${state.count}`)}
+  </ComboboxPrimitive.ComboboxChipsOverflow>
+)
 const ComboboxChipInput = (
   props: Omit<
     ComponentProps<typeof ComboboxPrimitive.ComboboxInput>,
@@ -336,6 +422,8 @@ export {
   ComboboxList,
   ComboboxItem,
   ComboboxItemText,
+  ComboboxSelectAll,
+  ComboboxCreate,
   ComboboxGroup,
   ComboboxLabel,
   ComboboxEmpty,
@@ -343,5 +431,6 @@ export {
   ComboboxChips,
   ComboboxChip,
   ComboboxChipRemove,
+  ComboboxChipsOverflow,
   ComboboxChipInput
 }
