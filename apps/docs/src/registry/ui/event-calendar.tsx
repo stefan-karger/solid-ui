@@ -452,11 +452,10 @@ const EventCalendar = <T extends EventCalendarEvent>(
       .map((event) => {
         // An occurrence keeps its element when the app stores it with a new id.
         const id = idOf(event)
-        if (props.timeZone && isInstant(event.start)) {
-          const clocks = toClocks(event, props.timeZone)
-          return merge(event, clocks, { id })
-        }
-        return id === event.id ? event : merge(event, { id })
+        const zone = isInstant(event.start) ? props.timeZone : undefined
+        if (zone) return merge(event, toClocks(event, zone), { id })
+        if (id === event.id) return event
+        return merge(event, { id })
       })
       .sort(
         (a, b) =>
