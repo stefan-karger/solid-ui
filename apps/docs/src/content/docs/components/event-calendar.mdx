@@ -149,6 +149,12 @@ EventCalendar
   previewClassName="h-auto p-4"
 />
 
+### Next Days
+
+The `"agenda"` view lists the events of a month, or of `agendaDays` days from the date on. It fits a narrow place, like the side of a dashboard.
+
+<ComponentPreview name="event-calendar-agenda" previewClassName="h-auto p-4" />
+
 ### People and Rooms
 
 Pass `resources`, like people or rooms, and the `"resources"` view shows them side by side for a day. An event belongs to the one in its `resourceId`. Drag it to another, or press the left and right arrow keys, and its `resourceId` changes. A new event gets the one it's drawn in. Events without a resource show only in the other views.
@@ -172,7 +178,7 @@ What people move, resize or delete is one occurrence, and `onEventsChange` gets 
 - A changed occurrence joins them as an event of its own. `recurringEventId` is the event it comes from and `originalStart` the time it replaces. Store both. The `id` can be another.
 - A deleted one joins the `exdates` of its event. If it was changed before, its own event goes away too.
 
-`onEventClick` gets the occurrence. To change all of them, change the event with the `id` in `recurringEventId`. If you [load events](#load-events) for the days that show, load every event that repeats as well, since it can have started long before.
+`onEventClick` gets the occurrence. To change all of them, as the dialog above can, change the event with the `id` in `recurringEventId`, and the changed occurrences that have the same `recurringEventId`. If you [load events](#load-events) for the days that show, load every event that repeats as well, since it can have started long before.
 
 Rules can have `FREQ` (`DAILY`, `WEEKLY`, `MONTHLY` or `YEARLY`), `INTERVAL`, `COUNT`, `UNTIL`, `BYDAY`, `BYMONTHDAY`, `BYMONTH`, `BYSETPOS` and `WKST`. Another part throws an error. An event with instants repeats at the time on the clock of its own `timeZone`, so set it: 9 AM in New York stays 9 AM there for everyone who looks.
 
@@ -186,6 +192,8 @@ Rules can have `FREQ` (`DAILY`, `WEEKLY`, `MONTHLY` or `YEARLY`), `INTERVAL`, `C
 />
 
 An event keeps its time on the clock when it moves past a change of the clock. A time that the clock skips moves on, and of two equal times it takes the first.
+
+An `<input type="datetime-local">` takes no instants. `toClock(instant, timeZone)` from `lib/time-zone` gives you its value, and `toInstant(value, timeZone)` turns it back.
 
 ### Load Events
 
@@ -207,7 +215,7 @@ Events keep the fields you add. The function in `EventCalendarContent` returns w
 
 ### Another Language
 
-`locale` sets the language of dates, the clock and the first day of the week. `labels` translates the other words.
+`locale` sets the language of dates, the clock and the first day of the week. `labels` translates the other words, also those for screen readers. `days` and `more` are functions that get a number.
 
 <ComponentPreview name="event-calendar-locale" previewClassName="h-auto p-4" />
 
@@ -282,6 +290,12 @@ People can't draw with the keyboard, so add a button that creates an event. On t
 | `recurringEventId` | `string`, the event it's an occurrence of              | -                    |
 | `originalStart`    | `string`, the start it had there                       | -                    |
 | `disabled`         | `boolean`, keeps it from moving and from being deleted | `false`              |
+
+### EventCalendarContent
+
+| Prop       | Type                                      | Default                |
+| ---------- | ----------------------------------------- | ---------------------- |
+| `children` | `(event, view) => JSX`, inside each event | its time and its title |
 
 ### EventCalendarViews
 

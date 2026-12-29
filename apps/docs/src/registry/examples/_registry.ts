@@ -280,6 +280,14 @@ export const examples: Registry["items"] = [
     ]
   },
   {
+    name: "event-calendar-agenda",
+    type: "registry:example",
+    registryDependencies: ["event-calendar"],
+    files: [
+      { path: "examples/event-calendar-agenda.tsx", type: "registry:example" }
+    ]
+  },
+  {
     name: "event-calendar-demo",
     type: "registry:example",
     registryDependencies: ["event-calendar"],
@@ -352,7 +360,13 @@ export const examples: Registry["items"] = [
   {
     name: "event-calendar-recurring",
     type: "registry:example",
-    registryDependencies: ["event-calendar"],
+    registryDependencies: [
+      "button",
+      "dialog",
+      "event-calendar",
+      "field",
+      "input"
+    ],
     files: [
       {
         path: "examples/event-calendar-recurring.tsx",
@@ -412,10 +426,24 @@ export const examples: Registry["items"] = [
     files: [{ path: "examples/gantt-baseline.tsx", type: "registry:example" }]
   },
   {
+    name: "gantt-dependencies",
+    type: "registry:example",
+    registryDependencies: ["gantt"],
+    files: [
+      { path: "examples/gantt-dependencies.tsx", type: "registry:example" }
+    ]
+  },
+  {
     name: "gantt-dialog",
     type: "registry:example",
     registryDependencies: ["button", "dialog", "field", "gantt", "input"],
     files: [{ path: "examples/gantt-dialog.tsx", type: "registry:example" }]
+  },
+  {
+    name: "gantt-locale",
+    type: "registry:example",
+    registryDependencies: ["gantt"],
+    files: [{ path: "examples/gantt-locale.tsx", type: "registry:example" }]
   },
   {
     name: "gantt-roadmap",

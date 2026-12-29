@@ -126,7 +126,7 @@ Give the Gantt a height, like `h-96`, to scroll a long plan inside it.
 
 A task with `children` runs from the first start to the last end of its parts, so only the parts move. Without a `progress` of its own, it shows that of its parts, where longer ones count more.
 
-`dependencies` draws an arrow from each task that this one waits for. The Gantt never moves the tasks that wait: do that in `onTasksChange` if your plan needs it.
+`dependencies` draws an arrow from each task that this one waits for. The Gantt never moves the tasks that wait: do that in `onTasksChange` [if your plan needs it](#move-the-tasks-that-wait).
 
 When a server renders the page, today is marked once the page runs in the browser.
 
@@ -151,6 +151,12 @@ Gantt
 
 <ComponentPreview name="gantt-dialog" previewClassName="h-auto p-4" />
 
+### Move the Tasks That Wait
+
+`onTasksChange` can change more than the task that people moved. Here, the tasks that wait for it move along when they would start too early. `canChange` keeps a task from starting before those it waits for end.
+
+<ComponentPreview name="gantt-dependencies" previewClassName="h-auto p-4" />
+
 ### Columns
 
 `columns` adds columns after the names, like an owner or a status. They stay in place while the timeline scrolls, and hide on small screens. Drag the edge of the names to make their column wider.
@@ -159,19 +165,19 @@ The last two tasks have no dates yet. Drag across their rows to plan them.
 
 <ComponentPreview name="gantt-columns" previewClassName="h-auto p-4" />
 
-### Planned dates
+### Planned Dates
 
 `baselineStart` and `baselineEnd` draw a line below the bar for the dates that were planned. The bar gets `data-variance`: `"early"`, `"on-time"` or `"late"`, by when it ends. Here, a class turns late ones red, also while people drag them.
 
 <ComponentPreview name="gantt-baseline" previewClassName="h-auto p-4" />
 
-### Several bars in a row
+### Several Bars in a Row
 
-A task with `inline` shows its `children` as bars in its own row, like the work of a person or the bookings of a room. Bars whose dates overlap go below each other. With `onCreate`, people drag across the free part of a row, or click it, to add a bar.
+A task with `inline` shows its `children` as bars in its own row, like the work of a person or the bookings of a room. Bars whose dates overlap go below each other. With `onCreate`, people drag across the free part of a row, or click it, to add a bar. `canChange` doesn't run for new bars, so check the dates in `onCreate`. `disabled` on the row keeps people from adding any.
 
 <ComponentPreview name="gantt-team" previewClassName="h-auto p-4" />
 
-### Working days
+### Working Days
 
 `isOffDay` marks days without work in the scales of days and weeks. It doesn't keep tasks away from them: use `canChange` for that, as here, where no task starts on a day off. `weekNumbers` shows the ISO number of each week in the scale of weeks.
 
@@ -182,6 +188,12 @@ A task with `inline` shows its `children` as bars in its own row, like the work 
 Tasks keep the fields you add. The function in `GanttContent` returns what the first column shows, and `bar` what the bars show. A title goes beside a bar that is too short, but your own content stays in it. Set the width of the column with `--gantt-names`, as in `class="[--gantt-names:16rem]"`. For years ahead, let people choose the scales `"quarter"` and `"year"`.
 
 <ComponentPreview name="gantt-roadmap" previewClassName="h-auto p-4" />
+
+### Another Language
+
+`locale` sets the language of dates and the first day of the week. `labels` translates the other words, also those for screen readers. `quarterNumber` and `bars` are functions that get a number.
+
+<ComponentPreview name="gantt-locale" previewClassName="h-auto p-4" />
 
 ## Accessibility
 
@@ -200,7 +212,7 @@ The plan is a [treegrid](https://www.w3.org/WAI/ARIA/apg/patterns/treegrid/) wit
 | `Escape`                                  | Puts a task back while it's dragged.                                        |
 | `Left` / `Right` on the edge of the names | Change how wide the names are.                                              |
 
-On touch screens, fingers scroll, and a tap runs `onTaskClick`. Hold a bar for a moment to drag it.
+With the keyboard, people can only add the first bar of a row, so add a button for more. On touch screens, fingers scroll, and a tap runs `onTaskClick`. Hold a bar for a moment to drag it.
 
 ## API Reference
 
@@ -255,7 +267,7 @@ On touch screens, fingers scroll, and a tap runs `onTaskClick`. Hold a bar for a
 | `baselineStart`, `baselineEnd` | `string`, the dates it was planned for        | -                |
 | `progress`                     | `number`, from 0 to 100                       | from its parts   |
 | `color`                        | `string`, any CSS color                       | `var(--primary)` |
-| `disabled`                     | `boolean`, keeps it from moving               | `false`          |
+| `disabled`                     | `boolean`, keeps it from changing             | `false`          |
 | `dependencies`                 | `string[]`, the ids of tasks it waits for     | -                |
 | `children`                     | `GanttTask[]`, its parts, which set the dates | -                |
 | `inline`                       | `boolean`, shows its parts in its own row     | `false`          |
