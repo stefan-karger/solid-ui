@@ -39,7 +39,7 @@ npm install @ui-sdk/solid @ui-sdk/core
 <Step>Install the required Solid UI dependencies:</Step>
 
 ```bash
-npx solidui-cli@latest add button toggle-group tooltip range-drag
+npx solidui-cli@latest add button toggle-group tooltip range-drag use-mobile
 ```
 
 <Step>Copy and paste the following code into your project.</Step>
@@ -106,7 +106,7 @@ const [tasks, setTasks] = createSignal([
 </Gantt>
 ```
 
-`onTasksChange` runs once, when a task is dropped or a key changes it. `task` and `action` in its second argument say what happened: `"move"` or `"resize"`. Without `onTasksChange`, the plan is read-only.
+`onTasksChange` runs once, when a task is dropped or a key changes it. `task` and `action` in its second argument say what happened: `"move"`, `"resize"` or `"schedule"`, when a task gets its first dates. Without `onTasksChange`, the plan is read-only.
 
 `canChange` gets the same details. Return `false` and nothing happens. It also runs while people drag, so a bar turns red where it can't go:
 
@@ -122,7 +122,7 @@ Give the Gantt a height, like `h-96`, to scroll a long plan inside it.
 
 ### Tasks
 
-`start` and `end` are dates like `"2026-12-10"`. `end` is the day after the last one, so the research above runs through December 9. A task that ends on the day it starts is a milestone. A task without dates has a row but no bar.
+`start` and `end` are dates like `"2026-12-10"`. `end` is the day after the last one, so the research above runs through December 9. A task that ends on the day it starts is a milestone. A task without dates has a row but no bar: people drag across the row, or click it, to give the task dates.
 
 A task with `children` runs from the first start to the last end of its parts, so only the parts move. Without a `progress` of its own, it shows that of its parts, where longer ones count more.
 
@@ -151,6 +151,14 @@ Gantt
 
 <ComponentPreview name="gantt-dialog" previewClassName="h-auto p-4" />
 
+### Columns
+
+`columns` adds columns after the names, like an owner or a status. They stay in place while the timeline scrolls, and hide on small screens. Drag the edge of the names to make their column wider.
+
+The last two tasks have no dates yet. Drag across their rows to plan them.
+
+<ComponentPreview name="gantt-columns" previewClassName="h-auto p-4" />
+
 ### Planned dates
 
 `baselineStart` and `baselineEnd` draw a line below the bar for the dates that were planned. The bar gets `data-variance`: `"early"`, `"on-time"` or `"late"`, by when it ends. Here, a class turns late ones red, also while people drag them.
@@ -171,17 +179,19 @@ Tasks keep the fields you add. The function in `GanttContent` returns what the f
 
 ## Accessibility
 
-The plan is a [treegrid](https://www.w3.org/WAI/ARIA/apg/patterns/treegrid/) with one tab stop, built on the UI SDK [Waterfall](https://ui-sdk.dev/docs/components/waterfall). Screen readers hear a task's title, dates and progress, and its new dates after a key moves it.
+The plan is a [treegrid](https://www.w3.org/WAI/ARIA/apg/patterns/treegrid/) with one tab stop for its rows, built on the UI SDK [Waterfall](https://ui-sdk.dev/docs/components/waterfall). Screen readers hear a task's title, dates and progress, and its new dates after a key moves it.
 
-| Key                     | Action                                                                      |
-| ----------------------- | --------------------------------------------------------------------------- |
-| `Up` / `Down`           | Go to another task.                                                         |
-| `Right`                 | Shows the parts of a task, then goes to its name and its bar.               |
-| `Left`                  | Goes back, then hides the parts of the task.                                |
-| `Enter` on a row        | Runs `onTaskClick`.                                                         |
-| `Enter` on a bar's cell | Goes into the bar. There, `Enter` runs `onTaskClick` and `Escape` goes out. |
-| `Left` / `Right` in it  | Move the task by a day, with `Shift` they change its end.                   |
-| `Escape`                | Puts a task back while it's dragged.                                        |
+| Key                                       | Action                                                                      |
+| ----------------------------------------- | --------------------------------------------------------------------------- |
+| `Up` / `Down`                             | Go to another task.                                                         |
+| `Right`                                   | Shows the parts of a task, then goes to its name, its columns and its bar.  |
+| `Left`                                    | Goes back, then hides the parts of the task.                                |
+| `Enter` on a row                          | Runs `onTaskClick`.                                                         |
+| `Enter` on a bar's cell                   | Goes into the bar. There, `Enter` runs `onTaskClick` and `Escape` goes out. |
+| `Enter` on a cell without a bar           | Gives the task dates in view.                                               |
+| `Left` / `Right` in it                    | Move the task by a day, with `Shift` they change its end.                   |
+| `Escape`                                  | Puts a task back while it's dragged.                                        |
+| `Left` / `Right` on the edge of the names | Change how wide the names are.                                              |
 
 On touch screens, fingers scroll, and a tap runs `onTaskClick`. Hold a bar for a moment to drag it.
 
@@ -215,6 +225,16 @@ On touch screens, fingers scroll, and a tap runs `onTaskClick`. Hold a bar for a
 | ---------- | --------------------------- | --------- |
 | `children` | `(task) => JSX`, its name   | the title |
 | `bar`      | `(task) => JSX`, in its bar | the title |
+| `columns`  | `GanttColumn[]`             | -         |
+
+### GanttColumn
+
+| Field    | Type                     | Default  |
+| -------- | ------------------------ | -------- |
+| `id`     | `string`                 | required |
+| `header` | `string`                 | required |
+| `cell`   | `(task) => JSX`          | required |
+| `width`  | `string`, any CSS length | `"6rem"` |
 
 ### GanttTask
 

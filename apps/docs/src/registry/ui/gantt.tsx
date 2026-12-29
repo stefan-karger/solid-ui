@@ -1,6 +1,6 @@
 // Inline SVG icons from Lucide (https://lucide.dev), ISC License, Copyright (c) Lucide Icons and Contributors.
 import type { ComponentProps, JSX } from "@solidjs/web"
-import { announce, isRTL } from "@ui-sdk/core"
+import { announce, bindDrag, isRTL } from "@ui-sdk/core"
 import {
   addDays,
   addMonths,
@@ -22,6 +22,7 @@ import {
   createSignal,
   For,
   omit,
+  onCleanup,
   onFlush,
   onSettled,
   Show,
@@ -30,6 +31,7 @@ import {
 } from "solid-js"
 
 import { cn } from "~/lib/utils"
+import { useIsMobile } from "~/registry/hooks/use-mobile"
 import { useRangeDrag } from "~/registry/lib/range-drag"
 import { Button } from "~/registry/ui/button"
 import { ToggleGroup, ToggleGroupItem } from "~/registry/ui/toggle-group"
@@ -65,7 +67,17 @@ type GanttTask = {
 type GanttChange = {
   /** The task that changed, as it is now. */
   task: GanttTask
-  action: "move" | "resize"
+  /** `"schedule"` gives dates to a task that had none. */
+  action: "move" | "resize" | "schedule"
+}
+
+type GanttColumn<T extends GanttTask = GanttTask> = {
+  id: string
+  header: string
+  /** Any CSS length. Defaults to `6rem`. */
+  width?: string
+  /** What it shows for a task. */
+  cell: (task: T) => JSX.Element
 }
 
 type Dates = { start: string; end: string }
@@ -257,6 +269,8 @@ const defaultLabels = {
   noTasks: "No tasks",
   refused: "Not possible here",
   edit: "Enter goes to the bar to change its dates.",
+  schedule: "Enter gives it dates.",
+  resizeNames: "Width of the names",
   instructions:
     "Left and right arrow keys move, with Shift they resize. Escape goes back to the plan."
 }
@@ -295,7 +309,7 @@ const GanttContext = createContext<GanttContextValue>()
 type GanttProps<T extends GanttTask> = Omit<ComponentProps<"div">, "class"> & {
   class?: string
   tasks: T[]
-  /** Runs when a task is moved or resized. Without it, they stay. */
+  /** Runs when a task is moved, resized or gets dates. Without it, they stay. */
   onTasksChange?: (tasks: T[], details: GanttChange & { task: T }) => void
   /** Whether a change can happen. It also runs while a task is dragged. */
   canChange?: (details: GanttChange & { task: T }) => boolean
@@ -443,6 +457,8 @@ type GanttContentProps<T extends GanttTask> = Omit<
   class?: string
   /** What the first column shows for a task. Defaults to its title. */
   children?: (task: T) => JSX.Element
+  /** More columns after the first one, on screens with room for them. */
+  columns?: GanttColumn<T>[]
   /** What the bar of a task shows. Defaults to its title. */
   bar?: (task: T) => JSX.Element
 }
@@ -450,10 +466,26 @@ type GanttContentProps<T extends GanttTask> = Omit<
 /** The tasks and their bars on the timeline. */
 const GanttContent = <T extends GanttTask>(props: GanttContentProps<T>) => {
   const gantt = useContext(GanttContext)
-  const others = omit(props, "bar", "children", "class")
+  const others = omit(props, "bar", "children", "class", "columns")
   let scroller!: HTMLDivElement
   let timeline!: HTMLDivElement
+  let pane!: HTMLDivElement
   let names!: HTMLDivElement
+  // Hidden cells would stop the arrow keys, so small screens leave them out.
+  const isMobile = useIsMobile()
+  const columns = () => ((!isMobile() && props.columns) || []) as GanttColumn[]
+  const [namesWidth, setNamesWidth] = createSignal<number>()
+  const [namesRange, setNamesRange] = createSignal<{
+    now: number
+    most: number
+  }>()
+  const measureNames = () => {
+    const now = names.offsetWidth
+    const others = pane.offsetWidth - now
+    // Some of the timeline always shows.
+    const most = Math.max(scroller.clientWidth - others - 128, namesLeast)
+    setNamesRange({ now, most })
+  }
 
   const start = () => gantt.plan().start
   const days = () => daysBetween(start(), gantt.plan().end)
@@ -493,6 +525,13 @@ const GanttContent = <T extends GanttTask>(props: GanttContentProps<T>) => {
   )
   const isLocked = (task: GanttTask) =>
     !gantt.change() || task.disabled === true
+  // As long as a cell of the scale, like from one day of a month to the next.
+  const sizeAt = (day: number) => {
+    const from = addDays(start(), day)
+    return daysBetween(from, nextUnit(scales[gantt.scale()].unit, from))
+  }
+  const canSchedule = (task: GanttTask | undefined) =>
+    task !== undefined && !isLocked(task) && !partsOf(task) && !datesOf(task)
   const formatDates = (dates: Dates) => {
     const last = addDays(dates.end, -1)
     return last > dates.start
@@ -538,7 +577,8 @@ const GanttContent = <T extends GanttTask>(props: GanttContentProps<T>) => {
     tracks: () => [track],
     length: days,
     step: () => 1,
-    size: () => 1,
+    // A click gives a task a day, a week or whatever a cell shows.
+    size: sizeAt,
     range(id) {
       const task = saved().get(id)
       const dates = task && datesOf(task)
@@ -552,13 +592,19 @@ const GanttContent = <T extends GanttTask>(props: GanttContentProps<T>) => {
       const task = place(saved().get(id)!, range)
       gantt.change()?.(replaceTask(gantt.tasks(), task), { task, action })
     },
-    isAllowed: (id, range, action) =>
-      (action !== "move" && action !== "resize") ||
-      gantt.canChange({ task: place(saved().get(id)!, range), action }),
-    onDraw: () => undefined,
+    isAllowed(id, range, action) {
+      const task = saved().get(id)
+      if (!task || action === "delete") return false
+      return gantt.canChange({
+        task: place(task, range),
+        action: action === "draw" ? "schedule" : action
+      })
+    },
+    onDraw: (id) =>
+      canSchedule(saved().get(id)) ? (range) => schedule(id, range) : undefined,
     inset(el) {
       if (el !== scroller) return undefined
-      const width = names.offsetWidth
+      const width = pane.offsetWidth
       return isRTL(el) ? { right: width } : { left: width }
     },
     message(id) {
@@ -567,6 +613,13 @@ const GanttContent = <T extends GanttTask>(props: GanttContentProps<T>) => {
     },
     refusal: () => gantt.labels().refused
   })
+  const schedule = (id: string, range: { start: number; end: number }) => {
+    const task = place(saved().get(id)!, range)
+    gantt.change()?.(replaceTask(gantt.tasks(), task), {
+      task,
+      action: "schedule"
+    })
+  }
   const trackProps = drag.track(track)
   createEffect(
     () => Boolean(drag.draft()),
@@ -598,7 +651,7 @@ const GanttContent = <T extends GanttTask>(props: GanttContentProps<T>) => {
   // while the Gantt is hidden, like in a tab, where the timeline has no width.
   let first = 0
   const daysInView = () =>
-    ((scroller.clientWidth - names.offsetWidth) /
+    (Math.max(scroller.clientWidth - pane.offsetWidth, 0) /
       (timeline.offsetWidth || Infinity)) *
     days()
   const look = () => {
@@ -620,6 +673,25 @@ const GanttContent = <T extends GanttTask>(props: GanttContentProps<T>) => {
     const left = (first / count) * timeline.offsetWidth
     scroller.scrollLeft = isRTL(scroller) ? -left : left
     remember()
+  }
+  // Gives a task dates in view: today, if it shows, or the nearest that it can have.
+  const scheduleInView = (id: string) => {
+    const [now, shown] = [daysBetween(start(), todayDate()), daysInView()]
+    const isShown = now >= first && now < first + shown
+    const from = isShown ? now : Math.ceil(first + shown / 3)
+    const inView = Array.from(
+      { length: Math.floor(shown) },
+      (_, index) => Math.ceil(first) + index
+    )
+    // The days before it come last, from the latest.
+    const before = inView.filter((day) => day < from).reverse()
+    for (const day of [...inView.filter((day) => day >= from), ...before]) {
+      const range = { start: day, end: day + sizeAt(day) }
+      const task = place(saved().get(id)!, range)
+      if (gantt.canChange({ task, action: "schedule" }))
+        return schedule(id, range)
+    }
+    announce(gantt.labels().refused)
   }
   createEffect(
     () => ({ start: start(), days: days(), scale: gantt.scale() }),
@@ -647,9 +719,11 @@ const GanttContent = <T extends GanttTask>(props: GanttContentProps<T>) => {
       isHidden = !timeline.offsetWidth
       if (wasHidden && !isHidden) restore(days())
       look()
+      measureNames()
     })
     observer.observe(timeline)
     observer.observe(scroller)
+    observer.observe(pane)
     return () => observer.disconnect()
   })
 
@@ -687,15 +761,45 @@ const GanttContent = <T extends GanttTask>(props: GanttContentProps<T>) => {
             details.cancel()
             gantt.open()?.(saved().get(id!)!)
           }}
-          class="relative w-max min-w-full select-none"
+          style={{
+            "--gantt-columns": `calc(0rem ${columns()
+              .map((column) => `+ ${column.width ?? "6rem"}`)
+              .join(" ")})`,
+            "--gantt-names":
+              namesWidth() &&
+              `${Math.min(namesWidth()!, namesRange()?.most ?? Infinity)}px`
+          }}
+          class="relative w-max min-w-full select-none [--gantt-pane:var(--gantt-names)] md:[--gantt-pane:calc(var(--gantt-names)+var(--gantt-columns))]"
         >
           <WaterfallPrimitive.WaterfallHeaderRow class="cn-gantt-header-row sticky top-0 z-40 flex border-b bg-background">
-            <WaterfallPrimitive.WaterfallColumnHeader
-              ref={names}
-              class="cn-gantt-name sticky start-0 z-10 flex w-(--gantt-names) shrink-0 items-end border-e bg-background pb-1 font-medium"
+            <div
+              ref={pane}
+              role="none"
+              class="sticky start-0 z-10 flex w-(--gantt-pane) shrink-0 border-e bg-background font-medium"
             >
-              {gantt.labels().task}
-            </WaterfallPrimitive.WaterfallColumnHeader>
+              <WaterfallPrimitive.WaterfallColumnHeader
+                ref={names}
+                aria-label={gantt.labels().task}
+                class="cn-gantt-name relative flex w-(--gantt-names) shrink-0 items-end pb-1"
+              >
+                {gantt.labels().task}
+                <NamesHandle
+                  range={namesRange()}
+                  width={namesWidth()}
+                  onWidthChange={(width) => setNamesWidth(width)}
+                />
+              </WaterfallPrimitive.WaterfallColumnHeader>
+              <For each={columns()} keyed={(column) => column.id}>
+                {(column) => (
+                  <WaterfallPrimitive.WaterfallColumnHeader
+                    class="cn-gantt-name flex shrink-0 items-end pb-1 max-md:hidden"
+                    style={{ width: column().width ?? "6rem" }}
+                  >
+                    <span class="truncate">{column().header}</span>
+                  </WaterfallPrimitive.WaterfallColumnHeader>
+                )}
+              </For>
+            </div>
             <WaterfallPrimitive.WaterfallColumnHeader
               aria-label={gantt.labels().timeline}
               class="relative h-12 shrink-0"
@@ -711,7 +815,7 @@ const GanttContent = <T extends GanttTask>(props: GanttContentProps<T>) => {
                       width: percent(daysBetween(unit().start, unit().end))
                     }}
                   >
-                    <span class="sticky start-(--gantt-names) inline-block max-w-full truncate px-2 leading-6 font-medium">
+                    <span class="sticky start-(--gantt-pane) inline-block max-w-full truncate px-2 leading-6 font-medium">
                       {formatDate(
                         unit().start,
                         gantt.locale(),
@@ -750,7 +854,7 @@ const GanttContent = <T extends GanttTask>(props: GanttContentProps<T>) => {
               trackProps.ref(el)
             }}
             aria-hidden="true"
-            class="pointer-events-none absolute start-(--gantt-names) top-12 bottom-0"
+            class="pointer-events-none absolute start-(--gantt-pane) top-12 bottom-0"
             style={{ width: width() }}
           >
             <For each={offDays()} keyed={(stripe) => stripe.start}>
@@ -803,48 +907,81 @@ const GanttContent = <T extends GanttTask>(props: GanttContentProps<T>) => {
               const named = createMemo(() => saved().get(row().item.value)!)
               const dates = () => datesOf(task())
               const canEdit = () => !isLocked(task()) && !partsOf(task())
+              const isEmpty = () => canSchedule(named())
+              // These hold a press, so they stay while the task itself changes.
+              const id = createMemo(() => row().item.value)
+              const area = createMemo(() => drag.area(track, id()))
               return (
                 <WaterfallPrimitive.WaterfallRow
                   value={row().item.value}
                   class="group/row relative flex outline-none after:pointer-events-none after:absolute after:inset-0 after:z-30 after:ring-ring after:ring-inset focus-visible:after:ring-2"
                   style={{ height: `${ROW}rem` }}
                 >
-                  <WaterfallPrimitive.WaterfallRowHeader class="cn-gantt-name sticky start-0 z-20 flex w-(--gantt-names) shrink-0 items-center gap-1 border-e border-b bg-background outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset">
-                    <Show when={hasParts()}>
-                      <WaterfallPrimitive.WaterfallIndicator class="ms-[calc((var(--waterfall-level)-1)*1rem)] flex size-5 shrink-0 items-center justify-center text-muted-foreground not-data-branch:invisible data-expanded:[&_svg]:rotate-90 rtl:data-expanded:[&_svg]:-rotate-90">
-                        <svg
-                          width="24"
-                          height="24"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          stroke-width="2"
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
-                          aria-hidden="true"
-                          class="size-4 transition-transform rtl:-scale-x-100"
+                  <div
+                    role="none"
+                    class="sticky start-0 z-20 flex w-(--gantt-pane) shrink-0 border-e bg-background"
+                  >
+                    <WaterfallPrimitive.WaterfallRowHeader class="cn-gantt-name flex w-(--gantt-names) shrink-0 items-center gap-1 border-b outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset">
+                      <Show when={hasParts()}>
+                        <WaterfallPrimitive.WaterfallIndicator class="ms-[calc((var(--waterfall-level)-1)*1rem)] flex size-5 shrink-0 items-center justify-center text-muted-foreground not-data-branch:invisible data-expanded:[&_svg]:rotate-90 rtl:data-expanded:[&_svg]:-rotate-90">
+                          <svg
+                            width="24"
+                            height="24"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                            class="size-4 transition-transform rtl:-scale-x-100"
+                          >
+                            <path d="m9 18 6-6-6-6" />
+                          </svg>
+                        </WaterfallPrimitive.WaterfallIndicator>
+                      </Show>
+                      {props.children?.(named() as T) ?? (
+                        <span class="truncate">{named().title}</span>
+                      )}
+                    </WaterfallPrimitive.WaterfallRowHeader>
+                    <For each={columns()} keyed={(column) => column.id}>
+                      {(column) => (
+                        <WaterfallPrimitive.WaterfallCell
+                          class="cn-gantt-name flex shrink-0 items-center border-b outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset max-md:hidden"
+                          style={{ width: column().width ?? "6rem" }}
                         >
-                          <path d="m9 18 6-6-6-6" />
-                        </svg>
-                      </WaterfallPrimitive.WaterfallIndicator>
-                    </Show>
-                    {props.children?.(named() as T) ?? (
-                      <span class="truncate">{named().title}</span>
-                    )}
-                  </WaterfallPrimitive.WaterfallRowHeader>
+                          <span class="min-w-0 truncate">
+                            {column().cell(named())}
+                          </span>
+                        </WaterfallPrimitive.WaterfallCell>
+                      )}
+                    </For>
+                  </div>
                   <WaterfallPrimitive.WaterfallBar
+                    {...area()}
                     aria-description={
-                      canEdit() && dates() ? gantt.labels().edit : undefined
+                      isEmpty()
+                        ? gantt.labels().schedule
+                        : canEdit() && dates()
+                          ? gantt.labels().edit
+                          : undefined
                     }
+                    onClick={(event) => {
+                      if (!isEmpty()) return
+                      event.stopPropagation()
+                      area().onClick(event)
+                    }}
                     onKeyDown={(event) => {
                       if (event.key !== "Enter" || !canEdit()) return
-                      const bar = event.currentTarget.querySelector("button")
-                      if (!bar) return
                       event.preventDefault()
                       event.stopPropagation()
-                      bar.focus()
+                      const cell = event.currentTarget
+                      if (isEmpty()) scheduleInView(id())
+                      // The bar is there once the app has given the task dates.
+                      onFlush(() => cell.querySelector("button")?.focus())
                     }}
-                    class="relative shrink-0 overflow-x-clip border-b outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+                    data-empty={isEmpty() ? "" : undefined}
+                    class="relative shrink-0 overflow-x-clip border-b outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset data-empty:cursor-cell"
                     style={{ width: width() }}
                   >
                     <Show when={baselineOf(task())}>
@@ -891,6 +1028,59 @@ const GanttContent = <T extends GanttTask>(props: GanttContentProps<T>) => {
         <TooltipContent>{tip()}</TooltipContent>
       </Tooltip>
     </div>
+  )
+}
+
+const namesLeast = 96
+/** Changes how wide the first column is, in pixels. */
+const NamesHandle = (props: {
+  range: { now: number; most: number } | undefined
+  width: number | undefined
+  onWidthChange: (width: number | undefined) => void
+}) => {
+  const gantt = useContext(GanttContext)
+  let handle!: HTMLDivElement
+  let stop: (() => void) | undefined
+  onCleanup(() => stop?.())
+  const measure = () => handle.parentElement!.offsetWidth
+  const change = (width: number) => {
+    const most = props.range?.most ?? namesLeast
+    props.onWidthChange(Math.round(Math.min(Math.max(width, namesLeast), most)))
+  }
+  return (
+    <div
+      ref={handle}
+      role="separator"
+      tabindex="0"
+      data-slot="gantt-names-handle"
+      aria-label={gantt.labels().resizeNames}
+      aria-orientation="vertical"
+      aria-valuenow={props.range?.now}
+      aria-valuemin={namesLeast}
+      aria-valuemax={props.range?.most}
+      onPointerDown={(event) => {
+        if (event.button !== 0) return
+        const [from, before] = [measure(), props.width]
+        const sign = isRTL(handle) ? -1 : 1
+        stop?.()
+        stop = bindDrag(handle, event, {
+          cancelOnEscape: true,
+          onMove: ({ x }) => change(from + (x - event.clientX) * sign),
+          onEnd: (_event, isCanceled) => {
+            if (isCanceled) props.onWidthChange(before)
+          }
+        })
+      }}
+      onDblClick={() => props.onWidthChange(undefined)}
+      onKeyDown={(event) => {
+        const by = { ArrowLeft: -16, ArrowRight: 16 }[event.key]
+        if (!by) return
+        event.preventDefault()
+        event.stopPropagation()
+        change(measure() + (isRTL(handle) ? -by : by))
+      }}
+      class="absolute inset-y-0 -end-1 z-10 w-2 cursor-col-resize touch-none outline-none after:absolute after:inset-y-0 after:start-1/2 after:w-0.5 after:-translate-x-1/2 hover:after:bg-ring focus-visible:after:bg-ring rtl:after:translate-x-1/2"
+    />
   )
 }
 
@@ -1007,7 +1197,7 @@ const GanttBar = (props: {
           "inset-inline-start": props.start,
           width: width()
         }}
-        class="cn-gantt-bar group/bar absolute inset-y-1 flex scroll-ms-[calc(var(--gantt-names)+1rem)] items-center overflow-clip bg-[color-mix(in_oklab,var(--gantt-color)_25%,var(--background))] text-start outline-none [--gantt-color:var(--primary)] focus-visible:ring-2 focus-visible:ring-ring data-action:z-10 data-baseline:bottom-2 data-milestone:justify-center data-milestone:overflow-visible data-milestone:bg-transparent data-refused:cursor-not-allowed data-refused:opacity-60 data-refused:ring-destructive data-refused:not-data-milestone:ring-2 data-[action=move]:shadow-lg"
+        class="cn-gantt-bar group/bar absolute inset-y-1 flex scroll-ms-[calc(var(--gantt-pane)+1rem)] items-center overflow-clip bg-[color-mix(in_oklab,var(--gantt-color)_25%,var(--background))] text-start outline-none [--gantt-color:var(--primary)] focus-visible:ring-2 focus-visible:ring-ring data-action:z-10 data-baseline:bottom-2 data-milestone:justify-center data-milestone:overflow-visible data-milestone:bg-transparent data-refused:cursor-not-allowed data-refused:opacity-60 data-refused:ring-destructive data-refused:not-data-milestone:ring-2 data-[action=move]:shadow-lg"
       >
         <Show
           when={!isMilestone(props.task)}
@@ -1020,7 +1210,7 @@ const GanttBar = (props: {
             style={{ width: done() }}
           />
           <Show when={!isOutside()}>
-            <span class="sticky start-(--gantt-names) truncate px-2 font-medium">
+            <span class="sticky start-(--gantt-pane) truncate px-2 font-medium">
               {props.content?.(props.task) ?? props.task.title}
               <Show when={draft() && !areDatesOutside()}>
                 <span class="ms-2">{draftDates()}</span>
@@ -1271,6 +1461,7 @@ export {
   GanttTitle,
   GanttToday,
   type GanttChange,
+  type GanttColumn,
   type GanttContentProps,
   type GanttLabels,
   type GanttProps,
