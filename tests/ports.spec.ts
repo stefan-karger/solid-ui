@@ -677,8 +677,9 @@ test("event calendar moves events between resources", async ({ page }) => {
   await expect(event("Closed for painting")).toHaveAccessibleName(
     /^Closed for painting, Garden room, Dec 14 – 16, 2026$/
   )
-  // There is no room before the first.
+  // There is no room before the first, and nothing above or below.
   await event("Closed for painting").press("ArrowLeft")
+  await event("Closed for painting").press("ArrowDown")
   await expect(event("Closed for painting")).toHaveAccessibleName(/Garden room/)
 
   const box = (await event("Workshop").boundingBox())!

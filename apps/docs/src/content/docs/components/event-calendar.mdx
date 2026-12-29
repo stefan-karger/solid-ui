@@ -195,7 +195,7 @@ Events keep the fields you add. The function in `EventCalendarContent` returns w
 
 ## Accessibility
 
-The days are one tab stop, and each event is another. Screen readers hear an event's title, date and time, and its new time after a key moves it.
+The days are one tab stop, and each event is another. Screen readers hear an event's title, resource, date and time, and its new time after a key moves it.
 
 | Key                      | Action                                                                                                             |
 | ------------------------ | ------------------------------------------------------------------------------------------------------------------ |
@@ -219,9 +219,9 @@ People can't draw with the keyboard, so add a button that creates an event. On t
 | ---------------- | ------------------------------------------------------------------- | --------------- |
 | `events`         | `EventCalendarEvent[]`                                              | required        |
 | `onEventsChange` | `(events, { event, action }) => void`                               | -               |
-| `onEventCreate`  | `(range: { start, end, resourceId }) => void`                       | -               |
+| `onEventCreate`  | `(range: { start, end, resourceId? }) => void`                      | -               |
 | `canChange`      | `({ event, action }) => boolean`                                    | -               |
-| `canCreate`      | `({ start, end, resourceId }) => boolean`                           | -               |
+| `canCreate`      | `({ start, end, resourceId? }) => boolean`                          | -               |
 | `onEventClick`   | `(event) => void`                                                   | -               |
 | `resources`      | `{ id: string, title: string }[]`                                   | -               |
 | `view`           | `"month"`, `"week"`, `"days"`, `"day"`, `"resources"` or `"agenda"` | -               |

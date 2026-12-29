@@ -639,7 +639,8 @@ const useEventDrag = (options: {
     axis: options.axis,
     tracks: options.tracks,
     length,
-    every,
+    // The all-day events of all resources are one track.
+    every: () => (isDays && calendar.columns() ? 0 : every()),
     step: () => (isDays ? DAY : calendar.step()),
     size: () =>
       isDays ? DAY : Math.min(calendar.settings().interval, length()),
@@ -650,16 +651,14 @@ const useEventDrag = (options: {
     },
     range(id) {
       const event = find(id)
-      return event && toRange(event)
+      return event && columnOf(event) >= 0 ? toRange(event) : undefined
     },
     isLocked: (id) => !calendar.change() || find(id)?.disabled === true,
     // Days can't change the length of an event that is shorter than one.
     canResize: (id) => !isDays || (!calendar.columns() && isBar(find(id)!)),
     settle({ start, end }, by, action) {
       const isResize = action === "resize"
-      const columns = calendar.columns()
-      if (columns && !columns[columnAt(start)]) return undefined
-      if (isDays && (isResize || columns)) return { start, end }
+      if (isDays && (isResize || calendar.columns())) return { start, end }
       // Across days, the day it starts on has to show. An end that grows stays
       // at the hours that show, and else a part of the event does.
       const from = !isDays && isResize && by > 0 ? end - 1 : start
@@ -692,10 +691,13 @@ const useEventDrag = (options: {
         if ((find(id)?.start ?? start) !== start) calendar.setDate(shown[0]!)
       })
     },
-    isAllowed: (id, range, action) =>
-      action === "draw"
+    isAllowed(id, range, action) {
+      const columns = calendar.columns()
+      if (columns && columns[columnAt(range.start)] === undefined) return false
+      return action === "draw"
         ? calendar.canCreate(toDrawn(range))
-        : calendar.canChange({ event: place(find(id)!, range), action }),
+        : calendar.canChange({ event: place(find(id)!, range), action })
+    },
     onDraw: () => {
       const create = calendar.create()
       return create && ((range) => create(toDrawn(range)))
@@ -1261,15 +1263,21 @@ const TimeGrid = (props: { content: EventContent | undefined }) => {
       <div
         class={cn("grid", !isResources() && tracks().length > 1 && "min-w-xl")}
         style={{
-          "grid-template-columns": `4rem repeat(${tracks().length}, minmax(${isResources() ? "7rem" : 0}, 1fr))`
+          "grid-template-columns": `4rem repeat(${Math.max(tracks().length, 1)}, minmax(0, 1fr))`,
+          "min-width": isResources()
+            ? `${tracks().length * 7 + 4}rem`
+            : undefined
         }}
       >
         <div class="sticky top-0 z-30 col-span-full grid grid-cols-subgrid border-b bg-background text-xs">
           <span class="sticky start-0 z-30 bg-background" />
-          <For each={calendar.columns() ? calendar.resources() : []}>
+          <For
+            each={calendar.columns() ? calendar.resources() : []}
+            keyed={(resource) => resource.id}
+          >
             {(resource) => (
               <span class="truncate px-2 py-2.5 text-center font-medium">
-                {resource.title}
+                {resource().title}
               </span>
             )}
           </For>
@@ -1285,7 +1293,7 @@ const TimeGrid = (props: { content: EventContent | undefined }) => {
               </div>
             )}
           </For>
-          <span class="sticky start-0 z-30 border-t bg-background px-2 py-1.5 text-end text-muted-foreground">
+          <span class="sticky start-0 z-30 col-start-1 border-t bg-background px-2 py-1.5 text-end text-muted-foreground">
             {calendar.labels().allDay}
           </span>
           <div
@@ -1331,61 +1339,64 @@ const TimeGrid = (props: { content: EventContent | undefined }) => {
           </For>
         </div>
         <For each={tracks()}>
-          {(track) => (
-            <div
-              data-slot="event-calendar-times-day"
-              {...drag.track(track)}
-              {...offDay(calendar, dayOfTrack(track))}
-              class="relative border-s bg-[linear-gradient(to_bottom,var(--border)_1px,transparent_1px)] bg-size-[100%_var(--slot)] select-none data-off:bg-muted/60"
-              style={{ height: dayHeight() }}
-            >
-              <For
-                each={blocks().filter((segment) => segment.track === track)}
-                keyed={(segment) => segment.id}
+          {(track) => {
+            const trackProps = drag.track(track)
+            return (
+              <div
+                data-slot="event-calendar-times-day"
+                {...trackProps}
+                {...offDay(calendar, dayOfTrack(track))}
+                class="relative border-s bg-[linear-gradient(to_bottom,var(--border)_1px,transparent_1px)] bg-size-[100%_var(--slot)] select-none data-off:bg-muted/60"
+                style={{ height: dayHeight() }}
               >
-                {(segment) => (
-                  <SegmentButton
-                    segment={segment()}
-                    drag={drag}
-                    style={styleOf(segment())}
-                    class={cn(
-                      "flex-wrap content-start gap-x-1.5 px-2 leading-3.5 before:absolute before:inset-y-0 before:start-0 before:w-0.75 before:bg-(--event-color)",
-                      filled,
-                      !segment().isStart && "rounded-t-none",
-                      !segment().isEnd && "rounded-b-none"
-                    )}
-                    edges="hours"
-                  >
-                    {contentOf(
-                      props.content,
-                      segment().event,
-                      calendar.view()
-                    ) ?? (
-                      <>
-                        <span class="max-w-full truncate font-medium">
-                          {segment().event.title}
-                        </span>
-                        <EventTime
-                          event={segment().event}
-                          hasEnd
-                          class="max-w-full truncate"
-                        />
-                      </>
-                    )}
-                  </SegmentButton>
-                )}
-              </For>
-              <Show when={isNow(dayOfTrack(track))}>
-                <span
-                  aria-hidden="true"
-                  class="pointer-events-none absolute inset-x-0 z-10 h-0.5 -translate-y-1/2 bg-destructive"
-                  style={{
-                    top: `${((minutesOf(calendar.now()!) - first()) / length()) * 100}%`
-                  }}
-                />
-              </Show>
-            </div>
-          )}
+                <For
+                  each={blocks().filter((segment) => segment.track === track)}
+                  keyed={(segment) => segment.id}
+                >
+                  {(segment) => (
+                    <SegmentButton
+                      segment={segment()}
+                      drag={drag}
+                      style={styleOf(segment())}
+                      class={cn(
+                        "flex-wrap content-start gap-x-1.5 px-2 leading-3.5 before:absolute before:inset-y-0 before:start-0 before:w-0.75 before:bg-(--event-color)",
+                        filled,
+                        !segment().isStart && "rounded-t-none",
+                        !segment().isEnd && "rounded-b-none"
+                      )}
+                      edges="hours"
+                    >
+                      {contentOf(
+                        props.content,
+                        segment().event,
+                        calendar.view()
+                      ) ?? (
+                        <>
+                          <span class="max-w-full truncate font-medium">
+                            {segment().event.title}
+                          </span>
+                          <EventTime
+                            event={segment().event}
+                            hasEnd
+                            class="max-w-full truncate"
+                          />
+                        </>
+                      )}
+                    </SegmentButton>
+                  )}
+                </For>
+                <Show when={isNow(dayOfTrack(track))}>
+                  <span
+                    aria-hidden="true"
+                    class="pointer-events-none absolute inset-x-0 z-10 h-0.5 -translate-y-1/2 bg-destructive"
+                    style={{
+                      top: `${((minutesOf(calendar.now()!) - first()) / length()) * 100}%`
+                    }}
+                  />
+                </Show>
+              </div>
+            )
+          }}
         </For>
       </div>
     </div>
@@ -1644,7 +1655,9 @@ const EventCalendarViews = (props: EventCalendarViewsProps) => {
       <For
         each={
           props.views ??
-          (calendar.resources().length > 0 ? resourceViews : allViews)
+          (calendar.resources().length > 0 || calendar.view() === "resources"
+            ? resourceViews
+            : allViews)
         }
       >
         {(view) => (
