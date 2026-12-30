@@ -182,7 +182,7 @@ export const aiExamples: Registry["items"] = [
   {
     name: "ai-prompt-input-mentions",
     type: "registry:example",
-    registryDependencies: ["input-group", "token-input", "trigger-menu"],
+    registryDependencies: ["input-group", "token-input"],
     files: [
       {
         path: "examples/ai-elements/prompt-input-mentions.tsx",

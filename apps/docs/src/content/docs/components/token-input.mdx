@@ -1,6 +1,6 @@
 ---
 title: Token Input
-description: A text field where mentions, files and commands stay in one piece.
+description: A text field with suggestions while you type, where a choice becomes a token or plain text.
 component: true
 new: true
 ---
@@ -19,7 +19,7 @@ new: true
 <TabsContent value="cli">
 
 ```bash
-npx solidui-cli@latest add token-input trigger-menu
+npx solidui-cli@latest add token-input
 ```
 
 </TabsContent>
@@ -27,10 +27,6 @@ npx solidui-cli@latest add token-input trigger-menu
 <TabsContent value="manual">
 
 <Steps class="mb-0 pt-2">
-
-<Step>
-  Add [Trigger Menu](/docs/components/trigger-menu/) for the suggestions.
-</Step>
 
 <Step>Copy and paste the following code into your project.</Step>
 
@@ -44,17 +40,42 @@ npx solidui-cli@latest add token-input trigger-menu
 
 </CodeTabs>
 
-`trigger-menu` is for suggestions while typing. Leave it out if your code inserts the tokens.
-
 ## Usage
 
 ```tsx showLineNumbers
 import {
   TokenInput,
   TokenInputEditor,
-  type TokenInputValue
+  TokenInputMenu
 } from "~/components/ui/token-input"
 ```
+
+```tsx showLineNumbers
+<TokenInput>
+  <TokenInputEditor aria-label="Comment" />
+  <TokenInputMenu triggers={[{ char: "@", type: "person", items: people }]} />
+</TokenInput>
+```
+
+`TokenInputMenu` suggests the `items` of a trigger after its `char`. Leave it out if only your code inserts tokens.
+
+### Token or Text
+
+Each trigger decides what a choice becomes:
+
+- **A token** stays in one piece, and your app knows which person or file it is. This is the default, and `type` names the kind.
+- **Plain text** is enough for labels or emoji. Return it from `insert`.
+
+```tsx showLineNumbers
+const triggers: TokenInputTrigger[] = [
+  { char: "@", type: "person", items: people },
+  { char: "#", items: ["bug", "docs"], insert: (item) => `#${item.label} ` }
+]
+```
+
+### The Value
+
+The value is an array of text and tokens. A token has a `type`, a `value` for your app and a `label` that people read.
 
 ```tsx showLineNumbers
 const draft: TokenInputValue = [
@@ -62,44 +83,68 @@ const draft: TokenInputValue = [
   { type: "person", value: "grace", label: "Grace Hopper" },
   " for the review."
 ]
-
-<TokenInput defaultValue={draft}>
-  <TokenInputEditor aria-label="Comment" />
-</TokenInput>
 ```
 
-The value is an array of text and tokens. A token has a `type`, a `value` for your app and a `label` that people read.
+Pass it as `defaultValue`, or control it with `value` and `onValueChange`. These helpers turn the value into a string and back:
 
-For suggestions, put a [Trigger Menu](/docs/components/trigger-menu/) inside and give its triggers a `type`. The editor is the field, so leave out `TriggerMenuInput`.
-
-```tsx showLineNumbers
-<TokenInput>
-  <TokenInputEditor aria-label="Comment" />
-  <TriggerMenu triggers={[{ char: "@", type: "person", items: people }]}>
-    <TriggerMenuContent />
-  </TriggerMenu>
-</TokenInput>
-```
-
-If plain text is enough, use a [Trigger Menu](/docs/components/trigger-menu/#trigger-menu-or-token-input) without a Token Input.
+| Helper           | Returns                                                                               |
+| ---------------- | ------------------------------------------------------------------------------------- |
+| `toLabel(value)` | What people read: `Thanks Grace Hopper for the review.`                               |
+| `toText(value)`  | Text to save, tokens included: `Thanks [@Grace Hopper](person:grace) for the review.` |
+| `fromText(text)` | The value, read back from `toText`.                                                   |
 
 ## Composition
 
 ```text
 TokenInput
 ├── TokenInputEditor
-└── TriggerMenu
+└── TokenInputMenu
+    ├── TokenInputMenuEmpty
+    └── TokenInputMenuList
+        ├── TokenInputMenuGroup
+        │   ├── TokenInputMenuLabel
+        │   └── TokenInputMenuItem
+        ├── TokenInputMenuSeparator
+        └── TokenInputMenuItem
 ```
+
+`TokenInputMenu` without children is the list. To also say that nothing matches, pass both a `TokenInputMenuEmpty` and a `TokenInputMenuList`. Without a `TokenInputMenuEmpty`, the menu closes.
 
 A token renders as a `TokenInputToken`, which holds a `TokenInputTokenText` and can hold a `TokenInputTokenRemove`.
 
 ## Examples
+
+### Plain Text
+
+If you only need a string, use `insert` on every trigger, keep a string in your state and read it back with `toLabel`. With `codec={plainTextCodec}`, pasting and a form's `name` use plain text too.
+
+Items can be strings, objects with a `value` and a `label`, or groups of them.
+
+<ComponentPreview name="token-input-text" />
+
+### Commands
+
+With `boundary: "start"`, the menu opens only at the start of the text. A command can ask for `arguments`, and the ones still to type show at the caret.
+
+<ComponentPreview name="token-input-commands" />
+
+### Custom Items
+
+Leave out `items` and put `TokenInputMenuItem`s in the list. `label` is the text that is matched and inserted, and `keywords` match too.
+
+<ComponentPreview name="token-input-items" />
 
 ### Custom Tokens
 
 Pass `renderToken` to add an icon or a remove button. Put the label in a `TokenInputTokenText`, which cuts off a long one. A token with the status `"unresolved"` gets a red underline, and one that is `"pending"` pulses.
 
 <ComponentPreview name="token-input-custom" />
+
+### Load While Typing
+
+`items` can be a function that loads results for the text after the trigger. An older request is aborted when a newer one starts.
+
+<ComponentPreview name="token-input-async" />
 
 ### Input Group
 
@@ -115,15 +160,19 @@ Set `name` to submit the value as text, with each token written as `[@First name
 
 ## Accessibility
 
-The editor is a multiline text box, but not a native field, so a label's `for` can't name it. Give it an `aria-label`, or an `aria-labelledby` with the `id` of a `FieldTitle`. Screen readers hear each token as its label and type.
+The editor is a multiline text box, but not a native field, so a label's `for` can't name it. Give it an `aria-label`, or an `aria-labelledby` with the `id` of a `FieldTitle`. Screen readers hear each token as its label and type, and how many suggestions there are.
 
-| Key                      | Action                                                  |
-| ------------------------ | ------------------------------------------------------- |
-| `Backspace` `Delete`     | Delete the token next to the caret as a whole.          |
-| `ArrowLeft` `ArrowRight` | Move past a token in one step.                          |
-| `Enter`                  | Submits, or inserts the suggestion if the menu is open. |
-| `Shift` `Enter`          | Adds a new line.                                        |
-| `Ctrl` `Z`               | Undoes the last step, tokens included.                  |
+| Key                      | Action                                                            |
+| ------------------------ | ----------------------------------------------------------------- |
+| `Enter`                  | Inserts the highlighted suggestion. Without a menu, it submits.   |
+| `Shift` `Enter`          | Adds a new line.                                                  |
+| `ArrowDown` `ArrowUp`    | Move through the suggestions.                                     |
+| `Tab`                    | Inserts the suggestion, or moves on to a command's next argument. |
+| `Escape`                 | Closes the menu and keeps the text.                               |
+| `Ctrl` `Space`           | Opens the menu again with the caret after a trigger.              |
+| `Backspace` `Delete`     | Delete the token next to the caret as a whole.                    |
+| `ArrowLeft` `ArrowRight` | Move past a token in one step.                                    |
+| `Ctrl` `Z`               | Undoes the last step, tokens included.                            |
 
 Enter that confirms text from an input method, like Japanese or Chinese, never submits.
 
@@ -143,6 +192,7 @@ Holds the value. In a form, set `name` to submit it and `required` to ask for so
 | `renderToken`    | `(token: Token) => JSX.Element`              | The label in a chip                          |
 | `tokenDeletion`  | `"whole" \| "select" \| "revert"`            | `"whole"`                                    |
 | `controller`     | The result of `createTokenInputController()` | -                                            |
+| `codec`          | `TokenCodec`                                 | Tokens as `[@label](type:value)`             |
 | `name`           | `string`                                     | -                                            |
 | `required`       | `boolean`                                    | `false`                                      |
 | `readOnly`       | `boolean`                                    | `false`                                      |
@@ -154,8 +204,34 @@ With `tokenDeletion="select"`, the first Backspace selects a token and the secon
 
 The text people edit. `placeholder` shows while it's empty.
 
-### Helpers
+### TokenInputMenu
 
-`toText` and `fromText` turn a value into text and back, for example to save it. `toLabel` returns only what people read.
+| Prop            | Type                                                                | Default |
+| --------------- | ------------------------------------------------------------------- | ------- |
+| `triggers`      | `TokenInputTrigger[]`                                               | -       |
+| `onSelect`      | `(value, details) => void \| Promise<void \| Partial<TokenInsert>>` | -       |
+| `onQueryChange` | `(query: string, details) => void`                                  | -       |
+| `open`          | `boolean`                                                           | -       |
+| `onOpenChange`  | `(open: boolean, details) => void`                                  | -       |
+| `autoHighlight` | `boolean`                                                           | `true`  |
+| `loop`          | `boolean`                                                           | `true`  |
+| `controller`    | The result of `createTokenInputMenuController()`                    | -       |
 
-See the [UI SDK Token Input docs](https://ui-sdk.dev/docs/solid/components/token-input) for the full API.
+### TokenInputTrigger
+
+| Field        | Type                                                                        | Description                                                                                      |
+| ------------ | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `char`       | `string`                                                                    | The text that opens the menu, like `"@"` or `"[["`.                                              |
+| `items`      | An array, or `(query, { signal }) => Promise`                               | The suggestions.                                                                                 |
+| `type`       | `string`                                                                    | The type of the token it inserts, `"mention"` by default.                                        |
+| `insert`     | `(item, details) => string \| TokenInsert`                                  | The text or token to insert instead.                                                             |
+| `boundary`   | `"word" \| "start" \| "line" \| "anywhere"`                                 | Where the menu can open. `"word"` by default, `"start"` only at the start of the text.           |
+| `filter`     | `"contains" \| "startsWith" \| false \| (item, query) => boolean \| number` | How typing narrows the items, `"contains"` by default. Loaded items aren't filtered.             |
+| `spaces`     | `boolean \| number`                                                         | Whether the text after the trigger can have spaces, or up to how many words. `false` by default. |
+| `maxVisible` | `number`                                                                    | How many suggestions show at most.                                                               |
+
+### TokenInputMenuItem
+
+A suggestion. Pass `label` when its children aren't plain text, `keywords` to match more words, and `disabled` to keep it from being chosen.
+
+See the UI SDK docs for the full API of the [Token Input](https://ui-sdk.dev/docs/solid/components/token-input) and its [Trigger Menu](https://ui-sdk.dev/docs/solid/components/trigger-menu).

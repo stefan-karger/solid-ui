@@ -2,5 +2,12 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "astro",
   "buildCommand": "pnpm build",
-  "outputDirectory": "dist"
+  "outputDirectory": "dist",
+  "redirects": [
+    {
+      "source": "/docs/components/trigger-menu{/}?",
+      "destination": "/docs/components/token-input/",
+      "permanent": true
+    }
+  ]
 }

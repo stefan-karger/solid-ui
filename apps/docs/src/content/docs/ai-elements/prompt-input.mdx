@@ -121,12 +121,12 @@ import { isComposing } from "@ui-sdk/core"
 
 ## Mentions and Commands
 
-To suggest files after `@` and skills after `/`, replace the textarea with a [Token Input](/docs/components/token-input/) and put a [Trigger Menu](/docs/components/trigger-menu/) inside. A chosen file or skill stays in one piece in the text.
+To suggest files after `@` and skills after `/`, replace the textarea with a [Token Input](/docs/components/token-input/). A chosen file or skill stays in one piece in the text.
 
 <ComponentPreview name="ai-prompt-input-mentions" previewClassName="h-auto" />
 
 ```bash
-npx solidui-cli@latest add input-group token-input trigger-menu
+npx solidui-cli@latest add input-group token-input
 ```
 
 ```tsx showLineNumbers
@@ -135,20 +135,18 @@ npx solidui-cli@latest add input-group token-input trigger-menu
     <TokenInputEditor aria-label="Message" />
     <InputGroupAddon align="block-end">…</InputGroupAddon>
   </InputGroup>
-  <TriggerMenu
+  <TokenInputMenu
     triggers={[
       { char: "@", type: "file", items: files },
       { char: "/", type: "skill", boundary: "start", items: skills }
     ]}
-  >
-    <TriggerMenuContent />
-  </TriggerMenu>
+  />
 </TokenInput>
 ```
 
 - **Enter** chooses a suggestion while the menu is open, and sends otherwise. No key handler is needed.
 - **The value** is an array of text and tokens. Find the files with `value.filter((part) => typeof part !== "string" && part.type === "file")`, and send the text with `toLabel(value)`.
-- **Slow files.** Return a promise from `onSelect`, and the token is pending until it settles.
+- **Slow files.** Return a promise from the menu's `onSelect`, and the token is pending until it settles.
 - **Icons and remove buttons.** Pass `renderToken`, as in [Custom Tokens](/docs/components/token-input/#custom-tokens).
 
 ## AI SDK

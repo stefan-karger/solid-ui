@@ -7,16 +7,13 @@ import {
   InputGroupButton
 } from "~/registry/ui/input-group"
 import {
+  createTokenInputMenuController,
   toLabel,
   TokenInput,
   TokenInputEditor,
+  TokenInputMenu,
   type TokenInputValue
 } from "~/registry/ui/token-input"
-import {
-  createTriggerMenuController,
-  TriggerMenu,
-  TriggerMenuContent
-} from "~/registry/ui/trigger-menu"
 
 const people = [
   { value: "ada", label: "Ada Lovelace" },
@@ -27,7 +24,7 @@ const people = [
 ]
 
 export default function TokenInputGroup() {
-  const menu = createTriggerMenuController()
+  const menu = createTokenInputMenuController()
   const [value, setValue] = createSignal<TokenInputValue>([])
 
   const canSend = () => toLabel(value()).trim().length > 0
@@ -89,12 +86,10 @@ export default function TokenInputGroup() {
             </InputGroupButton>
           </InputGroupAddon>
         </InputGroup>
-        <TriggerMenu
+        <TokenInputMenu
           controller={menu}
           triggers={[{ char: "@", type: "person", items: people }]}
-        >
-          <TriggerMenuContent />
-        </TriggerMenu>
+        />
       </TokenInput>
     </div>
   )

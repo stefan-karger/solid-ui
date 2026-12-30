@@ -7,8 +7,11 @@ import {
   FieldGroup,
   FieldTitle
 } from "~/registry/ui/field"
-import { TokenInput, TokenInputEditor } from "~/registry/ui/token-input"
-import { TriggerMenu, TriggerMenuContent } from "~/registry/ui/trigger-menu"
+import {
+  TokenInput,
+  TokenInputEditor,
+  TokenInputMenu
+} from "~/registry/ui/token-input"
 
 const fields = [
   { value: "first-name", label: "First name" },
@@ -46,11 +49,9 @@ export default function TokenInputForm() {
               aria-labelledby="token-input-form"
               placeholder="Type { to insert a field"
             />
-            <TriggerMenu
+            <TokenInputMenu
               triggers={[{ char: "{", type: "field", items: fields }]}
-            >
-              <TriggerMenuContent />
-            </TriggerMenu>
+            />
           </TokenInput>
           <FieldDescription>
             {saved() ? `Saved ${saved()}` : "Type { to insert a field."}

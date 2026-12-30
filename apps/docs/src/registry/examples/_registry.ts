@@ -5361,6 +5361,22 @@ export const examples: Registry["items"] = [
     files: [{ path: "examples/trace-tool-calls.tsx", type: "registry:example" }]
   },
   {
+    name: "token-input-async",
+    type: "registry:example",
+    registryDependencies: ["token-input"],
+    files: [
+      { path: "examples/token-input-async.tsx", type: "registry:example" }
+    ]
+  },
+  {
+    name: "token-input-commands",
+    type: "registry:example",
+    registryDependencies: ["token-input"],
+    files: [
+      { path: "examples/token-input-commands.tsx", type: "registry:example" }
+    ]
+  },
+  {
     name: "token-input-custom",
     type: "registry:example",
     registryDependencies: ["token-input"],
@@ -5371,69 +5387,35 @@ export const examples: Registry["items"] = [
   {
     name: "token-input-demo",
     type: "registry:example",
-    registryDependencies: ["field", "token-input", "trigger-menu"],
+    registryDependencies: ["field", "token-input"],
     files: [{ path: "examples/token-input-demo.tsx", type: "registry:example" }]
   },
   {
     name: "token-input-form",
     type: "registry:example",
-    registryDependencies: ["button", "field", "token-input", "trigger-menu"],
+    registryDependencies: ["button", "field", "token-input"],
     files: [{ path: "examples/token-input-form.tsx", type: "registry:example" }]
   },
   {
     name: "token-input-group",
     type: "registry:example",
-    registryDependencies: ["input-group", "token-input", "trigger-menu"],
+    registryDependencies: ["input-group", "token-input"],
     files: [
       { path: "examples/token-input-group.tsx", type: "registry:example" }
     ]
   },
   {
-    name: "trigger-menu-async",
+    name: "token-input-items",
     type: "registry:example",
-    registryDependencies: ["trigger-menu"],
+    registryDependencies: ["avatar", "token-input"],
     files: [
-      { path: "examples/trigger-menu-async.tsx", type: "registry:example" }
+      { path: "examples/token-input-items.tsx", type: "registry:example" }
     ]
   },
   {
-    name: "trigger-menu-commands",
+    name: "token-input-text",
     type: "registry:example",
-    registryDependencies: ["trigger-menu"],
-    files: [
-      { path: "examples/trigger-menu-commands.tsx", type: "registry:example" }
-    ]
-  },
-  {
-    name: "trigger-menu-custom",
-    type: "registry:example",
-    registryDependencies: ["avatar", "trigger-menu"],
-    files: [
-      { path: "examples/trigger-menu-custom.tsx", type: "registry:example" }
-    ]
-  },
-  {
-    name: "trigger-menu-demo",
-    type: "registry:example",
-    registryDependencies: ["field", "trigger-menu"],
-    files: [
-      { path: "examples/trigger-menu-demo.tsx", type: "registry:example" }
-    ]
-  },
-  {
-    name: "trigger-menu-input",
-    type: "registry:example",
-    registryDependencies: ["field", "input", "trigger-menu"],
-    files: [
-      { path: "examples/trigger-menu-input.tsx", type: "registry:example" }
-    ]
-  },
-  {
-    name: "trigger-menu-triggers",
-    type: "registry:example",
-    registryDependencies: ["trigger-menu"],
-    files: [
-      { path: "examples/trigger-menu-triggers.tsx", type: "registry:example" }
-    ]
+    registryDependencies: ["field", "token-input"],
+    files: [{ path: "examples/token-input-text.tsx", type: "registry:example" }]
   }
 ]

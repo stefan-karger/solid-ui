@@ -4,21 +4,35 @@ import { Field, FieldDescription, FieldTitle } from "~/registry/ui/field"
 import {
   TokenInput,
   TokenInputEditor,
+  TokenInputMenu,
   toText,
+  type TokenInputTrigger,
   type TokenInputValue
 } from "~/registry/ui/token-input"
-import { TriggerMenu, TriggerMenuContent } from "~/registry/ui/trigger-menu"
 
-const files = [
-  { value: "src/app.tsx", label: "app.tsx" },
-  { value: "src/routes.ts", label: "routes.ts" },
-  { value: "src/styles.css", label: "styles.css" }
+const triggers: TokenInputTrigger[] = [
+  {
+    char: "@",
+    type: "person",
+    items: [
+      { value: "ada", label: "Ada Lovelace" },
+      { value: "alan", label: "Alan Turing" },
+      { value: "grace", label: "Grace Hopper" },
+      { value: "katherine", label: "Katherine Johnson" },
+      { value: "margaret", label: "Margaret Hamilton" }
+    ]
+  },
+  {
+    char: ":",
+    items: ["🎉 tada", "👍 thumbs up", "👀 eyes"],
+    insert: (item) => `${item.label.split(" ")[0]} `
+  }
 ]
 
 const draft: TokenInputValue = [
-  "Move the routes from ",
-  { type: "file", value: "src/app.tsx", label: "app.tsx" },
-  " to "
+  "Thanks ",
+  { type: "person", value: "grace", label: "Grace Hopper" },
+  " for the review 🎉 "
 ]
 
 export default function TokenInputDemo() {
@@ -26,15 +40,13 @@ export default function TokenInputDemo() {
 
   return (
     <Field class="w-full max-w-sm">
-      <FieldTitle id="token-input-demo">Task</FieldTitle>
+      <FieldTitle id="token-input-demo">Comment</FieldTitle>
       <TokenInput defaultValue={draft} onValueChange={setValue}>
         <TokenInputEditor
           aria-labelledby="token-input-demo"
-          placeholder="Type @ to add a file"
+          placeholder="Type @ for people or : for emoji"
         />
-        <TriggerMenu triggers={[{ char: "@", type: "file", items: files }]}>
-          <TriggerMenuContent />
-        </TriggerMenu>
+        <TokenInputMenu triggers={triggers} />
       </TokenInput>
       <FieldDescription>
         Saved as
