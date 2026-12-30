@@ -86,44 +86,47 @@ Put actions in `MessageFooter`. It follows the message alignment, so on the pers
 - **Retry** runs the turn again.
 - **Edit** on the person's turn puts the text back in the field.
 
+## Mentions
+
+If people mention files in the [Prompt Input](/docs/ai-elements/prompt-input/#mentions-and-commands), render the sent value part by part, with each mention highlighted in the bubble.
+
 ## Markdown
 
 The reply streams as markdown. Route fenced code to a [Code Block](/docs/components/code-block/#markdown), so code in the reply gets line numbers and a copy button.
 
 ## AI SDK
 
-Branch on the message role. The person's turn is the bubble. The agent's turn is the reply, and `regenerate` with the message id runs it again.
+Render each message by its role. The person's turn is the bubble. The agent's turn is the reply, and `regenerate` with the message id runs it again.
 
 ```tsx showLineNumbers
-if (message.role === "user") {
-  return (
-    <Message align="end">
-      <MessageContent>
-        <Bubble align="end" variant="muted">
-          <BubbleContent>{text}</BubbleContent>
-        </Bubble>
+<Show
+  when={message.role === "user"}
+  fallback={
+    <Message>
+      <MessageContent class="gap-2">
+        <Markdown>{text}</Markdown>
+        <MessageFooter>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label="Retry"
+            onClick={() => regenerate({ messageId: message.id })}
+          >
+            <RefreshCcwIcon />
+          </Button>
+        </MessageFooter>
       </MessageContent>
     </Message>
-  )
-}
-
-return (
-  <Message>
-    <MessageContent class="gap-2">
-      <Markdown>{text}</Markdown>
-      <MessageFooter>
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          aria-label="Retry"
-          onClick={() => regenerate({ messageId: message.id })}
-        >
-          <RefreshCcwIcon />
-        </Button>
-      </MessageFooter>
+  }
+>
+  <Message align="end">
+    <MessageContent>
+      <Bubble align="end" variant="muted">
+        <BubbleContent>{text}</BubbleContent>
+      </Bubble>
     </MessageContent>
   </Message>
-)
+</Show>
 ```
 
 ## Migrating from AI SDK Elements

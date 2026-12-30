@@ -5359,5 +5359,81 @@ export const examples: Registry["items"] = [
     type: "registry:example",
     registryDependencies: ["bubble", "button", "message", "trace"],
     files: [{ path: "examples/trace-tool-calls.tsx", type: "registry:example" }]
+  },
+  {
+    name: "token-input-custom",
+    type: "registry:example",
+    registryDependencies: ["token-input"],
+    files: [
+      { path: "examples/token-input-custom.tsx", type: "registry:example" }
+    ]
+  },
+  {
+    name: "token-input-demo",
+    type: "registry:example",
+    registryDependencies: ["field", "token-input", "trigger-menu"],
+    files: [{ path: "examples/token-input-demo.tsx", type: "registry:example" }]
+  },
+  {
+    name: "token-input-form",
+    type: "registry:example",
+    registryDependencies: ["button", "field", "token-input", "trigger-menu"],
+    files: [{ path: "examples/token-input-form.tsx", type: "registry:example" }]
+  },
+  {
+    name: "token-input-group",
+    type: "registry:example",
+    registryDependencies: ["input-group", "token-input", "trigger-menu"],
+    files: [
+      { path: "examples/token-input-group.tsx", type: "registry:example" }
+    ]
+  },
+  {
+    name: "trigger-menu-async",
+    type: "registry:example",
+    registryDependencies: ["trigger-menu"],
+    files: [
+      { path: "examples/trigger-menu-async.tsx", type: "registry:example" }
+    ]
+  },
+  {
+    name: "trigger-menu-commands",
+    type: "registry:example",
+    registryDependencies: ["trigger-menu"],
+    files: [
+      { path: "examples/trigger-menu-commands.tsx", type: "registry:example" }
+    ]
+  },
+  {
+    name: "trigger-menu-custom",
+    type: "registry:example",
+    registryDependencies: ["avatar", "trigger-menu"],
+    files: [
+      { path: "examples/trigger-menu-custom.tsx", type: "registry:example" }
+    ]
+  },
+  {
+    name: "trigger-menu-demo",
+    type: "registry:example",
+    registryDependencies: ["field", "trigger-menu"],
+    files: [
+      { path: "examples/trigger-menu-demo.tsx", type: "registry:example" }
+    ]
+  },
+  {
+    name: "trigger-menu-input",
+    type: "registry:example",
+    registryDependencies: ["field", "input", "trigger-menu"],
+    files: [
+      { path: "examples/trigger-menu-input.tsx", type: "registry:example" }
+    ]
+  },
+  {
+    name: "trigger-menu-triggers",
+    type: "registry:example",
+    registryDependencies: ["trigger-menu"],
+    files: [
+      { path: "examples/trigger-menu-triggers.tsx", type: "registry:example" }
+    ]
   }
 ]

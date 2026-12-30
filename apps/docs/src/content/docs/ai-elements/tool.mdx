@@ -105,70 +105,65 @@ Trace does not read tool parts. Map each part's `state` to a `status` and a titl
 A tool is a plain `TraceLine` while it runs, and a `TraceCollapsible` once its output arrives.
 
 ```tsx showLineNumbers
-function ToolLine({ part, streaming }: { part: ToolPart; streaming: boolean }) {
-  const command = part.input?.command
-
-  if (
-    part.state === "output-denied" ||
-    (part.state === "approval-responded" && !part.approval.approved)
-  ) {
-    return (
-      <TraceLine>
-        <TraceIcon>
-          <TerminalIcon />
-        </TraceIcon>
-        <TraceTitle>Denied {command}</TraceTitle>
-      </TraceLine>
-    )
-  }
-
-  if (part.state === "output-available" || part.state === "output-error") {
-    const failed = part.state === "output-error"
-
-    return (
-      <TraceCollapsible>
-        <TraceCollapsibleTrigger>
-          <TraceLine status={failed ? "error" : undefined}>
-            <TraceIcon>
-              <TerminalIcon />
-            </TraceIcon>
-            <TraceTitle>
-              {failed ? "Failed to run" : "Ran"} {command}
-            </TraceTitle>
-          </TraceLine>
-        </TraceCollapsibleTrigger>
-        <TraceCollapsibleContent>
-          <CodeBlock size="sm">
-            <CodeBlockContent wrap class="max-h-64">
-              {failed ? part.errorText : part.output.stdout}
-            </CodeBlockContent>
-          </CodeBlock>
-        </TraceCollapsibleContent>
-      </TraceCollapsible>
-    )
-  }
+function ToolLine(props: { part: ToolPart; streaming: boolean }) {
+  const command = () => props.part.input?.command
+  const isDenied = () =>
+    props.part.state === "output-denied" ||
+    (props.part.state === "approval-responded" && !props.part.approval.approved)
+  const hasFailed = () => props.part.state === "output-error"
 
   return (
-    <TraceLine status={streaming ? "running" : "error"}>
-      <TraceIcon>
-        <TerminalIcon />
-      </TraceIcon>
-      <TraceTitle>
-        {streaming ? "Running" : "Failed to run"} {command}
-      </TraceTitle>
-    </TraceLine>
+    <Switch
+      fallback={
+        <TraceLine status={props.streaming ? "running" : "error"}>
+          <TraceIcon>
+            <TerminalIcon />
+          </TraceIcon>
+          <TraceTitle>
+            {props.streaming ? "Running" : "Failed to run"} {command()}
+          </TraceTitle>
+        </TraceLine>
+      }
+    >
+      <Match when={isDenied()}>
+        <TraceLine>
+          <TraceIcon>
+            <TerminalIcon />
+          </TraceIcon>
+          <TraceTitle>Denied {command()}</TraceTitle>
+        </TraceLine>
+      </Match>
+      <Match when={hasFailed() || props.part.state === "output-available"}>
+        <TraceCollapsible>
+          <TraceCollapsibleTrigger>
+            <TraceLine status={hasFailed() ? "error" : undefined}>
+              <TraceIcon>
+                <TerminalIcon />
+              </TraceIcon>
+              <TraceTitle>
+                {hasFailed() ? "Failed to run" : "Ran"} {command()}
+              </TraceTitle>
+            </TraceLine>
+          </TraceCollapsibleTrigger>
+          <TraceCollapsibleContent>
+            <CodeBlock size="sm">
+              <CodeBlockContent wrap class="max-h-64">
+                {hasFailed() ? props.part.errorText : props.part.output?.stdout}
+              </CodeBlockContent>
+            </CodeBlock>
+          </TraceCollapsibleContent>
+        </TraceCollapsible>
+      </Match>
+    </Switch>
   )
 }
 ```
 
 ```tsx showLineNumbers
-import { For } from "solid-js"
-;<Trace>
-  {
-    <For each={message.parts.filter((part) => part.type === "tool-runCommand")}>
-      {(part) => <ToolLine part={part} streaming={streaming} />}
-    </For>
-  }
+<Trace>
+  <For each={message.parts.filter((part) => part.type === "tool-runCommand")}>
+    {(part) => <ToolLine part={part} streaming={streaming()} />}
+  </For>
 </Trace>
 ```
 
@@ -189,37 +184,35 @@ A pending approval is a question for the person, not a step the agent took, so i
 <ComponentPreview name="ai-confirmation-demo" previewClassName="h-auto" />
 
 ```tsx showLineNumbers
-if (part.state === "approval-requested") {
-  return (
-    <Item variant="outline" size="sm">
-      <ItemMedia variant="icon">
-        <TerminalIcon />
-      </ItemMedia>
-      <ItemContent>
-        <ItemTitle>Run {part.input.command}?</ItemTitle>
-      </ItemContent>
-      <ItemActions>
-        <Button
-          size="sm"
-          variant="outline"
-          onClick={() =>
-            addToolApprovalResponse({ id: part.approval.id, approved: false })
-          }
-        >
-          Deny
-        </Button>
-        <Button
-          size="sm"
-          onClick={() =>
-            addToolApprovalResponse({ id: part.approval.id, approved: true })
-          }
-        >
-          Approve
-        </Button>
-      </ItemActions>
-    </Item>
-  )
-}
+<Show when={part.state === "approval-requested"}>
+  <Item variant="outline" size="sm">
+    <ItemMedia variant="icon">
+      <TerminalIcon />
+    </ItemMedia>
+    <ItemContent>
+      <ItemTitle>Run {part.input.command}?</ItemTitle>
+    </ItemContent>
+    <ItemActions>
+      <Button
+        size="sm"
+        variant="outline"
+        onClick={() =>
+          addToolApprovalResponse({ id: part.approval.id, approved: false })
+        }
+      >
+        Deny
+      </Button>
+      <Button
+        size="sm"
+        onClick={() =>
+          addToolApprovalResponse({ id: part.approval.id, approved: true })
+        }
+      >
+        Approve
+      </Button>
+    </ItemActions>
+  </Item>
+</Show>
 ```
 
 Pass `sendAutomaticallyWhen: lastAssistantMessageIsCompleteWithApprovalResponses` to `useChat` so the chat continues once every approval has an answer.

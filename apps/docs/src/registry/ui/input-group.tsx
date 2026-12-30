@@ -15,7 +15,7 @@ const InputGroup = (props: InputGroupProps) => (
     role="group"
     {...props}
     class={cn(
-      "cn-input-group group/input-group relative flex w-full min-w-0 items-center outline-none has-[>textarea]:h-auto",
+      "cn-input-group group/input-group relative flex w-full min-w-0 items-center outline-none has-[>[data-slot=token-input-editor]]:h-auto has-[>textarea]:h-auto",
       props.class
     )}
   />
@@ -54,7 +54,9 @@ const handleInputGroupAddonClick: JSX.EventHandler<
     return
   }
   event.currentTarget.parentElement
-    ?.querySelector<HTMLElement>("input, textarea")
+    ?.querySelector<HTMLElement>(
+      "input, textarea, [data-slot=token-input-editor]"
+    )
     ?.focus()
 }
 
