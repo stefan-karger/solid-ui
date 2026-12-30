@@ -55,30 +55,32 @@ Render nodes recursively. Nest each folder's children in its `CollapsibleContent
 function TreeNode(props: { node: FileNode }) {
   return (
     <Show
-      when={props.node.type === "folder"}
+      when={props.node.type === "folder" && props.node}
       fallback={<TreeFile node={props.node} />}
     >
-      <Collapsible defaultOpen>
-        <CollapsibleTrigger
-          render={(triggerProps) => (
-            <Button
-              {...triggerProps}
-              variant="ghost"
-              size="sm"
-              class="group/folder w-full justify-start"
-            >
-              <ChevronRightIcon class="transition-transform group-data-open/folder:rotate-90" />
-              <FolderIcon />
-              {props.node.name}
-            </Button>
-          )}
-        />
-        <CollapsibleContent class="pl-4">
-          <For each={props.node.children}>
-            {(child) => <TreeNode node={child} />}
-          </For>
-        </CollapsibleContent>
-      </Collapsible>
+      {(folder) => (
+        <Collapsible defaultOpen>
+          <CollapsibleTrigger
+            render={(triggerProps) => (
+              <Button
+                {...triggerProps}
+                variant="ghost"
+                size="sm"
+                class="group/folder w-full justify-start"
+              >
+                <ChevronRightIcon class="transition-transform group-data-open/folder:rotate-90" />
+                <FolderIcon />
+                {folder().name}
+              </Button>
+            )}
+          />
+          <CollapsibleContent class="pl-4">
+            <For each={folder().children}>
+              {(child) => <TreeNode node={child} />}
+            </For>
+          </CollapsibleContent>
+        </Collapsible>
+      )}
     </Show>
   )
 }

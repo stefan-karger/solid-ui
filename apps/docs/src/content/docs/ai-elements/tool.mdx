@@ -111,6 +111,11 @@ function ToolLine(props: { part: ToolPart; streaming: boolean }) {
     props.part.state === "output-denied" ||
     (props.part.state === "approval-responded" && !props.part.approval.approved)
   const hasFailed = () => props.part.state === "output-error"
+  const output = () => {
+    const part = props.part
+    if (part.state === "output-error") return part.errorText
+    if (part.state === "output-available") return part.output.stdout
+  }
 
   return (
     <Switch
@@ -133,7 +138,7 @@ function ToolLine(props: { part: ToolPart; streaming: boolean }) {
           <TraceTitle>Denied {command()}</TraceTitle>
         </TraceLine>
       </Match>
-      <Match when={hasFailed() || props.part.state === "output-available"}>
+      <Match when={output() !== undefined}>
         <TraceCollapsible>
           <TraceCollapsibleTrigger>
             <TraceLine status={hasFailed() ? "error" : undefined}>
@@ -148,7 +153,7 @@ function ToolLine(props: { part: ToolPart; streaming: boolean }) {
           <TraceCollapsibleContent>
             <CodeBlock size="sm">
               <CodeBlockContent wrap class="max-h-64">
-                {hasFailed() ? props.part.errorText : props.part.output?.stdout}
+                {output()}
               </CodeBlockContent>
             </CodeBlock>
           </TraceCollapsibleContent>
@@ -184,34 +189,42 @@ A pending approval is a question for the person, not a step the agent took, so i
 <ComponentPreview name="ai-confirmation-demo" previewClassName="h-auto" />
 
 ```tsx showLineNumbers
-<Show when={part.state === "approval-requested"}>
-  <Item variant="outline" size="sm">
-    <ItemMedia variant="icon">
-      <TerminalIcon />
-    </ItemMedia>
-    <ItemContent>
-      <ItemTitle>Run {part.input.command}?</ItemTitle>
-    </ItemContent>
-    <ItemActions>
-      <Button
-        size="sm"
-        variant="outline"
-        onClick={() =>
-          addToolApprovalResponse({ id: part.approval.id, approved: false })
-        }
-      >
-        Deny
-      </Button>
-      <Button
-        size="sm"
-        onClick={() =>
-          addToolApprovalResponse({ id: part.approval.id, approved: true })
-        }
-      >
-        Approve
-      </Button>
-    </ItemActions>
-  </Item>
+<Show when={part.state === "approval-requested" && part}>
+  {(request) => (
+    <Item variant="outline" size="sm">
+      <ItemMedia variant="icon">
+        <TerminalIcon />
+      </ItemMedia>
+      <ItemContent>
+        <ItemTitle>Run {request().input.command}?</ItemTitle>
+      </ItemContent>
+      <ItemActions>
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() =>
+            addToolApprovalResponse({
+              id: request().approval.id,
+              approved: false
+            })
+          }
+        >
+          Deny
+        </Button>
+        <Button
+          size="sm"
+          onClick={() =>
+            addToolApprovalResponse({
+              id: request().approval.id,
+              approved: true
+            })
+          }
+        >
+          Approve
+        </Button>
+      </ItemActions>
+    </Item>
+  )}
 </Show>
 ```
 

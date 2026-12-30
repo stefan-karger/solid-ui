@@ -80,7 +80,7 @@ A token renders as a `TokenInputToken`, which can hold a `TokenInputTokenRemove`
 
 ### Custom Tokens
 
-Pass `renderToken` to add an icon or a remove button. A token with the status `"unresolved"` gets a red underline, and one that is `"pending"` pulses.
+Pass `renderToken` to add an icon or a remove button. Give the label `line-clamp-1 break-all whitespace-normal`, so a long one is cut off instead of widening the editor. A token with the status `"unresolved"` gets a red underline, and one that is `"pending"` pulses.
 
 <ComponentPreview name="token-input-custom" />
 

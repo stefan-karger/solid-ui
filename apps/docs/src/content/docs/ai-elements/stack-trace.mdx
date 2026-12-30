@@ -120,8 +120,8 @@ return result.toUIMessageStreamResponse({
 A stack shows file paths from your server, so only send it in development.
 
 ```tsx showLineNumbers
-<Show when={part.state === "output-error"}>
-  <StackTrace stack={part.errorText} />
+<Show when={part.state === "output-error" && part}>
+  {(failed) => <StackTrace stack={failed().errorText} />}
 </Show>
 ```
 

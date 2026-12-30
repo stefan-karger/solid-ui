@@ -41,7 +41,9 @@ export default function TokenInputCustom() {
                 <path d="M14 2v5a1 1 0 0 0 1 1h5" />
               </svg>
             </Show>
-            {token.label}
+            <span class="line-clamp-1 break-all whitespace-normal">
+              {token.label}
+            </span>
             <TokenInputTokenRemove />
           </TokenInputToken>
         )}

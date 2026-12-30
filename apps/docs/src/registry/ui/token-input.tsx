@@ -8,7 +8,13 @@ type WithClass<T> = Omit<T, "class"> & { class?: string }
 
 const TokenInput = (props: TokenInputPrimitive.TokenInputProps) => (
   <TokenInputPrimitive.TokenInput
-    renderToken={(token) => <TokenInputToken>{token.label}</TokenInputToken>}
+    renderToken={(token) => (
+      <TokenInputToken>
+        <span class="line-clamp-1 break-all whitespace-normal">
+          {token.label}
+        </span>
+      </TokenInputToken>
+    )}
     {...props}
   />
 )
@@ -58,7 +64,7 @@ const TokenInputTokenRemove = (props: TokenInputTokenRemoveProps) => (
   <TokenInputPrimitive.TokenInputTokenRemove
     {...props}
     class={cn(
-      "cn-token-input-token-remove inline-flex cursor-pointer items-center justify-center data-readonly:hidden data-disabled:hidden",
+      "cn-token-input-token-remove inline-flex shrink-0 cursor-pointer items-center justify-center data-readonly:hidden data-disabled:hidden",
       props.class
     )}
   >

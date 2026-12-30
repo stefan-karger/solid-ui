@@ -128,7 +128,9 @@ export default function PromptInputMentions() {
                 <path d="M14 2v5a1 1 0 0 0 1 1h5" />
               </svg>
             </Show>
-            {text(token)}
+            <span class="line-clamp-1 break-all whitespace-normal">
+              {text(token)}
+            </span>
             <TokenInputTokenRemove />
           </TokenInputToken>
         )}
