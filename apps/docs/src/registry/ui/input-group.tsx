@@ -47,10 +47,15 @@ const handleInputGroupAddonClick: JSX.EventHandler<
   HTMLDivElement,
   MouseEvent
 > = (event) => {
-  if ((event.target as HTMLElement).closest("button")) {
+  // An open menu or popover is still inside the addon in the DOM. One around the
+  // whole group doesn't count.
+  const own = (event.target as HTMLElement).closest("button, [popover]")
+  if (own && event.currentTarget.contains(own)) {
     return
   }
-  event.currentTarget.parentElement?.querySelector("input")?.focus()
+  event.currentTarget.parentElement
+    ?.querySelector<HTMLElement>("input, textarea")
+    ?.focus()
 }
 
 const InputGroupAddon = (props: InputGroupAddonProps) => {

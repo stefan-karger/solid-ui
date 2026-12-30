@@ -157,6 +157,35 @@ test("questionnaire validates and preserves answers across steps", async ({
   await expect(progress).toBeChecked()
 })
 
+test("input group addon focuses its control but leaves an open menu alone", async ({
+  page
+}) => {
+  await page.goto("/docs/ai-elements/model-selector/")
+  const demo = await shown(page, "model-selector-demo")
+  await demo.getByRole("button", { name: /^Model:/ }).click()
+  const menu = page.getByRole("menu")
+  await menu.getByText("OpenAI", { exact: true }).click()
+  await expect(menu).toBeVisible()
+  await page.keyboard.press("Escape")
+  await expect(menu).toBeHidden()
+  // The gap between the Attach button and the model menu.
+  const attach = (await demo
+    .getByRole("button", { name: "Attach" })
+    .boundingBox())!
+  await page.mouse.click(
+    attach.x + attach.width + 20,
+    attach.y + attach.height / 2
+  )
+  await expect(demo.getByRole("textbox")).toBeFocused()
+
+  // The whole group can sit in a popover itself.
+  const command = await example(page, "command", "command-basic")
+  await command.getByRole("button").first().click()
+  const dialog = page.getByRole("dialog")
+  await dialog.locator('[data-slot="input-group-addon"]').click()
+  await expect(dialog.getByRole("combobox")).toBeFocused()
+})
+
 test("signature pad draws, undoes and exports a signature", async ({
   page
 }) => {

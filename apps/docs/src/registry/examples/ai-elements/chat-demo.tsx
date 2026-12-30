@@ -1,4 +1,5 @@
 // Inline SVG icons from Lucide (https://lucide.dev), ISC License, Copyright (c) Lucide Icons and Contributors.
+import { isComposing } from "@ui-sdk/core"
 import { For, createSignal, createMemo } from "solid-js"
 
 import {
@@ -352,7 +353,11 @@ export default function ChatDemo() {
                   aria-label="Message"
                   class="min-h-14"
                   onKeyDown={(event) => {
-                    if (event.key === "Enter" && !event.shiftKey) {
+                    if (
+                      event.key === "Enter" &&
+                      !event.shiftKey &&
+                      !isComposing(event)
+                    ) {
                       event.preventDefault()
                       formRef?.requestSubmit()
                     }
