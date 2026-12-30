@@ -54,22 +54,19 @@ import { Button } from "~/components/ui/button"
 ```
 
 ```tsx showLineNumbers
-import { For } from "solid-js"
-;<div class="scrollbar-none flex scroll-fade-x gap-2 overflow-x-auto overscroll-x-contain">
-  {
-    <For each={suggestions}>
-      {(suggestion) => (
-        <Button
-          variant="outline"
-          size="sm"
-          class="shrink-0"
-          onClick={() => send(suggestion)}
-        >
-          {suggestion}
-        </Button>
-      )}
-    </For>
-  }
+<div class="scrollbar-none flex scroll-fade-x gap-2 overflow-x-auto overscroll-x-contain">
+  <For each={suggestions}>
+    {(suggestion) => (
+      <Button
+        variant="outline"
+        size="sm"
+        class="shrink-0"
+        onClick={() => send(suggestion)}
+      >
+        {suggestion}
+      </Button>
+    )}
+  </For>
 </div>
 ```
 

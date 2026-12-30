@@ -1,6 +1,6 @@
 # Remaining registry work
 
-The current registry has 76 components and 546 examples. Docs include responsive navigation, a page TOC, persistent light/dark mode, and eight styles. See [REGISTRY.md](./REGISTRY.md) for theme maintenance and SDK conventions.
+The current registry has 82 components and 600 examples. Docs include responsive navigation, a page TOC, persistent light/dark mode, and eight styles. See [REGISTRY.md](./REGISTRY.md) for theme maintenance and SDK conventions.
 
 Calendar, date picker, carousel, drawer, OTP, resizable panels, scroll area, and notifications now use UI SDK. The chat, attachment, code block, trace, and questionnaire families have examples, registry metadata, and docs.
 
@@ -18,7 +18,6 @@ From comparing coss ui, Spectrum UI and Beautiful UI on 2026-12-30. Nothing here
 
 ### Most useful
 
-- [ ] **Token Input and Trigger Menu.** A text field with `@` mentions, `/` commands and tokens that move and delete as one piece, plus a Prompt Input example that uses them. Built on UI SDK's [Token Input](https://ui-sdk.dev/docs/solid/components/token-input) and [Trigger Menu](https://ui-sdk.dev/docs/solid/components/trigger-menu); compare [coss ui's Composer](https://coss.com/ui/docs/components/composer) and [Beautiful UI's prompt bar](https://github.com/slev12397/beautiful-ui/blob/main/components/primitives/PromptBar.tsx).
 - [ ] **Blocks.** Move the `/blocks` page and its viewer out of the data grid PR (#286), since they don't need TanStack Table. Then port login, signup and some sidebars from [shadcn's blocks](https://ui.shadcn.com/blocks). The dashboard block also needs Chart and Data Table.
 - [ ] **Segmented Control.** Pick one of a few options, with an indicator that slides to the choice. Built on [UI SDK's Segmented Control](https://ui-sdk.dev/docs/solid/components/segmented-control); compare [coss ui's](https://coss.com/ui/docs/components/segmented-control).
 

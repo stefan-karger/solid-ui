@@ -116,15 +116,12 @@ Each step is a `TraceLine`. Set its `status` and write the title in the matching
 When a step runs a web search, show the results as a `Badge` for each hostname in the step's content.
 
 ```tsx showLineNumbers
-import { For } from "solid-js"
-;<TraceCollapsibleContent class="flex flex-wrap gap-1.5">
-  {
-    <For each={results}>
-      {(result) => (
-        <Badge variant="secondary">{new URL(result.url).hostname}</Badge>
-      )}
-    </For>
-  }
+<TraceCollapsibleContent class="flex flex-wrap gap-1.5">
+  <For each={results}>
+    {(result) => (
+      <Badge variant="secondary">{new URL(result.url).hostname}</Badge>
+    )}
+  </For>
 </TraceCollapsibleContent>
 ```
 
@@ -133,24 +130,25 @@ import { For } from "solid-js"
 Render each tool part as a step. `running` is true while tool parts stream and before the reply starts. Set the summary's status and title from the steps. The summary opens while the steps run, as in [Trace](/docs/components/trace/#open-state).
 
 ```tsx showLineNumbers
-import { For, createSignal } from "solid-js"
 const [open, setOpen] = createSignal<boolean>()
-const running = streaming && !answering
-const failed = steps.filter((part) => part.state === "output-error").length
+const running = () => streaming() && !answering()
+const failed = () => steps().some((part) => part.state === "output-error")
 
-<TraceCollapsible open={open ?? running} onOpenChange={setOpen}>
+<TraceCollapsible open={open() ?? running()} onOpenChange={setOpen}>
   <TraceCollapsibleTrigger>
-    <TraceLine status={running ? "running" : failed > 0 ? "error" : undefined}>
+    <TraceLine
+      status={running() ? "running" : failed() ? "error" : undefined}
+    >
       <TraceTitle>
-        {running ? "Researching" : `Researched in ${steps.length} steps`}
+        {running() ? "Researching" : `Researched in ${steps().length} steps`}
       </TraceTitle>
     </TraceLine>
   </TraceCollapsibleTrigger>
   <TraceCollapsibleContent>
     <Trace>
-      {<For each={steps}>{(part) => ((
-        <StepLine  part={part} streaming={streaming} />
-      ))}</For>}
+      <For each={steps()}>
+        {(part) => <StepLine part={part} streaming={streaming()} />}
+      </For>
     </Trace>
   </TraceCollapsibleContent>
 </TraceCollapsible>

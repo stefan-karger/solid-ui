@@ -71,6 +71,17 @@ export const ui: Registry["items"] = [
     files: [{ path: "ui/gantt.tsx", type: "registry:ui" }]
   },
   {
+    name: "token-input",
+    type: "registry:ui",
+    files: [{ path: "ui/token-input.tsx", type: "registry:ui" }]
+  },
+  {
+    name: "trigger-menu",
+    type: "registry:ui",
+    registryDependencies: ["textarea"],
+    files: [{ path: "ui/trigger-menu.tsx", type: "registry:ui" }]
+  },
+  {
     name: "phone-input",
     type: "registry:ui",
     dependencies: ["libphonenumber-js"],

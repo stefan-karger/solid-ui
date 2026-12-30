@@ -79,7 +79,7 @@ import {
         )}
       />
       <DropdownMenuContent align="start">
-        <DropdownMenuRadioGroup value={model} onValueChange={setModel}>
+        <DropdownMenuRadioGroup value={model()} onValueChange={setModel}>
           <DropdownMenuGroup>
             <DropdownMenuLabel>OpenAI</DropdownMenuLabel>
             <DropdownMenuRadioItem value="gpt-5">GPT-5</DropdownMenuRadioItem>
@@ -100,7 +100,7 @@ import {
         )}
       />
       <DropdownMenuContent align="start">
-        <DropdownMenuRadioGroup value={effort} onValueChange={setEffort}>
+        <DropdownMenuRadioGroup value={effort()} onValueChange={setEffort}>
           <DropdownMenuRadioItem value="low">Low</DropdownMenuRadioItem>
           <DropdownMenuRadioItem value="medium">Medium</DropdownMenuRadioItem>
           <DropdownMenuRadioItem value="high">High</DropdownMenuRadioItem>
@@ -119,7 +119,7 @@ import {
 Send the model and the effort with the message. Map them to a model and provider options in the route.
 
 ```tsx showLineNumbers
-sendMessage({ text }, { body: { model, effort } })
+sendMessage({ text }, { body: { model: model(), effort: effort() } })
 ```
 
 ```ts showLineNumbers title="app/api/chat/route.ts"

@@ -154,7 +154,7 @@ const AutocompleteContent = (props: AutocompleteContentProps) => {
       anchor={field() ?? null}
       {...props}
       class={cn(
-        "cn-autocomplete-content cn-menu-target cn-menu-translucent group/autocomplete-content relative z-50 max-h-(--available-height) w-(--anchor-width) max-w-(--available-width) origin-(--transform-origin)",
+        "cn-autocomplete-content cn-menu-target cn-menu-translucent group/autocomplete-content relative z-50 max-h-(--available-height) w-(--anchor-width) max-w-(--available-width) origin-(--transform-origin) [--list-height:var(--available-height)]",
         props.class
       )}
     />

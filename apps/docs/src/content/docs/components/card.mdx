@@ -199,16 +199,11 @@ Replace the horizontal padding and border spacing with the shared variable:
 Use `--card-spacing` for the content inset and footer padding:
 
 ```diff
-  function CardContent({ class, ...props }: ComponentProps<"div">) {
-    return (
-      <div
-        data-slot="card-content"
--       class={cn("px-4 group-data-[size=sm]/card:px-3", class)}
-+       class={cn("px-(--card-spacing)", class)}
-        {...props}
-      />
-    )
-  }
+  class={cn(
+-   "px-4 group-data-[size=sm]/card:px-3",
++   "px-(--card-spacing)",
+    class
+  )}
 ```
 
 ```diff

@@ -51,7 +51,7 @@ export default function ButtonGroupInputGroup() {
                 render={(partProps) => (
                   <InputGroupButton {...partProps} size="icon-xs" />
                 )}
-                class="data-[active=true]:bg-primary data-[active=true]:text-primary-foreground"
+                class="data-active:bg-primary data-active:text-primary-foreground"
                 data-active={voiceEnabled()}
                 onClick={() => setVoiceEnabled((value) => !value)}
               >

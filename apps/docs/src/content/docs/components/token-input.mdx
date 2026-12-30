@@ -1,0 +1,144 @@
+---
+title: Token Input
+description: A text field where mentions, files and commands stay in one piece.
+component: true
+new: true
+---
+
+<ComponentPreview name="token-input-demo" />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+
+<TabsContent value="cli">
+
+```bash
+npx solidui-cli@latest add token-input trigger-menu
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps class="mb-0 pt-2">
+
+<Step>Copy and paste the following code into your project.</Step>
+
+<ComponentSource name="token-input" title="components/ui/token-input.tsx" />
+
+<Step>Update the import paths to match your project setup.</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+`trigger-menu` is for suggestions while typing. Leave it out if your code inserts the tokens.
+
+## Usage
+
+```tsx showLineNumbers
+import {
+  TokenInput,
+  TokenInputEditor,
+  type TokenInputValue
+} from "~/components/ui/token-input"
+```
+
+```tsx showLineNumbers
+const draft: TokenInputValue = [
+  "Thanks ",
+  { type: "person", value: "grace", label: "Grace Hopper" },
+  " for the review."
+]
+
+<TokenInput defaultValue={draft}>
+  <TokenInputEditor aria-label="Comment" />
+</TokenInput>
+```
+
+The value is an array of text and tokens. A token has a `type`, a `value` for your app and a `label` that people read. For suggestions, put a [Trigger Menu](/docs/components/trigger-menu/) inside and give its triggers a `type`. Use a [Textarea](/docs/components/textarea/) if plain text is enough.
+
+## Composition
+
+```text
+TokenInput
+├── TokenInputEditor
+└── TriggerMenu
+```
+
+A token renders as a `TokenInputToken`, which can hold a `TokenInputTokenRemove`.
+
+## Examples
+
+### Custom Tokens
+
+Pass `renderToken` to add an icon or a remove button. Give the label `line-clamp-1 break-all whitespace-normal`, so a long one is cut off instead of widening the editor. A token with the status `"unresolved"` gets a red underline, and one that is `"pending"` pulses.
+
+<ComponentPreview name="token-input-custom" />
+
+### Input Group
+
+In an [Input Group](/docs/components/input-group/), use `InputGroupTokenInputEditor`. Enter calls `onSubmit`, and Shift+Enter adds a new line. The mention button opens the menu through its controller.
+
+<ComponentPreview name="token-input-group" />
+
+### Form
+
+Set `name` to submit the value as text, with each token written as `[@First name](field:first-name)`. `fromText` reads it back. With `submitShortcut="mod+enter"`, Enter adds a new line.
+
+<ComponentPreview name="token-input-form" />
+
+## Accessibility
+
+The editor is a multiline text box, but not a native field, so a label's `for` can't name it. Give it an `aria-label`, or an `aria-labelledby` with the `id` of a `FieldTitle`. Screen readers hear each token as its label and type.
+
+| Key                      | Action                                                  |
+| ------------------------ | ------------------------------------------------------- |
+| `Backspace` `Delete`     | Delete the token next to the caret as a whole.          |
+| `ArrowLeft` `ArrowRight` | Move past a token in one step.                          |
+| `Enter`                  | Submits, or inserts the suggestion if the menu is open. |
+| `Shift` `Enter`          | Adds a new line.                                        |
+| `Ctrl` `Z`               | Undoes the last step, tokens included.                  |
+
+Enter that confirms text from an input method, like Japanese or Chinese, never submits.
+
+## API Reference
+
+### TokenInput
+
+Holds the value. In a form, set `name` to submit it and `required` to ask for some.
+
+| Prop             | Type                                         | Default             |
+| ---------------- | -------------------------------------------- | ------------------- |
+| `value`          | `TokenInputValue`                            | -                   |
+| `defaultValue`   | `TokenInputValue`                            | -                   |
+| `onValueChange`  | `(value: TokenInputValue, details) => void`  | -                   |
+| `onSubmit`       | `(value: TokenInputValue, details) => void`  | Submits the form    |
+| `submitShortcut` | `"enter" \| "mod+enter"`                     | `"enter"`           |
+| `renderToken`    | `(token: Token) => JSX.Element`              | The label in a chip |
+| `tokenDeletion`  | `"whole" \| "select" \| "revert"`            | `"whole"`           |
+| `controller`     | The result of `createTokenInputController()` | -                   |
+| `name`           | `string`                                     | -                   |
+| `required`       | `boolean`                                    | `false`             |
+| `readOnly`       | `boolean`                                    | `false`             |
+| `disabled`       | `boolean`                                    | `false`             |
+
+With `tokenDeletion="select"`, the first Backspace selects a token and the second deletes it. With `"revert"`, Backspace turns it back into text.
+
+### TokenInputEditor
+
+The text people edit. `placeholder` shows while it's empty.
+
+### Helpers
+
+`toText` and `fromText` turn a value into text and back, for example to save it. `toLabel` returns only what people read.
+
+See the [UI SDK Token Input docs](https://ui-sdk.dev/docs/solid/components/token-input) for the full API.

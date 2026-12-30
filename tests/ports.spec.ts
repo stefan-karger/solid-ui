@@ -541,6 +541,69 @@ test("phone input formats a number and follows its country", async ({
   await page.getByRole("option", { name: "Austria" }).click()
   await expect(number).toBeFocused()
   await expect(saved).toHaveText("Saved as +4315123456789")
+
+  await country.click()
+  const list = page.getByRole("listbox")
+  await list.hover()
+  await page.mouse.wheel(0, 400)
+  await expect
+    .poll(() => list.evaluate((element) => element.scrollTop))
+    .toBeGreaterThan(0)
+})
+
+test("trigger menu lists groups from data and inserts the choice as text", async ({
+  page
+}) => {
+  const preview = await example(page, "trigger-menu", "trigger-menu-triggers")
+  const field = preview.getByRole("textbox")
+  const menu = page.getByRole("listbox")
+
+  await field.click()
+  await page.keyboard.type("Hi @")
+  await expect(menu.getByRole("group", { name: "Design" })).toBeVisible()
+  await page.keyboard.type("al")
+  await expect(menu.getByRole("option")).toHaveText(["Alan"])
+  // Clearing the query must not bring the other options back on the way out.
+  await menu.evaluate((list) => {
+    const seen = new Set<number>()
+    new MutationObserver(() =>
+      seen.add(list.querySelectorAll('[role="option"]').length)
+    ).observe(list, { childList: true, subtree: true })
+    Object.assign(window, { seenOptions: seen })
+  })
+  await page.keyboard.press("Enter")
+  await expect(field).toHaveValue("Hi @Alan ")
+  await expect(menu).toBeHidden()
+  expect(
+    await page.evaluate(() =>
+      Math.max(
+        0,
+        ...(window as unknown as { seenOptions: Set<number> }).seenOptions
+      )
+    )
+  ).toBeLessThan(2)
+})
+
+test("token input in an input group takes mentions and focus from its addon", async ({
+  page
+}) => {
+  const preview = await example(page, "token-input", "token-input-group")
+  const editor = preview.getByRole("textbox", { name: "Reply" })
+  const token = editor.locator('[data-slot="token-input-token"]')
+  const send = preview.getByRole("button", { name: "Send" })
+
+  const box = (await send.boundingBox())!
+  await page.mouse.click(box.x - 20, box.y + box.height / 2)
+  await expect(editor).toBeFocused()
+
+  await preview.getByRole("button", { name: "Mention someone" }).click()
+  await page.keyboard.type("gra")
+  await page.keyboard.press("Enter")
+  await expect(token).toHaveText("Grace Hopper")
+  await expect(send).toBeEnabled()
+  await page.keyboard.press("Enter")
+  await expect(token).toHaveCount(0)
+  await expect(send).toBeDisabled()
 })
 
 test("event calendar moves events across weeks, by pointer and keyboard", async ({
