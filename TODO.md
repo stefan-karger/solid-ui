@@ -12,6 +12,15 @@ The Forms section covers Formisch. TanStack Form follows once `@tanstack/solid-f
 
 Further example coverage can add the remaining historical variants and optional product-specific chat integrations. The current examples exercise the exported components and their supported behavior. Do not add React, Kobalte, or Corvu compatibility layers for those variants.
 
+## Component candidates
+
+From comparing coss ui, Spectrum UI and Beautiful UI on 2026-12-30. Whether and when to build these is open; the reviewers rated them differently.
+
+- [ ] **Image Cropper.** Choose the part of a photo to keep, with a fixed ratio, zoom, rotate and flip, by pointer and keyboard. It would complete the avatar example of File Upload. Built on [UI SDK's Image Cropper](https://ui-sdk.dev/docs/solid/components/image-cropper); compare [Origin UI's cropper](https://github.com/cosscom/ui/blob/main/apps/origin/registry/default/ui/cropper.tsx).
+- [ ] **Password Input.** A password field with a show and hide button that keeps the caret in place, warns about Caps Lock and hides the password again on submit. The `input-password` example builds a simpler one by hand, with a strength meter. Built on [UI SDK's Password Input](https://ui-sdk.dev/docs/solid/components/password-input); compare Spectrum UI's [Password Strength](https://ui.spectrumhq.in/docs/password-strength).
+- [ ] **Checkbox Group.** One value for several checkboxes and a parent checkbox that selects all and shows the mixed state. The `checkbox-group` and `checkbox-table` examples cover the looks and wire the state by hand. Built on [the group in UI SDK's Checkbox](https://ui-sdk.dev/docs/solid/components/checkbox); compare [coss ui's Checkbox Group](https://coss.com/ui/docs/components/checkbox-group).
+- [ ] **Agent skill.** An installable skill that teaches coding agents our components and Solid 2 conventions, on top of `llms.txt`. Compare [coss ui's skills](https://github.com/cosscom/ui/tree/main/apps/ui/skills).
+
 ## Solid 2 migration cleanup
 
 Work through these items independently as official releases support the workspace's Solid 2 version. Keep the behavioral regression tests and run `pnpm validate` after each dependency change.

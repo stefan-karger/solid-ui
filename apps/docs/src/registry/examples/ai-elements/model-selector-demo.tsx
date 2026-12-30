@@ -1,4 +1,5 @@
 // Inline SVG icons from Lucide (https://lucide.dev), ISC License, Copyright (c) Lucide Icons and Contributors.
+import { isComposing } from "@ui-sdk/core"
 import { For, createSignal } from "solid-js"
 
 import {
@@ -77,7 +78,11 @@ export default function ModelSelectorDemo() {
             onInput={(event) => setText(event.currentTarget.value)}
             placeholder="Ask the agent to change your code..."
             onKeyDown={(event) => {
-              if (event.key === "Enter" && !event.shiftKey) {
+              if (
+                event.key === "Enter" &&
+                !event.shiftKey &&
+                !isComposing(event)
+              ) {
                 event.preventDefault()
                 formRef?.requestSubmit()
               }
@@ -86,11 +91,9 @@ export default function ModelSelectorDemo() {
           />
           <InputGroupAddon align="block-end">
             <InputGroupButton
-              type="submit"
               size="icon-sm"
               variant="outline"
               class="rounded-full"
-              disabled={canSend()}
               aria-label="Attach"
             >
               <svg
