@@ -1,9 +1,8 @@
 import {
-  TriggerMenu,
-  TriggerMenuContent,
-  TriggerMenuHint,
-  TriggerMenuInput
-} from "~/registry/ui/trigger-menu"
+  TokenInput,
+  TokenInputEditor,
+  TokenInputMenu
+} from "~/registry/ui/token-input"
 
 const commands = [
   {
@@ -27,19 +26,25 @@ const commands = [
   { value: "clear", label: "clear" }
 ]
 
-export default function TriggerMenuCommands() {
+export default function TokenInputCommands() {
   return (
     <div class="w-full max-w-sm">
-      <TriggerMenu
-        triggers={[{ char: "/", boundary: "start", items: commands }]}
-      >
-        <TriggerMenuInput
+      <TokenInput>
+        <TokenInputEditor
           aria-label="Message"
           placeholder="Type / for commands"
         />
-        <TriggerMenuHint />
-        <TriggerMenuContent />
-      </TriggerMenu>
+        <TokenInputMenu
+          triggers={[
+            {
+              char: "/",
+              type: "command",
+              boundary: "start",
+              items: commands
+            }
+          ]}
+        />
+      </TokenInput>
     </div>
   )
 }

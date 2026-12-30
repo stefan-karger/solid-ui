@@ -551,20 +551,21 @@ test("phone input formats a number and follows its country", async ({
     .toBeGreaterThan(0)
 })
 
-test("trigger menu lists groups from data and inserts the choice as text", async ({
+test("token input menu lists groups from data and inserts the choice as text", async ({
   page
 }) => {
-  const preview = await example(page, "trigger-menu", "trigger-menu-triggers")
+  const preview = await example(page, "token-input", "token-input-text")
   const field = preview.getByRole("textbox")
   const menu = page.getByRole("listbox")
 
   await field.click()
-  await page.keyboard.type("Hi @")
-  await expect(menu.getByRole("group", { name: "Design" })).toBeVisible()
-  await page.keyboard.type("al")
-  await expect(menu.getByRole("option")).toHaveText(["Alan"])
+  await page.keyboard.type("Fix #")
+  await expect(menu.getByRole("group", { name: "Priority" })).toBeVisible()
+  await page.keyboard.type("urg")
+  await expect(menu.getByRole("option")).toHaveText(["urgent"])
   await page.keyboard.press("Enter")
-  await expect(field).toHaveValue("Hi @Alan ")
+  await expect(preview.getByText("Text: Fix #urgent")).toBeVisible()
+  await expect(field.locator('[data-slot="token-input-token"]')).toHaveCount(0)
   await expect(menu).toBeHidden()
 })
 

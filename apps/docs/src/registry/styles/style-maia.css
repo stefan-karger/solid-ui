@@ -1854,36 +1854,36 @@
     @apply gap-2.5 rounded-xl py-2 ps-[calc(var(--tree-level)*1.625rem-0.875rem)] pe-3 text-sm [&_svg:not([class*='size-'])]:size-4;
   }
 
-  /* MARK: Trigger Menu */
-  .cn-trigger-menu-content {
+  /* MARK: Token Input Menu */
+  .cn-token-input-menu {
     @apply max-h-72 min-w-36 overflow-hidden rounded-2xl bg-popover text-popover-foreground shadow-2xl ring-1 ring-foreground/5 duration-100 data-ending-style:animate-out data-ending-style:fade-out-0 data-ending-style:zoom-out-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95;
   }
 
-  .cn-trigger-menu-list {
-    @apply no-scrollbar max-h-[min(--spacing(72),var(--list-height))] scroll-py-1 overflow-y-auto p-1 group-has-[[data-slot=trigger-menu-empty][data-empty]]/trigger-menu-content:p-0;
+  .cn-token-input-menu-list {
+    @apply no-scrollbar max-h-[min(--spacing(72),var(--list-height))] scroll-py-1 overflow-y-auto p-1 group-not-has-data-[slot=trigger-menu-item]/token-input-menu:p-0;
   }
 
-  .cn-trigger-menu-item {
+  .cn-token-input-menu-item {
     @apply gap-2.5 rounded-xl px-3 py-2 text-sm data-highlighted:bg-accent data-highlighted:text-accent-foreground [&_svg:not([class*='size-'])]:size-4;
   }
 
-  .cn-trigger-menu-label {
+  .cn-token-input-menu-label {
     @apply px-3.5 py-2.5 text-xs text-muted-foreground;
   }
 
-  .cn-trigger-menu-separator {
+  .cn-token-input-menu-separator {
     @apply -mx-1 my-1 h-px bg-border/50;
   }
 
-  .cn-trigger-menu-empty {
-    @apply hidden w-full justify-center px-2 py-2 text-center text-sm text-muted-foreground data-empty:flex;
+  .cn-token-input-menu-empty {
+    @apply hidden w-full justify-center px-2 py-2 text-center text-sm text-muted-foreground data-empty:flex group-not-has-data-[slot=trigger-menu-item]/token-input-menu:data-loading:flex;
   }
 
-  /* MARK: Token Input */
-  .cn-trigger-menu-hint {
+  .cn-token-input-menu-hint {
     @apply text-base md:text-sm;
   }
 
+  /* MARK: Token Input */
   .cn-token-input-editor {
     @apply leading-6 *:data-[slot=token-input-host]:not-has-data-[slot=token-input-token]:rounded-4xl *:data-[slot=token-input-host]:not-has-data-[slot=token-input-token]:bg-foreground/10 *:data-[slot=token-input-host]:not-has-data-[slot=token-input-token]:px-2.25 *:data-[slot=token-input-host]:not-has-data-[slot=token-input-token]:text-xs *:data-[slot=token-input-host]:not-has-data-[slot=token-input-token]:font-medium md:leading-6;
   }

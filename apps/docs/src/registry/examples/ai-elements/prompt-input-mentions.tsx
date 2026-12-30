@@ -10,15 +10,12 @@ import {
   toLabel,
   TokenInput,
   TokenInputEditor,
+  TokenInputMenu,
+  type TokenInputTrigger,
   type TokenInputValue
 } from "~/registry/ui/token-input"
-import {
-  TriggerMenu,
-  TriggerMenuContent,
-  type TriggerDefinition
-} from "~/registry/ui/trigger-menu"
 
-const triggers: TriggerDefinition[] = [
+const triggers: TokenInputTrigger[] = [
   {
     char: "@",
     type: "file",
@@ -85,9 +82,7 @@ export default function PromptInputMentions() {
             </InputGroupButton>
           </InputGroupAddon>
         </InputGroup>
-        <TriggerMenu triggers={triggers}>
-          <TriggerMenuContent />
-        </TriggerMenu>
+        <TokenInputMenu triggers={triggers} />
       </TokenInput>
     </div>
   )
