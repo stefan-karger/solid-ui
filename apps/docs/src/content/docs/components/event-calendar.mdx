@@ -33,7 +33,7 @@ npx solidui-cli@latest add event-calendar
 <Step>Install the required Solid UI dependencies:</Step>
 
 ```bash
-npx solidui-cli@latest add button popover toggle-group range-drag
+npx solidui-cli@latest add button popover toggle-group range-drag recurrence time-zone
 ```
 
 <Step>Copy and paste the following code into your project.</Step>
@@ -100,13 +100,13 @@ const [events, setEvents] = createSignal([
 
 Give the calendar a height. The hours and weeks scroll inside it.
 
-`onEventsChange` runs once, when an event is dropped or a key changes it. `event` and `action` in its second argument say what happened: `"move"`, `"resize"` or `"delete"`. Keep the old events to refuse a change. Without `onEventsChange`, the calendar is read-only.
+`onEventsChange` runs once, when an event is dropped or a key changes it. `event` and `action` in its second argument say what happened: `"move"`, `"resize"` or `"delete"`. Without `onEventsChange`, the calendar is read-only.
 
 ### Dates and Times
 
 An event at a time has a `start` and `end` like `"2026-12-09T10:00"`, the format of `<input type="datetime-local">`. An all-day event has plain dates like `"2026-12-10"`. `end` is the first moment after the event, as in iCalendar, so the conference above runs through December 14.
 
-The times are what a clock on the wall shows. They have no time zone, and the calendar never converts them. If you store instants, convert them to the time zone you want to show before you pass them, and back when they change.
+These times are what a clock on the wall shows, the same for everyone. If people work in several time zones, store instants like `"2026-12-09T09:00:00Z"` and pass a [`timeZone`](#time-zones).
 
 When a server renders the page, pass `date` or `defaultDate`. Today can be another day there.
 
@@ -127,9 +127,85 @@ EventCalendar
 
 ### Create and Edit
 
-`onEventCreate` runs with the range people draw, or with an hour or a day when they click an empty place. `onEventClick` runs when they open an event. Here, both open a [Dialog](/docs/components/dialog).
+`onEventCreate` runs with the range people draw, or with one `interval` or a day when they click an empty place. `onEventClick` runs when they open an event. Here, both open a [Dialog](/docs/components/dialog).
 
 <ComponentPreview name="event-calendar-dialog" previewClassName="h-auto p-4" />
+
+### Work Week
+
+`weekStartsOn` and `weekLength` choose the days of a week. Pass both, since the first day depends on the locale: five days from Monday have no weekend. `startHour` and `endHour` choose the hours, and `interval` the minutes from line to line. The `"days"` view shows `dayCount` days from the date on. An event outside these days and hours doesn't show.
+
+<ComponentPreview
+  name="event-calendar-work-week"
+  previewClassName="h-auto p-4"
+/>
+
+### Settings and Holidays
+
+`isOffDay` marks days without work, and `weekNumbers` shows the ISO number of each week. Here, people choose what shows from a [Dropdown Menu](/docs/components/dropdown-menu), and go to a date with a [Calendar](/docs/components/calendar).
+
+<ComponentPreview
+  name="event-calendar-settings"
+  previewClassName="h-auto p-4"
+/>
+
+### Next Days
+
+The `"agenda"` view lists the events of a month, or of `agendaDays` days from the date on. It fits a narrow place, like the side of a dashboard.
+
+<ComponentPreview name="event-calendar-agenda" previewClassName="h-auto p-4" />
+
+### People and Rooms
+
+Pass `resources`, like people or rooms, and the `"resources"` view shows them side by side for a day. An event belongs to the one in its `resourceId`. Drag it to another, or press the left and right arrow keys, and its `resourceId` changes. A new event gets the one it's drawn in. Events without a resource show only in the other views.
+
+<ComponentPreview
+  name="event-calendar-resources"
+  previewClassName="h-auto p-4"
+/>
+
+### Recurring Events
+
+`recurrence` repeats an event. It takes a rule of iCalendar, the format that most calendars store, like `"FREQ=WEEKLY;BYDAY=MO,WE"`. `exdates` lists the starts to leave out.
+
+<ComponentPreview
+  name="event-calendar-recurring"
+  previewClassName="h-auto p-4"
+/>
+
+What people move, resize or delete is one occurrence, and `onEventsChange` gets all events as you store them:
+
+- A changed occurrence joins them as an event of its own. `recurringEventId` is the event it comes from and `originalStart` the time it replaces. Store both. The `id` can be another.
+- A deleted one joins the `exdates` of its event. If it was changed before, its own event goes away too.
+
+`onEventClick` gets the occurrence. To change all of them, as the dialog above can, change the event with the `id` in `recurringEventId`, and the changed occurrences that have the same `recurringEventId`. If you [load events](#load-events) for the days that show, load every event that repeats as well, since it can have started long before.
+
+Rules can have `FREQ` (`DAILY`, `WEEKLY`, `MONTHLY` or `YEARLY`), `INTERVAL`, `COUNT`, `UNTIL`, `BYDAY`, `BYMONTHDAY`, `BYMONTH`, `BYSETPOS` and `WKST`. Another part throws an error. An event with instants repeats at the time on the clock of its own `timeZone`, so set it: 9 AM in New York stays 9 AM there for everyone who looks.
+
+### Time Zones
+
+`timeZone` is the zone the calendar shows, like `"Europe/Berlin"`. Events whose times are instants, which end in `Z` or an offset like `+01:00`, move to its clock. Times without an offset and all-day events stay as they are. What people draw at a time, or change on such an event, comes back as an instant in UTC. `Intl.DateTimeFormat().resolvedOptions().timeZone` is the zone of the device. On a server it's that of the server, so send the zone along or set it in the browser.
+
+<ComponentPreview
+  name="event-calendar-time-zone"
+  previewClassName="h-auto p-4"
+/>
+
+An event keeps its time on the clock when it moves past a change of the clock. A time that the clock skips moves on, and of two equal times it takes the first.
+
+An `<input type="datetime-local">` takes no instants. `toClock(instant, timeZone)` from `lib/time-zone` gives you its value, and `toInstant(value, timeZone)` turns it back.
+
+### Load Events
+
+`onRangeChange` runs with the days that show, at first and after each change. Load the events of these days and set `aria-busy` on `EventCalendarContent` while you wait. With `timeZone`, the days are those of the zone, and it runs again when the zone changes. `toInstant` from `lib/time-zone` gives you their instants, like ``toInstant(`${start}T00:00`, timeZone)``.
+
+<ComponentPreview name="event-calendar-loading" previewClassName="h-auto p-4" />
+
+### Rules
+
+`canChange` gets the same details as `onEventsChange` and `canCreate` the same range as `onEventCreate`. Return `false` and nothing happens. Both also run while people drag, so an event turns red where it can't go. Here, two bookings of a room can't overlap.
+
+<ComponentPreview name="event-calendar-rules" previewClassName="h-auto p-4" />
 
 ### Your Own Events
 
@@ -139,62 +215,90 @@ Events keep the fields you add. The function in `EventCalendarContent` returns w
 
 ### Another Language
 
-`locale` sets the language of dates, the clock and the first day of the week. `labels` translates the other words.
+`locale` sets the language of dates, the clock and the first day of the week. `labels` translates the other words, also those for screen readers. `days` and `more` are functions that get a number.
 
 <ComponentPreview name="event-calendar-locale" previewClassName="h-auto p-4" />
 
 ## Accessibility
 
-The days are one tab stop, and each event is another. Screen readers hear an event's title, date and time, and its new time after a key moves it.
+The days are one tab stop, and each event is another. Screen readers hear an event's title, resource, date and time, and its new time after a key moves it.
 
-| Key                      | Action                                                  |
-| ------------------------ | ------------------------------------------------------- |
-| `Arrow keys` on a day    | Go to another day.                                      |
-| `Enter` on a day         | Opens the day.                                          |
-| `Arrow keys` on an event | Move it. In a week or day, up and down change the time. |
-| `Shift` + `Arrow keys`   | Change when the event ends.                             |
-| `Enter` on an event      | Runs `onEventClick`.                                    |
-| `Delete`                 | Runs `onEventsChange` with the `"delete"` action.       |
-| `Escape`                 | Puts the event back while it's dragged.                 |
+| Key                      | Action                                                                                                             |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------ |
+| `Arrow keys` on a day    | Go to another day.                                                                                                 |
+| `Enter` on a day         | Opens the day.                                                                                                     |
+| `Arrow keys` on an event | Move it. Beside the hours, up and down change the time, and between resources, left and right change the resource. |
+| `Shift` + `Arrow keys`   | Change when the event ends.                                                                                        |
+| `Enter` on an event      | Runs `onEventClick`.                                                                                               |
+| `Delete`                 | Runs `onEventsChange` with the `"delete"` action.                                                                  |
+| `Escape`                 | Puts the event back while it's dragged.                                                                            |
 
 In the agenda and in the list of a full day, events only open.
 
-People can't draw with the keyboard, so add a button that creates an event. On touch screens, fingers scroll: a tap on an empty place creates an event, and a tap on an event opens it to change its time there.
+People can't draw with the keyboard, so add a button that creates an event. On touch screens, fingers scroll. Hold an event for a moment to drag it, or an empty place to draw one. A tap on an empty place creates an event too, and a tap on an event opens it.
 
 ## API Reference
 
 ### EventCalendar
 
-| Prop             | Type                                       | Default         |
-| ---------------- | ------------------------------------------ | --------------- |
-| `events`         | `EventCalendarEvent[]`                     | required        |
-| `onEventsChange` | `(events, { event, action }) => void`      | -               |
-| `onEventCreate`  | `(range: { start, end }) => void`          | -               |
-| `onEventClick`   | `(event) => void`                          | -               |
-| `view`           | `"month"`, `"week"`, `"day"` or `"agenda"` | -               |
-| `defaultView`    | the same                                   | `"month"`       |
-| `onViewChange`   | `(view) => void`                           | -               |
-| `date`           | `string`, a day in the time that shows     | -               |
-| `defaultDate`    | `string`                                   | today           |
-| `onDateChange`   | `(date: string) => void`                   | -               |
-| `locale`         | `string`                                   | `"en-US"`       |
-| `weekStartsOn`   | `number`, 0 is Sunday                      | from the locale |
-| `step`           | `number`, the minutes times snap to        | `15`            |
-| `labels`         | `Partial<EventCalendarLabels>`             | English         |
+| Prop             | Type                                                                | Default         |
+| ---------------- | ------------------------------------------------------------------- | --------------- |
+| `events`         | `EventCalendarEvent[]`                                              | required        |
+| `onEventsChange` | `(events, { event, action }) => void`                               | -               |
+| `onEventCreate`  | `(range: { start, end, resourceId? }) => void`                      | -               |
+| `canChange`      | `({ event, action }) => boolean`                                    | -               |
+| `canCreate`      | `({ start, end, resourceId? }) => boolean`                          | -               |
+| `onEventClick`   | `(event) => void`                                                   | -               |
+| `resources`      | `{ id: string, title: string }[]`                                   | -               |
+| `view`           | `"month"`, `"week"`, `"days"`, `"day"`, `"resources"` or `"agenda"` | -               |
+| `defaultView`    | the same                                                            | `"month"`       |
+| `onViewChange`   | `(view) => void`                                                    | -               |
+| `date`           | `string`, a day in the time that shows                              | -               |
+| `defaultDate`    | `string`                                                            | today           |
+| `onDateChange`   | `(date: string) => void`                                            | -               |
+| `onRangeChange`  | `({ start, end }) => void`, plain dates                             | -               |
+| `dayCount`       | `number`, the days of the `"days"` view                             | `3`             |
+| `agendaDays`     | `number`, the days the agenda lists                                 | the month       |
+| `weekLength`     | `number`, how many days of a week show                              | `7`             |
+| `weekNumbers`    | `boolean`, in the month view                                        | `false`         |
+| `fixedWeeks`     | `boolean`, six weeks for every month                                | `false`         |
+| `maxEvents`      | `number`, how many a day of the month shows                         | `3`             |
+| `isOffDay`       | `(day: string) => boolean`                                          | -               |
+| `startHour`      | `number`                                                            | `0`             |
+| `endHour`        | `number`                                                            | `24`            |
+| `scrollToHour`   | `number`, the hour at the top at first                              | `7.5`           |
+| `interval`       | `number`, minutes between lines, and of a click                     | `60`            |
+| `locale`         | `string`                                                            | `"en-US"`       |
+| `timeZone`       | `string`, like `"Europe/Berlin"`                                    | -               |
+| `weekStartsOn`   | `number`, 0 is Sunday                                               | from the locale |
+| `step`           | `number`, the minutes times snap to                                 | `15`            |
+| `labels`         | `Partial<EventCalendarLabels>`                                      | English         |
 
 ### EventCalendarEvent
 
-| Field      | Type                                                   | Default          |
-| ---------- | ------------------------------------------------------ | ---------------- |
-| `id`       | `string`                                               | required         |
-| `title`    | `string`                                               | required         |
-| `start`    | `string`, a time or a date                             | required         |
-| `end`      | `string`, the same kind as `start`                     | required         |
-| `color`    | `string`, any CSS color                                | `var(--primary)` |
-| `disabled` | `boolean`, keeps it from moving and from being deleted | `false`          |
+| Field              | Type                                                   | Default              |
+| ------------------ | ------------------------------------------------------ | -------------------- |
+| `id`               | `string`                                               | required             |
+| `title`            | `string`                                               | required             |
+| `start`            | `string`, a time, an instant or a date                 | required             |
+| `end`              | `string`, the same kind as `start`                     | required             |
+| `resourceId`       | `string`, the resource it belongs to                   | -                    |
+| `color`            | `string`, any CSS color                                | `var(--primary)`     |
+| `recurrence`       | `string`, a rule of iCalendar                          | -                    |
+| `exdates`          | `string[]`, starts to leave out                        | -                    |
+| `timeZone`         | `string`, the zone it repeats in                       | that of the calendar |
+| `recurringEventId` | `string`, the event it's an occurrence of              | -                    |
+| `originalStart`    | `string`, the start it had there                       | -                    |
+| `disabled`         | `boolean`, keeps it from moving and from being deleted | `false`              |
+
+### EventCalendarContent
+
+| Prop       | Type                                      | Default                |
+| ---------- | ----------------------------------------- | ---------------------- |
+| `children` | `(event, view) => JSX`, inside each event | its time and its title |
 
 ### EventCalendarViews
 
-| Prop    | Type                  | Default |
-| ------- | --------------------- | ------- |
-| `views` | `EventCalendarView[]` | all     |
+| Prop    | Type                  | Default                                               |
+| ------- | --------------------- | ----------------------------------------------------- |
+| `views` | `EventCalendarView[]` | all but `"days"`, and `"resources"` if there are some |

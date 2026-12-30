@@ -54,7 +54,8 @@ export const aiPatterns = [
   },
   {
     title: "Prompt Input",
-    description: "A message field with attachments and a send button.",
+    description:
+      "A message field with attachments, mentions, commands and a send button.",
     href: "/docs/ai-elements/prompt-input/"
   },
   {

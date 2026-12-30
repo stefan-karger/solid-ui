@@ -73,15 +73,39 @@ export const ui: Registry["items"] = [
     name: "event-calendar",
     type: "registry:ui",
     dependencies: ["@ui-sdk/core"],
-    registryDependencies: ["button", "popover", "range-drag", "toggle-group"],
+    registryDependencies: [
+      "button",
+      "popover",
+      "range-drag",
+      "recurrence",
+      "time-zone",
+      "toggle-group"
+    ],
     files: [{ path: "ui/event-calendar.tsx", type: "registry:ui" }]
   },
   {
     name: "gantt",
     type: "registry:ui",
     dependencies: ["@ui-sdk/solid", "@ui-sdk/core"],
-    registryDependencies: ["button", "range-drag", "toggle-group"],
+    registryDependencies: [
+      "button",
+      "range-drag",
+      "toggle-group",
+      "tooltip",
+      "use-mobile"
+    ],
     files: [{ path: "ui/gantt.tsx", type: "registry:ui" }]
+  },
+  {
+    name: "token-input",
+    type: "registry:ui",
+    files: [{ path: "ui/token-input.tsx", type: "registry:ui" }]
+  },
+  {
+    name: "trigger-menu",
+    type: "registry:ui",
+    registryDependencies: ["textarea"],
+    files: [{ path: "ui/trigger-menu.tsx", type: "registry:ui" }]
   },
   {
     name: "phone-input",

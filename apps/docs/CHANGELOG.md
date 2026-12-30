@@ -1,5 +1,59 @@
 # docs
 
+## 1.8.0
+
+### Minor Changes
+
+- [#316](https://github.com/stefan-karger/solid-ui/pull/316) [`9810621`](https://github.com/stefan-karger/solid-ui/commit/9810621fb9144e04f2e6db0872f2ec6eed628875) Thanks [@stefan-karger](https://github.com/stefan-karger)! - **Token Input** and **Trigger Menu** take less code:
+
+  - `TokenInputEditor` fits into an Input Group by itself. It replaces `InputGroupTokenInputEditor`, which is gone.
+  - `<TriggerMenuContent />` lists the suggestions without any children, and `TriggerMenuStatus` is only needed for your own wording.
+  - `TokenInputTokenText` cuts off a long label in a custom token.
+
+  Long suggestions end with an ellipsis, a command's hint has the size of the text beside it, and tokens keep their place while the page loads. Tokens look like the chips of a Combobox. The examples are shorter, and both pages explain which of the two to use.
+
+### Patch Changes
+
+- [#316](https://github.com/stefan-karger/solid-ui/pull/316) [`9810621`](https://github.com/stefan-karger/solid-ui/commit/9810621fb9144e04f2e6db0872f2ec6eed628875) Thanks [@stefan-karger](https://github.com/stefan-karger)! - Components run on UI SDK 0.1.0-beta.26. Dialogs and drawers keep the page's scroll position on pages whose `body` sets the overflow, a looping Carousel no longer throws when it hides mid-glide, a Select shows a label that arrives after its value, and a Menu closed by a press on blank space returns focus to its trigger.
+
+## 1.7.0
+
+### Minor Changes
+
+- [#315](https://github.com/stefan-karger/solid-ui/pull/315) [`e045917`](https://github.com/stefan-karger/solid-ui/commit/e04591788ed73eacf67a40ae568371a5a9f880ec) Thanks [@stefan-karger](https://github.com/stefan-karger)! - Add **Token Input** and **Trigger Menu**. A Trigger Menu opens suggestions while typing, like people after `@` and commands after `/`, in any textarea or input. A Token Input is a text field that keeps mentions, files and commands in one piece. The Prompt Input page shows how to use both in a message field, and `InputGroupAddon` now focuses a Token Input too.
+
+  The lists of **Combobox**, **Autocomplete** and **Phone Input** scroll with the mouse wheel again. Copy the new `combobox` and `autocomplete` to get the fix.
+
+  Several snippets on the AI Elements and Sidebar pages used React code that doesn't work in Solid. They are now written for Solid 2.
+
+### Patch Changes
+
+- [#313](https://github.com/stefan-karger/solid-ui/pull/313) [`01c1a74`](https://github.com/stefan-karger/solid-ui/commit/01c1a744096245efffc66d711bb7e47c5707995a) Thanks [@stefan-karger](https://github.com/stefan-karger)! - **Input Group** focuses a textarea too when you click an addon beside it. **Toast** fades without sliding when the system asks for reduced motion.
+
+  The Prompt Input, Chat, Model Selector and Suggestion examples no longer send when Enter confirms text from an input method, like Japanese or Chinese. The animated Questionnaire example animates its questions again.
+
+## 1.6.0
+
+### Minor Changes
+
+- [#308](https://github.com/stefan-karger/solid-ui/pull/308) [`6f22cf2`](https://github.com/stefan-karger/solid-ui/commit/6f22cf20e35982a11dcc0a702f2d6e55bc47297f) Thanks [@stefan-karger](https://github.com/stefan-karger)! - **Event Calendar** repeats events by a rule of iCalendar in `recurrence`, like `FREQ=WEEKLY;BYDAY=MO,WE`. People change or delete one occurrence and the others stay.
+
+  `onEventsChange` now gets the events in the order you passed them.
+
+- [#307](https://github.com/stefan-karger/solid-ui/pull/307) [`6342054`](https://github.com/stefan-karger/solid-ui/commit/6342054daf6883c92a2784b66883005115e44413) Thanks [@stefan-karger](https://github.com/stefan-karger)! - **Event Calendar** shows people, rooms or other `resources` side by side for a day. Events move between them by pointer and keyboard.
+
+- [#306](https://github.com/stefan-karger/solid-ui/pull/306) [`134f497`](https://github.com/stefan-karger/solid-ui/commit/134f497356a105689fb6b2a4dbc446ec893ec2ef) Thanks [@stefan-karger](https://github.com/stefan-karger)! - **Event Calendar** has a `timeZone`. Events whose times are instants, like `2026-12-29T08:30:00Z`, show at the time of its clock, and new and changed events are instants again.
+
+- [#305](https://github.com/stefan-karger/solid-ui/pull/305) [`d77d4d0`](https://github.com/stefan-karger/solid-ui/commit/d77d4d0a3ace4e51af9128d1a1481f89d00975b5) Thanks [@stefan-karger](https://github.com/stefan-karger)! - **Event Calendar** shows the days and hours you choose: a week without its weekend, a view of a few days, the hours from `startHour` to `endHour` and lines every 15 or 30 minutes. It also marks days off, numbers the weeks and tells you which days show, so you can load their events.
+
+- [#310](https://github.com/stefan-karger/solid-ui/pull/310) [`6994578`](https://github.com/stefan-karger/solid-ui/commit/6994578bf1b91373ec65b999fee3aaf9a2afbd20) Thanks [@stefan-karger](https://github.com/stefan-karger)! - **Gantt** takes more `columns` after the names, and people can drag the edge of the names to make room for long ones. A task without dates gets them when people drag across its row, click it or press Enter there.
+
+- [#309](https://github.com/stefan-karger/solid-ui/pull/309) [`a8e82ea`](https://github.com/stefan-karger/solid-ui/commit/a8e82ea494e6c494200493d69e14ddaeee19654e) Thanks [@stefan-karger](https://github.com/stefan-karger)! - **Gantt** shows more of a plan: scales of quarters and years, the dates that were planned below each bar, days off and the numbers of the weeks. `GanttPrevious`, `GanttNext` and `GanttTitle` go through the timeline, bars have a tooltip and content of your own, titles that don't fit go beside their bars, and a bar shows its dates while people drag it.
+
+- [#311](https://github.com/stefan-karger/solid-ui/pull/311) [`f733f6d`](https://github.com/stefan-karger/solid-ui/commit/f733f6d83e5cca07903ba1559e0e5b61acc06eff) Thanks [@stefan-karger](https://github.com/stefan-karger)! - **Gantt** shows several bars in one row: a task with `inline` has its parts there, like the work of a person or the bookings of a room, and `onCreate` adds new ones.
+
+- [#303](https://github.com/stefan-karger/solid-ui/pull/303) [`7b28ea1`](https://github.com/stefan-karger/solid-ui/commit/7b28ea1c4c39b173d12581a0d9ecaff73746da24) Thanks [@stefan-karger](https://github.com/stefan-karger)! - **Event Calendar** and **Gantt** can refuse changes: `canChange` and `canCreate` also run while people drag, and turn an event or a bar red where it can't go. On touch screens, hold an event, a bar or an empty time for a moment to drag it. Events in the hours can now be pulled at their start too.
+
 ## 1.5.0
 
 ### Minor Changes

@@ -1,4 +1,5 @@
 // Inline SVG icons from Lucide (https://lucide.dev), ISC License, Copyright (c) Lucide Icons and Contributors.
+import { isComposing } from "@ui-sdk/core"
 import { For, createSignal } from "solid-js"
 
 import { Bubble, BubbleContent } from "~/registry/ui/bubble"
@@ -109,7 +110,11 @@ export default function SuggestionDemo() {
               onInput={(event) => setText(event.currentTarget.value)}
               placeholder="Ask the agent to change your code..."
               onKeyDown={(event) => {
-                if (event.key === "Enter" && !event.shiftKey) {
+                if (
+                  event.key === "Enter" &&
+                  !event.shiftKey &&
+                  !isComposing(event)
+                ) {
                   event.preventDefault()
                   formRef?.requestSubmit()
                 }

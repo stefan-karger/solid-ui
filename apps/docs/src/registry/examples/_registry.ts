@@ -413,6 +413,14 @@ export const examples: Registry["items"] = [
     ]
   },
   {
+    name: "event-calendar-agenda",
+    type: "registry:example",
+    registryDependencies: ["event-calendar"],
+    files: [
+      { path: "examples/event-calendar-agenda.tsx", type: "registry:example" }
+    ]
+  },
+  {
     name: "event-calendar-demo",
     type: "registry:example",
     registryDependencies: ["event-calendar"],
@@ -451,10 +459,112 @@ export const examples: Registry["items"] = [
     ]
   },
   {
+    name: "event-calendar-rules",
+    type: "registry:example",
+    registryDependencies: ["event-calendar"],
+    files: [
+      { path: "examples/event-calendar-rules.tsx", type: "registry:example" }
+    ]
+  },
+  {
+    name: "event-calendar-loading",
+    type: "registry:example",
+    dependencies: ["@ui-sdk/core"],
+    registryDependencies: ["event-calendar"],
+    files: [
+      { path: "examples/event-calendar-loading.tsx", type: "registry:example" }
+    ]
+  },
+  {
+    name: "event-calendar-settings",
+    type: "registry:example",
+    dependencies: ["@ui-sdk/core"],
+    registryDependencies: [
+      "button",
+      "calendar",
+      "dropdown-menu",
+      "event-calendar",
+      "popover"
+    ],
+    files: [
+      { path: "examples/event-calendar-settings.tsx", type: "registry:example" }
+    ]
+  },
+  {
+    name: "event-calendar-recurring",
+    type: "registry:example",
+    registryDependencies: [
+      "button",
+      "dialog",
+      "event-calendar",
+      "field",
+      "input"
+    ],
+    files: [
+      {
+        path: "examples/event-calendar-recurring.tsx",
+        type: "registry:example"
+      }
+    ]
+  },
+  {
+    name: "event-calendar-resources",
+    type: "registry:example",
+    registryDependencies: ["event-calendar"],
+    files: [
+      {
+        path: "examples/event-calendar-resources.tsx",
+        type: "registry:example"
+      }
+    ]
+  },
+  {
+    name: "event-calendar-time-zone",
+    type: "registry:example",
+    registryDependencies: ["event-calendar", "native-select"],
+    files: [
+      {
+        path: "examples/event-calendar-time-zone.tsx",
+        type: "registry:example"
+      }
+    ]
+  },
+  {
+    name: "event-calendar-work-week",
+    type: "registry:example",
+    registryDependencies: ["event-calendar"],
+    files: [
+      {
+        path: "examples/event-calendar-work-week.tsx",
+        type: "registry:example"
+      }
+    ]
+  },
+  {
+    name: "gantt-columns",
+    type: "registry:example",
+    registryDependencies: ["badge", "checkbox", "gantt"],
+    files: [{ path: "examples/gantt-columns.tsx", type: "registry:example" }]
+  },
+  {
     name: "gantt-demo",
     type: "registry:example",
     registryDependencies: ["gantt"],
     files: [{ path: "examples/gantt-demo.tsx", type: "registry:example" }]
+  },
+  {
+    name: "gantt-baseline",
+    type: "registry:example",
+    registryDependencies: ["gantt"],
+    files: [{ path: "examples/gantt-baseline.tsx", type: "registry:example" }]
+  },
+  {
+    name: "gantt-dependencies",
+    type: "registry:example",
+    registryDependencies: ["gantt"],
+    files: [
+      { path: "examples/gantt-dependencies.tsx", type: "registry:example" }
+    ]
   },
   {
     name: "gantt-dialog",
@@ -463,10 +573,28 @@ export const examples: Registry["items"] = [
     files: [{ path: "examples/gantt-dialog.tsx", type: "registry:example" }]
   },
   {
+    name: "gantt-locale",
+    type: "registry:example",
+    registryDependencies: ["gantt"],
+    files: [{ path: "examples/gantt-locale.tsx", type: "registry:example" }]
+  },
+  {
     name: "gantt-roadmap",
     type: "registry:example",
     registryDependencies: ["avatar", "gantt"],
     files: [{ path: "examples/gantt-roadmap.tsx", type: "registry:example" }]
+  },
+  {
+    name: "gantt-team",
+    type: "registry:example",
+    registryDependencies: ["gantt"],
+    files: [{ path: "examples/gantt-team.tsx", type: "registry:example" }]
+  },
+  {
+    name: "gantt-workdays",
+    type: "registry:example",
+    registryDependencies: ["gantt"],
+    files: [{ path: "examples/gantt-workdays.tsx", type: "registry:example" }]
   },
   {
     name: "kanban-demo",
@@ -5364,5 +5492,81 @@ export const examples: Registry["items"] = [
     type: "registry:example",
     registryDependencies: ["bubble", "button", "message", "trace"],
     files: [{ path: "examples/trace-tool-calls.tsx", type: "registry:example" }]
+  },
+  {
+    name: "token-input-custom",
+    type: "registry:example",
+    registryDependencies: ["token-input"],
+    files: [
+      { path: "examples/token-input-custom.tsx", type: "registry:example" }
+    ]
+  },
+  {
+    name: "token-input-demo",
+    type: "registry:example",
+    registryDependencies: ["field", "token-input", "trigger-menu"],
+    files: [{ path: "examples/token-input-demo.tsx", type: "registry:example" }]
+  },
+  {
+    name: "token-input-form",
+    type: "registry:example",
+    registryDependencies: ["button", "field", "token-input", "trigger-menu"],
+    files: [{ path: "examples/token-input-form.tsx", type: "registry:example" }]
+  },
+  {
+    name: "token-input-group",
+    type: "registry:example",
+    registryDependencies: ["input-group", "token-input", "trigger-menu"],
+    files: [
+      { path: "examples/token-input-group.tsx", type: "registry:example" }
+    ]
+  },
+  {
+    name: "trigger-menu-async",
+    type: "registry:example",
+    registryDependencies: ["trigger-menu"],
+    files: [
+      { path: "examples/trigger-menu-async.tsx", type: "registry:example" }
+    ]
+  },
+  {
+    name: "trigger-menu-commands",
+    type: "registry:example",
+    registryDependencies: ["trigger-menu"],
+    files: [
+      { path: "examples/trigger-menu-commands.tsx", type: "registry:example" }
+    ]
+  },
+  {
+    name: "trigger-menu-custom",
+    type: "registry:example",
+    registryDependencies: ["avatar", "trigger-menu"],
+    files: [
+      { path: "examples/trigger-menu-custom.tsx", type: "registry:example" }
+    ]
+  },
+  {
+    name: "trigger-menu-demo",
+    type: "registry:example",
+    registryDependencies: ["field", "trigger-menu"],
+    files: [
+      { path: "examples/trigger-menu-demo.tsx", type: "registry:example" }
+    ]
+  },
+  {
+    name: "trigger-menu-input",
+    type: "registry:example",
+    registryDependencies: ["field", "input", "trigger-menu"],
+    files: [
+      { path: "examples/trigger-menu-input.tsx", type: "registry:example" }
+    ]
+  },
+  {
+    name: "trigger-menu-triggers",
+    type: "registry:example",
+    registryDependencies: ["trigger-menu"],
+    files: [
+      { path: "examples/trigger-menu-triggers.tsx", type: "registry:example" }
+    ]
   }
 ]

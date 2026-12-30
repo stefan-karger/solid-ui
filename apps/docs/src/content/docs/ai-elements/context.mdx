@@ -54,7 +54,7 @@ npx solidui-cli@latest add hover-card progress
   <HoverCardTrigger
     render={(triggerProps) => (
       <Button {...triggerProps} variant="outline" size="sm">
-        {percent}% context
+        {percent()}% context
       </Button>
     )}
   />
@@ -62,10 +62,10 @@ npx solidui-cli@latest add hover-card progress
     <div class="flex items-center justify-between gap-3 text-sm">
       <span class="font-medium">Context</span>
       <span class="text-muted-foreground">
-        {used} / {limit}
+        {used()} / {limit}
       </span>
     </div>
-    <Progress value={percent} aria-label="Context used" />
+    <Progress value={percent()} aria-label="Context used" />
   </HoverCardContent>
 </HoverCard>
 ```
@@ -85,9 +85,9 @@ return result.toUIMessageStreamResponse({
 ```
 
 ```tsx showLineNumbers
-const usage = message.metadata?.usage
-const used = (usage?.inputTokens ?? 0) + (usage?.outputTokens ?? 0)
-const percent = Math.round((used / limit) * 100)
+const usage = () => message.metadata?.usage
+const used = () => (usage()?.inputTokens ?? 0) + (usage()?.outputTokens ?? 0)
+const percent = () => Math.round((used() / limit) * 100)
 ```
 
 `limit` is the model's context window. The AI SDK does not send it, so set it from the model you use.

@@ -64,8 +64,7 @@ import {
 ```
 
 ```tsx showLineNumbers
-import { For } from "solid-js"
-;<Trace>
+<Trace>
   <TraceCollapsible>
     <TraceCollapsibleTrigger>
       <TraceLine>
@@ -77,26 +76,24 @@ import { For } from "solid-js"
     </TraceCollapsibleTrigger>
     <TraceCollapsibleContent>
       <Trace>
-        {
-          <For each={sources}>
-            {(source) => (
-              <a href={source.url} target="_blank" rel="noreferrer">
-                <TraceLine>
-                  <TraceIcon>
-                    <GlobeIcon />
-                  </TraceIcon>
-                  <TraceTitle>
-                    {source.title ?? new URL(source.url).hostname}
-                    <span class="sr-only"> (opens in a new tab)</span>
-                  </TraceTitle>
-                  <TraceIcon>
-                    <ArrowUpRightIcon />
-                  </TraceIcon>
-                </TraceLine>
-              </a>
-            )}
-          </For>
-        }
+        <For each={sources}>
+          {(source) => (
+            <a href={source.url} target="_blank" rel="noreferrer">
+              <TraceLine>
+                <TraceIcon>
+                  <GlobeIcon />
+                </TraceIcon>
+                <TraceTitle>
+                  {source.title ?? new URL(source.url).hostname}
+                  <span class="sr-only"> (opens in a new tab)</span>
+                </TraceTitle>
+                <TraceIcon>
+                  <ArrowUpRightIcon />
+                </TraceIcon>
+              </TraceLine>
+            </a>
+          )}
+        </For>
       </Trace>
     </TraceCollapsibleContent>
   </TraceCollapsible>

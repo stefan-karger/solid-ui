@@ -52,24 +52,36 @@ npx solidui-cli@latest add collapsible button
 Render nodes recursively. Nest each folder's children in its `CollapsibleContent`.
 
 ```tsx showLineNumbers
-if (node.type === "folder") {
+function TreeNode(props: { node: FileNode }) {
   return (
-    <Collapsible defaultOpen class="group/folder">
-      <CollapsibleTrigger
-        render={(triggerProps) => (
-          <Button
-            {...triggerProps}
-            variant="ghost"
-            size="sm"
-            class="w-full justify-start"
-          >
-            <ChevronRightIcon class="transition-transform group-data-[state=open]/folder:rotate-90" />
-            <FolderIcon />
-            {node.name}
-          </Button>
-        )}
-      />
-    </Collapsible>
+    <Show
+      when={props.node.type === "folder" && props.node}
+      fallback={<TreeFile node={props.node} />}
+    >
+      {(folder) => (
+        <Collapsible defaultOpen>
+          <CollapsibleTrigger
+            render={(triggerProps) => (
+              <Button
+                {...triggerProps}
+                variant="ghost"
+                size="sm"
+                class="group/folder w-full justify-start"
+              >
+                <ChevronRightIcon class="transition-transform group-data-open/folder:rotate-90" />
+                <FolderIcon />
+                {folder().name}
+              </Button>
+            )}
+          />
+          <CollapsibleContent class="pl-4">
+            <For each={folder().children}>
+              {(child) => <TreeNode node={child} />}
+            </For>
+          </CollapsibleContent>
+        </Collapsible>
+      )}
+    </Show>
   )
 }
 ```

@@ -1,6 +1,6 @@
 ---
 title: Prompt Input
-description: A message field with attachments and a send button.
+description: A message field with attachments, mentions, commands and a send button.
 ---
 
 <ComponentPreview name="ai-prompt-input-demo" previewClassName="h-auto" />
@@ -59,11 +59,11 @@ import {
 ```
 
 ```tsx showLineNumbers
-<form ref={formRef} onSubmit={onSubmit}>
+<form onSubmit={onSubmit}>
   <InputGroup>
     <InputGroupTextarea
-      value={text}
-      onChange={(event) => setText(event.target.value)}
+      value={text()}
+      onInput={(event) => setText(event.currentTarget.value)}
       placeholder="Ask the agent to change your code..."
       class="p-3"
     />
@@ -73,7 +73,7 @@ import {
         variant="outline"
         class="rounded-full"
         aria-label="Attach files"
-        onClick={() => inputRef.current?.click()}
+        onClick={() => fileInput?.click()}
       >
         <PlusIcon />
       </InputGroupButton>
@@ -82,7 +82,7 @@ import {
         size="icon-sm"
         variant="default"
         class="ml-auto rounded-full"
-        disabled={!canSend}
+        disabled={!canSend()}
         aria-label="Send"
       >
         <ArrowUpIcon />
@@ -94,7 +94,7 @@ import {
 
 ## Attachments
 
-The attach button opens a hidden file input. Show each file as an [Attachment](/docs/components/attachment/) in an addon with `align="block-start"`, with a button to remove it.
+The attach button opens a hidden file input, held in `fileInput` by its `ref`. Show each file as an [Attachment](/docs/components/attachment/) in an addon with `align="block-start"`, with a button to remove it.
 
 ## Model and Effort
 
@@ -102,23 +102,61 @@ Put the two [Model Selector](/docs/ai-elements/model-selector/) menus in the `bl
 
 ## Keyboard
 
-Enter sends the message. Shift+Enter adds a new line.
+Enter sends the message, and Shift+Enter adds a new line. `isComposing` leaves Enter to an input method, which uses it to confirm Japanese or Chinese text.
 
 ```tsx showLineNumbers
-onKeyDown={(event) => {
-  if (event.key === "Enter" && !event.shiftKey) {
-    event.preventDefault()
-    formRef.current?.requestSubmit()
-  }
-}}
+import { isComposing } from "@ui-sdk/core"
 ```
+
+```tsx showLineNumbers
+<InputGroupTextarea
+  onKeyDown={(event) => {
+    if (event.key === "Enter" && !event.shiftKey && !isComposing(event)) {
+      event.preventDefault()
+      event.currentTarget.form?.requestSubmit()
+    }
+  }}
+/>
+```
+
+## Mentions and Commands
+
+To suggest files after `@` and skills after `/`, replace the textarea with a [Token Input](/docs/components/token-input/) and put a [Trigger Menu](/docs/components/trigger-menu/) inside. A chosen file or skill stays in one piece in the text.
+
+<ComponentPreview name="ai-prompt-input-mentions" previewClassName="h-auto" />
+
+```bash
+npx solidui-cli@latest add input-group token-input trigger-menu
+```
+
+```tsx showLineNumbers
+<TokenInput value={value()} onValueChange={setValue} onSubmit={send}>
+  <InputGroup>
+    <TokenInputEditor aria-label="Message" />
+    <InputGroupAddon align="block-end">…</InputGroupAddon>
+  </InputGroup>
+  <TriggerMenu
+    triggers={[
+      { char: "@", type: "file", items: files },
+      { char: "/", type: "skill", boundary: "start", items: skills }
+    ]}
+  >
+    <TriggerMenuContent />
+  </TriggerMenu>
+</TokenInput>
+```
+
+- **Enter** chooses a suggestion while the menu is open, and sends otherwise. No key handler is needed.
+- **The value** is an array of text and tokens. Find the files with `value.filter((part) => typeof part !== "string" && part.type === "file")`, and send the text with `toLabel(value)`.
+- **Slow files.** Return a promise from `onSelect`, and the token is pending until it settles.
+- **Icons and remove buttons.** Pass `renderToken`, as in [Custom Tokens](/docs/components/token-input/#custom-tokens).
 
 ## AI SDK
 
 Send the text and the `FileList` from the file input.
 
 ```tsx showLineNumbers
-sendMessage({ text, files })
+sendMessage({ text: text(), files: fileInput?.files })
 ```
 
 The route streams the reply with `result.toUIMessageStreamResponse()`.

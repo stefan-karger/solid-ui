@@ -355,14 +355,16 @@ Use `SidebarMenu` to build menus inside a `SidebarGroup`.
 
 ```tsx showLineNumbers
 <SidebarMenu>
-  {projects.map((project) => (
-    <SidebarMenuItem>
-      <SidebarMenuButton as="a" href={project.url}>
-        <project.icon />
-        <span>{project.name}</span>
-      </SidebarMenuButton>
-    </SidebarMenuItem>
-  ))}
+  <For each={projects}>
+    {(project) => (
+      <SidebarMenuItem>
+        <SidebarMenuButton as="a" href={project.url}>
+          <project.icon />
+          <span>{project.name}</span>
+        </SidebarMenuButton>
+      </SidebarMenuItem>
+    )}
+  </For>
 </SidebarMenu>
 ```
 
@@ -532,7 +534,7 @@ Use data attributes to style the sidebar across different states.
 ```tsx
 <SidebarMenuItem>
   <SidebarMenuButton />
-  <SidebarMenuAction class="peer-data-[active=true]/menu-button:opacity-100" />
+  <SidebarMenuAction class="peer-data-active/menu-button:opacity-100" />
 </SidebarMenuItem>
 ```
 

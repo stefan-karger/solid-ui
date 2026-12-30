@@ -121,34 +121,4 @@ For a table that changes its page without a link, use buttons and show which row
 
 <ComponentPreview name="pagination-rows" />
 
-## Next.js
-
-By default the `<PaginationLink />` component will render an `<a />` tag.
-
-To use the Next.js `<Link />` component, make the following updates to `pagination.tsx`.
-
-```diff showLineNumbers /typeof Link/ {1}
-+ import Link from "next/link"
-
-- type PaginationLinkProps = ... & ComponentProps<"a">
-+ type PaginationLinkProps = ... & ComponentProps<typeof Link>
-
-const PaginationLink = ({...props }: ) => (
-  <PaginationItem>
--   <a>
-+   <Link>
-      // ...
--   </a>
-+   </Link>
-  </PaginationItem>
-)
-
-```
-
-<Callout class="mt-6">
-
-**Note:** We are making updates to the cli to automatically do this for you.
-
-</Callout>
-
 ## Changelog

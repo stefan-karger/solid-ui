@@ -39,7 +39,7 @@ npm install @ui-sdk/solid @ui-sdk/core
 <Step>Install the required Solid UI dependencies:</Step>
 
 ```bash
-npx solidui-cli@latest add button toggle-group range-drag
+npx solidui-cli@latest add button toggle-group tooltip range-drag use-mobile
 ```
 
 <Step>Copy and paste the following code into your project.</Step>
@@ -61,7 +61,10 @@ import {
   Gantt,
   GanttContent,
   GanttHeader,
+  GanttNext,
+  GanttPrevious,
   GanttScales,
+  GanttTitle,
   GanttToday
 } from "~/components/ui/gantt"
 ```
@@ -94,23 +97,36 @@ const [tasks, setTasks] = createSignal([
 <Gantt tasks={tasks()} onTasksChange={(next) => setTasks(next)}>
   <GanttHeader>
     <GanttToday />
+    <GanttPrevious />
+    <GanttNext />
+    <GanttTitle />
     <GanttScales class="ms-auto" />
   </GanttHeader>
   <GanttContent />
 </Gantt>
 ```
 
-`onTasksChange` runs once, when a task is dropped or a key changes it. `task` and `action` in its second argument say what happened: `"move"` or `"resize"`. Keep the old tasks to refuse a change. Without `onTasksChange`, the plan is read-only.
+`onTasksChange` runs once, when a task is dropped or a key changes it. `task` and `action` in its second argument say what happened: `"move"`, `"resize"` or `"schedule"`, when a task gets its first dates. Without `onTasksChange`, the plan is read-only.
+
+`canChange` gets the same details. Return `false` and nothing happens. It also runs while people drag, so a bar turns red where it can't go:
+
+```tsx
+<Gantt
+  tasks={tasks()}
+  onTasksChange={(next) => setTasks(next)}
+  canChange={({ task }) => task.end! <= "2027-01-09"}
+/>
+```
 
 Give the Gantt a height, like `h-96`, to scroll a long plan inside it.
 
 ### Tasks
 
-`start` and `end` are dates like `"2026-12-10"`. `end` is the day after the last one, so the research above runs through December 9. A task that ends on the day it starts is a milestone. A task without dates has a row but no bar.
+`start` and `end` are dates like `"2026-12-10"`. `end` is the day after the last one, so the research above runs through December 9. A task that ends on the day it starts is a milestone. A task without dates has a row but no bar: people drag across the row, or click it, to give the task dates.
 
-A task with `children` runs from the first start to the last end of its parts, so only the parts move.
+A task with `children` runs from the first start to the last end of its parts, so only the parts move. Without a `progress` of its own, it shows that of its parts, where longer ones count more.
 
-`dependencies` draws an arrow from each task that this one waits for. The Gantt never moves the tasks that wait: do that in `onTasksChange` if your plan needs it.
+`dependencies` draws an arrow from each task that this one waits for. The Gantt never moves the tasks that wait: do that in `onTasksChange` [if your plan needs it](#move-the-tasks-that-wait).
 
 When a server renders the page, today is marked once the page runs in the browser.
 
@@ -120,6 +136,9 @@ When a server renders the page, today is marked once the page runs in the browse
 Gantt
 ├── GanttHeader
 │   ├── GanttToday
+│   ├── GanttPrevious
+│   ├── GanttNext
+│   ├── GanttTitle
 │   └── GanttScales
 └── GanttContent
 ```
@@ -132,27 +151,68 @@ Gantt
 
 <ComponentPreview name="gantt-dialog" previewClassName="h-auto p-4" />
 
+### Move the Tasks That Wait
+
+`onTasksChange` can change more than the task that people moved. Here, the tasks that wait for it move along when they would start too early. `canChange` keeps a task from starting before those it waits for end.
+
+<ComponentPreview name="gantt-dependencies" previewClassName="h-auto p-4" />
+
+### Columns
+
+`columns` adds columns after the names, like an owner or a status. They stay in place while the timeline scrolls, and hide on small screens. Drag the edge of the names to make their column wider.
+
+The last two tasks have no dates yet. Drag across their rows to plan them.
+
+<ComponentPreview name="gantt-columns" previewClassName="h-auto p-4" />
+
+### Planned Dates
+
+`baselineStart` and `baselineEnd` draw a line below the bar for the dates that were planned. The bar gets `data-variance`: `"early"`, `"on-time"` or `"late"`, by when it ends. Here, a class turns late ones red, also while people drag them.
+
+<ComponentPreview name="gantt-baseline" previewClassName="h-auto p-4" />
+
+### Several Bars in a Row
+
+A task with `inline` shows its `children` as bars in its own row, like the work of a person or the bookings of a room. Bars whose dates overlap go below each other. With `onCreate`, people drag across the free part of a row, or click it, to add a bar. `canChange` doesn't run for new bars, so check the dates in `onCreate`. `disabled` on the row keeps people from adding any.
+
+<ComponentPreview name="gantt-team" previewClassName="h-auto p-4" />
+
+### Working Days
+
+`isOffDay` marks days without work in the scales of days and weeks. It doesn't keep tasks away from them: use `canChange` for that, as here, where no task starts on a day off. `weekNumbers` shows the ISO number of each week in the scale of weeks.
+
+<ComponentPreview name="gantt-workdays" previewClassName="h-auto p-4" />
+
 ### Roadmap
 
-Tasks keep the fields you add. The function in `GanttContent` returns what the first column shows. Set its width with `--gantt-names`, as in `class="[--gantt-names:16rem]"`.
+Tasks keep the fields you add. The function in `GanttContent` returns what the first column shows, and `bar` what the bars show. A title goes beside a bar that is too short, but your own content stays in it. Set the width of the column with `--gantt-names`, as in `class="[--gantt-names:16rem]"`. For years ahead, let people choose the scales `"quarter"` and `"year"`.
 
 <ComponentPreview name="gantt-roadmap" previewClassName="h-auto p-4" />
 
+### Another Language
+
+`locale` sets the language of dates and the first day of the week. `labels` translates the other words, also those for screen readers. `quarterNumber` and `bars` are functions that get a number.
+
+<ComponentPreview name="gantt-locale" previewClassName="h-auto p-4" />
+
 ## Accessibility
 
-The plan is a [treegrid](https://www.w3.org/WAI/ARIA/apg/patterns/treegrid/) with one tab stop, built on the UI SDK [Waterfall](https://ui-sdk.dev/docs/components/waterfall). Screen readers hear a task's title, dates and progress, and its new dates after a key moves it.
+The plan is a [treegrid](https://www.w3.org/WAI/ARIA/apg/patterns/treegrid/) with one tab stop for its rows, built on the UI SDK [Waterfall](https://ui-sdk.dev/docs/components/waterfall). Screen readers hear a task's title, dates and progress, and its new dates after a key moves it.
 
-| Key                     | Action                                                                      |
-| ----------------------- | --------------------------------------------------------------------------- |
-| `Up` / `Down`           | Go to another task.                                                         |
-| `Right`                 | Shows the parts of a task, then goes to its name and its bar.               |
-| `Left`                  | Goes back, then hides the parts of the task.                                |
-| `Enter` on a row        | Runs `onTaskClick`.                                                         |
-| `Enter` on a bar's cell | Goes into the bar. There, `Enter` runs `onTaskClick` and `Escape` goes out. |
-| `Left` / `Right` in it  | Move the task by a day, with `Shift` they change its end.                   |
-| `Escape`                | Puts a task back while it's dragged.                                        |
+| Key                                       | Action                                                                      |
+| ----------------------------------------- | --------------------------------------------------------------------------- |
+| `Up` / `Down`                             | Go to another task.                                                         |
+| `Right`                                   | Shows the parts of a task, then goes to its name, its columns and its bar.  |
+| `Left`                                    | Goes back, then hides the parts of the task.                                |
+| `Enter` on a row                          | Runs `onTaskClick`.                                                         |
+| `Enter` on a bar's cell                   | Goes into the bar. There, `Enter` runs `onTaskClick` and `Escape` goes out. |
+| `Up` / `Down` in it                       | Go to the other bars of the row.                                            |
+| `Left` / `Right` in it                    | Move the task by a day, with `Shift` they change its end.                   |
+| `Enter` on a cell without a bar           | Gives the task dates in view, or runs `onCreate`.                           |
+| `Escape`                                  | Puts a task back while it's dragged.                                        |
+| `Left` / `Right` on the edge of the names | Change how wide the names are.                                              |
 
-On touch screens, fingers scroll, and a tap runs `onTaskClick`. Let people change the dates there too.
+With the keyboard, people can only add the first bar of a row, so add a button for more. On touch screens, fingers scroll, and a tap runs `onTaskClick`. Hold a bar for a moment to drag it.
 
 ## API Reference
 
@@ -162,33 +222,62 @@ On touch screens, fingers scroll, and a tap runs `onTaskClick`. Let people chang
 | ------------------- | ----------------------------------- | --------------- |
 | `tasks`             | `GanttTask[]`                       | required        |
 | `onTasksChange`     | `(tasks, { task, action }) => void` | -               |
+| `canChange`         | `({ task, action }) => boolean`     | -               |
 | `onTaskClick`       | `(task) => void`                    | -               |
-| `scale`             | `"day"`, `"week"` or `"month"`      | -               |
+| `onCreate`          | `(dates, task) => void`             | -               |
+| `scale`             | `GanttScale`                        | -               |
 | `defaultScale`      | the same                            | `"week"`        |
 | `onScaleChange`     | `(scale) => void`                   | -               |
 | `collapsed`         | `string[]`, tasks whose parts hide  | -               |
 | `defaultCollapsed`  | `string[]`                          | `[]`            |
 | `onCollapsedChange` | `(collapsed: string[]) => void`     | -               |
+| `isOffDay`          | `(day: string) => boolean`          | -               |
+| `weekNumbers`       | `boolean`                           | `false`         |
 | `locale`            | `string`                            | `"en-US"`       |
 | `weekStartsOn`      | `number`, 0 is Sunday               | from the locale |
 | `labels`            | `Partial<GanttLabels>`              | English         |
 
+`GanttScale` is `"day"`, `"week"`, `"month"`, `"quarter"` or `"year"`.
+
+### GanttContent
+
+| Prop       | Type                        | Default   |
+| ---------- | --------------------------- | --------- |
+| `children` | `(task) => JSX`, its name   | the title |
+| `bar`      | `(task) => JSX`, in its bar | the title |
+| `columns`  | `GanttColumn[]`             | -         |
+
+### GanttColumn
+
+| Field    | Type                     | Default  |
+| -------- | ------------------------ | -------- |
+| `id`     | `string`                 | required |
+| `header` | `string`                 | required |
+| `cell`   | `(task) => JSX`          | required |
+| `width`  | `string`, any CSS length | `"6rem"` |
+
 ### GanttTask
 
-| Field          | Type                                          | Default          |
-| -------------- | --------------------------------------------- | ---------------- |
-| `id`           | `string`                                      | required         |
-| `title`        | `string`                                      | required         |
-| `start`        | `string`, a date                              | -                |
-| `end`          | `string`, the day after the last one          | -                |
-| `progress`     | `number`, from 0 to 100                       | -                |
-| `color`        | `string`, any CSS color                       | `var(--primary)` |
-| `disabled`     | `boolean`, keeps it from moving               | `false`          |
-| `dependencies` | `string[]`, the ids of tasks it waits for     | -                |
-| `children`     | `GanttTask[]`, its parts, which set the dates | -                |
+| Field                          | Type                                          | Default          |
+| ------------------------------ | --------------------------------------------- | ---------------- |
+| `id`                           | `string`                                      | required         |
+| `title`                        | `string`                                      | required         |
+| `start`                        | `string`, a date                              | -                |
+| `end`                          | `string`, the day after the last one          | -                |
+| `baselineStart`, `baselineEnd` | `string`, the dates it was planned for        | -                |
+| `progress`                     | `number`, from 0 to 100                       | from its parts   |
+| `color`                        | `string`, any CSS color                       | `var(--primary)` |
+| `disabled`                     | `boolean`, keeps it from changing             | `false`          |
+| `dependencies`                 | `string[]`, the ids of tasks it waits for     | -                |
+| `children`                     | `GanttTask[]`, its parts, which set the dates | -                |
+| `inline`                       | `boolean`, shows its parts in its own row     | `false`          |
 
 ### GanttScales
 
-| Prop     | Type           | Default |
-| -------- | -------------- | ------- |
-| `scales` | `GanttScale[]` | all     |
+| Prop     | Type           | Default                    |
+| -------- | -------------- | -------------------------- |
+| `scales` | `GanttScale[]` | `["day", "week", "month"]` |
+
+### GanttPrevious, GanttNext, GanttTitle
+
+`GanttPrevious` and `GanttNext` scroll by as much as is in view, and take the props of [Button](/docs/components/button). `GanttTitle` is an `h2` with the months or years in view.

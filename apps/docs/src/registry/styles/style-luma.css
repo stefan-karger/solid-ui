@@ -219,7 +219,7 @@
   }
 
   .cn-combobox-list {
-    @apply no-scrollbar max-h-[min(calc(--spacing(72)---spacing(9)),calc(var(--available-height)---spacing(9)))] scroll-py-1.5 overflow-y-auto p-1.5 group-has-[[data-slot=combobox-empty][data-empty]]/combobox-content:p-0;
+    @apply no-scrollbar max-h-[min(calc(--spacing(72)---spacing(9)),calc(var(--list-height)---spacing(9)))] scroll-py-1.5 overflow-y-auto p-1.5 group-has-[[data-slot=combobox-empty][data-empty]]/combobox-content:p-0;
   }
 
   .cn-combobox-separator {
@@ -248,7 +248,7 @@
 
   /* MARK: Input Group */
   .cn-input-group {
-    @apply h-9 rounded-4xl border border-transparent bg-input/50 transition-[color,box-shadow,background-color] in-data-[slot=combobox-content]:focus-within:border-inherit in-data-[slot=combobox-content]:focus-within:ring-0 has-data-[align=block-end]:rounded-3xl has-data-[align=block-start]:rounded-3xl has-[[data-slot][aria-invalid=true]]:border-destructive has-[[data-slot][aria-invalid=true]]:ring-3 has-[[data-slot][aria-invalid=true]]:ring-destructive/20 has-[[data-ui=input-group-control]:focus-visible]:border-ring has-[[data-ui=input-group-control]:focus-visible]:ring-3 has-[[data-ui=input-group-control]:focus-visible]:ring-ring/30 has-[textarea]:rounded-2xl has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col dark:has-[[data-slot][aria-invalid=true]]:ring-destructive/40 has-[>[data-align=block-end]]:[&>input]:pt-3 has-[>[data-align=block-start]]:[&>input]:pb-3 has-[>[data-align=inline-end]]:[&>input]:pr-1.5 has-[>[data-align=inline-start]]:[&>input]:pl-1.5;
+    @apply h-9 rounded-4xl border border-transparent bg-input/50 transition-[color,box-shadow,background-color] in-data-[slot=combobox-content]:focus-within:border-inherit in-data-[slot=combobox-content]:focus-within:ring-0 has-data-[align=block-end]:rounded-3xl has-data-[align=block-start]:rounded-3xl has-[[data-slot][aria-invalid=true]]:border-destructive has-[[data-slot][aria-invalid=true]]:ring-3 has-[[data-slot][aria-invalid=true]]:ring-destructive/20 has-[[data-ui=input-group-control]:focus-visible]:border-ring has-[[data-ui=input-group-control]:focus-visible]:ring-3 has-[[data-ui=input-group-control]:focus-visible]:ring-ring/30 has-[textarea,[data-slot=token-input-editor]]:rounded-2xl has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col dark:has-[[data-slot][aria-invalid=true]]:ring-destructive/40 has-[>[data-align=block-end]]:[&>input]:pt-3 has-[>[data-align=block-start]]:[&>input]:pb-3 has-[>[data-align=inline-end]]:[&>input]:pr-1.5 has-[>[data-align=inline-start]]:[&>input]:pl-1.5;
   }
 
   .cn-input-group-addon {
@@ -1825,7 +1825,7 @@
   }
 
   .cn-autocomplete-list {
-    @apply no-scrollbar max-h-[min(calc(--spacing(72)---spacing(9)),calc(var(--available-height)---spacing(9)))] scroll-py-1.5 overflow-y-auto p-1.5 group-has-[[data-slot=autocomplete-empty][data-empty]]/autocomplete-content:p-0;
+    @apply no-scrollbar max-h-[min(calc(--spacing(72)---spacing(9)),calc(var(--list-height)---spacing(9)))] scroll-py-1.5 overflow-y-auto p-1.5 group-has-[[data-slot=autocomplete-empty][data-empty]]/autocomplete-content:p-0;
   }
 
   .cn-autocomplete-item {
@@ -1903,5 +1903,47 @@
   /* A search that spans the popover, with a line below it. */
   .cn-command-flush {
     @apply [&_[data-ui=command-input-wrapper]]:border-b [&_[data-ui=command-input-wrapper]]:p-0 [&_[data-ui=command-input-wrapper]>div]:rounded-none! [&_[data-ui=command-input-wrapper]>div]:border-0! [&_[data-ui=command-input-wrapper]>div]:bg-transparent! [&_[data-ui=command-input-wrapper]>div]:shadow-none! [&_[data-ui=command-input-wrapper]>div]:ring-0!;
+  }
+
+  /* MARK: Trigger Menu */
+  .cn-trigger-menu-content {
+    @apply max-h-72 min-w-36 overflow-hidden rounded-3xl bg-popover text-popover-foreground shadow-lg ring-1 ring-foreground/5 duration-100 data-ending-style:animate-out data-ending-style:fade-out-0 data-ending-style:zoom-out-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 dark:ring-foreground/10 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95;
+  }
+
+  .cn-trigger-menu-list {
+    @apply no-scrollbar max-h-[min(--spacing(72),var(--list-height))] scroll-py-1.5 overflow-y-auto p-1.5 group-has-[[data-slot=trigger-menu-empty][data-empty]]/trigger-menu-content:p-0;
+  }
+
+  .cn-trigger-menu-item {
+    @apply gap-2.5 rounded-2xl px-3 py-2 text-sm font-medium data-highlighted:bg-accent data-highlighted:text-accent-foreground [&_svg:not([class*='size-'])]:size-4;
+  }
+
+  .cn-trigger-menu-label {
+    @apply px-3 py-2.5 text-xs text-muted-foreground;
+  }
+
+  .cn-trigger-menu-separator {
+    @apply -mx-1.5 my-1.5 h-px bg-border;
+  }
+
+  .cn-trigger-menu-empty {
+    @apply hidden w-full justify-center px-2 py-2 text-center text-sm text-muted-foreground data-empty:flex;
+  }
+
+  /* MARK: Token Input */
+  .cn-trigger-menu-hint {
+    @apply text-base md:text-sm;
+  }
+
+  .cn-token-input-editor {
+    @apply leading-6 *:data-[slot=token-input-host]:not-has-data-[slot=token-input-token]:rounded-3xl *:data-[slot=token-input-host]:not-has-data-[slot=token-input-token]:bg-foreground/10 *:data-[slot=token-input-host]:not-has-data-[slot=token-input-token]:px-2.25 *:data-[slot=token-input-host]:not-has-data-[slot=token-input-token]:text-xs *:data-[slot=token-input-host]:not-has-data-[slot=token-input-token]:font-medium md:leading-6;
+  }
+
+  .cn-token-input-token {
+    @apply h-5 gap-1 rounded-3xl border border-transparent bg-foreground/10 px-2 align-middle text-xs font-medium text-foreground data-selected:outline-2 data-selected:outline-ring data-unresolved:bg-destructive/10 data-unresolved:underline data-unresolved:decoration-destructive data-unresolved:decoration-wavy [&_svg:not([class*='size-'])]:size-3;
+  }
+
+  .cn-token-input-token-remove {
+    @apply -me-1.5 size-4 text-muted-foreground hover:text-foreground;
   }
 }
