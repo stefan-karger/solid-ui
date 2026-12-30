@@ -1,5 +1,21 @@
 # docs
 
+## 1.7.0
+
+### Minor Changes
+
+- [#315](https://github.com/stefan-karger/solid-ui/pull/315) [`e045917`](https://github.com/stefan-karger/solid-ui/commit/e04591788ed73eacf67a40ae568371a5a9f880ec) Thanks [@stefan-karger](https://github.com/stefan-karger)! - Add **Token Input** and **Trigger Menu**. A Trigger Menu opens suggestions while typing, like people after `@` and commands after `/`, in any textarea or input. A Token Input is a text field that keeps mentions, files and commands in one piece. The Prompt Input page shows how to use both in a message field, and `InputGroupAddon` now focuses a Token Input too.
+
+  The lists of **Combobox**, **Autocomplete** and **Phone Input** scroll with the mouse wheel again. Copy the new `combobox` and `autocomplete` to get the fix.
+
+  Several snippets on the AI Elements and Sidebar pages used React code that doesn't work in Solid. They are now written for Solid 2.
+
+### Patch Changes
+
+- [#313](https://github.com/stefan-karger/solid-ui/pull/313) [`01c1a74`](https://github.com/stefan-karger/solid-ui/commit/01c1a744096245efffc66d711bb7e47c5707995a) Thanks [@stefan-karger](https://github.com/stefan-karger)! - **Input Group** focuses a textarea too when you click an addon beside it. **Toast** fades without sliding when the system asks for reduced motion.
+
+  The Prompt Input, Chat, Model Selector and Suggestion examples no longer send when Enter confirms text from an input method, like Japanese or Chinese. The animated Questionnaire example animates its questions again.
+
 ## 1.6.0
 
 ### Minor Changes
