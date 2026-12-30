@@ -4,7 +4,6 @@ import {
   TriggerMenuEmpty,
   TriggerMenuInput,
   TriggerMenuList,
-  TriggerMenuStatus,
   type TriggerDefinition
 } from "~/registry/ui/trigger-menu"
 
@@ -29,7 +28,6 @@ export default function TriggerMenuTriggers() {
     <div class="w-full max-w-sm">
       <TriggerMenu triggers={triggers}>
         <TriggerMenuInput aria-label="Message" placeholder="Type @, # or :" />
-        <TriggerMenuStatus />
         <TriggerMenuContent>
           <TriggerMenuEmpty>No matches.</TriggerMenuEmpty>
           <TriggerMenuList />

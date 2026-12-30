@@ -2,36 +2,36 @@ import { Field, FieldDescription, FieldLabel } from "~/registry/ui/field"
 import {
   TriggerMenu,
   TriggerMenuContent,
-  TriggerMenuEmpty,
   TriggerMenuInput,
-  TriggerMenuList,
-  TriggerMenuStatus
+  type TriggerDefinition
 } from "~/registry/ui/trigger-menu"
 
-const people = [
-  { value: "ada", label: "Ada Lovelace" },
-  { value: "alan", label: "Alan Turing" },
-  { value: "grace", label: "Grace Hopper" },
-  { value: "katherine", label: "Katherine Johnson" },
-  { value: "margaret", label: "Margaret Hamilton" }
+const triggers: TriggerDefinition[] = [
+  {
+    char: "@",
+    items: [
+      { value: "ada", label: "Ada Lovelace" },
+      { value: "alan", label: "Alan Turing" },
+      { value: "grace", label: "Grace Hopper" },
+      { value: "katherine", label: "Katherine Johnson" },
+      { value: "margaret", label: "Margaret Hamilton" }
+    ]
+  },
+  { char: "/", items: ["assign", "close", "remind", "summarize"] }
 ]
 
 export default function TriggerMenuDemo() {
   return (
     <Field class="w-full max-w-sm">
       <FieldLabel for="trigger-menu-demo">Comment</FieldLabel>
-      <TriggerMenu triggers={[{ char: "@", items: people }]}>
+      <TriggerMenu triggers={triggers}>
         <TriggerMenuInput
           id="trigger-menu-demo"
-          placeholder="Type @ to mention someone"
+          placeholder="Type @ for people or / for commands"
         />
-        <TriggerMenuStatus />
-        <TriggerMenuContent>
-          <TriggerMenuEmpty>No people found.</TriggerMenuEmpty>
-          <TriggerMenuList />
-        </TriggerMenuContent>
+        <TriggerMenuContent />
       </TriggerMenu>
-      <FieldDescription>The name goes into the text.</FieldDescription>
+      <FieldDescription>The choice goes into the text.</FieldDescription>
     </Field>
   )
 }

@@ -33,7 +33,9 @@ const TriggerMenuContent = (props: TriggerMenuContentProps) => (
       "cn-trigger-menu-content cn-menu-target cn-menu-translucent group/trigger-menu-content relative z-50 max-h-(--available-height) max-w-(--available-width) origin-(--transform-origin) [--list-height:var(--available-height)]",
       props.class
     )}
-  />
+  >
+    {props.children ?? <TriggerMenuList />}
+  </TriggerMenuPrimitive.TriggerMenuContent>
 )
 
 const TriggerMenuDataItems = (props: {
@@ -42,7 +44,11 @@ const TriggerMenuDataItems = (props: {
   <For each={props.items}>
     {(entry) => {
       if (typeof entry === "string") {
-        return <TriggerMenuItem value={entry}>{entry}</TriggerMenuItem>
+        return (
+          <TriggerMenuItem value={entry}>
+            <span class="truncate">{entry}</span>
+          </TriggerMenuItem>
+        )
       }
       if ("value" in entry) {
         return (
@@ -51,7 +57,7 @@ const TriggerMenuDataItems = (props: {
             label={entry.label}
             disabled={entry.disabled === true}
           >
-            {entry.label}
+            <span class="truncate">{entry.label}</span>
           </TriggerMenuItem>
         )
       }
@@ -188,7 +194,7 @@ const TriggerMenuHint = (props: TriggerMenuHintProps) => (
   <TriggerMenuPrimitive.TriggerMenuHint
     {...props}
     class={cn(
-      "pointer-events-none w-auto! whitespace-pre text-muted-foreground",
+      "cn-trigger-menu-hint pointer-events-none w-auto! whitespace-pre text-muted-foreground",
       props.class
     )}
   />

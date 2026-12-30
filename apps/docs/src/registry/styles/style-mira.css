@@ -1883,6 +1883,10 @@
   }
 
   /* MARK: Token Input */
+  .cn-trigger-menu-hint {
+    @apply text-sm md:text-xs;
+  }
+
   .cn-token-input-editor {
     @apply leading-5.5 md:leading-5.5;
   }

@@ -3,8 +3,7 @@ import {
   TriggerMenuContent,
   TriggerMenuEmpty,
   TriggerMenuInput,
-  TriggerMenuList,
-  TriggerMenuStatus
+  TriggerMenuList
 } from "~/registry/ui/trigger-menu"
 
 const issues = [
@@ -37,7 +36,6 @@ export default function TriggerMenuAsync() {
           aria-label="Description"
           placeholder="Type # to link an issue"
         />
-        <TriggerMenuStatus />
         <TriggerMenuContent>
           <TriggerMenuEmpty>
             {(state) => (state.loading ? "Searching…" : "No issues found.")}

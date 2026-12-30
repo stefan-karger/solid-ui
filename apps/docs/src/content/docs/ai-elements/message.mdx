@@ -90,6 +90,18 @@ Put actions in `MessageFooter`. It follows the message alignment, so on the pers
 
 If people mention files in the [Prompt Input](/docs/ai-elements/prompt-input/#mentions-and-commands), render the sent value part by part, with each mention highlighted in the bubble.
 
+```tsx showLineNumbers
+<For each={value}>
+  {(part) =>
+    typeof part === "string" ? (
+      part
+    ) : (
+      <span class="font-medium text-primary">{part.label}</span>
+    )
+  }
+</For>
+```
+
 ## Markdown
 
 The reply streams as markdown. Route fenced code to a [Code Block](/docs/components/code-block/#markdown), so code in the reply gets line numbers and a copy button.

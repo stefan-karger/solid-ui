@@ -2,9 +2,7 @@ import {
   TriggerMenu,
   TriggerMenuContent,
   TriggerMenuHint,
-  TriggerMenuInput,
-  TriggerMenuList,
-  TriggerMenuStatus
+  TriggerMenuInput
 } from "~/registry/ui/trigger-menu"
 
 const commands = [
@@ -40,10 +38,7 @@ export default function TriggerMenuCommands() {
           placeholder="Type / for commands"
         />
         <TriggerMenuHint />
-        <TriggerMenuStatus />
-        <TriggerMenuContent>
-          <TriggerMenuList />
-        </TriggerMenuContent>
+        <TriggerMenuContent />
       </TriggerMenu>
     </div>
   )

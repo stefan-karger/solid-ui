@@ -1,50 +1,46 @@
+import { createSignal } from "solid-js"
+
 import { Field, FieldDescription, FieldTitle } from "~/registry/ui/field"
 import {
   TokenInput,
   TokenInputEditor,
+  toText,
   type TokenInputValue
 } from "~/registry/ui/token-input"
-import {
-  TriggerMenu,
-  TriggerMenuContent,
-  TriggerMenuEmpty,
-  TriggerMenuList,
-  TriggerMenuStatus
-} from "~/registry/ui/trigger-menu"
+import { TriggerMenu, TriggerMenuContent } from "~/registry/ui/trigger-menu"
 
-const people = [
-  { value: "ada", label: "Ada Lovelace" },
-  { value: "alan", label: "Alan Turing" },
-  { value: "grace", label: "Grace Hopper" },
-  { value: "katherine", label: "Katherine Johnson" },
-  { value: "margaret", label: "Margaret Hamilton" }
+const files = [
+  { value: "src/app.tsx", label: "app.tsx" },
+  { value: "src/routes.ts", label: "routes.ts" },
+  { value: "src/styles.css", label: "styles.css" }
 ]
 
 const draft: TokenInputValue = [
-  "Thanks ",
-  { type: "person", value: "grace", label: "Grace Hopper" },
-  " for the review."
+  "Move the routes from ",
+  { type: "file", value: "src/app.tsx", label: "app.tsx" },
+  " to "
 ]
 
 export default function TokenInputDemo() {
+  const [value, setValue] = createSignal(draft)
+
   return (
     <Field class="w-full max-w-sm">
-      <FieldTitle id="token-input-demo">Comment</FieldTitle>
-      <TokenInput defaultValue={draft}>
+      <FieldTitle id="token-input-demo">Task</FieldTitle>
+      <TokenInput defaultValue={draft} onValueChange={setValue}>
         <TokenInputEditor
           aria-labelledby="token-input-demo"
-          placeholder="Type @ to mention someone"
+          placeholder="Type @ to add a file"
         />
-        <TriggerMenu triggers={[{ char: "@", type: "person", items: people }]}>
-          <TriggerMenuStatus />
-          <TriggerMenuContent>
-            <TriggerMenuEmpty>No people found.</TriggerMenuEmpty>
-            <TriggerMenuList />
-          </TriggerMenuContent>
+        <TriggerMenu triggers={[{ char: "@", type: "file", items: files }]}>
+          <TriggerMenuContent />
         </TriggerMenu>
       </TokenInput>
       <FieldDescription>
-        Backspace deletes a mention as a whole.
+        Saved as
+        <code class="block wrap-anywhere whitespace-pre-wrap">
+          {toText(value())}
+        </code>
       </FieldDescription>
     </Field>
   )
