@@ -1,5 +1,21 @@
 # docs
 
+## 1.8.0
+
+### Minor Changes
+
+- [#316](https://github.com/stefan-karger/solid-ui/pull/316) [`9810621`](https://github.com/stefan-karger/solid-ui/commit/9810621fb9144e04f2e6db0872f2ec6eed628875) Thanks [@stefan-karger](https://github.com/stefan-karger)! - **Token Input** and **Trigger Menu** take less code:
+
+  - `TokenInputEditor` fits into an Input Group by itself. It replaces `InputGroupTokenInputEditor`, which is gone.
+  - `<TriggerMenuContent />` lists the suggestions without any children, and `TriggerMenuStatus` is only needed for your own wording.
+  - `TokenInputTokenText` cuts off a long label in a custom token.
+
+  Long suggestions end with an ellipsis, a command's hint has the size of the text beside it, and tokens keep their place while the page loads. Tokens look like the chips of a Combobox. The examples are shorter, and both pages explain which of the two to use.
+
+### Patch Changes
+
+- [#316](https://github.com/stefan-karger/solid-ui/pull/316) [`9810621`](https://github.com/stefan-karger/solid-ui/commit/9810621fb9144e04f2e6db0872f2ec6eed628875) Thanks [@stefan-karger](https://github.com/stefan-karger)! - Components run on UI SDK 0.1.0-beta.26. Dialogs and drawers keep the page's scroll position on pages whose `body` sets the overflow, a looping Carousel no longer throws when it hides mid-glide, a Select shows a label that arrives after its value, and a Menu closed by a press on blank space returns focus to its trigger.
+
 ## 1.7.0
 
 ### Minor Changes

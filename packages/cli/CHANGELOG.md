@@ -1,5 +1,11 @@
 # @solid-ui/cli
 
+## 1.0.3
+
+### Patch Changes
+
+- [#316](https://github.com/stefan-karger/solid-ui/pull/316) [`9810621`](https://github.com/stefan-karger/solid-ui/commit/9810621fb9144e04f2e6db0872f2ec6eed628875) Thanks [@stefan-karger](https://github.com/stefan-karger)! - New installs pin UI SDK 0.1.0-beta.26, the build the components are tested with.
+
 ## 1.0.2
 
 ### Patch Changes
