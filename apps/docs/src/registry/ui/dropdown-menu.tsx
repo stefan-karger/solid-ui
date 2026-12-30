@@ -56,7 +56,7 @@ const DropdownMenuLabel = (props: DropdownMenuLabelProps) => {
   return (
     <MenuPrimitive.MenuGroupLabel
       data-inset={props.inset}
-      class={cn("cn-dropdown-menu-label data-inset:pl-8", props.class)}
+      class={cn("cn-dropdown-menu-label data-inset:ps-8", props.class)}
       {...others}
     />
   )
@@ -81,7 +81,7 @@ const DropdownMenuItem = (rawProps: DropdownMenuItemProps) => {
       data-inset={local.inset}
       data-variant={local.variant}
       class={cn(
-        "cn-dropdown-menu-item group/dropdown-menu-item relative flex cursor-default items-center outline-hidden select-none data-inset:pl-8 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+        "cn-dropdown-menu-item group/dropdown-menu-item relative flex cursor-default items-center outline-hidden select-none data-inset:ps-8 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
         local.class
       )}
       {...others}
@@ -106,7 +106,7 @@ const DropdownMenuSubTrigger = (props: DropdownMenuSubTriggerProps) => {
     <MenuPrimitive.MenuSubTrigger
       data-inset={props.inset}
       class={cn(
-        "cn-dropdown-menu-sub-trigger flex cursor-default items-center outline-hidden select-none data-inset:pl-8 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+        "cn-dropdown-menu-sub-trigger flex cursor-default items-center outline-hidden select-none data-inset:ps-8 [&_svg]:pointer-events-none [&_svg]:shrink-0",
         props.class
       )}
       {...others}
@@ -122,7 +122,7 @@ const DropdownMenuSubTrigger = (props: DropdownMenuSubTriggerProps) => {
         stroke-linecap="round"
         stroke-linejoin="round"
         aria-hidden="true"
-        class="ml-auto"
+        class="ms-auto rtl:rotate-180"
       >
         <path d="m9 18 6-6-6-6" />
       </svg>

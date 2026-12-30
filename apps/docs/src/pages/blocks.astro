@@ -1,0 +1,87 @@
+---
+import BlockViewer from "~/components/block-viewer"
+import ComponentCode from "~/components/component-code.astro"
+import SiteLayout from "~/layouts/site-layout.astro"
+import { defaultStyle } from "~/lib/appearance"
+import { highlightCode } from "~/lib/highlight-code"
+import { getRegistrySource } from "~/lib/registry.server"
+import { blocks } from "~/registry/blocks/_registry"
+import { buttonVariants } from "~/registry/ui/button"
+
+const description =
+  "Clean, modern building blocks. Copy and paste into your apps. Works with all Solid frameworks. Open Source. Free forever."
+
+const viewers = await Promise.all(
+  blocks.map(async ({ name, title, description, files }) => ({
+    name,
+    title: title!,
+    description: description!,
+    files: await Promise.all(
+      files!.map(async (file) => {
+        const source = await getRegistrySource({
+          name,
+          file: file.path,
+          styleName: defaultStyle
+        })
+        return {
+          ...source,
+          html: await highlightCode(source.code, source.language)
+        }
+      })
+    )
+  }))
+)
+---
+
+<SiteLayout title="Blocks" {description}>
+  <main id="main-content" class="flex flex-1 flex-col" tabindex="-1">
+    <header class="mx-auto flex w-full max-w-350 flex-col items-center gap-2 px-6 py-8 text-center md:py-16 lg:py-20 xl:gap-4">
+      <h1 class="max-w-3xl text-3xl font-semibold tracking-tight text-balance lg:leading-[1.1] xl:text-5xl xl:tracking-tighter">
+        Building Blocks for Solid
+      </h1>
+      <p class="max-w-4xl text-base text-balance sm:text-lg">{description}</p>
+      <div class="flex flex-wrap items-center justify-center gap-2 pt-2">
+        <a href="#blocks" class={buttonVariants()}>
+          Browse Blocks
+        </a>
+        <a
+          href="/docs/components/"
+          class={buttonVariants({ variant: "secondary" })}
+        >
+          View Components
+        </a>
+      </div>
+    </header>
+    <div
+      id="blocks"
+      class="flex-1 scroll-mt-(--header-height) section-soft pt-4 pb-12 md:py-12"
+    >
+      <div class="mx-auto flex w-full max-w-350 flex-col gap-12 px-4 sm:px-6 md:gap-24">
+        {viewers.map(({ files, ...block }) => (
+          <BlockViewer
+            {...block}
+            files={files.map((file) => file.displayPath)}
+            client:load
+          >
+            {files.map((file, index) => (
+              <ComponentCode
+                registryItem={block.name}
+                registryPath={file.registryPath}
+                highlightedCode={file.html}
+                language={file.language}
+                title={file.displayPath}
+                data-file={file.displayPath}
+                hidden={index > 0}
+                class="m-0! flex h-full flex-col rounded-none! [&_[data-source-content]]:min-h-0 [&_[data-source-content]]:flex-1 [&_pre]:h-full"
+              />
+            ))}
+          </BlockViewer>
+        ))}
+      </div>
+    </div>
+  </main>
+  <script>
+    import { initializeCopyButtons } from "~/lib/copy-buttons"
+    initializeCopyButtons()
+  </script>
+</SiteLayout>

@@ -99,7 +99,11 @@ async function prepareItem(item: RegistryItem) {
           : fileName
               .replace(/^~\/components\/ui\//, "ui/")
               .replace(/^~\/(?=components\/|lib\/|hooks\/)/, "")
-        const owner = owners.get(path.replace(/\.(?:tsx?|jsx?)$/, ""))
+        const entry = path.replace(/\.(?:tsx?|jsx?)$/, "")
+        // The files of a block install next to the components.
+        const owner =
+          owners.get(entry) ??
+          owners.get(entry.replace(/^components\//, "blocks/"))
         if (!owner)
           throw new Error(
             `[registry] ${file.path} imports an unpublished file: ${fileName}`

@@ -1,0 +1,678 @@
+diff --git a/dist/FlexRender.d.ts b/dist/FlexRender.d.ts
+index 763cc912d3bf4fbee2c35e0293f5959c19a1ef68..c61d84c4c61782dc9f32eac7a3c3133319a6276a 100644
+--- a/dist/FlexRender.d.ts
++++ b/dist/FlexRender.d.ts
+@@ -1,5 +1,5 @@
+ import { Cell, CellData, Header, RowData, TableFeatures } from "@tanstack/table-core";
+-import { JSX } from "solid-js";
++import { Element } from "solid-js";
+ //#region src/FlexRender.d.ts
+ /**
+  * Renders a Solid table template value with the provided context props.
+@@ -13,7 +13,7 @@ import { JSX } from "solid-js";
+  * flexRender(cell.column.columnDef.cell, cell.getContext())
+  * ```
+  */
+-export declare function flexRender<TProps>(Comp: ((_props: TProps) => JSX.Element) | JSX.Element | undefined, props: TProps): JSX.Element;
++export declare function flexRender<TProps>(Comp: ((_props: TProps) => Element) | Element | undefined, props: TProps): Element;
+ /**
+  * Simplified component wrapper of `flexRender`. Use this utility component to render headers, cells, or footers with custom markup.
+  * Only one prop (`cell`, `header`, or `footer`) may be passed.
+@@ -51,5 +51,5 @@ export type FlexRenderProps<TFeatures extends TableFeatures, TData extends RowDa
+  * flexRender(footer.column.columnDef.footer, footer.getContext())
+  * ```
+  */
+-export declare function FlexRender<TFeatures extends TableFeatures, TData extends RowData, TValue extends CellData = CellData>(props: FlexRenderProps<TFeatures, TData, TValue>): JSX.Element;
++export declare function FlexRender<TFeatures extends TableFeatures, TData extends RowData, TValue extends CellData = CellData>(props: FlexRenderProps<TFeatures, TData, TValue>): import("@solidjs/web/jsx-runtime").JSX.Element;
+ //#endregion
+\ No newline at end of file
+diff --git a/dist/FlexRender.js b/dist/FlexRender.js
+index 23ab25e96bccdc8d67bfcf04d6dcec4db21caba4..e1c5db65ed6967cf0d597ec0b70e3bea6726dc8d 100644
+--- a/dist/FlexRender.js
++++ b/dist/FlexRender.js
+@@ -1,8 +1,13 @@
+-import { Match, Show, Switch, createComponent } from "solid-js";
+-import { createComponent as createComponent$1, memo } from "solid-js/web";
++import { Match, Switch } from "solid-js";
++import { createComponent, memo } from "@solidjs/web";
+ 
+ //#region src/FlexRender.tsx
+ /**
++* Returns `render` as a reactive child. The memo gives the template the same
++* owner on the server and in the browser, which hydration needs.
++*/
++const reactiveChild = (render) => memo(render);
++/**
+ * Renders a Solid table template value with the provided context props.
+ *
+ * Use this for custom header, cell, or footer renderers when you need the
+@@ -16,7 +21,7 @@ import { createComponent as createComponent$1, memo } from "solid-js/web";
+ */
+ function flexRender(Comp, props) {
+ 	if (Comp === null || Comp === void 0) return null;
+-	if (typeof Comp === "function") return createComponent(Comp, props);
++	if (typeof Comp === "function") return Comp(props);
+ 	return Comp;
+ }
+ /**
+@@ -37,51 +42,41 @@ function flexRender(Comp, props) {
+ * ```
+ */
+ function FlexRender(props) {
+-	return createComponent$1(Switch, { get children() {
++	return createComponent(Switch, { get children() {
+ 		return [
+-			createComponent$1(Match, {
++			createComponent(Match, {
+ 				keyed: true,
+ 				get when() {
+-					return memo(() => "cell" in props)() && props.cell;
++					return memo(() => {
++						return "cell" in props;
++					})() && props.cell;
+ 				},
+-				children: (c) => {
++				children: (c) => reactiveChild(() => {
+ 					const def = c.column.columnDef;
+ 					const groupingCell = c;
+ 					const groupingDef = def;
+-					return createComponent$1(Show, {
+-						get when() {
+-							return groupingCell.getIsAggregated?.();
+-						},
+-						get fallback() {
+-							return createComponent$1(Show, {
+-								get when() {
+-									return !groupingCell.getIsPlaceholder?.();
+-								},
+-								fallback: null,
+-								get children() {
+-									return flexRender(def.cell, c.getContext());
+-								}
+-							});
+-						},
+-						get children() {
+-							return flexRender(groupingDef.aggregatedCell ?? def.cell, c.getContext());
+-						}
+-					});
+-				}
++					if (groupingCell.getIsAggregated?.()) return flexRender(groupingDef.aggregatedCell ?? def.cell, c.getContext());
++					if (groupingCell.getIsPlaceholder?.()) return null;
++					return flexRender(def.cell, c.getContext());
++				})
+ 			}),
+-			createComponent$1(Match, {
++			createComponent(Match, {
+ 				keyed: true,
+ 				get when() {
+-					return memo(() => "header" in props)() && props.header;
++					return memo(() => {
++						return "header" in props;
++					})() && props.header;
+ 				},
+-				children: (header) => flexRender(header.column.columnDef.header, header.getContext())
++				children: (header) => reactiveChild(() => flexRender(header.column.columnDef.header, header.getContext()))
+ 			}),
+-			createComponent$1(Match, {
++			createComponent(Match, {
+ 				keyed: true,
+ 				get when() {
+-					return memo(() => "footer" in props)() && props.footer;
++					return memo(() => {
++						return "footer" in props;
++					})() && props.footer;
+ 				},
+-				children: (footer) => flexRender(footer.column.columnDef.footer, footer.getContext())
++				children: (footer) => reactiveChild(() => flexRender(footer.column.columnDef.footer, footer.getContext()))
+ 			})
+ 		];
+ 	} });
+diff --git a/dist/createTable.d.ts b/dist/createTable.d.ts
+index 6fc148513bc97fca86cdfe923205a75b145b5540..fa9a67ce58ae83823d6786723a5bb840bf1e9cdb 100644
+--- a/dist/createTable.d.ts
++++ b/dist/createTable.d.ts
+@@ -1,6 +1,6 @@
+ import { FlexRender } from "./FlexRender.js";
+ import { RowData, Table, TableFeatures, TableOptions } from "@tanstack/table-core";
+-import { JSX } from "solid-js";
++import { Element } from "solid-js";
+ //#region src/createTable.d.ts
+ export type SolidTable<TFeatures extends TableFeatures, TData extends RowData> = Table<TFeatures, TData> & {
+   /**
+@@ -10,8 +10,8 @@ export type SolidTable<TFeatures extends TableFeatures, TData extends RowData> =
+    * it does not create a subscription or tracking scope.
+    */
+   Subscribe: (props: {
+-    children: (atoms: Table<TFeatures, TData>['atoms']) => JSX.Element;
+-  }) => JSX.Element;
++    children: (atoms: Table<TFeatures, TData>['atoms']) => Element;
++  }) => Element;
+   /**
+    * Convenience FlexRender component attached to the table instance for
+    * rendering headers, cells, or footers with custom markup. Mirrors the
+diff --git a/dist/createTable.js b/dist/createTable.js
+index d8185412cdca52bbad8499a20d489c59aa0c65da..c3b861602b3a7a770c667905b3723b701cdc8ba0 100644
+--- a/dist/createTable.js
++++ b/dist/createTable.js
+@@ -1,55 +1,121 @@
+-import { FlexRender } from "./FlexRender.js";
+-import { solidReactivity } from "./reactivity.js";
+-import { constructTable } from "@tanstack/table-core";
+-import { createComputed, getOwner, mergeProps, onCleanup, untrack } from "solid-js";
+-
+-//#region src/createTable.ts
++import { constructTable } from '@tanstack/table-core';
++import { table_syncExternalStateToBaseAtoms } from '@tanstack/table-core/static-functions';
++import { $PROXY, createMemo, createRenderEffect, createRoot, getOwner, merge, onCleanup, runWithOwner, } from 'solid-js';
++import { FlexRender } from './FlexRender.js';
++import { solidReactivity } from './reactivity.js';
+ /**
+-* Creates a Solid table instance backed by Solid-aware TanStack Store atoms.
+-*
+-* Table APIs and atom reads participate in Solid dependency tracking, so
+-* computations that read a specific slice can update without invalidating
+-* unrelated UI. Read table APIs or atoms inside JSX, `createMemo`, or
+-* `createEffect` to track updates.
+-*
+-* @example
+-* ```tsx
+-* const table = createTable(
+-*   {
+-*     features,
+-*     columns,
+-*     data,
+-*   },
+-* )
+-* ```
+-*/
+-function createTable(tableOptions) {
+-	const owner = getOwner();
+-	const reactivity = solidReactivity(owner);
+-	const mergedOptions = mergeProps(tableOptions, { features: {
+-		coreReactivityFeature: reactivity,
+-		...tableOptions.features
+-	} });
+-	const resolvedOptions = mergeProps({ mergeOptions: (defaultOptions, options) => {
+-		return mergeProps(defaultOptions, options);
+-	} }, mergedOptions);
+-	const table = constructTable(resolvedOptions);
+-	createComputed(() => {
+-		const userState = tableOptions.state;
+-		if (userState) for (const key in userState) userState[key];
+-		untrack(() => {
+-			table.setOptions((prev) => {
+-				return mergeProps(prev, mergedOptions);
+-			});
+-		});
+-	});
+-	onCleanup(() => reactivity.unmount?.());
+-	table.Subscribe = (props) => {
+-		return props.children(table.atoms);
+-	};
+-	table.FlexRender = FlexRender;
+-	return table;
++ * Creates a Solid table instance backed by Solid-aware TanStack Store atoms.
++ *
++ * Table APIs and atom reads participate in Solid dependency tracking, so
++ * computations that read a specific slice can update without invalidating
++ * unrelated UI. Read table APIs or atoms inside JSX, `createMemo`, or
++ * `createEffect` to track updates.
++ *
++ * @example
++ * ```tsx
++ * const table = createTable(
++ *   {
++ *     features,
++ *     columns,
++ *     data,
++ *   },
++ * )
++ * ```
++ */
++export function createTable(tableOptions) {
++    // The owner of the atoms and memos that construction creates, made up front
++    // so they belong to the component (and are disposed with it) although the
++    // memo below builds the table later.
++    const owner = createRoot(() => getOwner());
++    const reactivity = solidReactivity(owner);
++    // A Solid store keeps its identity when it changes in place, like the data
++    // of a Solid Query query, but table-core memoizes row models by reference.
++    // So a store array is passed on as a fresh copy each time its items change.
++    const data = createMemo(() => {
++        const value = tableOptions.data;
++        return value?.[$PROXY] ? [...value] : value;
++    });
++    const mergedOptions = merge(tableOptions, {
++        get data() {
++            return data();
++        },
++        features: {
++            coreReactivityFeature: reactivity,
++            ...tableOptions.features,
++        },
++    });
++    const resolvedOptions = merge({
++        mergeOptions: (defaultOptions, options) => {
++            return merge(defaultOptions, options);
++        },
++    }, mergedOptions);
++    // Built in a memo, so construction waits under `Loading` while an option it
++    // reads is still loading, instead of throwing. The memo first reads those
++    // options (tracked, so it re-runs when they resolve), then builds under the
++    // table's owner, so the atoms and memos construction creates outlive the
++    // memo. Once built it returns the table without reading anything.
++    let built;
++    const instance = createMemo(() => {
++        if (built)
++            return built;
++        // Every option but `data`, which construction doesn't read (row models
++        // read it later, in their own tracked scopes).
++        const { data: _data, ...options } = tableOptions;
++        for (const slices of [options.state, options.initialState, options.atoms])
++            if (slices)
++                ({ ...slices });
++        return (built = runWithOwner(owner, () => constructTable(resolvedOptions)));
++    });
++    // The table forwards to the built instance. Once built (synchronously,
++    // unless an option was loading) it is read directly; before that a read goes
++    // through the memo, so it waits like any other pending value.
++    const current = () => built ?? instance();
++    // Keep the table's base atoms in step with controlled `state`. The state
++    // atoms already read controlled values through the merged options proxy,
++    // so this doesn't rewrite the options, which would make every row model
++    // recompute a second time.
++    createRenderEffect(
++    // A fresh snapshot each run, so a change to any slice reaches the apply.
++    () => [
++        current(),
++        tableOptions.state ? { ...tableOptions.state } : undefined,
++    ], ([current, state]) => {
++        table_syncExternalStateToBaseAtoms(current, state ?? null);
++    });
++    onCleanup(() => reactivity.unmount?.());
++    // The table's own components, which `<table.Subscribe>` reads in a
++    // component body, so they don't need the built table until they render.
++    const components = {
++        Subscribe: (props) => built
++            ? props.children(built.atoms)
++            : () => props.children(current().atoms),
++        FlexRender,
++    };
++    const target = (key) => key in components ? components : current();
++    const table = new Proxy(components, {
++        // Solid checks whether a computed value is a promise or an async iterable
++        // with an untracked read, which gives no table while it is pending.
++        get: (_, key) => {
++            const owner = target(key);
++            return owner && Reflect.get(owner, key);
++        },
++        set: (_, key, value) => Reflect.set(target(key), key, value),
++        has: (_, key) => {
++            const owner = target(key);
++            return !!owner && key in owner;
++        },
++        ownKeys: () => [
++            ...new Set([
++                ...Reflect.ownKeys(current()),
++                ...Reflect.ownKeys(components),
++            ]),
++        ],
++        getOwnPropertyDescriptor: (_, key) => {
++            const descriptor = Reflect.getOwnPropertyDescriptor(target(key), key);
++            if (descriptor)
++                descriptor.configurable = true;
++            return descriptor;
++        },
++    });
++    return table;
+ }
+-
+-//#endregion
+-export { createTable };
+\ No newline at end of file
+diff --git a/dist/createTableHook.d.ts b/dist/createTableHook.d.ts
+index 0e149b906a3b08bc62ae3f5e9b9485ebc81173be..4e9820cfdcd79179bbaedff194fda5941d5a9ef4 100644
+--- a/dist/createTableHook.d.ts
++++ b/dist/createTableHook.d.ts
+@@ -1,7 +1,7 @@
+ import { FlexRender } from "./FlexRender.js";
+ import { SolidTable } from "./createTable.js";
+ import { AccessorFn, AccessorFnColumnDef, AccessorKeyColumnDef, Cell, CellContext, CellData, Column, ColumnDef, DeepKeys, DeepValue, DisplayColumnDef, GroupColumnDef, Header, IdentifiedColumnDef, NoInfer, Row, RowData, Table, TableFeatures, TableOptions } from "@tanstack/table-core";
+-import { Component, JSXElement } from "solid-js";
++import { Component, Element } from "solid-js";
+ //#region src/createTableHook.d.ts
+ export type ComponentType<T extends Record<string, any>> = Component<T>;
+ /**
+@@ -10,7 +10,7 @@ export type ComponentType<T extends Record<string, any>> = Component<T>;
+  */
+ export type AppCellContext<TFeatures extends TableFeatures, TData extends RowData, TValue extends CellData, TCellComponents extends Record<string, ComponentType<any>>> = {
+   cell: Cell<TFeatures, TData, TValue> & TCellComponents & {
+-    FlexRender: () => JSXElement;
++    FlexRender: () => Element;
+   };
+   column: Column<TFeatures, TData, TValue>;
+   getValue: CellContext<TFeatures, TData, TValue>['getValue'];
+@@ -25,7 +25,7 @@ export type AppCellContext<TFeatures extends TableFeatures, TData extends RowDat
+ export type AppHeaderContext<TFeatures extends TableFeatures, TData extends RowData, TValue extends CellData, THeaderComponents extends Record<string, ComponentType<any>>> = {
+   column: Column<TFeatures, TData, TValue>;
+   header: Header<TFeatures, TData, TValue> & THeaderComponents & {
+-    FlexRender: () => JSXElement;
++    FlexRender: () => Element;
+   };
+   table: Table<TFeatures, TData>;
+ };
+@@ -113,7 +113,7 @@ export type CreateTableHookOptions<TFeatures extends TableFeatures, TTableCompon
+   headerComponents?: THeaderComponents;
+ };
+ export interface AppTableProps {
+-  children: JSXElement;
++  children: Element;
+ }
+ /**
+  * Props for AppCell component.
+@@ -121,8 +121,8 @@ export interface AppTableProps {
+ export interface AppCellProps<TFeatures extends TableFeatures, TData extends RowData, TValue extends CellData, TCellComponents extends Record<string, ComponentType<any>>> {
+   cell: Cell<TFeatures, TData, TValue>;
+   children: (cell: Cell<TFeatures, TData, TValue> & TCellComponents & {
+-    FlexRender: () => JSXElement;
+-  }) => JSXElement;
++    FlexRender: () => Element;
++  }) => Element;
+ }
+ /**
+  * Props for AppHeader/AppFooter component.
+@@ -130,26 +130,26 @@ export interface AppCellProps<TFeatures extends TableFeatures, TData extends Row
+ export interface AppHeaderProps<TFeatures extends TableFeatures, TData extends RowData, TValue extends CellData, THeaderComponents extends Record<string, ComponentType<any>>> {
+   header: Header<TFeatures, TData, TValue>;
+   children: (header: Header<TFeatures, TData, TValue> & THeaderComponents & {
+-    FlexRender: () => JSXElement;
+-  }) => JSXElement;
++    FlexRender: () => Element;
++  }) => Element;
+ }
+ /**
+  * Component type for AppCell - wraps a cell and provides cell context.
+  */
+ export interface AppCellComponent<TFeatures extends TableFeatures, TData extends RowData, TCellComponents extends Record<string, ComponentType<any>>> {
+-  <TValue extends CellData = CellData>(props: AppCellProps<TFeatures, TData, TValue, TCellComponents>): JSXElement;
++  <TValue extends CellData = CellData>(props: AppCellProps<TFeatures, TData, TValue, TCellComponents>): Element;
+ }
+ /**
+  * Component type for AppHeader/AppFooter - wraps a header and provides header context.
+  */
+ export interface AppHeaderComponent<TFeatures extends TableFeatures, TData extends RowData, THeaderComponents extends Record<string, ComponentType<any>>> {
+-  <TValue extends CellData = CellData>(props: AppHeaderProps<TFeatures, TData, TValue, THeaderComponents>): JSXElement;
++  <TValue extends CellData = CellData>(props: AppHeaderProps<TFeatures, TData, TValue, THeaderComponents>): Element;
+ }
+ /**
+  * Component type for AppTable - root wrapper that provides table context
+  */
+ export interface AppTableComponent<_TFeatures extends TableFeatures> {
+-  (props: AppTableProps): JSXElement;
++  (props: AppTableProps): Element;
+ }
+ /**
+  * Extended table API returned by createAppTable with all App wrapper components
+@@ -231,7 +231,7 @@ export interface CreateTableHookResult<TFeatures extends TableFeatures, TTableCo
+    * `cellComponents` and a context-bound `FlexRender`.
+    */
+   useCellContext: <TValue extends CellData = CellData>() => Cell<TFeatures, any, TValue> & TCellComponents & {
+-    FlexRender: () => JSXElement;
++    FlexRender: () => Element;
+   };
+   /**
+    * Reads the header provided by the nearest `<table.AppHeader>` /
+@@ -239,7 +239,7 @@ export interface CreateTableHookResult<TFeatures extends TableFeatures, TTableCo
+    * context-bound `FlexRender`.
+    */
+   useHeaderContext: <TValue extends CellData = CellData>() => Header<TFeatures, any, TValue> & THeaderComponents & {
+-    FlexRender: () => JSXElement;
++    FlexRender: () => Element;
+   };
+ }
+ /**
+diff --git a/dist/createTableHook.js b/dist/createTableHook.js
+index 5d059ed20ada2c2b738b1f96acfd7c01aa2ca408..36fa3050544cd0b9fc076dd2103a83645896fdf0 100644
+--- a/dist/createTableHook.js
++++ b/dist/createTableHook.js
+@@ -1,8 +1,8 @@
+ import { FlexRender } from "./FlexRender.js";
+ import { createTable } from "./createTable.js";
+ import { createColumnHelper } from "@tanstack/table-core";
+-import { createContext, mergeProps, useContext } from "solid-js";
+-import { createComponent as createComponent$1 } from "solid-js/web";
++import { createContext, merge, useContext } from "solid-js";
++import { createComponent } from "@solidjs/web";
+ 
+ //#region src/createTableHook.tsx
+ /**
+@@ -213,7 +213,7 @@ function createTableHook({ tableComponents, cellComponents, headerComponents, ..
+ 	*/
+ 	function CellFlexRender() {
+ 		const cell = useCellContext();
+-		return createComponent$1(FlexRender, { cell });
++		return createComponent(FlexRender, { cell });
+ 	}
+ 	/**
+ 	* Context-aware FlexRender component for headers.
+@@ -221,7 +221,7 @@ function createTableHook({ tableComponents, cellComponents, headerComponents, ..
+ 	*/
+ 	function HeaderFlexRender() {
+ 		const header = useHeaderContext();
+-		return createComponent$1(FlexRender, { header });
++		return createComponent(FlexRender, { header });
+ 	}
+ 	/**
+ 	* Context-aware FlexRender component for footers.
+@@ -229,7 +229,7 @@ function createTableHook({ tableComponents, cellComponents, headerComponents, ..
+ 	*/
+ 	function FooterFlexRender() {
+ 		const header = useHeaderContext();
+-		return createComponent$1(FlexRender, { footer: header });
++		return createComponent(FlexRender, { footer: header });
+ 	}
+ 	/**
+ 	* Enhanced useTable hook that returns a table with App wrapper components
+@@ -241,10 +241,10 @@ function createTableHook({ tableComponents, cellComponents, headerComponents, ..
+ 	* TFeatures is already known from the createTableHook call; TData is inferred from the data prop.
+ 	*/
+ 	function createAppTable(tableOptions) {
+-		const mergedProps = mergeProps(defaultTableOptions, tableOptions);
++		const mergedProps = merge(defaultTableOptions, tableOptions);
+ 		const table = createTable(mergedProps);
+ 		function AppTable(props) {
+-			return createComponent$1(TableContext.Provider, {
++			return createComponent(TableContext, {
+ 				value: table,
+ 				get children() {
+ 					return props.children;
+@@ -256,7 +256,7 @@ function createTableHook({ tableComponents, cellComponents, headerComponents, ..
+ 				FlexRender: CellFlexRender,
+ 				...cellComponents
+ 			});
+-			return createComponent$1(CellContext.Provider, {
++			return createComponent(CellContext, {
+ 				get value() {
+ 					return props.cell;
+ 				},
+@@ -266,28 +266,24 @@ function createTableHook({ tableComponents, cellComponents, headerComponents, ..
+ 			});
+ 		}
+ 		function AppHeader(props) {
+-			const extendedHeader = Object.assign(props.header, {
++			const extendedHeader = Object.assign(Object.create(props.header), {
+ 				FlexRender: HeaderFlexRender,
+ 				...headerComponents
+ 			});
+-			return createComponent$1(HeaderContext.Provider, {
+-				get value() {
+-					return props.header;
+-				},
++			return createComponent(HeaderContext, {
++				value: extendedHeader,
+ 				get children() {
+ 					return props.children(extendedHeader);
+ 				}
+ 			});
+ 		}
+ 		function AppFooter(props) {
+-			const extendedHeader = Object.assign(props.header, {
++			const extendedHeader = Object.assign(Object.create(props.header), {
+ 				FlexRender: FooterFlexRender,
+ 				...headerComponents
+ 			});
+-			return createComponent$1(HeaderContext.Provider, {
+-				get value() {
+-					return props.header;
+-				},
++			return createComponent(HeaderContext, {
++				value: extendedHeader,
+ 				get children() {
+ 					return props.children(extendedHeader);
+ 				}
+diff --git a/dist/reactivity.js b/dist/reactivity.js
+index 7c06fb0db7ccbb6849590e919f20bcc5e8d84462..b987d9d82bd75751fd0db3f001421af91101db96 100644
+--- a/dist/reactivity.js
++++ b/dist/reactivity.js
+@@ -1,62 +1,82 @@
+-import { batch, createMemo, createSignal, observable, runWithOwner, untrack } from "solid-js";
+-
+-//#region src/reactivity.ts
+-function signalToReadonlyAtom(signal, owner) {
+-	return Object.assign(signal, {
+-		get: () => signal(),
+-		subscribe: (observer) => {
+-			return runWithOwner(owner, () => observable(signal)).subscribe(observer);
+-		}
+-	});
++import { createEffect, createMemo, createRoot, createSignal, runWithOwner, untrack, } from 'solid-js';
++/**
++ * Subscribes an observer to a Solid accessor. The observer hears each change
++ * once it commits, not the value the accessor had when subscribing.
++ */
++function subscribeToSignal(signal, owner, observer) {
++    const next = (value) => typeof observer === 'function' ? observer(value) : observer.next?.(value);
++    let dispose;
++    runWithOwner(owner, () => createRoot((d) => {
++        dispose = d;
++        // Like a TanStack Store subscription, report changes only: the first
++        // run is the value at subscribe time (a pending one waits for it).
++        let started = false;
++        let last;
++        createEffect(signal, (value) => {
++            if (started && value === last)
++                return;
++            last = value;
++            if (started)
++                next(value);
++            started = true;
++        });
++    }));
++    return { unsubscribe: () => dispose() };
+ }
+-function signalToWritableAtom(signalTuple, owner) {
+-	const [signal, setSignal] = signalTuple;
+-	return Object.assign(signal, {
+-		set: (updater) => {
+-			typeof updater === "function" ? setSignal(updater) : setSignal(updater);
+-		},
+-		get: () => signal(),
+-		subscribe: (observer) => {
+-			return runWithOwner(owner, () => observable(signal)).subscribe(observer);
+-		}
+-	});
++function signalToReadonlyAtom(signal, owner) {
++    return Object.assign(signal, {
++        get: () => signal(),
++        subscribe: (observer) => subscribeToSignal(signal, owner, observer),
++    });
+ }
+ /**
+-* Creates the table-core reactivity bindings used by the Solid adapter.
+-*
+-* Table state atoms are backed by TanStack Store atoms. The options store stays
+-* framework-native because row-model APIs read `table.options` directly during
+-* render. Readonly table atoms bridge Store dependency tracking into Solid memos.
+-*/
+-function solidReactivity(owner) {
+-	const subscriptions = /* @__PURE__ */ new Set();
+-	return {
+-		createOptionsStore: true,
+-		wrapExternalAtoms: true,
+-		addSubscription: (subscription) => {
+-			subscriptions.add(subscription);
+-		},
+-		unmount: () => {
+-			subscriptions.forEach((s) => s.unsubscribe());
+-			subscriptions.clear();
+-		},
+-		schedule: (fn) => queueMicrotask(() => fn()),
+-		createReadonlyAtom: (fn, options) => {
+-			return signalToReadonlyAtom(createMemo(() => fn(), {
+-				equals: options?.compare,
+-				name: options?.debugName
+-			}), owner);
+-		},
+-		createWritableAtom: (value, options) => {
+-			return signalToWritableAtom(createSignal(value, {
+-				equals: options?.compare,
+-				name: options?.debugName
+-			}), owner);
+-		},
+-		untrack,
+-		batch
+-	};
++ * Creates the table-core reactivity bindings used by the Solid adapter.
++ *
++ * Table state atoms are Solid signals, and derived atoms are Solid memos, so
++ * table APIs read inside JSX, memos and effects track exactly what they use.
++ *
++ * Solid 2 applies writes when it flushes, so a read straight after a write in
++ * the same tick sees the committed value. Table-core writes through updater
++ * functions, which do see the pending value, so its own updates compose.
++ */
++export function solidReactivity(owner) {
++    const subscriptions = new Set();
++    return {
++        createOptionsStore: true,
++        wrapExternalAtoms: true,
++        addSubscription: (subscription) => {
++            subscriptions.add(subscription);
++        },
++        unmount: () => {
++            subscriptions.forEach((s) => s.unsubscribe());
++            subscriptions.clear();
++        },
++        schedule: (fn) => queueMicrotask(() => fn()),
++        createReadonlyAtom: (fn, options) => {
++            const signal = createMemo(() => fn(), {
++                equals: options?.compare,
++                name: options?.debugName,
++            });
++            return signalToReadonlyAtom(signal, owner);
++        },
++        createWritableAtom: (value, options) => {
++            // Solid reads a function passed to `createSignal` as a compute
++            // function, so a function value is wrapped to stay a plain value.
++            const [signal, setSignal] = createSignal((typeof value === 'function' ? () => value : value), {
++                equals: options?.compare,
++                name: options?.debugName,
++                // Table-core writes state from inside computations: syncing
++                // controlled state and options, and syncing external atoms.
++                ownedWrite: true,
++            });
++            return Object.assign(signalToReadonlyAtom(signal, owner), {
++                set: (updater) => {
++                    setSignal((typeof updater === 'function' ? updater : () => updater));
++                },
++            });
++        },
++        untrack,
++        // Solid 2 batches every write until the next flush.
++        batch: (fn) => fn(),
++    };
+ }
+-
+-//#endregion
+-export { solidReactivity };
+\ No newline at end of file

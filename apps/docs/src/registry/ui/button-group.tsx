@@ -1,6 +1,6 @@
 import { dynamic, type ComponentProps, type ValidComponent } from "@solidjs/web"
 import { cva, type VariantProps } from "class-variance-authority"
-import { isStatic, omit } from "solid-js"
+import { isStatic, omit, untrack } from "solid-js"
 
 import { cn } from "~/lib/utils"
 import { Separator } from "~/registry/ui/separator"
@@ -60,7 +60,7 @@ const ButtonGroupText = <T extends ValidComponent = "div">(
   const props = rawProps as ButtonGroupTextProps
   const others = omit(props, "as", "class")
   const Comp = dynamic(() => props.as ?? "div", {
-    static: isStatic(props, "as")
+    static: untrack(() => isStatic(props, "as"))
   })
   return (
     <Comp

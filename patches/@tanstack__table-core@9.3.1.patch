@@ -1,0 +1,176 @@
+diff --git a/dist/core/table/constructTable.js b/dist/core/table/constructTable.js
+index 8d9a24e51a14fc8f3ad86a7b7dbd4b5d42387c0d..31e950567e5c34c5a26b0fe694266dc5b861b916 100644
+--- a/dist/core/table/constructTable.js
++++ b/dist/core/table/constructTable.js
+@@ -45,10 +45,11 @@ function constructTable(tableOptions) {
+ 		baseAtoms: {}
+ 	};
+ 	const featuresList = Object.values(table._features);
+-	const mergedOptions = {
+-		...featuresList.reduce((obj, feature) => {
+-			return Object.assign(obj, feature.getDefaultTableOptions?.(table));
+-		}, {}),
++	const defaultOptions = featuresList.reduce((obj, feature) => {
++		return Object.assign(obj, feature.getDefaultTableOptions?.(table));
++	}, {});
++	const mergedOptions = tableOptions.mergeOptions ? tableOptions.mergeOptions(defaultOptions, tableOptions) : {
++		...defaultOptions,
+ 		...tableOptions
+ 	};
+ 	if (_reactivity.wrapExternalAtoms && mergedOptions.atoms) for (const [atomKey, _atom] of Object.entries(mergedOptions.atoms)) {
+diff --git a/dist/core/table/coreTablesFeature.utils.d.ts b/dist/core/table/coreTablesFeature.utils.d.ts
+index adf9bb6305dde9e43d95c30f9f9a0495bc9580a6..bc079a851acf12dcc51b2c864e32e9ff497cc3ed 100644
+--- a/dist/core/table/coreTablesFeature.utils.d.ts
++++ b/dist/core/table/coreTablesFeature.utils.d.ts
+@@ -59,7 +59,7 @@ export declare function table_reset<TFeatures extends TableFeatures, TData exten
+  * const options = table_mergeOptions(table, nextOptions)
+  * ```
+  */
+-export declare function table_mergeOptions<TFeatures extends TableFeatures, TData extends RowData>(table: Table<TFeatures, TData>, newOptions: TableOptions<TFeatures, TData>): TableOptions<TFeatures, TData>;
++export declare function table_mergeOptions<TFeatures extends TableFeatures, TData extends RowData>(table: Table<TFeatures, TData>, newOptions: TableOptions<TFeatures, TData>, baseOptions?: TableOptions<TFeatures, TData>): TableOptions<TFeatures, TData>;
+ /**
+  * Updates the table options object.
+  *
+diff --git a/dist/core/table/coreTablesFeature.utils.js b/dist/core/table/coreTablesFeature.utils.js
+index 23530af9b10cdd901d75c2977dfafd64f4aaf687..2d72ddd9f5fe8594243d89c1238366f223d8d3e7 100644
+--- a/dist/core/table/coreTablesFeature.utils.js
++++ b/dist/core/table/coreTablesFeature.utils.js
+@@ -83,16 +83,16 @@ function table_reset(table) {
+ * const options = table_mergeOptions(table, nextOptions)
+ * ```
+ */
+-function table_mergeOptions(table, newOptions) {
+-	const { features, atoms, initialState } = table.options;
+-	if (!table.options.mergeOptions) return {
+-		...table.options,
++function table_mergeOptions(table, newOptions, baseOptions = table.options) {
++	const { features, atoms, initialState } = baseOptions;
++	if (!baseOptions.mergeOptions) return {
++		...baseOptions,
+ 		...newOptions,
+ 		features,
+ 		atoms,
+ 		initialState
+ 	};
+-	const mergedOptions = table.options.mergeOptions(table.options, newOptions);
++	const mergedOptions = baseOptions.mergeOptions(baseOptions, newOptions);
+ 	const descriptors = { ...Object.getOwnPropertyDescriptors(mergedOptions) };
+ 	return Object.defineProperties(Object.create(Object.getPrototypeOf(mergedOptions)), {
+ 		...descriptors,
+@@ -129,9 +129,10 @@ function table_mergeOptions(table, newOptions) {
+ * ```
+ */
+ function table_setOptions(table, updater, options) {
+-	const mergedOptions = table_mergeOptions(table, functionalUpdate(updater, table.options));
+-	if (table.optionsStore) table.optionsStore.set(() => mergedOptions);
+-	else table.options = mergedOptions;
++	let mergedOptions;
++	const update = (prev) => mergedOptions = table_mergeOptions(table, functionalUpdate(updater, prev), prev);
++	if (table.optionsStore) table.optionsStore.set(update);
++	else table.options = update(table.options);
+ 	if (options?.syncExternalState !== false) table_publishExternalState(table, mergedOptions.state ?? null);
+ }
+ 
+diff --git a/dist/features/cell-selection/cellSelectionFeature.utils.js b/dist/features/cell-selection/cellSelectionFeature.utils.js
+index 81175cd205e984db56d70cf2af339355826bed5f..dfd4fb1bcf8af94d305393c425a3b8e516a38d3c 100644
+--- a/dist/features/cell-selection/cellSelectionFeature.utils.js
++++ b/dist/features/cell-selection/cellSelectionFeature.utils.js
+@@ -773,9 +773,8 @@ function table_getCellSelectionColumnIds(table) {
+ * ```
+ */
+ function cell_getSelectionStartHandler(cell, _contextDocument) {
+-	const canSelect = cell_getCanSelect(cell);
+ 	return (e) => {
+-		if (!canSelect) return;
++		if (!cell_getCanSelect(cell)) return;
+ 		const table = cell.table;
+ 		const options = table.options;
+ 		const contextDocument = _contextDocument ?? (typeof document !== "undefined" ? document : null);
+@@ -827,9 +826,8 @@ function cell_getSelectionStartHandler(cell, _contextDocument) {
+ * ```
+ */
+ function cell_getSelectionExtendHandler(cell) {
+-	const canSelect = cell_getCanSelect(cell);
+ 	return (_e) => {
+-		if (!canSelect) return;
++		if (!cell_getCanSelect(cell)) return;
+ 		const table = cell.table;
+ 		if (!table._isSelectingCells) return;
+ 		const ranges = table.atoms.cellSelection?.get();
+diff --git a/dist/features/column-grouping/columnGroupingFeature.utils.js b/dist/features/column-grouping/columnGroupingFeature.utils.js
+index e0e4ca27d42cf65b5232c34dce14b41c6620dd2a..e429c33f0b6f63f22ffe2d4e7cf3e8f2daa8f627 100644
+--- a/dist/features/column-grouping/columnGroupingFeature.utils.js
++++ b/dist/features/column-grouping/columnGroupingFeature.utils.js
+@@ -84,9 +84,8 @@ function column_getGroupedIndex(column) {
+ * ```
+ */
+ function column_getToggleGroupingHandler(column) {
+-	const canGroup = column_getCanGroup(column);
+ 	return () => {
+-		if (!canGroup) return;
++		if (!column_getCanGroup(column)) return;
+ 		column_toggleGrouping(column);
+ 	};
+ }
+diff --git a/dist/features/column-resizing/columnResizingFeature.utils.js b/dist/features/column-resizing/columnResizingFeature.utils.js
+index 96d34453ec91ca1f1551992d42d5d10a1b0c5d26..10a422b9811b8a1e034d3319f78a907369eb1966 100644
+--- a/dist/features/column-resizing/columnResizingFeature.utils.js
++++ b/dist/features/column-resizing/columnResizingFeature.utils.js
+@@ -63,10 +63,9 @@ function column_getIsResizing(column) {
+ * ```
+ */
+ function header_getResizeHandler(header, _contextDocument) {
+-	const column = header.table.getColumn(header.column.id);
+-	const canResize = column_getCanResize(column);
+ 	return (event) => {
+-		if (!canResize) return;
++		const column = header.table.getColumn(header.column.id);
++		if (!column_getCanResize(column)) return;
+ 		if (isTouchStartEvent(event)) {
+ 			if (event.touches.length > 1) return;
+ 		}
+diff --git a/dist/features/row-expanding/rowExpandingFeature.utils.js b/dist/features/row-expanding/rowExpandingFeature.utils.js
+index dc2607719f940a75bea011ea5b2857aeeebc3db9..50482035c234a876166802f1203323a0efed6b32 100644
+--- a/dist/features/row-expanding/rowExpandingFeature.utils.js
++++ b/dist/features/row-expanding/rowExpandingFeature.utils.js
+@@ -277,9 +277,8 @@ function row_getIsAllParentsExpanded(row) {
+ * ```
+ */
+ function row_getToggleExpandedHandler(row) {
+-	const canExpand = row_getCanExpand(row);
+ 	return () => {
+-		if (!canExpand) return;
++		if (!row_getCanExpand(row)) return;
+ 		row_toggleExpanded(row);
+ 	};
+ }
+diff --git a/dist/features/row-selection/rowSelectionFeature.utils.js b/dist/features/row-selection/rowSelectionFeature.utils.js
+index 87069cc2a25139b3c4fbe6f601b4fc05aef6548b..d50ade066de0a8b4d5d8d2efbf658e05328f36cf 100644
+--- a/dist/features/row-selection/rowSelectionFeature.utils.js
++++ b/dist/features/row-selection/rowSelectionFeature.utils.js
+@@ -417,9 +417,8 @@ function row_getCanMultiSelect(row) {
+ * ```
+ */
+ function row_getToggleSelectedHandler(row, opts) {
+-	const canSelect = row_getCanSelect(row);
+ 	return (e) => {
+-		if (!canSelect) return;
++		if (!row_getCanSelect(row)) return;
+ 		const event = e;
+ 		const table = row.table;
+ 		const checked = event.target.checked;
+diff --git a/dist/features/row-sorting/rowSortingFeature.utils.js b/dist/features/row-sorting/rowSortingFeature.utils.js
+index 6593d512d394ca37ff7eeca2a41a65e3fce15a48..18d07e7d85a05219a958d64eb085c8a52c7d808a 100644
+--- a/dist/features/row-sorting/rowSortingFeature.utils.js
++++ b/dist/features/row-sorting/rowSortingFeature.utils.js
+@@ -316,9 +316,8 @@ function column_clearSorting(column) {
+ * ```
+ */
+ function column_getToggleSortingHandler(column) {
+-	const canSort = column_getCanSort(column);
+ 	return (e) => {
+-		if (!canSort) return;
++		if (!column_getCanSort(column)) return;
+ 		column_toggleSorting(column, void 0, column_getCanMultiSort(column) ? column.table.options.isMultiSortEvent?.(e) : false);
+ 	};
+ }
