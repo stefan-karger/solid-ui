@@ -5,6 +5,11 @@
   "outputDirectory": "dist",
   "redirects": [
     {
+      "source": "/docs/components/trigger-menu.md",
+      "destination": "/docs/components/token-input.md",
+      "permanent": true
+    },
+    {
       "source": "/docs/components/trigger-menu{/}?",
       "destination": "/docs/components/token-input/",
       "permanent": true

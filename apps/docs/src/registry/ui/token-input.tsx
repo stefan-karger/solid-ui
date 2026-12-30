@@ -19,12 +19,10 @@ const TokenInput = (props: TokenInputPrimitive.TokenInputProps) => (
   />
 )
 
-// For a field without tokens. A token pasted into it becomes its label.
+// For a field without tokens: pasted text stays as it is.
 const plainTextCodec: TokenInputPrimitive.TokenCodec = {
   format: (token) => token.label,
-  parse: (text) => [
-    TokenInputPrimitive.toLabel(TokenInputPrimitive.fromText(text))
-  ]
+  parse: (text) => [text]
 }
 
 type TokenInputEditorProps = WithClass<
