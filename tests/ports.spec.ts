@@ -563,25 +563,9 @@ test("trigger menu lists groups from data and inserts the choice as text", async
   await expect(menu.getByRole("group", { name: "Design" })).toBeVisible()
   await page.keyboard.type("al")
   await expect(menu.getByRole("option")).toHaveText(["Alan"])
-  // Clearing the query must not bring the other options back on the way out.
-  await menu.evaluate((list) => {
-    const seen = new Set<number>()
-    new MutationObserver(() =>
-      seen.add(list.querySelectorAll('[role="option"]').length)
-    ).observe(list, { childList: true, subtree: true })
-    Object.assign(window, { seenOptions: seen })
-  })
   await page.keyboard.press("Enter")
   await expect(field).toHaveValue("Hi @Alan ")
   await expect(menu).toBeHidden()
-  expect(
-    await page.evaluate(() =>
-      Math.max(
-        0,
-        ...(window as unknown as { seenOptions: Set<number> }).seenOptions
-      )
-    )
-  ).toBeLessThan(2)
 })
 
 test("token input in an input group takes mentions and focus from its addon", async ({

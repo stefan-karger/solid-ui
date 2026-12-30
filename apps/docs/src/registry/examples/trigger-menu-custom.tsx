@@ -12,8 +12,7 @@ import {
   TriggerMenuItemIcon,
   TriggerMenuLabel,
   TriggerMenuList,
-  TriggerMenuSeparator,
-  TriggerMenuStatus
+  TriggerMenuSeparator
 } from "~/registry/ui/trigger-menu"
 
 const people = [
@@ -30,7 +29,6 @@ export default function TriggerMenuCustom() {
           aria-label="Comment"
           placeholder="Type @ to mention someone"
         />
-        <TriggerMenuStatus />
         <TriggerMenuContent class="w-56">
           <TriggerMenuEmpty>No people found.</TriggerMenuEmpty>
           <TriggerMenuList>

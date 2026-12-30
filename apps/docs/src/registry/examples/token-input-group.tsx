@@ -7,19 +7,15 @@ import {
   InputGroupButton
 } from "~/registry/ui/input-group"
 import {
-  createTokenInputController,
-  InputGroupTokenInputEditor,
   toLabel,
   TokenInput,
+  TokenInputEditor,
   type TokenInputValue
 } from "~/registry/ui/token-input"
 import {
   createTriggerMenuController,
   TriggerMenu,
-  TriggerMenuContent,
-  TriggerMenuEmpty,
-  TriggerMenuList,
-  TriggerMenuStatus
+  TriggerMenuContent
 } from "~/registry/ui/trigger-menu"
 
 const people = [
@@ -31,7 +27,6 @@ const people = [
 ]
 
 export default function TokenInputGroup() {
-  const input = createTokenInputController()
   const menu = createTriggerMenuController()
   const [value, setValue] = createSignal<TokenInputValue>([])
 
@@ -39,23 +34,15 @@ export default function TokenInputGroup() {
 
   function send() {
     if (canSend()) {
-      input.clear()
+      setValue([])
     }
   }
 
   return (
     <div class="w-full max-w-sm">
-      <TokenInput
-        controller={input}
-        value={value()}
-        onValueChange={setValue}
-        onSubmit={send}
-      >
+      <TokenInput value={value()} onValueChange={setValue} onSubmit={send}>
         <InputGroup>
-          <InputGroupTokenInputEditor
-            aria-label="Reply"
-            placeholder="Write a reply"
-          />
+          <TokenInputEditor aria-label="Reply" placeholder="Write a reply" />
           <InputGroupAddon align="block-end">
             <InputGroupButton
               size="icon-sm"
@@ -106,11 +93,7 @@ export default function TokenInputGroup() {
           controller={menu}
           triggers={[{ char: "@", type: "person", items: people }]}
         >
-          <TriggerMenuStatus />
-          <TriggerMenuContent>
-            <TriggerMenuEmpty>No people found.</TriggerMenuEmpty>
-            <TriggerMenuList />
-          </TriggerMenuContent>
+          <TriggerMenuContent />
         </TriggerMenu>
       </TokenInput>
     </div>

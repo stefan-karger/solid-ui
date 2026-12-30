@@ -8,13 +8,7 @@ import {
   FieldTitle
 } from "~/registry/ui/field"
 import { TokenInput, TokenInputEditor } from "~/registry/ui/token-input"
-import {
-  TriggerMenu,
-  TriggerMenuContent,
-  TriggerMenuEmpty,
-  TriggerMenuList,
-  TriggerMenuStatus
-} from "~/registry/ui/trigger-menu"
+import { TriggerMenu, TriggerMenuContent } from "~/registry/ui/trigger-menu"
 
 const fields = [
   { value: "first-name", label: "First name" },
@@ -55,11 +49,7 @@ export default function TokenInputForm() {
             <TriggerMenu
               triggers={[{ char: "{", type: "field", items: fields }]}
             >
-              <TriggerMenuStatus />
-              <TriggerMenuContent>
-                <TriggerMenuEmpty>No fields found.</TriggerMenuEmpty>
-                <TriggerMenuList />
-              </TriggerMenuContent>
+              <TriggerMenuContent />
             </TriggerMenu>
           </TokenInput>
           <FieldDescription>

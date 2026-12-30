@@ -52,25 +52,24 @@ npx solidui-cli@latest add textarea
 import {
   TriggerMenu,
   TriggerMenuContent,
-  TriggerMenuEmpty,
-  TriggerMenuInput,
-  TriggerMenuList,
-  TriggerMenuStatus
+  TriggerMenuInput
 } from "~/components/ui/trigger-menu"
 ```
 
 ```tsx showLineNumbers
 <TriggerMenu triggers={[{ char: "@", items: ["Ada", "Alan", "Grace"] }]}>
   <TriggerMenuInput aria-label="Comment" />
-  <TriggerMenuStatus />
-  <TriggerMenuContent>
-    <TriggerMenuEmpty>No people found.</TriggerMenuEmpty>
-    <TriggerMenuList />
-  </TriggerMenuContent>
+  <TriggerMenuContent />
 </TriggerMenu>
 ```
 
-Trigger Menu writes plain text into the field. To keep a mention as one piece that you can read back as a value, put it inside a [Token Input](/docs/components/token-input/).
+`TriggerMenuInput` is our [Textarea](/docs/components/textarea/), connected to the menu. `TriggerMenuContent` is required, and lists the `items` of the current trigger.
+
+### Trigger Menu or Token Input
+
+Trigger Menu is the list of suggestions, and writes plain text into a normal field. That is enough for hashtags, emoji or commands.
+
+[Token Input](/docs/components/token-input/) is a field of its own. Put the Trigger Menu inside, without a `TriggerMenuInput`, when your app needs to know which person or file is meant. The choice then stays in one piece.
 
 ## Composition
 
@@ -90,7 +89,7 @@ TriggerMenu
         └── TriggerMenuItem
 ```
 
-`TriggerMenuList` shows the `items` of the current trigger. Pass children only to change how they look.
+`TriggerMenuContent` without children is the list. To also say that nothing matches, pass both a `TriggerMenuEmpty` and a `TriggerMenuList`. Without a `TriggerMenuEmpty`, the menu closes.
 
 ## Examples
 
@@ -128,7 +127,7 @@ In an [Input Group](/docs/components/input-group/), pass `InputGroupTextarea` or
 
 ## Accessibility
 
-Focus stays in the field. Name the field with a `FieldLabel` or `aria-label`. Add a `TriggerMenuStatus`, which is visually hidden and tells screen readers how many suggestions there are.
+Focus stays in the field. Name the field with a `FieldLabel` or `aria-label`. Screen readers hear how many suggestions there are. To say it in another language, add a `TriggerMenuStatus` with a function as its children.
 
 | Key                   | Action                                                |
 | --------------------- | ----------------------------------------------------- |
@@ -142,29 +141,29 @@ Focus stays in the field. Name the field with a `FieldLabel` or `aria-label`. Ad
 
 ### TriggerMenu
 
-| Prop            | Type                                          | Default |
-| --------------- | --------------------------------------------- | ------- |
-| `triggers`      | `TriggerDefinition[]`                         | -       |
-| `onSelect`      | `(value, details) => void \| Promise<void>`   | -       |
-| `onQueryChange` | `(query: string, details) => void`            | -       |
-| `open`          | `boolean`                                     | -       |
-| `onOpenChange`  | `(open: boolean, details) => void`            | -       |
-| `autoHighlight` | `boolean`                                     | `true`  |
-| `loop`          | `boolean`                                     | `true`  |
-| `controller`    | The result of `createTriggerMenuController()` | -       |
+| Prop            | Type                                                                | Default |
+| --------------- | ------------------------------------------------------------------- | ------- |
+| `triggers`      | `TriggerDefinition[]`                                               | -       |
+| `onSelect`      | `(value, details) => void \| Promise<void \| Partial<TokenInsert>>` | -       |
+| `onQueryChange` | `(query: string, details) => void`                                  | -       |
+| `open`          | `boolean`                                                           | -       |
+| `onOpenChange`  | `(open: boolean, details) => void`                                  | -       |
+| `autoHighlight` | `boolean`                                                           | `true`  |
+| `loop`          | `boolean`                                                           | `true`  |
+| `controller`    | The result of `createTriggerMenuController()`                       | -       |
 
 ### Trigger
 
-| Field        | Type                                                              | Description                                                                            |
-| ------------ | ----------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| `char`       | `string`                                                          | The text that opens the menu, like `"@"` or `"[["`.                                    |
-| `items`      | An array, or `(query, { signal }) => Promise`                     | The suggestions.                                                                       |
-| `boundary`   | `"word" \| "start" \| "line" \| "anywhere"`                       | Where the menu can open. `"word"` by default, `"start"` only at the start of the text. |
-| `type`       | `string`                                                          | The type of the token it inserts in a Token Input, `"mention"` by default.             |
-| `filter`     | `"contains" \| "startsWith" \| false \| (item, query) => boolean` | How typing narrows the items.                                                          |
-| `spaces`     | `boolean \| number`                                               | Whether the text after the trigger can have spaces.                                    |
-| `maxVisible` | `number`                                                          | How many suggestions show at most.                                                     |
-| `insert`     | `(item, details) => string`                                       | The text to insert instead of the trigger and the label.                               |
+| Field        | Type                                                                        | Description                                                                            |
+| ------------ | --------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `char`       | `string`                                                                    | The text that opens the menu, like `"@"` or `"[["`.                                    |
+| `items`      | An array, or `(query, { signal }) => Promise`                               | The suggestions.                                                                       |
+| `boundary`   | `"word" \| "start" \| "line" \| "anywhere"`                                 | Where the menu can open. `"word"` by default, `"start"` only at the start of the text. |
+| `type`       | `string`                                                                    | The type of the token it inserts in a Token Input, `"mention"` by default.             |
+| `filter`     | `"contains" \| "startsWith" \| false \| (item, query) => boolean \| number` | How typing narrows the items.                                                          |
+| `spaces`     | `boolean \| number`                                                         | Whether the text after the trigger can have spaces.                                    |
+| `maxVisible` | `number`                                                                    | How many suggestions show at most.                                                     |
+| `insert`     | `(item, details) => string \| TokenInsert`                                  | The text to insert instead of the trigger and the label.                               |
 
 ### TriggerMenuItem
 

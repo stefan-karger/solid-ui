@@ -3,9 +3,7 @@ import { Input } from "~/registry/ui/input"
 import {
   TriggerMenu,
   TriggerMenuContent,
-  TriggerMenuInput,
-  TriggerMenuList,
-  TriggerMenuStatus
+  TriggerMenuInput
 } from "~/registry/ui/trigger-menu"
 
 export default function TriggerMenuInputExample() {
@@ -21,10 +19,7 @@ export default function TriggerMenuInputExample() {
           placeholder="Type # to add a label"
           render={(props) => <Input {...props} />}
         />
-        <TriggerMenuStatus />
-        <TriggerMenuContent>
-          <TriggerMenuList />
-        </TriggerMenuContent>
+        <TriggerMenuContent />
       </TriggerMenu>
     </Field>
   )

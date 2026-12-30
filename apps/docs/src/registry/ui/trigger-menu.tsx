@@ -1,6 +1,6 @@
 import type { ComponentProps } from "@solidjs/web"
 import * as TriggerMenuPrimitive from "@ui-sdk/solid/trigger-menu"
-import { createMemo, For, Show } from "solid-js"
+import { For, Show } from "solid-js"
 
 import { cn } from "~/lib/utils"
 import { Textarea } from "~/registry/ui/textarea"
@@ -33,7 +33,9 @@ const TriggerMenuContent = (props: TriggerMenuContentProps) => (
       "cn-trigger-menu-content cn-menu-target cn-menu-translucent group/trigger-menu-content relative z-50 max-h-(--available-height) max-w-(--available-width) origin-(--transform-origin) [--list-height:var(--available-height)]",
       props.class
     )}
-  />
+  >
+    {props.children ?? <TriggerMenuList />}
+  </TriggerMenuPrimitive.TriggerMenuContent>
 )
 
 const TriggerMenuDataItems = (props: {
@@ -42,7 +44,11 @@ const TriggerMenuDataItems = (props: {
   <For each={props.items}>
     {(entry) => {
       if (typeof entry === "string") {
-        return <TriggerMenuItem value={entry}>{entry}</TriggerMenuItem>
+        return (
+          <TriggerMenuItem value={entry}>
+            <span class="truncate">{entry}</span>
+          </TriggerMenuItem>
+        )
       }
       if ("value" in entry) {
         return (
@@ -51,7 +57,7 @@ const TriggerMenuDataItems = (props: {
             label={entry.label}
             disabled={entry.disabled === true}
           >
-            {entry.label}
+            <span class="truncate">{entry.label}</span>
           </TriggerMenuItem>
         )
       }
@@ -70,17 +76,6 @@ const TriggerMenuDataItems = (props: {
   </For>
 )
 
-// Keeps the matches while the menu closes. Choosing one clears the query, which
-// would show every item for a moment.
-const TriggerMenuDefaultItems = (props: {
-  state: TriggerMenuPrimitive.TriggerMenuContentState
-}) => {
-  const items = createMemo<TriggerMenuPrimitive.TriggerMenuData<unknown>>(
-    (shown) => (props.state.open || !shown ? props.state.items : shown)
-  )
-  return <TriggerMenuDataItems items={items()} />
-}
-
 type TriggerMenuListProps = WithClass<
   ComponentProps<typeof TriggerMenuPrimitive.TriggerMenuList>
 >
@@ -95,7 +90,7 @@ const TriggerMenuList = (props: TriggerMenuListProps) => (
   >
     {props.children ??
       ((state: TriggerMenuPrimitive.TriggerMenuContentState) => (
-        <TriggerMenuDefaultItems state={state} />
+        <TriggerMenuDataItems items={state.items} />
       ))}
   </TriggerMenuPrimitive.TriggerMenuList>
 )
@@ -188,7 +183,7 @@ const TriggerMenuHint = (props: TriggerMenuHintProps) => (
   <TriggerMenuPrimitive.TriggerMenuHint
     {...props}
     class={cn(
-      "pointer-events-none w-auto! whitespace-pre text-muted-foreground",
+      "cn-trigger-menu-hint pointer-events-none w-auto! whitespace-pre text-muted-foreground",
       props.class
     )}
   />

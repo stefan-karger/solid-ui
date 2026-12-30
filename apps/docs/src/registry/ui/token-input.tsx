@@ -10,9 +10,7 @@ const TokenInput = (props: TokenInputPrimitive.TokenInputProps) => (
   <TokenInputPrimitive.TokenInput
     renderToken={(token) => (
       <TokenInputToken>
-        <span class="line-clamp-1 break-all whitespace-normal">
-          {token.label}
-        </span>
+        <TokenInputTokenText>{token.label}</TokenInputTokenText>
       </TokenInputToken>
     )}
     {...props}
@@ -25,20 +23,14 @@ type TokenInputEditorProps = WithClass<
 
 const TokenInputEditor = (props: TokenInputEditorProps) => (
   <TokenInputPrimitive.TokenInputEditor
+    data-ui="input-group-control"
     {...props}
     class={cn(
       "cn-textarea cn-token-input-editor relative min-h-16 w-full cursor-text wrap-break-word whitespace-pre-wrap outline-none data-empty:flow-root data-empty:before:pointer-events-none data-empty:before:float-start data-empty:before:-me-[100%] data-empty:before:w-full data-empty:before:text-muted-foreground data-empty:before:content-[attr(aria-placeholder)] data-disabled:cursor-not-allowed data-disabled:opacity-50",
+      // An input group draws the border and focus ring itself.
+      "in-data-[slot=input-group]:flex-1 in-data-[slot=input-group]:rounded-none in-data-[slot=input-group]:border-0 in-data-[slot=input-group]:bg-transparent! in-data-[slot=input-group]:shadow-none! in-data-[slot=input-group]:ring-0!",
       props.class
     )}
-  />
-)
-
-/** The editor inside an `InputGroup`, which draws the border and focus ring. */
-const InputGroupTokenInputEditor = (props: TokenInputEditorProps) => (
-  <TokenInputEditor
-    data-ui="input-group-control"
-    {...props}
-    class={cn("cn-input-group-textarea flex-1", props.class)}
   />
 )
 
@@ -53,6 +45,16 @@ const TokenInputToken = (props: TokenInputTokenProps) => (
       "cn-token-input-token relative -top-px inline-flex max-w-full items-center whitespace-nowrap select-none data-pending:motion-safe:animate-pulse [&_svg]:pointer-events-none [&_svg]:shrink-0",
       props.class
     )}
+  />
+)
+
+type TokenInputTokenTextProps = WithClass<ComponentProps<"span">>
+
+const TokenInputTokenText = (props: TokenInputTokenTextProps) => (
+  <span
+    data-slot="token-input-token-text"
+    {...props}
+    class={cn("line-clamp-1 break-all whitespace-normal", props.class)}
   />
 )
 
@@ -99,12 +101,13 @@ export {
   type TokenInputValue
 } from "@ui-sdk/solid/token-input"
 export {
-  InputGroupTokenInputEditor,
   TokenInput,
   TokenInputEditor,
   TokenInputToken,
   TokenInputTokenRemove,
+  TokenInputTokenText,
   type TokenInputEditorProps,
   type TokenInputTokenProps,
-  type TokenInputTokenRemoveProps
+  type TokenInputTokenRemoveProps,
+  type TokenInputTokenTextProps
 }

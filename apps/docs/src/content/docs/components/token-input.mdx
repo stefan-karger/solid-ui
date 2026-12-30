@@ -28,6 +28,10 @@ npx solidui-cli@latest add token-input trigger-menu
 
 <Steps class="mb-0 pt-2">
 
+<Step>
+  Add [Trigger Menu](/docs/components/trigger-menu/) for the suggestions.
+</Step>
+
 <Step>Copy and paste the following code into your project.</Step>
 
 <ComponentSource name="token-input" title="components/ui/token-input.tsx" />
@@ -64,7 +68,20 @@ const draft: TokenInputValue = [
 </TokenInput>
 ```
 
-The value is an array of text and tokens. A token has a `type`, a `value` for your app and a `label` that people read. For suggestions, put a [Trigger Menu](/docs/components/trigger-menu/) inside and give its triggers a `type`. Use a [Textarea](/docs/components/textarea/) if plain text is enough.
+The value is an array of text and tokens. A token has a `type`, a `value` for your app and a `label` that people read.
+
+For suggestions, put a [Trigger Menu](/docs/components/trigger-menu/) inside and give its triggers a `type`. The editor is the field, so leave out `TriggerMenuInput`.
+
+```tsx showLineNumbers
+<TokenInput>
+  <TokenInputEditor aria-label="Comment" />
+  <TriggerMenu triggers={[{ char: "@", type: "person", items: people }]}>
+    <TriggerMenuContent />
+  </TriggerMenu>
+</TokenInput>
+```
+
+If plain text is enough, use a [Trigger Menu](/docs/components/trigger-menu/#trigger-menu-or-token-input) without a Token Input.
 
 ## Composition
 
@@ -74,19 +91,19 @@ TokenInput
 └── TriggerMenu
 ```
 
-A token renders as a `TokenInputToken`, which can hold a `TokenInputTokenRemove`.
+A token renders as a `TokenInputToken`, which holds a `TokenInputTokenText` and can hold a `TokenInputTokenRemove`.
 
 ## Examples
 
 ### Custom Tokens
 
-Pass `renderToken` to add an icon or a remove button. Give the label `line-clamp-1 break-all whitespace-normal`, so a long one is cut off instead of widening the editor. A token with the status `"unresolved"` gets a red underline, and one that is `"pending"` pulses.
+Pass `renderToken` to add an icon or a remove button. Put the label in a `TokenInputTokenText`, which cuts off a long one. A token with the status `"unresolved"` gets a red underline, and one that is `"pending"` pulses.
 
 <ComponentPreview name="token-input-custom" />
 
 ### Input Group
 
-In an [Input Group](/docs/components/input-group/), use `InputGroupTokenInputEditor`. Enter calls `onSubmit`, and Shift+Enter adds a new line. The mention button opens the menu through its controller.
+In an [Input Group](/docs/components/input-group/), the editor leaves the border and focus ring to the group. Enter calls `onSubmit`, and Shift+Enter adds a new line. The mention button opens the menu through its controller.
 
 <ComponentPreview name="token-input-group" />
 
@@ -116,20 +133,20 @@ Enter that confirms text from an input method, like Japanese or Chinese, never s
 
 Holds the value. In a form, set `name` to submit it and `required` to ask for some.
 
-| Prop             | Type                                         | Default             |
-| ---------------- | -------------------------------------------- | ------------------- |
-| `value`          | `TokenInputValue`                            | -                   |
-| `defaultValue`   | `TokenInputValue`                            | -                   |
-| `onValueChange`  | `(value: TokenInputValue, details) => void`  | -                   |
-| `onSubmit`       | `(value: TokenInputValue, details) => void`  | Submits the form    |
-| `submitShortcut` | `"enter" \| "mod+enter"`                     | `"enter"`           |
-| `renderToken`    | `(token: Token) => JSX.Element`              | The label in a chip |
-| `tokenDeletion`  | `"whole" \| "select" \| "revert"`            | `"whole"`           |
-| `controller`     | The result of `createTokenInputController()` | -                   |
-| `name`           | `string`                                     | -                   |
-| `required`       | `boolean`                                    | `false`             |
-| `readOnly`       | `boolean`                                    | `false`             |
-| `disabled`       | `boolean`                                    | `false`             |
+| Prop             | Type                                         | Default                                      |
+| ---------------- | -------------------------------------------- | -------------------------------------------- |
+| `value`          | `TokenInputValue`                            | -                                            |
+| `defaultValue`   | `TokenInputValue`                            | -                                            |
+| `onValueChange`  | `(value: TokenInputValue, details) => void`  | -                                            |
+| `onSubmit`       | `(value: TokenInputValue, details) => void`  | Submits the form, or adds a line without one |
+| `submitShortcut` | `"enter" \| "mod+enter"`                     | `"enter"`                                    |
+| `renderToken`    | `(token: Token) => JSX.Element`              | The label in a chip                          |
+| `tokenDeletion`  | `"whole" \| "select" \| "revert"`            | `"whole"`                                    |
+| `controller`     | The result of `createTokenInputController()` | -                                            |
+| `name`           | `string`                                     | -                                            |
+| `required`       | `boolean`                                    | `false`                                      |
+| `readOnly`       | `boolean`                                    | `false`                                      |
+| `disabled`       | `boolean`                                    | `false`                                      |
 
 With `tokenDeletion="select"`, the first Backspace selects a token and the second deletes it. With `"revert"`, Backspace turns it back into text.
 
