@@ -1,6 +1,6 @@
 import type { ComponentProps } from "@solidjs/web"
 import * as TriggerMenuPrimitive from "@ui-sdk/solid/trigger-menu"
-import { createMemo, For, Show } from "solid-js"
+import { For, Show } from "solid-js"
 
 import { cn } from "~/lib/utils"
 import { Textarea } from "~/registry/ui/textarea"
@@ -76,17 +76,6 @@ const TriggerMenuDataItems = (props: {
   </For>
 )
 
-// Keeps the matches while the menu closes. Choosing one clears the query, which
-// would show every item for a moment.
-const TriggerMenuDefaultItems = (props: {
-  state: TriggerMenuPrimitive.TriggerMenuContentState
-}) => {
-  const items = createMemo<TriggerMenuPrimitive.TriggerMenuData<unknown>>(
-    (shown) => (props.state.open || !shown ? props.state.items : shown)
-  )
-  return <TriggerMenuDataItems items={items()} />
-}
-
 type TriggerMenuListProps = WithClass<
   ComponentProps<typeof TriggerMenuPrimitive.TriggerMenuList>
 >
@@ -101,7 +90,7 @@ const TriggerMenuList = (props: TriggerMenuListProps) => (
   >
     {props.children ??
       ((state: TriggerMenuPrimitive.TriggerMenuContentState) => (
-        <TriggerMenuDefaultItems state={state} />
+        <TriggerMenuDataItems items={state.items} />
       ))}
   </TriggerMenuPrimitive.TriggerMenuList>
 )

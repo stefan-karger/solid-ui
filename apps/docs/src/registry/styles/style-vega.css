@@ -1884,14 +1884,14 @@
   }
 
   .cn-token-input-editor {
-    @apply leading-6 md:leading-6;
+    @apply leading-6 *:data-[slot=token-input-host]:not-has-data-[slot=token-input-token]:rounded-sm *:data-[slot=token-input-host]:not-has-data-[slot=token-input-token]:bg-foreground/10 *:data-[slot=token-input-host]:not-has-data-[slot=token-input-token]:px-1.75 *:data-[slot=token-input-host]:not-has-data-[slot=token-input-token]:text-xs *:data-[slot=token-input-host]:not-has-data-[slot=token-input-token]:font-medium md:leading-6;
   }
 
   .cn-token-input-token {
-    @apply h-5 gap-1 rounded-sm border border-transparent bg-foreground/10 px-1 align-middle text-foreground data-selected:outline-2 data-selected:outline-ring data-unresolved:bg-destructive/10 data-unresolved:underline data-unresolved:decoration-destructive data-unresolved:decoration-wavy [&_svg:not([class*='size-'])]:size-3;
+    @apply h-5 gap-1 rounded-sm border border-transparent bg-foreground/10 px-1.5 align-middle text-xs font-medium text-foreground data-selected:outline-2 data-selected:outline-ring data-unresolved:bg-destructive/10 data-unresolved:underline data-unresolved:decoration-destructive data-unresolved:decoration-wavy [&_svg:not([class*='size-'])]:size-3;
   }
 
   .cn-token-input-token-remove {
-    @apply -me-0.5 size-4 text-muted-foreground hover:text-foreground;
+    @apply -me-1 size-4 text-muted-foreground hover:text-foreground;
   }
 }

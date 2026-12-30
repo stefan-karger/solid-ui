@@ -29,8 +29,6 @@ const TokenInputEditor = (props: TokenInputEditorProps) => (
       "cn-textarea cn-token-input-editor relative min-h-16 w-full cursor-text wrap-break-word whitespace-pre-wrap outline-none data-empty:flow-root data-empty:before:pointer-events-none data-empty:before:float-start data-empty:before:-me-[100%] data-empty:before:w-full data-empty:before:text-muted-foreground data-empty:before:content-[attr(aria-placeholder)] data-disabled:cursor-not-allowed data-disabled:opacity-50",
       // An input group draws the border and focus ring itself.
       "in-data-[slot=input-group]:flex-1 in-data-[slot=input-group]:rounded-none in-data-[slot=input-group]:border-0 in-data-[slot=input-group]:bg-transparent! in-data-[slot=input-group]:shadow-none! in-data-[slot=input-group]:ring-0!",
-      // The server sends a token as plain text, before its chip renders.
-      "*:data-[slot=token-input-host]:not-has-data-[slot=token-input-token]:rounded-sm *:data-[slot=token-input-host]:not-has-data-[slot=token-input-token]:bg-foreground/10 *:data-[slot=token-input-host]:not-has-data-[slot=token-input-token]:px-1.25",
       props.class
     )}
   />
