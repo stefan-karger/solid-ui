@@ -157,7 +157,7 @@ test("questionnaire validates and preserves answers across steps", async ({
   await expect(progress).toBeChecked()
 })
 
-test("input group addon focuses its textarea but leaves an open menu alone", async ({
+test("input group addon focuses its control but leaves an open menu alone", async ({
   page
 }) => {
   await page.goto("/docs/ai-elements/model-selector/")
@@ -177,6 +177,13 @@ test("input group addon focuses its textarea but leaves an open menu alone", asy
     attach.y + attach.height / 2
   )
   await expect(demo.getByRole("textbox")).toBeFocused()
+
+  // The whole group can sit in a popover itself.
+  const command = await example(page, "command", "command-basic")
+  await command.getByRole("button").first().click()
+  const dialog = page.getByRole("dialog")
+  await dialog.locator('[data-slot="input-group-addon"]').click()
+  await expect(dialog.getByRole("combobox")).toBeFocused()
 })
 
 test("signature pad draws, undoes and exports a signature", async ({
