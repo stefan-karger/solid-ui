@@ -514,7 +514,10 @@ test("combobox popup searches right away and leaves the focus where you click", 
 
 test("a select finds and shows items by their text", async ({ page }) => {
   const preview = await example(page, "select", "select-search")
-  const trigger = preview.getByRole("combobox", { name: "Language" })
+  const trigger = preview.getByRole("combobox", {
+    name: "Language",
+    exact: true
+  })
   await trigger.click()
   await page.keyboard.type("ger")
   await expect(page.getByRole("option")).toHaveText(["German"])
