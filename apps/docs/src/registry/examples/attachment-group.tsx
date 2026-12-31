@@ -1,4 +1,3 @@
-import type { ComponentProps } from "@solidjs/web"
 import { For, type Component } from "solid-js"
 
 import { IconPlaceholder } from "~/registry/icons/icon-placeholder"
@@ -16,7 +15,7 @@ import {
 type Item = {
   name: string
   meta: string
-  icon?: Component<ComponentProps<"svg">>
+  icon?: Component<{ class?: string }>
   src?: string
 }
 

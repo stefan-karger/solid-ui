@@ -6,6 +6,7 @@
   "scripts": {
     "build": "astro build",
     "check": "astro check",
+    "check:icons": "node scripts/check-icons.ts",
     "dev": "astro dev",
     "prebuild": "node scripts/build-icons.ts && node scripts/build-registry.ts",
     "predev": "node scripts/build-icons.ts && node scripts/build-registry.ts",

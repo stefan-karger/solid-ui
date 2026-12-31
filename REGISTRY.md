@@ -123,7 +123,8 @@ Both libraries hide icons from assistive technology by default. Name an icon wit
 `aria-label`, `title` or `alt`.
 
 The LICENSE carries the shadcn/ui attribution; THIRD_PARTY_NOTICES.md carries
-Lucide's ISC notice for the icon paths the docs site still inlines.
+Lucide's ISC notice for the icon paths the docs site still inlines and Solar's CC
+BY 4.0 attribution.
 
 ## Component API
 

@@ -174,9 +174,17 @@ const ComboboxSelectAll = (
         <Show when={state.checked || state.indeterminate}>
           <span class="cn-combobox-item-indicator">
             {state.checked ? (
-              <IconPlaceholder lucide="CheckIcon" solar="CheckIcon" />
+              <IconPlaceholder
+                lucide="CheckIcon"
+                solar="CheckIcon"
+                class="cn-combobox-item-indicator-icon pointer-events-none"
+              />
             ) : (
-              <IconPlaceholder lucide="MinusIcon" solar="MinusIcon" />
+              <IconPlaceholder
+                lucide="MinusIcon"
+                solar="MinusIcon"
+                class="cn-combobox-item-indicator-icon pointer-events-none"
+              />
             )}
           </span>
         </Show>

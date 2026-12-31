@@ -1,4 +1,3 @@
-import type { ComponentProps } from "@solidjs/web"
 import { For, type Component } from "solid-js"
 import { createMemo, createSignal, Show } from "solid-js"
 
@@ -20,7 +19,7 @@ type CommandOption = {
   label: string
   shortcut?: string
   disabled?: boolean
-  icon: Component<ComponentProps<"svg">>
+  icon: Component<{ class?: string }>
 }
 
 type CommandGroupOption = {

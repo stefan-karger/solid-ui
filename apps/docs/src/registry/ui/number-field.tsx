@@ -128,7 +128,7 @@ const NumberFieldScrubArea = (props: NumberFieldScrubAreaProps) => (
       <IconPlaceholder
         lucide="MoveHorizontalIcon"
         solar="MoveHorizontalIcon"
-        class={props.orientation === "vertical" ? "rotate-90" : undefined}
+        class={cn(props.orientation === "vertical" && "rotate-90")}
       />
     </NumberInputPrimitive.NumberInputScrubAreaCursor>
   </NumberInputPrimitive.NumberInputScrubArea>

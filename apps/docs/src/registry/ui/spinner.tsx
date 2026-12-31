@@ -3,7 +3,8 @@ import { type ComponentProps } from "@solidjs/web"
 import { cn } from "~/lib/utils"
 import { IconPlaceholder } from "~/registry/icons/icon-placeholder"
 
-type SpinnerProps = ComponentProps<"svg">
+// The icon libraries type these three differently; size and color it with classes.
+type SpinnerProps = Omit<ComponentProps<"svg">, "width" | "height" | "color">
 
 const Spinner = (props: SpinnerProps) => (
   <IconPlaceholder

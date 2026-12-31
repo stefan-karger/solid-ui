@@ -1,4 +1,4 @@
-import { dynamic, type ComponentProps } from "@solidjs/web"
+import { dynamic } from "@solidjs/web"
 import { createSignal, For, Show, untrack } from "solid-js"
 
 import { IconPlaceholder } from "~/registry/icons/icon-placeholder"
@@ -40,74 +40,6 @@ import {
   type SidebarProps
 } from "~/registry/ui/sidebar"
 
-function AudioWaveformIcon(props: ComponentProps<"svg">) {
-  return (
-    <IconPlaceholder
-      lucide="AudioWaveformIcon"
-      solar="SoundwaveIcon"
-      {...props}
-    />
-  )
-}
-
-function BookOpenIcon(props: ComponentProps<"svg">) {
-  return (
-    <IconPlaceholder
-      lucide="BookOpenIcon"
-      solar="NotebookMinimalisticIcon"
-      {...props}
-    />
-  )
-}
-
-function BotIcon(props: ComponentProps<"svg">) {
-  return <IconPlaceholder lucide="BotIcon" solar="BotIcon" {...props} />
-}
-
-function ChartPieIcon(props: ComponentProps<"svg">) {
-  return (
-    <IconPlaceholder lucide="ChartPieIcon" solar="PieChartIcon" {...props} />
-  )
-}
-
-function CommandIcon(props: ComponentProps<"svg">) {
-  return <IconPlaceholder lucide="CommandIcon" solar="CommandIcon" {...props} />
-}
-
-function FrameIcon(props: ComponentProps<"svg">) {
-  return <IconPlaceholder lucide="FrameIcon" solar="FrameIcon" {...props} />
-}
-
-function GalleryVerticalEndIcon(props: ComponentProps<"svg">) {
-  return (
-    <IconPlaceholder
-      lucide="GalleryVerticalEndIcon"
-      solar="LibraryIcon"
-      {...props}
-    />
-  )
-}
-
-function MapIcon(props: ComponentProps<"svg">) {
-  return <IconPlaceholder lucide="MapIcon" solar="MapIcon" {...props} />
-}
-
-function Settings2Icon(props: ComponentProps<"svg">) {
-  return (
-    <IconPlaceholder lucide="Settings2Icon" solar="Tuning2Icon" {...props} />
-  )
-}
-
-function SquareTerminalIcon(props: ComponentProps<"svg">) {
-  return (
-    <IconPlaceholder
-      lucide="SquareTerminalIcon"
-      solar="ProgrammingIcon"
-      {...props}
-    />
-  )
-}
-
 const data = {
   user: {
     name: "Stefan",
@@ -117,17 +49,31 @@ const data = {
   teams: [
     {
       name: "Acme Inc",
-      logo: GalleryVerticalEndIcon,
+      logo: (props: { class?: string }) => (
+        <IconPlaceholder
+          lucide="GalleryVerticalEndIcon"
+          solar="LibraryIcon"
+          {...props}
+        />
+      ),
       plan: "Enterprise"
     },
     {
       name: "Acme Corp.",
-      logo: AudioWaveformIcon,
+      logo: (props: { class?: string }) => (
+        <IconPlaceholder
+          lucide="AudioWaveformIcon"
+          solar="SoundwaveIcon"
+          {...props}
+        />
+      ),
       plan: "Startup"
     },
     {
       name: "Evil Corp.",
-      logo: CommandIcon,
+      logo: (props: { class?: string }) => (
+        <IconPlaceholder lucide="CommandIcon" solar="CommandIcon" {...props} />
+      ),
       plan: "Free"
     }
   ],
@@ -135,7 +81,9 @@ const data = {
     {
       title: "Playground",
       url: "#",
-      icon: SquareTerminalIcon,
+      icon: () => (
+        <IconPlaceholder lucide="SquareTerminalIcon" solar="ProgrammingIcon" />
+      ),
       isActive: true,
       items: [
         {
@@ -155,7 +103,7 @@ const data = {
     {
       title: "Models",
       url: "#",
-      icon: BotIcon,
+      icon: () => <IconPlaceholder lucide="BotIcon" solar="BotIcon" />,
       items: [
         {
           title: "Genesis",
@@ -174,7 +122,12 @@ const data = {
     {
       title: "Documentation",
       url: "#",
-      icon: BookOpenIcon,
+      icon: () => (
+        <IconPlaceholder
+          lucide="BookOpenIcon"
+          solar="NotebookMinimalisticIcon"
+        />
+      ),
       items: [
         {
           title: "Introduction",
@@ -197,7 +150,9 @@ const data = {
     {
       title: "Settings",
       url: "#",
-      icon: Settings2Icon,
+      icon: () => (
+        <IconPlaceholder lucide="Settings2Icon" solar="Tuning2Icon" />
+      ),
       items: [
         {
           title: "General",
@@ -222,17 +177,17 @@ const data = {
     {
       name: "Design Engineering",
       url: "#",
-      icon: FrameIcon
+      icon: () => <IconPlaceholder lucide="FrameIcon" solar="FrameIcon" />
     },
     {
       name: "Sales & Marketing",
       url: "#",
-      icon: ChartPieIcon
+      icon: () => <IconPlaceholder lucide="ChartPieIcon" solar="PieChartIcon" />
     },
     {
       name: "Travel",
       url: "#",
-      icon: MapIcon
+      icon: () => <IconPlaceholder lucide="MapIcon" solar="MapIcon" />
     }
   ]
 }
