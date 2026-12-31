@@ -512,12 +512,25 @@ test("combobox popup searches right away and leaves the focus where you click", 
   await expect(other).toBeFocused()
 })
 
+test("a select finds and shows items by their text", async ({ page }) => {
+  const preview = await example(page, "select", "select-search")
+  const trigger = preview.getByRole("combobox", {
+    name: "Language",
+    exact: true
+  })
+  await trigger.click()
+  await page.keyboard.type("ger")
+  await expect(page.getByRole("option")).toHaveText(["German"])
+  await page.keyboard.press("Enter")
+  await expect(trigger).toHaveText("German")
+})
+
 test("phone input formats a number and follows its country", async ({
   page
 }) => {
   const preview = await example(page, "phone-input", "phone-input-demo")
   const number = preview.getByLabel("Phone", { exact: true })
-  const country = preview.getByRole("button", { name: /^Country: / })
+  const country = preview.getByRole("combobox", { name: /^Country: / })
   const saved = preview.locator('[data-slot="field-description"]')
 
   // The bracket and dash of the format don't stop deleting.
@@ -538,12 +551,15 @@ test("phone input formats a number and follows its country", async ({
   await expect(country).toHaveAccessibleName("Country: Germany")
   await country.click()
   await page.keyboard.type("+43")
-  await page.getByRole("option", { name: "Austria" }).click()
+  await expect(page.getByRole("option")).toContainText("Austria+43")
+  await page.keyboard.press("Enter")
   await expect(number).toBeFocused()
   await expect(saved).toHaveText("Saved as +4315123456789")
 
-  await country.click()
+  // The search is emptied once the list has closed.
   const list = page.getByRole("listbox")
+  await expect(list).toBeHidden()
+  await country.click()
   await list.hover()
   await page.mouse.wheel(0, 400)
   await expect

@@ -1,5 +1,6 @@
 // Inline SVG icons from Lucide (https://lucide.dev), ISC License, Copyright (c) Lucide Icons and Contributors.
 import type { ComponentProps } from "@solidjs/web"
+import * as SelectPrimitive from "@ui-sdk/solid/select"
 import {
   AsYouType,
   getCountries,
@@ -10,20 +11,18 @@ import {
 import { createMemo, createSignal, For, omit, Show } from "solid-js"
 
 import {
-  Combobox,
-  ComboboxContent,
-  ComboboxEmpty,
-  ComboboxInput,
-  ComboboxItem,
-  ComboboxList,
-  ComboboxTrigger
-} from "~/registry/ui/combobox"
-import {
   InputGroup,
   InputGroupAddon,
   InputGroupButton,
   InputGroupInput
 } from "~/registry/ui/input-group"
+import {
+  Select,
+  SelectContent,
+  SelectEmpty,
+  SelectInput,
+  SelectItem
+} from "~/registry/ui/select"
 
 type Phone = { country: CountryCode; text: string }
 
@@ -86,9 +85,7 @@ const PhoneInput = (props: PhoneInputProps) => {
     "value"
   )
   const [group, setGroup] = createSignal<HTMLDivElement | null>(null)
-  const [query, setQuery] = createSignal("")
-  let trigger: HTMLButtonElement | undefined
-  let hasPicked = false
+  let isPicked = false
 
   const initial = () =>
     fromNumber(props.defaultValue ?? "", props.defaultCountry)
@@ -130,7 +127,6 @@ const PhoneInput = (props: PhoneInputProps) => {
     const text = typed.isInternational()
       ? typed.getNationalNumber()
       : phone().text
-    hasPicked = true
     change({ country, text: toNational({ country, text }) })
   }
 
@@ -140,13 +136,15 @@ const PhoneInput = (props: PhoneInputProps) => {
     () => new Intl.DisplayNames([props.locale ?? "en"], { type: "region" })
   )
   const nameOf = (country: CountryCode) => names().of(country) ?? country
-  const countries = createMemo(() => {
-    if (props.countries) return props.countries
+  const items = createMemo(() => {
+    const countries = (props.countries ?? getCountries()).map((country) => ({
+      value: country,
+      label: nameOf(country),
+      keywords: [country, `+${getCountryCallingCode(country)}`]
+    }))
+    if (props.countries) return countries
     const { compare } = new Intl.Collator(props.locale ?? "en")
-    return getCountries()
-      .map((country) => ({ country, name: nameOf(country) }))
-      .sort((a, b) => compare(a.name, b.name))
-      .map(({ country }) => country)
+    return countries.sort((a, b) => compare(a.label, b.label))
   })
   const labels = () =>
     props.labels ?? {
@@ -156,23 +154,14 @@ const PhoneInput = (props: PhoneInputProps) => {
     }
 
   return (
-    <Combobox<CountryCode>
-      itemToLabel={nameOf}
+    <Select<CountryCode>
+      items={items()}
       value={phone().country}
       onValueChange={(country) => country && pick(country)}
-      query={query()}
-      onQueryChange={setQuery}
-      onOpenChange={(open) => {
-        if (!open) return
-        hasPicked = false
-        setQuery("")
-      }}
-      onOpenChangeComplete={(open) => {
-        // Another field that was clicked keeps the focus.
-        if (open || document.activeElement !== document.body) return
-        if (hasPicked) group()?.querySelector("input")?.focus()
-        else trigger?.focus()
-      }}
+      onOpenChange={(_, details) =>
+        (isPicked = details.reason === "item-press")
+      }
+      modal={false}
       disabled={!!props.disabled}
       readOnly={!!props.readonly}
     >
@@ -184,8 +173,7 @@ const PhoneInput = (props: PhoneInputProps) => {
         }
       >
         <InputGroupAddon>
-          <ComboboxTrigger
-            ref={(el: HTMLButtonElement) => (trigger = el)}
+          <SelectPrimitive.SelectTrigger
             aria-label={`${labels().country}: ${nameOf(phone().country)}`}
             render={(part) => <InputGroupButton {...part} size="xs" />}
           >
@@ -205,7 +193,7 @@ const PhoneInput = (props: PhoneInputProps) => {
             >
               <path d="m6 9 6 6 6-6" />
             </svg>
-          </ComboboxTrigger>
+          </SelectPrimitive.SelectTrigger>
         </InputGroupAddon>
         <InputGroupInput
           autocomplete="tel"
@@ -230,33 +218,32 @@ const PhoneInput = (props: PhoneInputProps) => {
           />
         </Show>
       </InputGroup>
-      <ComboboxContent anchor={group()}>
-        <ComboboxInput
-          autofocus
-          showTrigger={false}
-          placeholder={labels().search}
-          aria-label={labels().search}
-        />
-        <ComboboxEmpty>{labels().empty}</ComboboxEmpty>
-        <ComboboxList>
-          <For each={countries()}>
-            {(country) => (
-              <ComboboxItem
-                value={country}
-                label={nameOf(country)}
-                keywords={[country, `+${getCountryCallingCode(country)}`]}
-              >
-                <span aria-hidden="true">{toFlag(country)}</span>
-                <span class="truncate">{nameOf(country)}</span>
-                <span dir="ltr" class="text-muted-foreground">
-                  +{getCountryCallingCode(country)}
-                </span>
-              </ComboboxItem>
-            )}
-          </For>
-        </ComboboxList>
-      </ComboboxContent>
-    </Combobox>
+      <SelectContent
+        anchor={group()}
+        finalFocus={() => (isPicked ? group()?.querySelector("input") : null)}
+        search={
+          <>
+            <SelectInput
+              placeholder={labels().search}
+              aria-label={labels().search}
+            />
+            <SelectEmpty>{labels().empty}</SelectEmpty>
+          </>
+        }
+      >
+        <For each={items()}>
+          {({ value, label }) => (
+            <SelectItem value={value} label={label}>
+              <span aria-hidden="true">{toFlag(value)}</span>
+              <span class="truncate">{label}</span>
+              <span dir="ltr" class="text-muted-foreground">
+                +{getCountryCallingCode(value)}
+              </span>
+            </SelectItem>
+          )}
+        </For>
+      </SelectContent>
+    </Select>
   )
 }
 

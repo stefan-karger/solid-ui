@@ -4,6 +4,7 @@ import * as SelectPrimitive from "@ui-sdk/solid/select"
 import { omit } from "solid-js"
 
 import { cn } from "~/lib/utils"
+import { InputGroup } from "~/registry/ui/input-group"
 const Select = SelectPrimitive.Select
 const SelectGroup = (
   props: Omit<
@@ -86,25 +87,65 @@ const SelectContent = (
   > & {
     class?: string
     children?: JSX.Element
+    /** What stays above the scrolling list: a `SelectInput` and a `SelectEmpty`. */
+    search?: JSX.Element
   }
 ) => {
-  const rest = omit(props, "class", "children")
+  const rest = omit(props, "class", "children", "search")
+  // Reading the prop itself would create its elements again.
+  const isSearchable = "search" in props
   return (
     <SelectPrimitive.SelectContent
       sideOffset={4}
       align="center"
       {...rest}
       class={cn(
-        "cn-select-content cn-menu-target cn-menu-translucent relative z-50 max-h-(--available-height) w-(--anchor-width) origin-(--transform-origin) overflow-x-hidden overflow-y-auto",
+        "cn-menu-target cn-menu-translucent relative z-50 w-(--anchor-width) origin-(--transform-origin)",
+        isSearchable
+          ? "cn-combobox-content [--list-height:var(--available-height)]"
+          : "cn-select-content max-h-(--available-height) overflow-x-hidden overflow-y-auto",
         props.class
       )}
     >
-      <SelectPrimitive.SelectList class="cn-select-list">
+      {props.search}
+      <SelectPrimitive.SelectList
+        class={
+          isSearchable
+            ? "cn-combobox-list overflow-y-auto overscroll-contain"
+            : "cn-select-list"
+        }
+      >
         {props.children}
       </SelectPrimitive.SelectList>
     </SelectPrimitive.SelectContent>
   )
 }
+const SelectInput = (
+  props: Omit<ComponentProps<typeof SelectPrimitive.SelectInput>, "class"> & {
+    class?: string
+  }
+) => {
+  const rest = omit(props, "class")
+  return (
+    <InputGroup class={cn("w-auto", props.class)}>
+      <SelectPrimitive.SelectInput
+        {...rest}
+        data-ui="input-group-control"
+        class="cn-input cn-input-group-input w-full min-w-0 flex-1 outline-none placeholder:text-muted-foreground"
+      />
+    </InputGroup>
+  )
+}
+const SelectEmpty = (
+  props: Omit<ComponentProps<typeof SelectPrimitive.SelectEmpty>, "class"> & {
+    class?: string
+  }
+) => (
+  <SelectPrimitive.SelectEmpty
+    {...props}
+    class={cn("cn-combobox-empty", props.class)}
+  />
+)
 const SelectItem = (
   props: Omit<
     ComponentProps<typeof SelectPrimitive.SelectItem>,
@@ -124,7 +165,8 @@ const SelectItem = (
       )}
     >
       <SelectPrimitive.SelectItemText class="cn-select-item-text shrink-0 whitespace-nowrap">
-        {props.children}
+        {/* The part renders only text, unless its children are a function. */}
+        {() => props.children}
       </SelectPrimitive.SelectItemText>
       <SelectPrimitive.SelectItemIndicator class="cn-select-item-indicator">
         <svg
@@ -166,6 +208,8 @@ export {
   SelectValue,
   SelectTrigger,
   SelectContent,
+  SelectInput,
+  SelectEmpty,
   SelectItem,
   SelectSeparator
 }

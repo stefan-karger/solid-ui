@@ -3348,6 +3348,17 @@ export const examples: Registry["items"] = [
     ]
   },
   {
+    name: "select-search",
+    type: "registry:example",
+    registryDependencies: ["select"],
+    files: [
+      {
+        path: "examples/select-search.tsx",
+        type: "registry:example"
+      }
+    ]
+  },
+  {
     name: "select-scrollable",
     type: "registry:example",
     registryDependencies: ["select"],
