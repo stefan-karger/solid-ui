@@ -6,11 +6,15 @@ export default function TabsIcons() {
     <Tabs defaultValue="preview">
       <TabsList>
         <TabsTrigger value="preview">
-          <IconPlaceholder lucide="SearchIcon" class="size-4" />
+          <IconPlaceholder
+            lucide="SearchIcon"
+            solar="MagnifierIcon"
+            class="size-4"
+          />
           Preview
         </TabsTrigger>
         <TabsTrigger value="code">
-          <IconPlaceholder lucide="CodeIcon" class="size-4" />
+          <IconPlaceholder lucide="CodeIcon" solar="CodeIcon" class="size-4" />
           Code
         </TabsTrigger>
       </TabsList>

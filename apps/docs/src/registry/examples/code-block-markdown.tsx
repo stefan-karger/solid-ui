@@ -93,7 +93,7 @@ export default function CodeBlockMarkdown() {
           class="mt-auto self-start"
           onClick={replay}
         >
-          <IconPlaceholder lucide="RotateCcwIcon" /> Replay
+          <IconPlaceholder lucide="RotateCcwIcon" solar="RestartIcon" /> Replay
         </Button>
       </Show>
     </div>

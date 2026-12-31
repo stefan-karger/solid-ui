@@ -37,25 +37,37 @@ const options: CommandGroupOption[] = [
         value: "home",
         label: "Home",
         shortcut: "⌘H",
-        icon: (props) => <IconPlaceholder lucide="HouseIcon" {...props} />
+        icon: (props) => (
+          <IconPlaceholder lucide="HouseIcon" solar="Home2Icon" {...props} />
+        )
       },
       {
         value: "inbox",
         label: "Inbox",
         shortcut: "⌘I",
-        icon: (props) => <IconPlaceholder lucide="InboxIcon" {...props} />
+        icon: (props) => (
+          <IconPlaceholder lucide="InboxIcon" solar="InboxIcon" {...props} />
+        )
       },
       {
         value: "documents",
         label: "Documents",
         shortcut: "⌘D",
-        icon: (props) => <IconPlaceholder lucide="FileTextIcon" {...props} />
+        icon: (props) => (
+          <IconPlaceholder
+            lucide="FileTextIcon"
+            solar="FileTextIcon"
+            {...props}
+          />
+        )
       },
       {
         value: "folders",
         label: "Folders",
         shortcut: "⌘F",
-        icon: (props) => <IconPlaceholder lucide="FolderIcon" {...props} />
+        icon: (props) => (
+          <IconPlaceholder lucide="FolderIcon" solar="FolderIcon" {...props} />
+        )
       }
     ]
   },
@@ -66,39 +78,65 @@ const options: CommandGroupOption[] = [
         value: "new-file",
         label: "New File",
         shortcut: "⌘N",
-        icon: (props) => <IconPlaceholder lucide="PlusIcon" {...props} />
+        icon: (props) => (
+          <IconPlaceholder lucide="PlusIcon" solar="AddIcon" {...props} />
+        )
       },
       {
         value: "new-folder",
         label: "New Folder",
         shortcut: "⇧⌘N",
-        icon: (props) => <IconPlaceholder lucide="FolderPlusIcon" {...props} />
+        icon: (props) => (
+          <IconPlaceholder
+            lucide="FolderPlusIcon"
+            solar="FolderPlusIcon"
+            {...props}
+          />
+        )
       },
       {
         value: "copy",
         label: "Copy",
         shortcut: "⌘C",
-        icon: (props) => <IconPlaceholder lucide="CopyIcon" {...props} />
+        icon: (props) => (
+          <IconPlaceholder lucide="CopyIcon" solar="CopyIcon" {...props} />
+        )
       },
       {
         value: "cut",
         label: "Cut",
         shortcut: "⌘X",
-        icon: (props) => <IconPlaceholder lucide="ScissorsIcon" {...props} />
+        icon: (props) => (
+          <IconPlaceholder
+            lucide="ScissorsIcon"
+            solar="ScissorsIcon"
+            {...props}
+          />
+        )
       },
       {
         value: "paste",
         label: "Paste",
         shortcut: "⌘V",
         icon: (props) => (
-          <IconPlaceholder lucide="ClipboardPasteIcon" {...props} />
+          <IconPlaceholder
+            lucide="ClipboardPasteIcon"
+            solar="ClipboardPasteIcon"
+            {...props}
+          />
         )
       },
       {
         value: "delete",
         label: "Delete",
         shortcut: "⌘⌫",
-        icon: (props) => <IconPlaceholder lucide="TrashIcon" {...props} />
+        icon: (props) => (
+          <IconPlaceholder
+            lucide="TrashIcon"
+            solar="TrashBinMinimalisticIcon"
+            {...props}
+          />
+        )
       }
     ]
   },
@@ -108,24 +146,48 @@ const options: CommandGroupOption[] = [
       {
         value: "grid-view",
         label: "Grid View",
-        icon: (props) => <IconPlaceholder lucide="LayoutGridIcon" {...props} />
+        icon: (props) => (
+          <IconPlaceholder
+            lucide="LayoutGridIcon"
+            solar="WidgetIcon"
+            {...props}
+          />
+        )
       },
       {
         value: "list-view",
         label: "List View",
-        icon: (props) => <IconPlaceholder lucide="ListIcon" {...props} />
+        icon: (props) => (
+          <IconPlaceholder
+            lucide="ListIcon"
+            solar="ListUnorderedMinimalisticIcon"
+            {...props}
+          />
+        )
       },
       {
         value: "zoom-in",
         label: "Zoom In",
         shortcut: "⌘+",
-        icon: (props) => <IconPlaceholder lucide="ZoomInIcon" {...props} />
+        icon: (props) => (
+          <IconPlaceholder
+            lucide="ZoomInIcon"
+            solar="MagnifierZoomInIcon"
+            {...props}
+          />
+        )
       },
       {
         value: "zoom-out",
         label: "Zoom Out",
         shortcut: "⌘-",
-        icon: (props) => <IconPlaceholder lucide="ZoomOutIcon" {...props} />
+        icon: (props) => (
+          <IconPlaceholder
+            lucide="ZoomOutIcon"
+            solar="MagnifierZoomOutIcon"
+            {...props}
+          />
+        )
       }
     ]
   },
@@ -136,30 +198,50 @@ const options: CommandGroupOption[] = [
         value: "profile",
         label: "Profile",
         shortcut: "⌘P",
-        icon: (props) => <IconPlaceholder lucide="UserIcon" {...props} />
+        icon: (props) => (
+          <IconPlaceholder lucide="UserIcon" solar="UserIcon" {...props} />
+        )
       },
       {
         value: "billing",
         label: "Billing",
         shortcut: "⌘B",
-        icon: (props) => <IconPlaceholder lucide="CreditCardIcon" {...props} />
+        icon: (props) => (
+          <IconPlaceholder
+            lucide="CreditCardIcon"
+            solar="CardIcon"
+            {...props}
+          />
+        )
       },
       {
         value: "settings",
         label: "Settings",
         shortcut: "⌘S",
-        icon: (props) => <IconPlaceholder lucide="SettingsIcon" {...props} />
+        icon: (props) => (
+          <IconPlaceholder
+            lucide="SettingsIcon"
+            solar="SettingsIcon"
+            {...props}
+          />
+        )
       },
       {
         value: "notifications",
         label: "Notifications",
-        icon: (props) => <IconPlaceholder lucide="BellIcon" {...props} />
+        icon: (props) => (
+          <IconPlaceholder lucide="BellIcon" solar="BellIcon" {...props} />
+        )
       },
       {
         value: "help-support",
         label: "Help & Support",
         icon: (props) => (
-          <IconPlaceholder lucide="CircleQuestionMarkIcon" {...props} />
+          <IconPlaceholder
+            lucide="CircleQuestionMarkIcon"
+            solar="QuestionCircleIcon"
+            {...props}
+          />
         )
       }
     ]
@@ -170,22 +252,38 @@ const options: CommandGroupOption[] = [
       {
         value: "calculator",
         label: "Calculator",
-        icon: (props) => <IconPlaceholder lucide="CalculatorIcon" {...props} />
+        icon: (props) => (
+          <IconPlaceholder
+            lucide="CalculatorIcon"
+            solar="CalculatorIcon"
+            {...props}
+          />
+        )
       },
       {
         value: "calendar",
         label: "Calendar",
-        icon: (props) => <IconPlaceholder lucide="CalendarIcon" {...props} />
+        icon: (props) => (
+          <IconPlaceholder
+            lucide="CalendarIcon"
+            solar="CalendarMinimalisticIcon"
+            {...props}
+          />
+        )
       },
       {
         value: "image-editor",
         label: "Image Editor",
-        icon: (props) => <IconPlaceholder lucide="ImageIcon" {...props} />
+        icon: (props) => (
+          <IconPlaceholder lucide="ImageIcon" solar="GalleryIcon" {...props} />
+        )
       },
       {
         value: "code-editor",
         label: "Code Editor",
-        icon: (props) => <IconPlaceholder lucide="CodeIcon" {...props} />
+        icon: (props) => (
+          <IconPlaceholder lucide="CodeIcon" solar="CodeIcon" {...props} />
+        )
       }
     ]
   }

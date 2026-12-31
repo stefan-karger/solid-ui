@@ -18,7 +18,7 @@ export default function CodeBlockSize() {
       <CodeBlock>
         <CodeBlockHeader>
           <CodeBlockTitle>
-            <IconPlaceholder lucide="TerminalIcon" />
+            <IconPlaceholder lucide="TerminalIcon" solar="ProgrammingIcon" />
             Terminal
           </CodeBlockTitle>
           <CodeBlockActions>
@@ -30,7 +30,7 @@ export default function CodeBlockSize() {
       <CodeBlock size="sm">
         <CodeBlockHeader>
           <CodeBlockTitle>
-            <IconPlaceholder lucide="TerminalIcon" />
+            <IconPlaceholder lucide="TerminalIcon" solar="ProgrammingIcon" />
             Terminal
           </CodeBlockTitle>
           <CodeBlockActions>

@@ -1,38 +1,30 @@
 import { type ComponentProps } from "@solidjs/web"
-import {
-  AlertDialog as SdkAlertDialog,
-  AlertDialogTrigger as SdkAlertDialogTrigger,
-  AlertDialogBackdrop as SdkAlertDialogBackdrop,
-  AlertDialogContent as SdkAlertDialogContent,
-  AlertDialogTitle as SdkAlertDialogTitle,
-  AlertDialogDescription as SdkAlertDialogDescription,
-  AlertDialogClose as SdkAlertDialogClose
-} from "@ui-sdk/solid/alert-dialog"
+import * as AlertDialogPrimitive from "@ui-sdk/solid/alert-dialog"
 import { omit, type Component } from "solid-js"
 
 import { cn } from "~/lib/utils"
 import { Button, type ButtonProps } from "~/registry/ui/button"
-type AlertDialogProps = ComponentProps<typeof SdkAlertDialog>
+type AlertDialogProps = ComponentProps<typeof AlertDialogPrimitive.AlertDialog>
 const AlertDialog: Component<AlertDialogProps> = (props) => (
-  <SdkAlertDialog {...props} />
+  <AlertDialogPrimitive.AlertDialog {...props} />
 )
 type AlertDialogTriggerProps = Omit<
-  ComponentProps<typeof SdkAlertDialogTrigger>,
+  ComponentProps<typeof AlertDialogPrimitive.AlertDialogTrigger>,
   "class"
 > & {
   class?: string
 }
 const AlertDialogTrigger = (props: AlertDialogTriggerProps) => (
-  <SdkAlertDialogTrigger {...props} />
+  <AlertDialogPrimitive.AlertDialogTrigger {...props} />
 )
 type AlertDialogOverlayProps = Omit<
-  ComponentProps<typeof SdkAlertDialogBackdrop>,
+  ComponentProps<typeof AlertDialogPrimitive.AlertDialogBackdrop>,
   "class"
 > & {
   class?: string
 }
 const AlertDialogOverlay = (props: AlertDialogOverlayProps) => (
-  <SdkAlertDialogBackdrop
+  <AlertDialogPrimitive.AlertDialogBackdrop
     {...props}
     class={cn(
       "cn-alert-dialog-overlay fixed inset-0 isolate z-50",
@@ -41,7 +33,7 @@ const AlertDialogOverlay = (props: AlertDialogOverlayProps) => (
   />
 )
 type AlertDialogContentProps = (Omit<
-  ComponentProps<typeof SdkAlertDialogContent>,
+  ComponentProps<typeof AlertDialogPrimitive.AlertDialogContent>,
   "class"
 > & {
   class?: string
@@ -53,7 +45,7 @@ const AlertDialogContent = (props: AlertDialogContentProps) => {
   return (
     <>
       <AlertDialogOverlay />
-      <SdkAlertDialogContent
+      <AlertDialogPrimitive.AlertDialogContent
         data-size={props.size ?? "default"}
         {...others}
         class={cn(
@@ -92,31 +84,31 @@ const AlertDialogMedia = (props: AlertDialogMediaProps) => (
   />
 )
 type AlertDialogTitleProps = Omit<
-  ComponentProps<typeof SdkAlertDialogTitle>,
+  ComponentProps<typeof AlertDialogPrimitive.AlertDialogTitle>,
   "class"
 > & {
   class?: string
 }
 const AlertDialogTitle = (props: AlertDialogTitleProps) => (
-  <SdkAlertDialogTitle
+  <AlertDialogPrimitive.AlertDialogTitle
     {...props}
     class={cn("cn-alert-dialog-title", props.class)}
   />
 )
 type AlertDialogDescriptionProps = Omit<
-  ComponentProps<typeof SdkAlertDialogDescription>,
+  ComponentProps<typeof AlertDialogPrimitive.AlertDialogDescription>,
   "class"
 > & {
   class?: string
 }
 const AlertDialogDescription = (props: AlertDialogDescriptionProps) => (
-  <SdkAlertDialogDescription
+  <AlertDialogPrimitive.AlertDialogDescription
     {...props}
     class={cn("cn-alert-dialog-description", props.class)}
   />
 )
 type AlertDialogActionProps = (Omit<
-  ComponentProps<typeof SdkAlertDialogClose>,
+  ComponentProps<typeof AlertDialogPrimitive.AlertDialogClose>,
   "class"
 > & {
   class?: string
@@ -125,7 +117,7 @@ type AlertDialogActionProps = (Omit<
 const AlertDialogAction = (props: AlertDialogActionProps) => {
   const others = omit(props, "variant", "size")
   return (
-    <SdkAlertDialogClose
+    <AlertDialogPrimitive.AlertDialogClose
       render={(partProps) => (
         <Button
           {...partProps}
@@ -141,7 +133,7 @@ const AlertDialogAction = (props: AlertDialogActionProps) => {
   )
 }
 type AlertDialogCancelProps = (Omit<
-  ComponentProps<typeof SdkAlertDialogClose>,
+  ComponentProps<typeof AlertDialogPrimitive.AlertDialogClose>,
   "class"
 > & {
   class?: string
@@ -150,7 +142,7 @@ type AlertDialogCancelProps = (Omit<
 const AlertDialogCancel = (props: AlertDialogCancelProps) => {
   const others = omit(props, "variant", "size")
   return (
-    <SdkAlertDialogClose
+    <AlertDialogPrimitive.AlertDialogClose
       render={(partProps) => (
         <Button
           {...partProps}

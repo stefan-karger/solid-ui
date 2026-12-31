@@ -32,7 +32,7 @@ export default function CodeBlockAnsi() {
       <CodeBlock>
         <CodeBlockHeader>
           <CodeBlockTitle>
-            <IconPlaceholder lucide="TerminalIcon" />
+            <IconPlaceholder lucide="TerminalIcon" solar="ProgrammingIcon" />
             Terminal
           </CodeBlockTitle>
           <CodeBlockActions>

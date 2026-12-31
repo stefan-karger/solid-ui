@@ -133,24 +133,22 @@ Group tests by file. Each suite is a collapsible line with a `Trace` of its test
 Run the tests as a tool and render its output. The tool states map the same way as in [Tool](/docs/ai-elements/tool/#states).
 
 ```tsx showLineNumbers
-const tests = part.output.suites.flatMap((suite) => suite.tests)
-const failed = tests.filter((test) => test.status === "failed").length
+const tests = () => part.output.suites.flatMap((suite) => suite.tests)
+const failed = () => tests().filter((test) => test.status === "failed").length
 
-return (
-  <TraceCollapsible defaultOpen={failed > 0}>
-    <TraceCollapsibleTrigger>
-      <TraceLine status={failed > 0 ? "error" : undefined}>
-        <TraceIcon>
-          <FlaskConicalIcon />
-        </TraceIcon>
-        <TraceTitle>
-          Ran {tests.length} tests{failed > 0 && `, ${failed} failed`}
-        </TraceTitle>
-      </TraceLine>
-    </TraceCollapsibleTrigger>
-    <TraceCollapsibleContent>…</TraceCollapsibleContent>
-  </TraceCollapsible>
-)
+<TraceCollapsible defaultOpen={failed() > 0}>
+  <TraceCollapsibleTrigger>
+    <TraceLine status={failed() > 0 ? "error" : undefined}>
+      <TraceIcon>
+        <FlaskConicalIcon />
+      </TraceIcon>
+      <TraceTitle>
+        Ran {tests().length} tests{failed() > 0 && `, ${failed()} failed`}
+      </TraceTitle>
+    </TraceLine>
+  </TraceCollapsibleTrigger>
+  <TraceCollapsibleContent>…</TraceCollapsibleContent>
+</TraceCollapsible>
 ```
 
 ## Migrating from AI SDK Elements

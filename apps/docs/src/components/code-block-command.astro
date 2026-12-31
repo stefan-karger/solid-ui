@@ -1,6 +1,9 @@
 ---
 import { randomUUID } from "node:crypto"
 
+import { cn } from "~/lib/utils"
+import { buttonVariants } from "~/registry/ui/button"
+
 const PACKAGE_MANAGERS = ["pnpm", "npm", "yarn", "bun"] as const
 const DEFAULT_PACKAGE_MANAGER = "pnpm"
 
@@ -37,7 +40,11 @@ const instanceId = `code-block-command-${randomUUID()}`
       </svg>
     </div>
 
-    <div aria-label="Package manager" class="flex items-center" role="tablist">
+    <div
+      aria-label="Package manager"
+      class="-m-1 no-scrollbar flex min-w-0 items-center overflow-x-auto p-1"
+      role="tablist"
+    >
       {PACKAGE_MANAGERS.map((packageManager) => {
         const isActive = packageManager === DEFAULT_PACKAGE_MANAGER
         const tabId = `${instanceId}-${packageManager}-tab`
@@ -47,7 +54,10 @@ const instanceId = `code-block-command-${randomUUID()}`
           <button
             aria-controls={panelId}
             aria-selected={isActive ? "true" : "false"}
-            class="h-7 rounded-md border border-transparent px-2 pt-0.5 font-mono text-sm text-muted-foreground shadow-none transition-colors outline-none hover:text-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 data-[state=active]:border-input data-[state=active]:bg-background data-[state=active]:text-foreground"
+            class={cn(
+              buttonVariants({ variant: "ghost", size: "sm" }),
+              "font-mono text-muted-foreground hover:bg-transparent hover:text-foreground data-[state=active]:border-input data-[state=active]:bg-background data-[state=active]:text-foreground"
+            )}
             data-command-tab
             data-package-manager={packageManager}
             data-state={isActive ? "active" : "inactive"}
@@ -61,6 +71,44 @@ const instanceId = `code-block-command-${randomUUID()}`
         )
       })}
     </div>
+
+    <button
+      aria-label="Copy command"
+      class={cn(
+        buttonVariants({ variant: "ghost", size: "icon-sm" }),
+        "-mr-1 ml-auto shrink-0 text-code-foreground opacity-70 hover:bg-muted hover:opacity-100"
+      )}
+      data-copy-command
+      data-slot="copy-button"
+      type="button"
+    >
+      <svg
+        aria-hidden="true"
+        data-copy-icon
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+        <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+      </svg>
+      <svg
+        aria-hidden="true"
+        class="hidden"
+        data-check-icon
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M20 6 9 17l-5-5"></path>
+      </svg>
+    </button>
   </div>
 
   <div class="no-scrollbar overflow-x-auto">
@@ -88,41 +136,6 @@ const instanceId = `code-block-command-${randomUUID()}`
     })}
   </div>
 
-  <button
-    aria-label="Copy command"
-    class="absolute top-2 right-2 z-10 flex size-7 items-center justify-center rounded-md text-code-foreground opacity-70 transition-[color,opacity,box-shadow] outline-none hover:bg-muted hover:opacity-100 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
-    data-copy-command
-    data-slot="copy-button"
-    type="button"
-  >
-    <svg
-      aria-hidden="true"
-      class="size-4"
-      data-copy-icon
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="2"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-    >
-      <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
-      <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
-    </svg>
-    <svg
-      aria-hidden="true"
-      class="hidden size-4"
-      data-check-icon
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="2"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-    >
-      <path d="M20 6 9 17l-5-5"></path>
-    </svg>
-  </button>
   <span aria-live="polite" class="sr-only" data-copy-status></span>
 </div>
 

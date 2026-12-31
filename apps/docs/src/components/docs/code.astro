@@ -21,7 +21,7 @@ const blockCodeContent = !isInline
 {isInline ? (
   <code
     class={cn(
-      "relative rounded-md bg-muted px-[0.3rem] py-[0.2rem] font-mono text-[0.85em] break-words outline-none",
+      "relative rounded-chip bg-muted px-[0.3rem] py-[0.2rem] font-mono text-[0.85em] break-words outline-none",
       className
     )}
     {...props}
@@ -30,7 +30,7 @@ const blockCodeContent = !isInline
   </code>
 ) : (
   <>
-    {code && <CopyButton value={code} />}
+    {code && <CopyButton />}
     <code
       class={className}
       data-source={src}

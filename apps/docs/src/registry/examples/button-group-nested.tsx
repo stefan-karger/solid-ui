@@ -13,7 +13,7 @@ export default function ButtonGroupNested() {
     <ButtonGroup>
       <ButtonGroup>
         <Button variant="outline" size="icon">
-          <IconPlaceholder lucide="PlusIcon" />
+          <IconPlaceholder lucide="PlusIcon" solar="AddIcon" />
         </Button>
       </ButtonGroup>
       <ButtonGroup>
@@ -25,7 +25,7 @@ export default function ButtonGroupNested() {
                 <InputGroupAddon {...partProps} align="inline-end" />
               )}
             >
-              <IconPlaceholder lucide="AudioLinesIcon" />
+              <IconPlaceholder lucide="AudioLinesIcon" solar="SoundwaveIcon" />
             </TooltipTrigger>
             <TooltipContent>Voice Mode</TooltipContent>
           </Tooltip>

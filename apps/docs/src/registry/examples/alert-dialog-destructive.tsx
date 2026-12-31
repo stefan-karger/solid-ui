@@ -24,7 +24,10 @@ export default function AlertDialogDestructive() {
       <AlertDialogContent size="sm">
         <AlertDialogHeader>
           <AlertDialogMedia class="bg-destructive/10 text-destructive dark:bg-destructive/20 dark:text-destructive">
-            <IconPlaceholder lucide="TrashIcon" />
+            <IconPlaceholder
+              lucide="TrashIcon"
+              solar="TrashBinMinimalisticIcon"
+            />
           </AlertDialogMedia>
           <AlertDialogTitle>Delete chat?</AlertDialogTitle>
           <AlertDialogDescription>

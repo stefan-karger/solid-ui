@@ -1,30 +1,32 @@
 ---
 import { supportedRange } from "@solid-ui/registry/versions"
 
+import A from "~/components/docs/a.astro"
 import Callout from "~/components/docs/callout.astro"
+import Code from "~/components/docs/code.astro"
+import P from "~/components/docs/p.astro"
 
 // Read from the ranges solidui-cli checks, so the text can't drift from the
-// pins: "2" for ^2.0.0, "4.3" for ^4.3.0.
-function release(name: string) {
-  const [major, minor] = supportedRange(name)!.replace(/^\^/, "").split(".")
-  return minor === "0" ? major : `${major}.${minor}`
-}
-const solid = release("solid-js")
-const tailwind = release("tailwindcss")
-const uiSdk = supportedRange("@ui-sdk/solid")
+// pins. @solidjs/web follows solid-js.
+const solid = supportedRange("solid-js")
+const tailwind = supportedRange("tailwindcss")
 ---
 
+<P>
+  Solid UI is built for Solid 2.0 and requires <Code>solid-js</Code> and{" "}
+  <Code>@solidjs/web</Code> at version <Code>{solid}</Code> and{" "}
+  <Code>tailwindcss</Code> at <Code>{tailwind}</Code>. See{" "}
+  <A href="/docs/installation/vite/">Vite</A> for setup, and the{" "}
+  <A href="/docs/migration/">migration guide</A> if you are upgrading from
+  solidui-cli 0.7.
+</P>
+
 <Callout
-  id="tested-versions"
-  class="mb-6 scroll-mt-28 border-blue-600 bg-blue-100 text-blue-950 dark:border-blue-400 dark:bg-blue-950 dark:text-blue-50"
+  title="Info"
+  class="border-blue-200 bg-blue-50 text-blue-950 dark:border-blue-900 dark:bg-blue-950 dark:text-blue-50 [&>div:first-child]:text-blue-700 dark:[&>div:first-child]:text-blue-300"
 >
-  <p class="leading-relaxed">
-    <strong class="font-semibold">
-      Built for Solid {solid} and Tailwind CSS {tailwind}.
-    </strong>{" "}
-    The components are tested with UI SDK {uiSdk}, which the CLI installs for
-    you. init checks your versions and offers to update older ones; newer
-    releases are supported once a CLI update has been tested with them. Still on
-    Solid 1 or Tailwind CSS 3? Use solidui-cli@0.7.2.
+  <p>
+    Still on Solid 1.x? Use <Code>solidui-cli@0.7.2</Code>, which installs the
+    previous components for Solid 1 and Tailwind CSS 3.
   </p>
 </Callout>

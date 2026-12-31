@@ -36,14 +36,18 @@ export default function DialogDemo() {
           <div class="grid gap-4">
             <div class="grid gap-3">
               <Label for="dialog-demo-name">Name</Label>
-              <Input id="dialog-demo-name" name="name" value="Pedro Duarte" />
+              <Input
+                id="dialog-demo-name"
+                name="name"
+                defaultValue="Pedro Duarte"
+              />
             </div>
             <div class="grid gap-3">
               <Label for="dialog-demo-username">Username</Label>
               <Input
                 id="dialog-demo-username"
                 name="username"
-                value="@peduarte"
+                defaultValue="@peduarte"
               />
             </div>
           </div>

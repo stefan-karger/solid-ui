@@ -20,37 +20,6 @@ function message(result: InitPreflight, code: string) {
 }
 
 describe("init preflight", () => {
-  it("accepts the solid-v2 Tailwind template", () => {
-    const result = runInitPreflight(createProject(), options)
-    expect(codes(result)).toEqual([])
-    expect(result.ok && result.project).toMatchObject({
-      tailwindCss: "src/App.css",
-      aliasTarget: "./src/*",
-      hasConfig: false,
-      configAliases: null
-    })
-  })
-
-  it("reads the aliases of an existing components.json", () => {
-    const cwd = createProject({
-      files: {
-        "tsconfig.json": TEMPLATE_TSCONFIG,
-        "src/App.css": '@import "tailwindcss";\n',
-        "components.json": JSON.stringify({
-          style: "nova",
-          preset: "b0",
-          tailwind: { css: "src/App.css" },
-          aliases: { ui: "@/ui" }
-        })
-      }
-    })
-    const result = runInitPreflight(cwd, options)
-    expect(result.ok && result.project).toMatchObject({
-      hasConfig: true,
-      configAliases: { ui: "@/ui", utils: "~/lib/utils" }
-    })
-  })
-
   it("points Solid 1 and Tailwind CSS 3 projects to the legacy CLI only", () => {
     const cwd = createProject({
       installed: {

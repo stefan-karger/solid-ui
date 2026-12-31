@@ -101,7 +101,7 @@ function BasicVariantSection(props: {
       </Item>
       <Item size={itemSize()} variant={props.variant}>
         <ItemMedia variant="icon">
-          <IconPlaceholder lucide="InboxIcon" />
+          <IconPlaceholder lucide="InboxIcon" solar="InboxIcon" />
         </ItemMedia>
         <ItemContent>
           <ItemTitle>Media + Title</ItemTitle>
@@ -109,7 +109,7 @@ function BasicVariantSection(props: {
       </Item>
       <Item size={itemSize()} variant={props.variant}>
         <ItemMedia variant="icon">
-          <IconPlaceholder lucide="InboxIcon" />
+          <IconPlaceholder lucide="InboxIcon" solar="InboxIcon" />
         </ItemMedia>
         <ItemContent>
           <ItemTitle>Media + Title + Button</ItemTitle>
@@ -120,7 +120,7 @@ function BasicVariantSection(props: {
       </Item>
       <Item size={itemSize()} variant={props.variant}>
         <ItemMedia variant="icon">
-          <IconPlaceholder lucide="InboxIcon" />
+          <IconPlaceholder lucide="InboxIcon" solar="InboxIcon" />
         </ItemMedia>
         <ItemContent>
           <ItemTitle>Media + Title + Description</ItemTitle>
@@ -131,7 +131,7 @@ function BasicVariantSection(props: {
       </Item>
       <Item size={itemSize()} variant={props.variant}>
         <ItemMedia variant="icon">
-          <IconPlaceholder lucide="InboxIcon" />
+          <IconPlaceholder lucide="InboxIcon" solar="InboxIcon" />
         </ItemMedia>
         <ItemContent>
           <ItemTitle>Media + Title + Description + Button</ItemTitle>
@@ -178,7 +178,7 @@ function LinkItemsSection(props: { title: string; variant: ItemVariant }) {
         </Item>
         <Item as="a" href="#" variant={props.variant}>
           <ItemMedia variant="icon">
-            <IconPlaceholder lucide="InboxIcon" />
+            <IconPlaceholder lucide="InboxIcon" solar="InboxIcon" />
           </ItemMedia>
           <ItemContent>
             <ItemTitle>Media + Title (Link)</ItemTitle>
@@ -186,7 +186,7 @@ function LinkItemsSection(props: { title: string; variant: ItemVariant }) {
         </Item>
         <Item as="a" href="#" variant={props.variant}>
           <ItemMedia variant="icon">
-            <IconPlaceholder lucide="InboxIcon" />
+            <IconPlaceholder lucide="InboxIcon" solar="InboxIcon" />
           </ItemMedia>
           <ItemContent>
             <ItemTitle>Media + Title + Description (Link)</ItemTitle>
@@ -220,7 +220,7 @@ function ItemGroupSection(props: { title: string; variant: ItemVariant }) {
         <Item variant={props.variant}>
           {props.variant === "outline" ? (
             <ItemMedia variant="icon">
-              <IconPlaceholder lucide="InboxIcon" />
+              <IconPlaceholder lucide="InboxIcon" solar="InboxIcon" />
             </ItemMedia>
           ) : null}
           <ItemContent>
@@ -244,7 +244,7 @@ function ItemGroupSection(props: { title: string; variant: ItemVariant }) {
         <Item variant={props.variant}>
           {props.variant === "outline" ? (
             <ItemMedia variant="icon">
-              <IconPlaceholder lucide="InboxIcon" />
+              <IconPlaceholder lucide="InboxIcon" solar="InboxIcon" />
             </ItemMedia>
           ) : null}
           <ItemContent>
@@ -268,7 +268,7 @@ function ItemGroupSection(props: { title: string; variant: ItemVariant }) {
         <Item variant={props.variant}>
           {props.variant === "outline" ? (
             <ItemMedia variant="icon">
-              <IconPlaceholder lucide="InboxIcon" />
+              <IconPlaceholder lucide="InboxIcon" solar="InboxIcon" />
             </ItemMedia>
           ) : null}
           <ItemContent>
@@ -440,7 +440,7 @@ function OutlineMailboxItem(props: { title: string; description: string }) {
   return (
     <Item variant="outline">
       <ItemMedia variant="icon">
-        <IconPlaceholder lucide="InboxIcon" />
+        <IconPlaceholder lucide="InboxIcon" solar="InboxIcon" />
       </ItemMedia>
       <ItemContent>
         <ItemTitle>{props.title}</ItemTitle>

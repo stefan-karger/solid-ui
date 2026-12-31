@@ -76,10 +76,14 @@ export default function TraceDemo() {
                     {stage() === 0 ? (
                       <IconPlaceholder
                         lucide="LoaderCircleIcon"
+                        solar="LoaderIcon"
                         class="animate-spin"
                       />
                     ) : (
-                      <IconPlaceholder lucide="CircleCheckIcon" />
+                      <IconPlaceholder
+                        lucide="CircleCheckIcon"
+                        solar="CheckCircleIcon"
+                      />
                     )}
                   </TraceIcon>
                   <TraceTitle>
@@ -103,6 +107,7 @@ export default function TraceDemo() {
                         <TraceIcon>
                           <IconPlaceholder
                             lucide="LoaderCircleIcon"
+                            solar="LoaderIcon"
                             class="animate-spin"
                           />
                         </TraceIcon>
@@ -115,9 +120,15 @@ export default function TraceDemo() {
                         <TraceLine status={row.failed ? "error" : undefined}>
                           <TraceIcon>
                             {row.failed ? (
-                              <IconPlaceholder lucide="CircleExclamationPointIcon" />
+                              <IconPlaceholder
+                                lucide="CircleExclamationPointIcon"
+                                solar="DangerCircleIcon"
+                              />
                             ) : (
-                              <IconPlaceholder lucide="CircleCheckIcon" />
+                              <IconPlaceholder
+                                lucide="CircleCheckIcon"
+                                solar="CheckCircleIcon"
+                              />
                             )}
                           </TraceIcon>
                           <TraceTitle>
@@ -143,7 +154,7 @@ export default function TraceDemo() {
                 <TraceCollapsibleTrigger>
                   <TraceLine status={running() ? "running" : undefined}>
                     <TraceIcon>
-                      <IconPlaceholder lucide="GlobeIcon" />
+                      <IconPlaceholder lucide="GlobeIcon" solar="GlobalIcon" />
                     </TraceIcon>
                     <TraceTitle>
                       {running() ? "Using" : "Used"} 2 sources
@@ -157,14 +168,20 @@ export default function TraceDemo() {
                         <a href={source.url} target="_blank" rel="noreferrer">
                           <TraceLine>
                             <TraceIcon>
-                              <IconPlaceholder lucide="GlobeIcon" />
+                              <IconPlaceholder
+                                lucide="GlobeIcon"
+                                solar="GlobalIcon"
+                              />
                             </TraceIcon>
                             <TraceTitle>
                               {source.title}
                               <span class="sr-only"> (opens in a new tab)</span>
                             </TraceTitle>
                             <TraceIcon>
-                              <IconPlaceholder lucide="ArrowUpRightIcon" />
+                              <IconPlaceholder
+                                lucide="ArrowUpRightIcon"
+                                solar="ArrowRightUpIcon"
+                              />
                             </TraceIcon>
                           </TraceLine>
                         </a>
@@ -191,7 +208,11 @@ export default function TraceDemo() {
         disabled={running()}
         onClick={replay}
       >
-        <IconPlaceholder lucide="RotateCcwIcon" data-icon="inline-start" />{" "}
+        <IconPlaceholder
+          lucide="RotateCcwIcon"
+          solar="RestartIcon"
+          data-icon="inline-start"
+        />{" "}
         Replay
       </Button>
     </div>

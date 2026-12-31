@@ -1,3 +1,4 @@
+import { IconPlaceholder } from "~/registry/icons/icon-placeholder"
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -24,8 +25,6 @@ import {
   ItemTitle
 } from "~/registry/ui/item"
 
-import { ShowcaseIcon } from "./showcase-icon"
-
 export function Payments() {
   return (
     <Card>
@@ -48,7 +47,10 @@ export function Payments() {
                     />
                   )}
                 >
-                  <ShowcaseIcon name="MoreHorizontalCircle01Icon" />
+                  <IconPlaceholder
+                    lucide="CircleEllipsisIcon"
+                    solar="MenuDotsCircleIcon"
+                  />
                   <span class="sr-only">Account options</span>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="start">
@@ -72,7 +74,7 @@ export function Payments() {
           <div role="listitem" class="w-full">
             <Item variant="muted" as="a" href="#">
               <ItemMedia variant="icon">
-                <ShowcaseIcon name="Settings01Icon" />
+                <IconPlaceholder lucide="SettingsIcon" solar="SettingsIcon" />
               </ItemMedia>
               <ItemContent>
                 <ItemTitle>Change transfer limit</ItemTitle>
@@ -80,8 +82,9 @@ export function Payments() {
                   Adjust how much you can send from your balance.
                 </ItemDescription>
               </ItemContent>
-              <ShowcaseIcon
-                name="ArrowRight01Icon"
+              <IconPlaceholder
+                lucide="ChevronRightIcon"
+                solar="AltArrowRightIcon"
                 class="size-4 shrink-0 text-muted-foreground"
               />
             </Item>
@@ -89,7 +92,10 @@ export function Payments() {
           <div role="listitem" class="w-full">
             <Item variant="muted" as="a" href="#">
               <ItemMedia variant="icon">
-                <ShowcaseIcon name="Calendar03Icon" />
+                <IconPlaceholder
+                  lucide="CalendarIcon"
+                  solar="CalendarMinimalisticIcon"
+                />
               </ItemMedia>
               <ItemContent>
                 <ItemTitle>Scheduled transfers</ItemTitle>
@@ -97,8 +103,9 @@ export function Payments() {
                   Set up a transfer to send at a later date.
                 </ItemDescription>
               </ItemContent>
-              <ShowcaseIcon
-                name="ArrowRight01Icon"
+              <IconPlaceholder
+                lucide="ChevronRightIcon"
+                solar="AltArrowRightIcon"
                 class="size-4 shrink-0 text-muted-foreground"
               />
             </Item>
@@ -106,7 +113,7 @@ export function Payments() {
           <div role="listitem" class="w-full">
             <Item variant="muted" as="a" href="#">
               <ItemMedia variant="icon">
-                <ShowcaseIcon name="RefreshIcon" />
+                <IconPlaceholder lucide="RefreshCwIcon" solar="RestartIcon" />
               </ItemMedia>
               <ItemContent>
                 <ItemTitle>Recurring card payments</ItemTitle>
@@ -114,8 +121,9 @@ export function Payments() {
                   Manage your repeated card transactions.
                 </ItemDescription>
               </ItemContent>
-              <ShowcaseIcon
-                name="ArrowRight01Icon"
+              <IconPlaceholder
+                lucide="ChevronRightIcon"
+                solar="AltArrowRightIcon"
                 class="size-4 shrink-0 text-muted-foreground"
               />
             </Item>

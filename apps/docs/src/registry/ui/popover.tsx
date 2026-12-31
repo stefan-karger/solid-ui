@@ -1,29 +1,21 @@
 import { type ComponentProps } from "@solidjs/web"
-import {
-  Popover as SdkPopover,
-  PopoverTrigger as SdkPopoverTrigger,
-  PopoverContent as SdkPopoverContent,
-  PopoverClose as SdkPopoverClose,
-  PopoverTitle as SdkPopoverTitle,
-  PopoverDescription as SdkPopoverDescription,
-  PopoverArrow as SdkPopoverArrow
-} from "@ui-sdk/solid/popover"
+import * as PopoverPrimitive from "@ui-sdk/solid/popover"
 import { omit } from "solid-js"
 
 import { cn } from "~/lib/utils"
-type PopoverProps = ComponentProps<typeof SdkPopover>
-const Popover = (props: PopoverProps) => <SdkPopover {...props} />
+type PopoverProps = ComponentProps<typeof PopoverPrimitive.Popover>
+const Popover = (props: PopoverProps) => <PopoverPrimitive.Popover {...props} />
 type PopoverTriggerProps = Omit<
-  ComponentProps<typeof SdkPopoverTrigger>,
+  ComponentProps<typeof PopoverPrimitive.PopoverTrigger>,
   "class"
 > & {
   class?: string
 }
 const PopoverTrigger = (props: PopoverTriggerProps) => (
-  <SdkPopoverTrigger {...props} />
+  <PopoverPrimitive.PopoverTrigger {...props} />
 )
 type PopoverContentProps = Omit<
-  ComponentProps<typeof SdkPopoverContent>,
+  ComponentProps<typeof PopoverPrimitive.PopoverContent>,
   "class"
 > & {
   class?: string
@@ -32,7 +24,7 @@ const PopoverContent = (props: PopoverContentProps) => {
   const others = omit(props, "class", "children")
   return (
     <>
-      <SdkPopoverContent
+      <PopoverPrimitive.PopoverContent
         class={cn(
           "cn-popover-content z-50 w-72 origin-(--transform-origin) outline-hidden",
           props.class
@@ -40,18 +32,18 @@ const PopoverContent = (props: PopoverContentProps) => {
         {...others}
       >
         {props.children}
-      </SdkPopoverContent>
+      </PopoverPrimitive.PopoverContent>
     </>
   )
 }
 type PopoverCloseButtonProps = Omit<
-  ComponentProps<typeof SdkPopoverClose>,
+  ComponentProps<typeof PopoverPrimitive.PopoverClose>,
   "class"
 > & {
   class?: string
 }
 const PopoverCloseButton = (props: PopoverCloseButtonProps) => (
-  <SdkPopoverClose {...props} class={cn(props.class)} />
+  <PopoverPrimitive.PopoverClose {...props} class={cn(props.class)} />
 )
 type PopoverHeaderProps = ComponentProps<"div"> & {
   class?: string | undefined
@@ -64,34 +56,37 @@ const PopoverHeader = (props: PopoverHeaderProps) => (
   />
 )
 type PopoverTitleProps = Omit<
-  ComponentProps<typeof SdkPopoverTitle>,
+  ComponentProps<typeof PopoverPrimitive.PopoverTitle>,
   "class"
 > & {
   class?: string
 }
 const PopoverTitle = (props: PopoverTitleProps) => (
-  <SdkPopoverTitle {...props} class={cn("cn-popover-title", props.class)} />
+  <PopoverPrimitive.PopoverTitle
+    {...props}
+    class={cn("cn-popover-title", props.class)}
+  />
 )
 type PopoverDescriptionProps = Omit<
-  ComponentProps<typeof SdkPopoverDescription>,
+  ComponentProps<typeof PopoverPrimitive.PopoverDescription>,
   "class"
 > & {
   class?: string
 }
 const PopoverDescription = (props: PopoverDescriptionProps) => (
-  <SdkPopoverDescription
+  <PopoverPrimitive.PopoverDescription
     {...props}
     class={cn("cn-popover-description", props.class)}
   />
 )
 type PopoverArrowProps = Omit<
-  ComponentProps<typeof SdkPopoverArrow>,
+  ComponentProps<typeof PopoverPrimitive.PopoverArrow>,
   "class"
 > & {
   class?: string
 }
 const PopoverArrow = (props: PopoverArrowProps) => (
-  <SdkPopoverArrow {...props} class={cn(props.class)} />
+  <PopoverPrimitive.PopoverArrow {...props} class={cn(props.class)} />
 )
 export {
   Popover,

@@ -25,7 +25,10 @@ export default function CollapsibleDemo() {
           )}
           class="size-8"
         >
-          <IconPlaceholder lucide="ChevronsUpDownIcon" />
+          <IconPlaceholder
+            lucide="ChevronsUpDownIcon"
+            solar="ChevronsUpDownIcon"
+          />
           <span class="sr-only">Toggle details</span>
         </CollapsibleTrigger>
       </div>

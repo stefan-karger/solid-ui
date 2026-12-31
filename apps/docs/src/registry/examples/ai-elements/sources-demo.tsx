@@ -59,7 +59,7 @@ function Sources(componentProps: { sources: SourcePart[] }) {
           <TraceCollapsibleTrigger>
             <TraceLine>
               <TraceIcon>
-                <IconPlaceholder lucide="GlobeIcon" />
+                <IconPlaceholder lucide="GlobeIcon" solar="GlobalIcon" />
               </TraceIcon>
               <TraceTitle>Used {sources.length} sources</TraceTitle>
             </TraceLine>
@@ -76,7 +76,10 @@ function Sources(componentProps: { sources: SourcePart[] }) {
                           <span class="sr-only"> (opens in a new tab)</span>
                         </TraceTitle>
                         <TraceIcon>
-                          <IconPlaceholder lucide="ArrowUpRightIcon" />
+                          <IconPlaceholder
+                            lucide="ArrowUpRightIcon"
+                            solar="ArrowRightUpIcon"
+                          />
                         </TraceIcon>
                       </TraceLine>
                     </a>

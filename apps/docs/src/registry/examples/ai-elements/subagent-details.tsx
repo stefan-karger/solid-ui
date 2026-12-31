@@ -18,7 +18,10 @@ export default function SubagentDetails() {
         <TraceCollapsibleTrigger>
           <TraceLine>
             <TraceIcon>
-              <IconPlaceholder lucide="CircleCheckIcon" />
+              <IconPlaceholder
+                lucide="CircleCheckIcon"
+                solar="CheckCircleIcon"
+              />
             </TraceIcon>
             <TraceTitle>Ran the research agent</TraceTitle>
             <TraceDescription>48s</TraceDescription>
@@ -35,13 +38,19 @@ export default function SubagentDetails() {
           <Trace>
             <TraceLine>
               <TraceIcon>
-                <IconPlaceholder lucide="CircleCheckIcon" />
+                <IconPlaceholder
+                  lucide="CircleCheckIcon"
+                  solar="CheckCircleIcon"
+                />
               </TraceIcon>
               <TraceTitle>Ran grep -rn cacheKey scripts</TraceTitle>
             </TraceLine>
             <TraceLine>
               <TraceIcon>
-                <IconPlaceholder lucide="CircleCheckIcon" />
+                <IconPlaceholder
+                  lucide="CircleCheckIcon"
+                  solar="CheckCircleIcon"
+                />
               </TraceIcon>
               <TraceTitle>
                 Ran sed -n 13,15p scripts/optimize-images.ts

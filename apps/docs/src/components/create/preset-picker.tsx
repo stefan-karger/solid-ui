@@ -1,10 +1,6 @@
 import { type JSX } from "@solidjs/web"
-import {
-  Menu as SdkMenu,
-  MenuGroup as SdkMenuGroup,
-  MenuRadioGroup as SdkMenuRadioGroup
-} from "@ui-sdk/solid/menu"
-import { Toggle as SdkToggle } from "@ui-sdk/solid/toggle"
+import * as MenuPrimitive from "@ui-sdk/solid/menu"
+import * as TogglePrimitive from "@ui-sdk/solid/toggle"
 import { For, Show } from "solid-js"
 
 import { cn } from "~/lib/utils"
@@ -76,15 +72,12 @@ export function PresetPicker(props: Props) {
       class={cn("group/picker relative", props.class)}
       data-create-picker={props.label}
     >
-      <SdkMenu
+      <MenuPrimitive.Menu
         onOpenChange={(open) => {
           if (!open) props.onClose()
         }}
       >
-        <PickerTrigger
-          aria-label={props.label}
-          disabled={props.disabled ?? false}
-        >
+        <PickerTrigger disabled={props.disabled ?? false}>
           <span class="flex flex-col justify-start text-start">
             <span class="text-xs text-muted-foreground">{props.label}</span>
             <span
@@ -110,8 +103,8 @@ export function PresetPicker(props: Props) {
         >
           {props.children}
         </PickerContent>
-      </SdkMenu>
-      <SdkToggle
+      </MenuPrimitive.Menu>
+      <TogglePrimitive.Toggle
         aria-label={`Lock ${props.label}`}
         title={props.locked ? "Unlock" : "Lock"}
         pressed={props.locked}
@@ -119,7 +112,7 @@ export function PresetPicker(props: Props) {
         class="absolute top-1/2 right-8 flex size-4 -translate-y-1/2 cursor-pointer items-center justify-center rounded opacity-0 ring-foreground/60 transition-opacity outline-none group-focus-within/picker:opacity-100 group-hover/picker:opacity-100 focus:opacity-100 focus-visible:ring-1 data-pressed:opacity-100 pointer-coarse:hidden"
       >
         <LockGlyph locked={props.locked} />
-      </SdkToggle>
+      </TogglePrimitive.Toggle>
     </div>
   )
 }
@@ -136,7 +129,7 @@ export function PresetRadioSections(props: {
     if (!props.mobile && !option.disabled) props.onPreview(option.value)
   }
   return (
-    <SdkMenuRadioGroup
+    <MenuPrimitive.MenuRadioGroup
       aria-label={props.label}
       value={props.value}
       onValueChange={props.onSelect}
@@ -147,7 +140,7 @@ export function PresetRadioSections(props: {
             <Show when={index() > 0}>
               <PickerSeparator />
             </Show>
-            <SdkMenuGroup>
+            <MenuPrimitive.MenuGroup>
               <Show when={section().label}>
                 {(label) => <PickerLabel>{label()}</PickerLabel>}
               </Show>
@@ -167,10 +160,10 @@ export function PresetRadioSections(props: {
                   </PickerRadioItem>
                 )}
               </For>
-            </SdkMenuGroup>
+            </MenuPrimitive.MenuGroup>
           </>
         )}
       </For>
-    </SdkMenuRadioGroup>
+    </MenuPrimitive.MenuRadioGroup>
   )
 }

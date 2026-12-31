@@ -16,7 +16,11 @@ export default function SubagentRunning() {
         <TraceCollapsibleTrigger>
           <TraceLine status="running">
             <TraceIcon>
-              <IconPlaceholder lucide="LoaderCircleIcon" class="animate-spin" />
+              <IconPlaceholder
+                lucide="LoaderCircleIcon"
+                solar="LoaderIcon"
+                class="animate-spin"
+              />
             </TraceIcon>
             <TraceTitle>Running the research agent</TraceTitle>
           </TraceLine>
@@ -25,7 +29,10 @@ export default function SubagentRunning() {
           <Trace>
             <TraceLine>
               <TraceIcon>
-                <IconPlaceholder lucide="CircleCheckIcon" />
+                <IconPlaceholder
+                  lucide="CircleCheckIcon"
+                  solar="CheckCircleIcon"
+                />
               </TraceIcon>
               <TraceTitle>Ran grep -rn cacheKey scripts</TraceTitle>
             </TraceLine>
@@ -33,6 +40,7 @@ export default function SubagentRunning() {
               <TraceIcon>
                 <IconPlaceholder
                   lucide="LoaderCircleIcon"
+                  solar="LoaderIcon"
                   class="animate-spin"
                 />
               </TraceIcon>

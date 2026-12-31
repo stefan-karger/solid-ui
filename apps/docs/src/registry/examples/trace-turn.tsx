@@ -26,7 +26,7 @@ export default function TraceTurn() {
               <TraceCollapsibleTrigger>
                 <TraceLine>
                   <TraceIcon>
-                    <IconPlaceholder lucide="BrainIcon" />
+                    <IconPlaceholder lucide="BrainIcon" solar="BrainIcon" />
                   </TraceIcon>
                   <TraceTitle>Thought</TraceTitle>
                   <TraceDescription>12s</TraceDescription>
@@ -41,7 +41,10 @@ export default function TraceTurn() {
               <TraceCollapsibleTrigger>
                 <TraceLine status="error">
                   <TraceIcon>
-                    <IconPlaceholder lucide="TerminalIcon" />
+                    <IconPlaceholder
+                      lucide="TerminalIcon"
+                      solar="ProgrammingIcon"
+                    />
                   </TraceIcon>
                   <TraceTitle>Ran 2 commands, 1 failed</TraceTitle>
                 </TraceLine>
@@ -50,7 +53,10 @@ export default function TraceTurn() {
                 <Trace>
                   <TraceLine>
                     <TraceIcon>
-                      <IconPlaceholder lucide="TerminalIcon" />
+                      <IconPlaceholder
+                        lucide="TerminalIcon"
+                        solar="ProgrammingIcon"
+                      />
                     </TraceIcon>
                     <TraceTitle>Ran node --version</TraceTitle>
                   </TraceLine>
@@ -58,7 +64,10 @@ export default function TraceTurn() {
                     <TraceCollapsibleTrigger>
                       <TraceLine status="error">
                         <TraceIcon>
-                          <IconPlaceholder lucide="TerminalIcon" />
+                          <IconPlaceholder
+                            lucide="TerminalIcon"
+                            solar="ProgrammingIcon"
+                          />
                         </TraceIcon>
                         <TraceTitle>Failed to run pnpm --version</TraceTitle>
                       </TraceLine>
@@ -80,11 +89,14 @@ export default function TraceTurn() {
             <a href="#turn">
               <TraceLine>
                 <TraceIcon>
-                  <IconPlaceholder lucide="FileTextIcon" />
+                  <IconPlaceholder lucide="FileTextIcon" solar="FileTextIcon" />
                 </TraceIcon>
                 <TraceTitle>Read apps/v4/lib/docs.ts</TraceTitle>
                 <TraceIcon>
-                  <IconPlaceholder lucide="ChevronRightIcon" />
+                  <IconPlaceholder
+                    lucide="ChevronRightIcon"
+                    solar="AltArrowRightIcon"
+                  />
                 </TraceIcon>
               </TraceLine>
             </a>

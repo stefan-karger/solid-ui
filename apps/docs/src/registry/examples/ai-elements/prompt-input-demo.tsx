@@ -1,3 +1,4 @@
+import { isComposing } from "@ui-sdk/core"
 import { For, createSignal } from "solid-js"
 
 import { IconPlaceholder } from "~/registry/icons/icon-placeholder"
@@ -121,7 +122,10 @@ export default function PromptInputDemo() {
                   {(file) => (
                     <Attachment size="sm">
                       <AttachmentMedia>
-                        <IconPlaceholder lucide="FileTextIcon" />
+                        <IconPlaceholder
+                          lucide="FileTextIcon"
+                          solar="FileTextIcon"
+                        />
                       </AttachmentMedia>
                       <AttachmentContent>
                         <AttachmentTitle>{file.name}</AttachmentTitle>
@@ -135,7 +139,7 @@ export default function PromptInputDemo() {
                             )
                           }
                         >
-                          <IconPlaceholder lucide="XIcon" />
+                          <IconPlaceholder lucide="XIcon" solar="CloseIcon" />
                         </AttachmentAction>
                       </AttachmentActions>
                     </Attachment>
@@ -149,7 +153,11 @@ export default function PromptInputDemo() {
             onInput={(event) => setText(event.currentTarget.value)}
             placeholder="Ask the agent to change your code..."
             onKeyDown={(event) => {
-              if (event.key === "Enter" && !event.shiftKey) {
+              if (
+                event.key === "Enter" &&
+                !event.shiftKey &&
+                !isComposing(event)
+              ) {
                 event.preventDefault()
                 formRef?.requestSubmit()
               }
@@ -164,7 +172,7 @@ export default function PromptInputDemo() {
               aria-label="Attach files"
               onClick={() => inputRef?.click()}
             >
-              <IconPlaceholder lucide="PlusIcon" />
+              <IconPlaceholder lucide="PlusIcon" solar="AddIcon" />
             </InputGroupButton>
             <DropdownMenu>
               <DropdownMenuTrigger
@@ -177,7 +185,10 @@ export default function PromptInputDemo() {
                     class="ml-auto"
                   >
                     {currentModel().name}
-                    <IconPlaceholder lucide="ChevronDownIcon" />
+                    <IconPlaceholder
+                      lucide="ChevronDownIcon"
+                      solar="AltArrowDownIcon"
+                    />
                   </InputGroupButton>
                 )}
               />
@@ -223,7 +234,10 @@ export default function PromptInputDemo() {
                   >
                     <span class="text-muted-foreground">Effort</span>
                     {currentEffort().name}
-                    <IconPlaceholder lucide="ChevronDownIcon" />
+                    <IconPlaceholder
+                      lucide="ChevronDownIcon"
+                      solar="AltArrowDownIcon"
+                    />
                   </InputGroupButton>
                 )}
               />
@@ -255,7 +269,7 @@ export default function PromptInputDemo() {
               disabled={!canSend()}
               aria-label="Send"
             >
-              <IconPlaceholder lucide="ArrowUpIcon" />
+              <IconPlaceholder lucide="ArrowUpIcon" solar="ArrowUpIcon" />
             </InputGroupButton>
           </InputGroupAddon>
         </InputGroup>

@@ -31,7 +31,7 @@ export default function InputOTPForm() {
           <div class="flex items-center justify-between">
             <FieldLabel for="otp-verification">Verification code</FieldLabel>
             <Button variant="outline" size="xs">
-              <IconPlaceholder lucide="RefreshCwIcon" />
+              <IconPlaceholder lucide="RefreshCwIcon" solar="RestartIcon" />
               Resend Code
             </Button>
           </div>

@@ -76,7 +76,10 @@ function ToolRow(componentProps: {
           <TraceCollapsibleTrigger>
             <TraceLine status={failed ? "error" : undefined}>
               <TraceIcon>
-                <IconPlaceholder lucide="TerminalIcon" />
+                <IconPlaceholder
+                  lucide="TerminalIcon"
+                  solar="ProgrammingIcon"
+                />
               </TraceIcon>
               <TraceTitle>
                 {failed ? "Failed to run" : "Ran"} {command}
@@ -96,7 +99,7 @@ function ToolRow(componentProps: {
     return (
       <TraceLine status={streaming ? "running" : "error"}>
         <TraceIcon>
-          <IconPlaceholder lucide="TerminalIcon" />
+          <IconPlaceholder lucide="TerminalIcon" solar="ProgrammingIcon" />
         </TraceIcon>
         <TraceTitle>
           {streaming ? "Running" : "Failed to run"} {command}

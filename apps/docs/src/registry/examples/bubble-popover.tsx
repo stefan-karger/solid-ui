@@ -29,7 +29,7 @@ export default function BubblePopoverDemo() {
                   aria-label="Show error details"
                   class="aria-expanded:text-destructive"
                 >
-                  <IconPlaceholder lucide="InfoIcon" />
+                  <IconPlaceholder lucide="InfoIcon" solar="InfoCircleIcon" />
                 </Button>
               )}
             />

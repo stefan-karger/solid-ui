@@ -17,7 +17,7 @@ export default function ToolStates() {
         <TraceCollapsibleTrigger>
           <TraceLine>
             <TraceIcon>
-              <IconPlaceholder lucide="TerminalIcon" />
+              <IconPlaceholder lucide="TerminalIcon" solar="ProgrammingIcon" />
             </TraceIcon>
             <TraceTitle>Ran git status --short</TraceTitle>
           </TraceLine>
@@ -35,7 +35,7 @@ export default function ToolStates() {
         <TraceCollapsibleTrigger>
           <TraceLine status="error">
             <TraceIcon>
-              <IconPlaceholder lucide="TerminalIcon" />
+              <IconPlaceholder lucide="TerminalIcon" solar="ProgrammingIcon" />
             </TraceIcon>
             <TraceTitle>Failed to run pnpm dev</TraceTitle>
           </TraceLine>
@@ -50,13 +50,13 @@ export default function ToolStates() {
       </TraceCollapsible>
       <TraceLine>
         <TraceIcon>
-          <IconPlaceholder lucide="TerminalIcon" />
+          <IconPlaceholder lucide="TerminalIcon" solar="ProgrammingIcon" />
         </TraceIcon>
         <TraceTitle>Denied rm -rf dist</TraceTitle>
       </TraceLine>
       <TraceLine status="running">
         <TraceIcon>
-          <IconPlaceholder lucide="TerminalIcon" />
+          <IconPlaceholder lucide="TerminalIcon" solar="ProgrammingIcon" />
         </TraceIcon>
         <TraceTitle>Running pnpm test</TraceTitle>
       </TraceLine>

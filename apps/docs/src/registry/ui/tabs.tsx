@@ -1,21 +1,16 @@
 import { type ComponentProps } from "@solidjs/web"
-import {
-  Tabs as SdkTabs,
-  TabsList as SdkTabsList,
-  TabsTab as SdkTabsTab,
-  TabsPanel as SdkTabsPanel
-} from "@ui-sdk/solid/tabs"
+import * as TabsPrimitive from "@ui-sdk/solid/tabs"
 import { cva, type VariantProps } from "class-variance-authority"
 import { omit } from "solid-js"
 
 import { cn } from "~/lib/utils"
-type TabsProps = Omit<ComponentProps<typeof SdkTabs>, "class"> & {
+type TabsProps = Omit<ComponentProps<typeof TabsPrimitive.Tabs>, "class"> & {
   class?: string
 }
 const Tabs = (props: TabsProps) => {
   const others = omit(props, "class", "orientation")
   return (
-    <SdkTabs
+    <TabsPrimitive.Tabs
       data-orientation={props.orientation ?? "horizontal"}
       orientation={props.orientation ?? "horizontal"}
       class={cn(
@@ -40,7 +35,10 @@ const tabsListVariants = cva(
     }
   }
 )
-type TabsListProps = (Omit<ComponentProps<typeof SdkTabsList>, "class"> & {
+type TabsListProps = (Omit<
+  ComponentProps<typeof TabsPrimitive.TabsList>,
+  "class"
+> & {
   class?: string
 }) &
   VariantProps<typeof tabsListVariants>
@@ -48,7 +46,7 @@ const TabsList = (props: TabsListProps) => {
   const others = omit(props, "variant", "class")
   const variant = () => props.variant ?? "default"
   return (
-    <SdkTabsList
+    <TabsPrimitive.TabsList
       class={cn(tabsListVariants({ variant: variant() }), props.class)}
 
       data-variant={variant()}
@@ -56,11 +54,14 @@ const TabsList = (props: TabsListProps) => {
     />
   )
 }
-type TabTriggerProps = Omit<ComponentProps<typeof SdkTabsTab>, "class"> & {
+type TabTriggerProps = Omit<
+  ComponentProps<typeof TabsPrimitive.TabsTab>,
+  "class"
+> & {
   class?: string
 }
 const TabsTrigger = (props: TabTriggerProps) => (
-  <SdkTabsTab
+  <TabsPrimitive.TabsTab
     {...props}
     class={cn(
       "cn-tabs-trigger relative inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center whitespace-nowrap text-foreground/60 transition-all group-data-[orientation=vertical]/tabs:w-full group-data-[orientation=vertical]/tabs:justify-start hover:text-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-1 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50 dark:text-muted-foreground dark:hover:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0",
@@ -71,11 +72,14 @@ const TabsTrigger = (props: TabTriggerProps) => (
     )}
   />
 )
-type TabsContentProps = Omit<ComponentProps<typeof SdkTabsPanel>, "class"> & {
+type TabsContentProps = Omit<
+  ComponentProps<typeof TabsPrimitive.TabsPanel>,
+  "class"
+> & {
   class?: string
 }
 const TabsContent = (props: TabsContentProps) => (
-  <SdkTabsPanel
+  <TabsPrimitive.TabsPanel
     {...props}
     class={cn("cn-tabs-content flex-1 outline-none", props.class)}
   />

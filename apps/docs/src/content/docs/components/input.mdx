@@ -27,6 +27,12 @@ npx solidui-cli@latest add input
 
 <Steps class="mb-0 pt-2">
 
+<Step>Install the following dependencies:</Step>
+
+```bash
+npm install @ui-sdk/solid @ui-sdk/core
+```
+
 <Step>Copy and paste the following code into your project.</Step>
 
 <ComponentSource name="input" title="components/ui/input.tsx" />
@@ -121,12 +127,28 @@ To add buttons to an input, use the `ButtonGroup` component. See the [Button Gro
 
 <ComponentPreview name="input-button-group" previewClassName="*:max-w-xs" />
 
+## Password
+
+Show the password on request, and which rules it meets while it's typed. Check the rules on your server too.
+
+<ComponentPreview name="input-password" previewClassName="*:max-w-xs" />
+
 ## Form
 
 A full form example with multiple inputs, a select, and a button.
 
 <ComponentPreview name="input-form" previewClassName="h-[32rem]" />
 
-API Reference
+## Controlled
 
-All native `input` attributes are forwarded to the root element.
+Pass `value` and `onValueChange` to control the input. `onValueChange` receives the new text and change details whose `reason` says what changed it. For a starting value the user edits freely, use `defaultValue`.
+
+```tsx
+const [name, setName] = createSignal("Pedro Duarte")
+
+<Input value={name()} onValueChange={setName} />
+```
+
+## API Reference
+
+Input renders UI SDK's Input, which forwards every native `input` attribute. See the [UI SDK Input API](https://ui-sdk.dev/docs/solid/components/input) for `value`, `defaultValue`, `onValueChange` and `controller`.

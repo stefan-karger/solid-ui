@@ -87,7 +87,10 @@ export default function TraceCommit() {
         <TraceCollapsibleTrigger>
           <TraceLine>
             <TraceIcon>
-              <IconPlaceholder lucide="GitCommitHorizontalIcon" />
+              <IconPlaceholder
+                lucide="GitCommitHorizontalIcon"
+                solar="GitCommitIcon"
+              />
             </TraceIcon>
             <TraceTitle>Committed a1b2c3: Fix the login redirect</TraceTitle>
           </TraceLine>
@@ -101,9 +104,15 @@ export default function TraceCommit() {
                     <TraceLine>
                       <TraceIcon>
                         {file.added ? (
-                          <IconPlaceholder lucide="FilePlusIcon" />
+                          <IconPlaceholder
+                            lucide="FilePlusIcon"
+                            solar="FilePlusIcon"
+                          />
                         ) : (
-                          <IconPlaceholder lucide="FilePenIcon" />
+                          <IconPlaceholder
+                            lucide="FilePenIcon"
+                            solar="FilePenIcon"
+                          />
                         )}
                       </TraceIcon>
                       <TraceTitle>
@@ -113,7 +122,10 @@ export default function TraceCommit() {
                         +{file.additions} −{file.deletions}
                       </TraceDescription>
                       <TraceIcon>
-                        <IconPlaceholder lucide="ChevronRightIcon" />
+                        <IconPlaceholder
+                          lucide="ChevronRightIcon"
+                          solar="AltArrowRightIcon"
+                        />
                       </TraceIcon>
                     </TraceLine>
                   </SheetTrigger>

@@ -1,3 +1,4 @@
+import { isComposing } from "@ui-sdk/core"
 import { For, createSignal } from "solid-js"
 
 import { IconPlaceholder } from "~/registry/icons/icon-placeholder"
@@ -77,7 +78,11 @@ export default function ModelSelectorDemo() {
             onInput={(event) => setText(event.currentTarget.value)}
             placeholder="Ask the agent to change your code..."
             onKeyDown={(event) => {
-              if (event.key === "Enter" && !event.shiftKey) {
+              if (
+                event.key === "Enter" &&
+                !event.shiftKey &&
+                !isComposing(event)
+              ) {
                 event.preventDefault()
                 formRef?.requestSubmit()
               }
@@ -86,14 +91,12 @@ export default function ModelSelectorDemo() {
           />
           <InputGroupAddon align="block-end">
             <InputGroupButton
-              type="submit"
               size="icon-sm"
               variant="outline"
               class="rounded-full"
-              disabled={canSend()}
               aria-label="Attach"
             >
-              <IconPlaceholder lucide="PlusIcon" />
+              <IconPlaceholder lucide="PlusIcon" solar="AddIcon" />
             </InputGroupButton>
             <DropdownMenu>
               <DropdownMenuTrigger
@@ -106,7 +109,10 @@ export default function ModelSelectorDemo() {
                     class="ml-auto"
                   >
                     {currentModel().name}
-                    <IconPlaceholder lucide="ChevronDownIcon" />
+                    <IconPlaceholder
+                      lucide="ChevronDownIcon"
+                      solar="AltArrowDownIcon"
+                    />
                   </InputGroupButton>
                 )}
               />
@@ -152,7 +158,10 @@ export default function ModelSelectorDemo() {
                   >
                     <span class="text-muted-foreground">Effort</span>
                     {currentEffort().name}
-                    <IconPlaceholder lucide="ChevronDownIcon" />
+                    <IconPlaceholder
+                      lucide="ChevronDownIcon"
+                      solar="AltArrowDownIcon"
+                    />
                   </InputGroupButton>
                 )}
               />
@@ -184,7 +193,7 @@ export default function ModelSelectorDemo() {
               disabled={!canSend()}
               aria-label="Send"
             >
-              <IconPlaceholder lucide="ArrowUpIcon" />
+              <IconPlaceholder lucide="ArrowUpIcon" solar="ArrowUpIcon" />
             </InputGroupButton>
           </InputGroupAddon>
         </InputGroup>

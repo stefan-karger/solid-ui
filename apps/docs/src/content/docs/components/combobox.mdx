@@ -65,8 +65,10 @@ import {
   ComboboxList,
   ComboboxEmpty
 } from "~/components/ui/combobox"
+```
 
-;<Combobox>
+```tsx
+<Combobox>
   <ComboboxInput
     aria-label="Framework"
     placeholder="Select a framework"
@@ -82,7 +84,7 @@ import {
 </Combobox>
 ```
 
-Use `value` and `onValueChange` for selection, and `query` and `onQueryChange` for controlled search text. Set `autoHighlight="always"` to highlight an option as the list opens. Object values use `itemToValue` and `itemToLabel`. Multiple selection uses `multiple`, `ComboboxChips`, `ComboboxValue`, `ComboboxChip`, and `ComboboxChipRemove`.
+Use `value` and `onValueChange` for selection, and `query` and `onQueryChange` for controlled search text. Set `autoHighlight="always"` to highlight an option as the list opens. Object values use `itemToValue` and `itemToLabel`. Multiple selection uses `multiple`, `ComboboxChips`, `ComboboxValue`, `ComboboxChip`, and `ComboboxChipRemove`. `maxSelected` limits how many can be chosen.
 
 ## Composition
 
@@ -151,6 +153,18 @@ Use `multiple` and `ComboboxChips` to select more than one option and show each 
 
 <ComponentPreview name="combobox-multiple" />
 
+## Select All
+
+`ComboboxSelectAll` chooses every option that matches the search, or the ones in its `ComboboxGroup`. Add `ComboboxChipsOverflow` to keep the chips on one line: those that don't fit become a count.
+
+<ComponentPreview name="combobox-select-all" />
+
+## Create Option
+
+`ComboboxCreate` offers what was typed when no option has that label. Save it in `onCreate`, then add it to your options and the value. The option is off while the promise you return is pending. To show why saving failed, pass a function as `children` and read `state.error`.
+
+<ComponentPreview name="combobox-create" />
+
 ## Clear Button
 
 Use `showClear` on `ComboboxInput` to show a clear button.
@@ -192,6 +206,12 @@ Use the `autoHighlight` prop to automatically highlight the first item on filter
 Use the `render` prop on `ComboboxTrigger` to open the popup from a button. Put `ComboboxInput` inside `ComboboxContent` to search within the popup.
 
 <ComponentPreview name="combobox-popup" />
+
+## Assignee
+
+A popup with avatars, and an option for no one.
+
+<ComponentPreview name="combobox-assignee" />
 
 ## Input Group
 

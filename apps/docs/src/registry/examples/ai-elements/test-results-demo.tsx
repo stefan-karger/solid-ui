@@ -112,7 +112,7 @@ function TestRow(componentProps: { test: Test }) {
           <TraceCollapsibleTrigger>
             <TraceLine status="error">
               <TraceIcon>
-                <IconPlaceholder lucide="XIcon" />
+                <IconPlaceholder lucide="XIcon" solar="CloseIcon" />
               </TraceIcon>
               <TraceTitle>{test.name}</TraceTitle>
             </TraceLine>
@@ -131,9 +131,12 @@ function TestRow(componentProps: { test: Test }) {
       <TraceLine>
         <TraceIcon>
           {test.status === "skipped" ? (
-            <IconPlaceholder lucide="CircleDashedIcon" />
+            <IconPlaceholder
+              lucide="CircleDashedIcon"
+              solar="CircleDashedIcon"
+            />
           ) : (
-            <IconPlaceholder lucide="CheckIcon" />
+            <IconPlaceholder lucide="CheckIcon" solar="CheckIcon" />
           )}
         </TraceIcon>
         <TraceTitle>
@@ -158,7 +161,7 @@ function TestResultsRow(componentProps: {
       return (
         <TraceLine status={running ? "running" : "error"}>
           <TraceIcon>
-            <IconPlaceholder lucide="FlaskConicalIcon" />
+            <IconPlaceholder lucide="FlaskConicalIcon" solar="FlaskIcon" />
           </TraceIcon>
           <TraceTitle>
             {running ? "Running" : "Failed to run"} {command}
@@ -173,7 +176,7 @@ function TestResultsRow(componentProps: {
         <TraceCollapsibleTrigger>
           <TraceLine status={summary.failed > 0 ? "error" : undefined}>
             <TraceIcon>
-              <IconPlaceholder lucide="FlaskConicalIcon" />
+              <IconPlaceholder lucide="FlaskConicalIcon" solar="FlaskIcon" />
             </TraceIcon>
             <TraceTitle>Ran {formatCounts(summary)}</TraceTitle>
           </TraceLine>
@@ -193,7 +196,10 @@ function TestResultsRow(componentProps: {
                             status={counts.failed > 0 ? "error" : undefined}
                           >
                             <TraceIcon>
-                              <IconPlaceholder lucide="FileCodeIcon" />
+                              <IconPlaceholder
+                                lucide="FileCodeIcon"
+                                solar="FileCodeIcon"
+                              />
                             </TraceIcon>
                             <TraceTitle>
                               {suite.name}, {formatCounts(counts)}

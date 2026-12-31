@@ -44,7 +44,11 @@ export default function ItemDropdown() {
         class="w-fit"
       >
         Select
-        <IconPlaceholder lucide="ChevronDownIcon" class="size-4" />
+        <IconPlaceholder
+          lucide="ChevronDownIcon"
+          solar="AltArrowDownIcon"
+          class="size-4"
+        />
       </DropdownMenuTrigger>
       <DropdownMenuContent side="bottom" align="end" class="w-56">
         <DropdownMenuGroup>

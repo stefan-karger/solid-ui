@@ -1,5 +1,23 @@
 # @solid-ui/cli
 
+## 1.0.3
+
+### Patch Changes
+
+- [#316](https://github.com/stefan-karger/solid-ui/pull/316) [`9810621`](https://github.com/stefan-karger/solid-ui/commit/9810621fb9144e04f2e6db0872f2ec6eed628875) Thanks [@stefan-karger](https://github.com/stefan-karger)! - New installs pin UI SDK 0.1.0-beta.26, the build the components are tested with.
+
+## 1.0.2
+
+### Patch Changes
+
+- [#284](https://github.com/stefan-karger/solid-ui/pull/284) [`bcb88c1`](https://github.com/stefan-karger/solid-ui/commit/bcb88c13cb1f614937341da61d2aff3692925f87) Thanks [@stefan-karger](https://github.com/stefan-karger)! - New installs start at `tw-animate-css` 1.5.0 and the current Fontsource and Shiki releases, the versions the components are tested with.
+
+## 1.0.1
+
+### Patch Changes
+
+- [#253](https://github.com/stefan-karger/solid-ui/pull/253) [`d777b59`](https://github.com/stefan-karger/solid-ui/commit/d777b5920780184d44c2b98e28be9bc21ea48c05) Thanks [@stefan-karger](https://github.com/stefan-karger)! - On Yarn 2 or later, the commands the CLI suggests use `yarn dlx` instead of `npx`. New installs start at `tailwind-merge` 3.7.3, the version the components are tested with.
+
 ## 1.0.0
 
 ### Major Changes

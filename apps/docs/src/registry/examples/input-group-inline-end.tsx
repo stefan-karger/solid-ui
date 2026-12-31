@@ -17,7 +17,11 @@ export default function InputGroupInlineEnd() {
           type="password"
         />
         <InputGroupAddon align="inline-end">
-          <IconPlaceholder lucide="EyeOffIcon" class="size-4" />
+          <IconPlaceholder
+            lucide="EyeOffIcon"
+            solar="EyeOffIcon"
+            class="size-4"
+          />
         </InputGroupAddon>
       </InputGroup>
       <FieldDescription>Icon positioned at the end.</FieldDescription>

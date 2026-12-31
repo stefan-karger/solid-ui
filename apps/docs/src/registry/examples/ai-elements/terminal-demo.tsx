@@ -157,7 +157,7 @@ function CommandRow(componentProps: {
             status={running ? "running" : failed ? "error" : undefined}
           >
             <TraceIcon>
-              <IconPlaceholder lucide="TerminalIcon" />
+              <IconPlaceholder lucide="TerminalIcon" solar="ProgrammingIcon" />
             </TraceIcon>
             <TraceTitle>{getTitle(part, running)}</TraceTitle>
           </TraceLine>

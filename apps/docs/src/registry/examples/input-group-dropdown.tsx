@@ -34,7 +34,11 @@ export default function InputGroupDropdown() {
               )}
               aria-label="More"
             >
-              <IconPlaceholder lucide="EllipsisIcon" class="size-4" />
+              <IconPlaceholder
+                lucide="EllipsisIcon"
+                solar="bold/MenuDotsIcon"
+                class="size-4"
+              />
             </DropdownMenuTrigger>
             <DropdownMenuContent>
               <DropdownMenuGroup>
@@ -58,7 +62,11 @@ export default function InputGroupDropdown() {
               class="pr-1.5 text-xs"
             >
               {scope()}
-              <IconPlaceholder lucide="ChevronDownIcon" class="size-3" />
+              <IconPlaceholder
+                lucide="ChevronDownIcon"
+                solar="AltArrowDownIcon"
+                class="size-3"
+              />
             </DropdownMenuTrigger>
             <DropdownMenuContent class="[--radius:0.95rem]">
               <DropdownMenuGroup>

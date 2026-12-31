@@ -17,7 +17,10 @@ export default function ReasoningDuration() {
         <TraceCollapsibleTrigger>
           <TraceLine>
             <TraceIcon>
-              <IconPlaceholder lucide="CircleCheckIcon" />
+              <IconPlaceholder
+                lucide="CircleCheckIcon"
+                solar="CheckCircleIcon"
+              />
             </TraceIcon>
             <TraceTitle>Thought</TraceTitle>
             <TraceDescription>12s</TraceDescription>

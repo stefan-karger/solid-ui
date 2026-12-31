@@ -19,20 +19,32 @@ export default function DropdownMenuIcons() {
       </DropdownMenuTrigger>
       <DropdownMenuContent>
         <DropdownMenuItem>
-          <IconPlaceholder lucide="UserIcon" class="size-4" />
+          <IconPlaceholder lucide="UserIcon" solar="UserIcon" class="size-4" />
           Profile
         </DropdownMenuItem>
         <DropdownMenuItem>
-          <IconPlaceholder lucide="CreditCardIcon" class="size-4" />
+          <IconPlaceholder
+            lucide="CreditCardIcon"
+            solar="CardIcon"
+            class="size-4"
+          />
           Billing
         </DropdownMenuItem>
         <DropdownMenuItem>
-          <IconPlaceholder lucide="SettingsIcon" class="size-4" />
+          <IconPlaceholder
+            lucide="SettingsIcon"
+            solar="SettingsIcon"
+            class="size-4"
+          />
           Settings
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem variant="destructive">
-          <IconPlaceholder lucide="LogOutIcon" class="size-4" />
+          <IconPlaceholder
+            lucide="LogOutIcon"
+            solar="LogoutIcon"
+            class="size-4"
+          />
           Log out
         </DropdownMenuItem>
       </DropdownMenuContent>

@@ -6,19 +6,19 @@ export default function MarkerIconDemo() {
     <div class="flex w-full max-w-sm flex-col gap-12 py-12">
       <Marker>
         <MarkerIcon>
-          <IconPlaceholder lucide="GitBranchIcon" />
+          <IconPlaceholder lucide="GitBranchIcon" solar="GitBranchIcon" />
         </MarkerIcon>
         <MarkerContent>Switched to a new branch</MarkerContent>
       </Marker>
       <Marker variant="separator">
         <MarkerIcon>
-          <IconPlaceholder lucide="SearchIcon" />
+          <IconPlaceholder lucide="SearchIcon" solar="MagnifierIcon" />
         </MarkerIcon>
         <MarkerContent>Explored 4 files</MarkerContent>
       </Marker>
       <Marker class="flex-col">
         <MarkerIcon>
-          <IconPlaceholder lucide="BookOpenCheckIcon" />
+          <IconPlaceholder lucide="BookOpenCheckIcon" solar="BookCheckIcon" />
         </MarkerIcon>
         <MarkerContent>Syncing completed</MarkerContent>
       </Marker>

@@ -1,3 +1,4 @@
+import { isComposing } from "@ui-sdk/core"
 import { For, createSignal, createMemo } from "solid-js"
 
 import { IconPlaceholder } from "~/registry/icons/icon-placeholder"
@@ -207,7 +208,10 @@ export default function ChatDemo() {
                     }}
                     disabled={busy()}
                   >
-                    <IconPlaceholder lucide="RotateCwIcon" />
+                    <IconPlaceholder
+                      lucide="RotateCwIcon"
+                      solar="RestartIcon"
+                    />
                   </Button>
                 )}
               />
@@ -221,7 +225,10 @@ export default function ChatDemo() {
               <Empty class="h-full">
                 <EmptyHeader>
                   <EmptyMedia variant="icon">
-                    <IconPlaceholder lucide="MessageCircleDashedIcon" />
+                    <IconPlaceholder
+                      lucide="MessageCircleDashedIcon"
+                      solar="ChatRoundIcon"
+                    />
                   </EmptyMedia>
                   <EmptyTitle>What should we build?</EmptyTitle>
                   <EmptyDescription>
@@ -320,7 +327,11 @@ export default function ChatDemo() {
                   aria-label="Message"
                   class="min-h-14"
                   onKeyDown={(event) => {
-                    if (event.key === "Enter" && !event.shiftKey) {
+                    if (
+                      event.key === "Enter" &&
+                      !event.shiftKey &&
+                      !isComposing(event)
+                    ) {
                       event.preventDefault()
                       formRef?.requestSubmit()
                     }
@@ -337,22 +348,31 @@ export default function ChatDemo() {
                           size="icon-sm"
                           variant="outline"
                         >
-                          <IconPlaceholder lucide="PlusIcon" />
+                          <IconPlaceholder lucide="PlusIcon" solar="AddIcon" />
                         </InputGroupButton>
                       )}
                     />
                     <DropdownMenuContent align="start" side="top" class="w-44">
                       <DropdownMenuItem>
-                        <IconPlaceholder lucide="PaperclipIcon" />
+                        <IconPlaceholder
+                          lucide="PaperclipIcon"
+                          solar="PaperclipIcon"
+                        />
                         Add Photos & Files
                       </DropdownMenuItem>
                       <DropdownMenuSeparator />
                       <DropdownMenuItem>
-                        <IconPlaceholder lucide="TelescopeIcon" />
+                        <IconPlaceholder
+                          lucide="TelescopeIcon"
+                          solar="TelescopeIcon"
+                        />
                         Deep Research
                       </DropdownMenuItem>
                       <DropdownMenuItem>
-                        <IconPlaceholder lucide="GlobeIcon" />
+                        <IconPlaceholder
+                          lucide="GlobeIcon"
+                          solar="GlobalIcon"
+                        />
                         Web Search
                       </DropdownMenuItem>
                     </DropdownMenuContent>
@@ -364,7 +384,7 @@ export default function ChatDemo() {
                     disabled={!canSend()}
                     class="ml-auto"
                   >
-                    <IconPlaceholder lucide="ArrowUpIcon" />
+                    <IconPlaceholder lucide="ArrowUpIcon" solar="ArrowUpIcon" />
                     <span class="sr-only">Send</span>
                   </InputGroupButton>
                 </InputGroupAddon>
@@ -405,10 +425,14 @@ function ReasoningRow(componentProps: { text: string; running: boolean }) {
               {running ? (
                 <IconPlaceholder
                   lucide="LoaderCircleIcon"
+                  solar="LoaderIcon"
                   class="animate-spin"
                 />
               ) : (
-                <IconPlaceholder lucide="CircleCheckIcon" />
+                <IconPlaceholder
+                  lucide="CircleCheckIcon"
+                  solar="CheckCircleIcon"
+                />
               )}
             </TraceIcon>
             <TraceTitle>{running ? "Thinking" : "Thought"}</TraceTitle>
@@ -435,7 +459,10 @@ function ToolRow(componentProps: { part: ToolPart; streaming: boolean }) {
           <TraceCollapsibleTrigger>
             <TraceLine status={failed ? "error" : undefined}>
               <TraceIcon>
-                <IconPlaceholder lucide="TerminalIcon" />
+                <IconPlaceholder
+                  lucide="TerminalIcon"
+                  solar="ProgrammingIcon"
+                />
               </TraceIcon>
               <TraceTitle>
                 {failed ? "Failed to run" : "Ran"} {command}
@@ -455,7 +482,7 @@ function ToolRow(componentProps: { part: ToolPart; streaming: boolean }) {
     return (
       <TraceLine status={streaming ? "running" : "error"}>
         <TraceIcon>
-          <IconPlaceholder lucide="TerminalIcon" />
+          <IconPlaceholder lucide="TerminalIcon" solar="ProgrammingIcon" />
         </TraceIcon>
         <TraceTitle>
           {streaming ? "Running" : "Failed to run"} {command}

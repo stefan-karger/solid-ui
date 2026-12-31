@@ -4,7 +4,8 @@ import { Button } from "~/registry/ui/button"
 export default function ButtonIcon() {
   return (
     <Button variant="outline" size="sm">
-      <IconPlaceholder lucide="GitBranchIcon" /> New Branch
+      <IconPlaceholder lucide="GitBranchIcon" solar="GitBranchIcon" /> New
+      Branch
     </Button>
   )
 }

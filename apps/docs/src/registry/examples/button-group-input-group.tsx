@@ -18,7 +18,7 @@ export default function ButtonGroupInputGroup() {
     <ButtonGroup class="[--radius:9999rem]">
       <ButtonGroup>
         <Button aria-label="Add" size="icon" variant="outline">
-          <IconPlaceholder lucide="PlusIcon" class="size-4" />
+          <IconPlaceholder lucide="PlusIcon" solar="AddIcon" class="size-4" />
         </Button>
       </ButtonGroup>
       <ButtonGroup class="flex-1">
@@ -37,11 +37,15 @@ export default function ButtonGroupInputGroup() {
                 render={(partProps) => (
                   <InputGroupButton {...partProps} size="icon-xs" />
                 )}
-                class="data-[active=true]:bg-primary data-[active=true]:text-primary-foreground"
+                class="data-active:bg-primary data-active:text-primary-foreground"
                 data-active={voiceEnabled()}
                 onClick={() => setVoiceEnabled((value) => !value)}
               >
-                <IconPlaceholder lucide="AudioLinesIcon" class="size-4" />
+                <IconPlaceholder
+                  lucide="AudioLinesIcon"
+                  solar="SoundwaveIcon"
+                  class="size-4"
+                />
               </TooltipTrigger>
               <TooltipContent>Voice Mode</TooltipContent>
             </Tooltip>

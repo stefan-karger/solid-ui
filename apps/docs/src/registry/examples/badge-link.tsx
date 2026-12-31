@@ -5,7 +5,11 @@ export default function BadgeAsLink() {
   return (
     <Badge as="a" href="#link">
       Open Link{" "}
-      <IconPlaceholder lucide="ArrowUpRightIcon" data-icon="inline-end" />
+      <IconPlaceholder
+        lucide="ArrowUpRightIcon"
+        solar="ArrowRightUpIcon"
+        data-icon="inline-end"
+      />
     </Badge>
   )
 }

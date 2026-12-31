@@ -4,10 +4,26 @@
 // packages/registry/src/transformers/transform-icons.ts, MIT). The docs and
 // the CLI resolve each placeholder to the library's component.
 //
-// Presets store the library's index, in shadcn's order: lucide, hugeicons,
-// tabler, phosphor, remixicon. Add a library only in that order.
+// `preset` is the library's index in preset codes, which follow shadcn's
+// order: lucide 0, hugeicons 1, tabler 2, phosphor 3, remixicon 4. Solar isn't
+// one of shadcn's libraries and takes the field's last index instead.
 export const iconLibraries = {
-  lucide: { name: "lucide", title: "Lucide", package: "@lucide/solid" }
+  lucide: {
+    name: "lucide",
+    title: "Lucide",
+    package: "@lucide/solid",
+    module: "@lucide/solid",
+    preset: 0
+  },
+  // The package root exports all six styles and loads over 10,000 modules in
+  // development, so icons come from the style's own entry.
+  solar: {
+    name: "solar",
+    title: "Solar",
+    package: "@solar-icons/solid-v2",
+    module: "@solar-icons/solid-v2/linear",
+    preset: 63
+  }
 } as const
 
 export type IconLibraryName = keyof typeof iconLibraries
@@ -101,6 +117,36 @@ function findPlaceholders(source: string) {
   )
 }
 
+// Where an icon comes from and what the code calls it. Solar's icons are Linear
+// ones; "bold/LikeIcon" names the Bold one, imported as LikeBoldIcon because
+// both styles use the same names.
+export function iconImport(library: IconLibraryName, icon: string) {
+  const { module, package: packageName } = iconLibraries[library]
+  if (!icon.startsWith("bold/")) return { module, name: icon, local: icon }
+  const name = icon.slice("bold/".length)
+  return {
+    module: `${packageName}/bold`,
+    name,
+    local: name.replace(/Icon$/, "BoldIcon")
+  }
+}
+
+// `{ CheckIcon, LikeIcon as LikeBoldIcon }`, by module.
+export function iconImports(library: IconLibraryName, icons: Iterable<string>) {
+  const modules = new Map<string, Set<string>>()
+  for (const icon of icons) {
+    const { module, name, local } = iconImport(library, icon)
+    const names = modules.get(module) ?? new Set()
+    modules.set(
+      module,
+      names.add(name === local ? name : `${name} as ${local}`)
+    )
+  }
+  return [...modules]
+    .map(([module, names]) => ({ module, names: [...names].sort() }))
+    .sort((a, b) => a.module.localeCompare(b.module))
+}
+
 // The icons a library needs for the placeholders in the source.
 export function iconPlaceholderNames(
   source: string,
@@ -135,7 +181,7 @@ export function transformIcons(
     if (!icon)
       throw new Error(`[icons] IconPlaceholder without a ${library} icon`)
     icons.add(icon)
-    code += `${source.slice(cursor, placeholder.start)}<${icon}`
+    code += `${source.slice(cursor, placeholder.start)}<${iconImport(library, icon).local}`
     cursor = placeholder.nameEnd
     for (const attribute of placeholder.attributes) {
       if (attribute.name && attribute.name in iconLibraries) {
@@ -156,7 +202,9 @@ export function transformIcons(
     if (code.slice(start - 2, start) === "\n\n" && code[end] === "\n") end++
     code = code.slice(0, start) + code.slice(end)
   }
-  return addImport(code, iconLibraries[library].package, [...icons])
+  for (const { module, names } of iconImports(library, icons))
+    code = addImport(code, module, names)
+  return code
 }
 
 // The import declarations at the top of the module. Code samples in strings
@@ -177,7 +225,7 @@ function leadingImports(code: string) {
 
 // Adds the named imports among the package imports, sorted by module.
 function addImport(code: string, module: string, names: string[]) {
-  const line = `import { ${names.sort().join(", ")} } from "${module}"\n`
+  const line = `import { ${names.join(", ")} } from "${module}"\n`
   const packages = leadingImports(code).filter(
     (match) => !/^[.~]/.test(match[1]!)
   )

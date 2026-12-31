@@ -24,7 +24,9 @@ const items: Item[] = [
   {
     name: "briefing-notes.pdf",
     meta: "PDF · 1.4 MB",
-    icon: (props) => <IconPlaceholder lucide="FileTextIcon" {...props} />
+    icon: (props) => (
+      <IconPlaceholder lucide="FileTextIcon" solar="FileTextIcon" {...props} />
+    )
   },
   {
     name: "workspace.png",
@@ -34,12 +36,16 @@ const items: Item[] = [
   {
     name: "customers.csv",
     meta: "CSV · 18 KB",
-    icon: (props) => <IconPlaceholder lucide="TableIcon" {...props} />
+    icon: (props) => (
+      <IconPlaceholder lucide="TableIcon" solar="TableIcon" {...props} />
+    )
   },
   {
     name: "renderer.tsx",
     meta: "TSX · 12 KB",
-    icon: (props) => <IconPlaceholder lucide="FileCodeIcon" {...props} />
+    icon: (props) => (
+      <IconPlaceholder lucide="FileCodeIcon" solar="FileCodeIcon" {...props} />
+    )
   }
 ]
 
@@ -68,7 +74,7 @@ export default function AttachmentGroupDemo() {
                 </AttachmentContent>
                 <AttachmentActions>
                   <AttachmentAction aria-label={`Remove ${item.name}`}>
-                    <IconPlaceholder lucide="XIcon" />
+                    <IconPlaceholder lucide="XIcon" solar="CloseIcon" />
                   </AttachmentAction>
                 </AttachmentActions>
               </Attachment>

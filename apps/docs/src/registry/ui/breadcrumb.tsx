@@ -132,7 +132,11 @@ const BreadcrumbSeparator = <T extends ValidComponent = "span">(
       {...others}
     >
       {props.children ?? separator?.() ?? (
-        <IconPlaceholder lucide="ChevronRightIcon" class="cn-rtl-flip" />
+        <IconPlaceholder
+          lucide="ChevronRightIcon"
+          solar="AltArrowRightIcon"
+          class="cn-rtl-flip"
+        />
       )}
     </Comp>
   )
@@ -151,7 +155,7 @@ const BreadcrumbEllipsis = (props: BreadcrumbEllipsisProps) => (
       props.class
     )}
   >
-    <IconPlaceholder lucide="EllipsisIcon" />
+    <IconPlaceholder lucide="EllipsisIcon" solar="bold/MenuDotsIcon" />
     <span class="sr-only">More</span>
   </span>
 )

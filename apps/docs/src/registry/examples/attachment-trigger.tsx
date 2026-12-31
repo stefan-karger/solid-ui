@@ -24,7 +24,7 @@ export default function AttachmentTriggerDemo() {
       <Dialog>
         <Attachment class="w-full">
           <AttachmentMedia>
-            <IconPlaceholder lucide="FileSearchIcon" />
+            <IconPlaceholder lucide="FileSearchIcon" solar="FileSearchIcon" />
           </AttachmentMedia>
           <AttachmentContent>
             <AttachmentTitle>research-summary.pdf</AttachmentTitle>
@@ -32,10 +32,10 @@ export default function AttachmentTriggerDemo() {
           </AttachmentContent>
           <AttachmentActions>
             <AttachmentAction aria-label="Copy link">
-              <IconPlaceholder lucide="CopyIcon" />
+              <IconPlaceholder lucide="CopyIcon" solar="CopyIcon" />
             </AttachmentAction>
             <AttachmentAction aria-label="Remove research-summary.pdf">
-              <IconPlaceholder lucide="XIcon" />
+              <IconPlaceholder lucide="XIcon" solar="CloseIcon" />
             </AttachmentAction>
           </AttachmentActions>
           <DialogTrigger

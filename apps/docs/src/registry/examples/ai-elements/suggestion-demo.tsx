@@ -1,3 +1,4 @@
+import { isComposing } from "@ui-sdk/core"
 import { For, createSignal } from "solid-js"
 
 import { IconPlaceholder } from "~/registry/icons/icon-placeholder"
@@ -109,7 +110,11 @@ export default function SuggestionDemo() {
               onInput={(event) => setText(event.currentTarget.value)}
               placeholder="Ask the agent to change your code..."
               onKeyDown={(event) => {
-                if (event.key === "Enter" && !event.shiftKey) {
+                if (
+                  event.key === "Enter" &&
+                  !event.shiftKey &&
+                  !isComposing(event)
+                ) {
                   event.preventDefault()
                   formRef?.requestSubmit()
                 }
@@ -123,7 +128,7 @@ export default function SuggestionDemo() {
                 class="rounded-full"
                 aria-label="Attach files"
               >
-                <IconPlaceholder lucide="PlusIcon" />
+                <IconPlaceholder lucide="PlusIcon" solar="AddIcon" />
               </InputGroupButton>
               <InputGroupButton
                 type="submit"
@@ -133,7 +138,7 @@ export default function SuggestionDemo() {
                 disabled={!canSend()}
                 aria-label="Send"
               >
-                <IconPlaceholder lucide="ArrowUpIcon" />
+                <IconPlaceholder lucide="ArrowUpIcon" solar="ArrowUpIcon" />
               </InputGroupButton>
             </InputGroupAddon>
           </InputGroup>

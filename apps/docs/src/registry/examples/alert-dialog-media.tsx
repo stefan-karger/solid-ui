@@ -24,7 +24,7 @@ export default function AlertDialogMediaExample() {
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogMedia>
-            <IconPlaceholder lucide="ShareIcon" />
+            <IconPlaceholder lucide="ShareIcon" solar="ShareIcon" />
           </AlertDialogMedia>
           <AlertDialogTitle>Share this project?</AlertDialogTitle>
           <AlertDialogDescription>

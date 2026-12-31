@@ -134,7 +134,11 @@ export function TraceCollapsibleTrigger(
     >
       {props.children}
       <TraceIcon class="transition-transform group-aria-expanded/trace-collapsible-trigger:rotate-90">
-        <IconPlaceholder lucide="ChevronRightIcon" class="size-4" />
+        <IconPlaceholder
+          lucide="ChevronRightIcon"
+          solar="AltArrowRightIcon"
+          class="size-4"
+        />
       </TraceIcon>
     </CollapsibleTrigger>
   )

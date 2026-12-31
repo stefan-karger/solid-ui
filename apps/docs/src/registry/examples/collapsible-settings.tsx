@@ -37,26 +37,26 @@ export default function CollapsibleSettings() {
               <FieldLabel for="radius-x" class="sr-only">
                 Radius X
               </FieldLabel>
-              <Input id="radius" placeholder="0" value={0} />
+              <Input id="radius" placeholder="0" defaultValue="0" />
             </Field>
             <Field>
               <FieldLabel for="radius-y" class="sr-only">
                 Radius Y
               </FieldLabel>
-              <Input id="radius" placeholder="0" value={0} />
+              <Input id="radius" placeholder="0" defaultValue="0" />
             </Field>
             <CollapsibleContent class="col-span-full grid grid-cols-subgrid gap-2">
               <Field>
                 <FieldLabel for="radius-x" class="sr-only">
                   Radius X
                 </FieldLabel>
-                <Input id="radius" placeholder="0" value={0} />
+                <Input id="radius" placeholder="0" defaultValue="0" />
               </Field>
               <Field>
                 <FieldLabel for="radius-y" class="sr-only">
                   Radius Y
                 </FieldLabel>
-                <Input id="radius" placeholder="0" value={0} />
+                <Input id="radius" placeholder="0" defaultValue="0" />
               </Field>
             </CollapsibleContent>
           </FieldGroup>
@@ -67,9 +67,11 @@ export default function CollapsibleSettings() {
           >
             <Show
               when={isOpen()}
-              fallback={<IconPlaceholder lucide="MaximizeIcon" />}
+              fallback={
+                <IconPlaceholder lucide="MaximizeIcon" solar="MaximizeIcon" />
+              }
             >
-              <IconPlaceholder lucide="MinimizeIcon" />
+              <IconPlaceholder lucide="MinimizeIcon" solar="MinimizeIcon" />
             </Show>
           </CollapsibleTrigger>
         </Collapsible>

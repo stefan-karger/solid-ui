@@ -21,7 +21,7 @@ export default function TraceOpen() {
         <TraceCollapsibleTrigger>
           <TraceLine>
             <TraceIcon>
-              <IconPlaceholder lucide="TerminalIcon" />
+              <IconPlaceholder lucide="TerminalIcon" solar="ProgrammingIcon" />
             </TraceIcon>
             <TraceTitle>Ran node --version</TraceTitle>
           </TraceLine>
@@ -38,7 +38,7 @@ export default function TraceOpen() {
         <TraceCollapsibleTrigger>
           <TraceLine>
             <TraceIcon>
-              <IconPlaceholder lucide="TerminalIcon" />
+              <IconPlaceholder lucide="TerminalIcon" solar="ProgrammingIcon" />
             </TraceIcon>
             <TraceTitle>Ran pnpm --version</TraceTitle>
           </TraceLine>

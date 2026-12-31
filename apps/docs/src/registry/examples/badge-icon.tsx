@@ -7,6 +7,7 @@ export default function BadgeIcon() {
       <Badge>
         <IconPlaceholder
           lucide="CircleCheckIcon"
+          solar="CheckCircleIcon"
           class="size-3"
           data-icon="inline-start"
         />
@@ -16,6 +17,7 @@ export default function BadgeIcon() {
         New
         <IconPlaceholder
           lucide="ArrowRightIcon"
+          solar="ArrowRightIcon"
           class="size-3"
           data-icon="inline-end"
         />
@@ -24,6 +26,7 @@ export default function BadgeIcon() {
         External
         <IconPlaceholder
           lucide="ArrowUpRightIcon"
+          solar="ArrowRightUpIcon"
           class="size-3"
           data-icon="inline-end"
         />

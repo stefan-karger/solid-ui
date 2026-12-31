@@ -1,4 +1,3 @@
-import { IconPlaceholder } from "~/registry/icons/icon-placeholder"
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -10,7 +9,7 @@ import {
 
 export default function BreadcrumbSeparatorDemo() {
   return (
-    <Breadcrumb separator={<IconPlaceholder lucide="DotIcon" />}>
+    <Breadcrumb separator="•">
       <BreadcrumbList>
         <BreadcrumbItem>
           <BreadcrumbLink href="#">Home</BreadcrumbLink>

@@ -10,29 +10,45 @@ afterEach(() => {
   document.body.innerHTML = ""
 })
 
-it("defaults to a non-submitting button and keeps composed slots on anchors", () => {
+it("keeps a composed slot and its variants on the element Button renders", () => {
+  const host = document.createElement("div")
+  document.body.append(host)
+  dispose = render(
+    () => (
+      <AttachmentAction render={(part) => <a {...part} href="#file" />}>
+        Download
+      </AttachmentAction>
+    ),
+    host
+  )
+  const action = host.querySelector("a")
+  expect(action?.dataset.slot).toBe("attachment-action")
+  expect(action?.dataset.variant).toBe("ghost")
+  expect(action?.dataset.size).toBe("icon-xs")
+  expect(action?.getAttribute("href")).toBe("#file")
+})
+
+it("styles a disabled link and keeps pointer events on a focusable one", () => {
   const host = document.createElement("div")
   document.body.append(host)
   dispose = render(
     () => (
       <>
-        <Button>Default</Button>
-        <Button type="submit">Save</Button>
-        <AttachmentAction as="a" href="#file">
-          Download
-        </AttachmentAction>
+        <Button disabled render={(part) => <a {...part} href="#docs" />} />
+        <Button
+          disabled
+          focusableWhenDisabled
+          render={(part) => <a {...part} href="#docs" />}
+        />
       </>
     ),
     host
   )
-  const [button, submit] = host.querySelectorAll("button")
-  expect(button?.type).toBe("button")
-  expect(button?.dataset.slot).toBe("button")
-  expect(submit?.type).toBe("submit")
-  const action = host.querySelector("a")
-  expect(action?.dataset.slot).toBe("attachment-action")
-  expect(action?.dataset.variant).toBe("ghost")
-  expect(action?.dataset.size).toBe("icon-xs")
-  expect(action?.getAttribute("type")).toBeNull()
-  expect(action?.getAttribute("href")).toBe("#file")
+  const links = [...host.querySelectorAll("a[data-disabled]")]
+  expect(links).toHaveLength(2)
+  const [link, focusable] = links.map((element) => element.className)
+  expect(link).toContain("data-disabled:opacity-50")
+  expect(link).toContain("data-disabled:pointer-events-none")
+  expect(focusable).toContain("data-disabled:opacity-50")
+  expect(focusable).not.toContain("data-disabled:pointer-events-none")
 })

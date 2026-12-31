@@ -27,7 +27,7 @@ export default function EmptyInputGroup() {
         <InputGroup class="sm:w-3/4">
           <InputGroupInput placeholder="Try searching for pages..." />
           <InputGroupAddon>
-            <IconPlaceholder lucide="SearchIcon" />
+            <IconPlaceholder lucide="SearchIcon" solar="MagnifierIcon" />
           </InputGroupAddon>
           <InputGroupAddon align="inline-end">
             <Kbd>/</Kbd>

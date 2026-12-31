@@ -49,7 +49,11 @@ export default function ItemGroupExample() {
             </ItemContent>
             <ItemActions>
               <Button class="rounded-full" size="icon" variant="ghost">
-                <IconPlaceholder lucide="PlusIcon" class="size-4" />
+                <IconPlaceholder
+                  lucide="PlusIcon"
+                  solar="AddIcon"
+                  class="size-4"
+                />
               </Button>
             </ItemActions>
           </Item>

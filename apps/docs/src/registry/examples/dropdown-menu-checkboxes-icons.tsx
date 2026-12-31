@@ -35,7 +35,11 @@ export default function DropdownMenuCheckboxesIcons() {
               setNotifications((prev) => ({ ...prev, email: checked === true }))
             }
           >
-            <IconPlaceholder lucide="MailIcon" class="size-4" />
+            <IconPlaceholder
+              lucide="MailIcon"
+              solar="LetterIcon"
+              class="size-4"
+            />
             Email notifications
           </DropdownMenuCheckboxItem>
           <DropdownMenuCheckboxItem
@@ -44,7 +48,11 @@ export default function DropdownMenuCheckboxesIcons() {
               setNotifications((prev) => ({ ...prev, sms: checked === true }))
             }
           >
-            <IconPlaceholder lucide="MessageSquareIcon" class="size-4" />
+            <IconPlaceholder
+              lucide="MessageSquareIcon"
+              solar="ChatSquareIcon"
+              class="size-4"
+            />
             SMS notifications
           </DropdownMenuCheckboxItem>
           <DropdownMenuCheckboxItem
@@ -53,7 +61,11 @@ export default function DropdownMenuCheckboxesIcons() {
               setNotifications((prev) => ({ ...prev, push: checked === true }))
             }
           >
-            <IconPlaceholder lucide="BellIcon" class="size-4" />
+            <IconPlaceholder
+              lucide="BellIcon"
+              solar="BellIcon"
+              class="size-4"
+            />
             Push notifications
           </DropdownMenuCheckboxItem>
         </DropdownMenuGroup>

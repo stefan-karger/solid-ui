@@ -98,12 +98,21 @@ function StatusIcon(componentProps: { status: Status }) {
   const content = createMemo(() => {
     const { status } = componentProps
     if (status === "running") {
-      return <IconPlaceholder lucide="LoaderCircleIcon" class="animate-spin" />
+      return (
+        <IconPlaceholder
+          lucide="LoaderCircleIcon"
+          solar="LoaderIcon"
+          class="animate-spin"
+        />
+      )
     }
     return status === "error" ? (
-      <IconPlaceholder lucide="CircleExclamationPointIcon" />
+      <IconPlaceholder
+        lucide="CircleExclamationPointIcon"
+        solar="DangerCircleIcon"
+      />
     ) : (
-      <IconPlaceholder lucide="CircleCheckIcon" />
+      <IconPlaceholder lucide="CircleCheckIcon" solar="CheckCircleIcon" />
     )
   })
   return <>{content()}</>

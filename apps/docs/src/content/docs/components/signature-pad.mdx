@@ -1,0 +1,271 @@
+---
+title: Signature Pad
+description: An area to sign in with a finger, a pen or the mouse.
+component: true
+new: true
+---
+
+<ComponentPreview name="signature-pad-demo" />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+
+<TabsContent value="cli">
+
+```bash
+npx solidui-cli@latest add signature-pad
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps class="mb-0 pt-2">
+
+<Step>Install the required Solid UI dependencies:</Step>
+
+```bash
+npx solidui-cli@latest add button
+```
+
+<Step>Copy and paste the following code into your project.</Step>
+
+<ComponentSource name="signature-pad" title="components/ui/signature-pad.tsx" />
+
+<Step>Update the import paths to match your project setup.</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx showLineNumbers
+import {
+  SignaturePad,
+  SignaturePadArea,
+  SignaturePadClear,
+  SignaturePadLine
+} from "~/components/ui/signature-pad"
+```
+
+```tsx showLineNumbers
+<SignaturePad>
+  <SignaturePadArea>
+    <SignaturePadLine />
+  </SignaturePadArea>
+  <SignaturePadClear />
+</SignaturePad>
+```
+
+## Composition
+
+```text
+SignaturePad
+├── SignaturePadArea
+│   └── SignaturePadLine
+├── SignaturePadUndo
+├── SignaturePadRedo
+├── SignaturePadClear
+└── SignaturePadExport
+```
+
+The buttons can go anywhere inside `SignaturePad`, also on top of the area.
+
+## Value
+
+The value is a string of SVG path data, and an empty pad is `""`. It's measured in the area's `width` and `height`, 400 by 160 by default, not in screen pixels. A signature drawn on a phone looks the same on a desktop.
+
+To show a signature without the component, use the same size as the `viewBox`:
+
+```tsx showLineNumbers
+<svg
+  viewBox="0 0 400 160"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  role="img"
+  aria-label="Signature"
+>
+  <path d={signature} />
+</svg>
+```
+
+## Examples
+
+### Undo and Redo
+
+`SignaturePadUndo` removes the last stroke, and `SignaturePadRedo` brings it back. The keyboard shortcuts use `useSignaturePad` and UI SDK's `useShortcut`.
+
+<ComponentPreview name="signature-pad-undo" />
+
+### Save and Show
+
+Save the string from `onValueChange` in your database, and pass it back as `value` with `readOnly` to show the signature again.
+
+<ComponentPreview name="signature-pad-save" previewClassName="h-[36rem]" />
+
+### Draw or Type
+
+Drawing needs a pointer. Let people type their name instead, so that everyone can sign.
+
+<ComponentPreview name="signature-pad-type" />
+
+### Export
+
+`SignaturePadExport` downloads the signature as PNG, JPEG, SVG or path data. Images are cropped to the signature, ready to place in a PDF. The ink is black in light and dark mode, on a transparent background or, for JPEG, a white one.
+
+<ComponentPreview name="signature-pad-export" />
+
+## Accessibility
+
+`SignaturePad` is a group. It's named “Signature” unless you pass `aria-label` or `aria-labelledby`. Connect a description or an error with `aria-describedby`. Inside it, screen readers hear whether the pad is signed.
+
+## API Reference
+
+### SignaturePad
+
+Holds the value. In a form, set `name` to submit it and `required` to ask for a signature. `aria-invalid` gives the area the error colors. It also accepts the props of a `div`.
+
+| Prop            | Type                      | Default |
+| --------------- | ------------------------- | ------- |
+| `value`         | `string`                  | -       |
+| `defaultValue`  | `string`                  | `""`    |
+| `onValueChange` | `(value: string) => void` | -       |
+| `name`          | `string`                  | -       |
+| `form`          | `string`                  | -       |
+| `required`      | `boolean`                 | `false` |
+| `disabled`      | `boolean`                 | `false` |
+| `readOnly`      | `boolean`                 | `false` |
+| `class`         | `string`                  | -       |
+
+`onValueChange` runs after each stroke, undo, redo, clear and form reset that changes the value. A disabled pad isn't submitted with a form, a read-only one is.
+
+| Data attribute  | Present when            |
+| --------------- | ----------------------- |
+| `data-empty`    | The pad has no strokes. |
+| `data-disabled` | The pad is disabled.    |
+| `data-readonly` | The pad is read only.   |
+
+### SignaturePadArea
+
+The surface to draw on. It also accepts the props of a `div`.
+
+| Prop          | Type     | Default |
+| ------------- | -------- | ------- |
+| `width`       | `number` | `400`   |
+| `height`      | `number` | `160`   |
+| `strokeWidth` | `number` | `2.5`   |
+| `class`       | `string` | -       |
+
+`width` and `height` set the aspect ratio and the units of the value. The area fills its container. Keep both the same for signatures you already saved.
+
+The ink uses the text color, so `class="text-blue-700"` makes it blue. Inside a [Drawer](/docs/components/drawer), signing doesn't drag the drawer.
+
+### SignaturePadLine
+
+The dashed line to sign on. It isn't part of the value.
+
+| Prop    | Type     | Default |
+| ------- | -------- | ------- |
+| `class` | `string` | -       |
+
+### SignaturePadUndo
+
+Removes the last stroke. It accepts the [Button](/docs/components/button) props except `onClick`, and is disabled while the pad is empty, disabled or read only.
+
+| Prop       | Type                     | Default   |
+| ---------- | ------------------------ | --------- |
+| `variant`  | `ButtonProps["variant"]` | `"ghost"` |
+| `size`     | `ButtonProps["size"]`    | `"sm"`    |
+| `children` | `JSX.Element`            | `"Undo"`  |
+
+### SignaturePadRedo
+
+Brings back the last stroke you undid, until the value changes in another way. It takes the same props as `SignaturePadUndo`, and is disabled while there is nothing to redo.
+
+| Prop       | Type                     | Default   |
+| ---------- | ------------------------ | --------- |
+| `variant`  | `ButtonProps["variant"]` | `"ghost"` |
+| `size`     | `ButtonProps["size"]`    | `"sm"`    |
+| `children` | `JSX.Element`            | `"Redo"`  |
+
+### SignaturePadClear
+
+Removes every stroke. It takes the same props as `SignaturePadUndo`.
+
+| Prop       | Type                     | Default   |
+| ---------- | ------------------------ | --------- |
+| `variant`  | `ButtonProps["variant"]` | `"ghost"` |
+| `size`     | `ButtonProps["size"]`    | `"sm"`    |
+| `children` | `JSX.Element`            | `"Clear"` |
+
+### SignaturePadExport
+
+Downloads the signature. It accepts the [Button](/docs/components/button) props except `onClick`, and also works on a read-only pad.
+
+| Prop       | Type                                    | Default           |
+| ---------- | --------------------------------------- | ----------------- |
+| `format`   | `"png" \| "jpeg" \| "svg" \| "path"`    | `"png"`           |
+| `fileName` | `string`                                | `"signature"`     |
+| `options`  | [Image options](#image-options)         | -                 |
+| `onExport` | `(blob: Blob) => void \| Promise<void>` | -                 |
+| `variant`  | `ButtonProps["variant"]`                | `"outline"`       |
+| `size`     | `ButtonProps["size"]`                   | `"sm"`            |
+| `children` | `JSX.Element`                           | The format's name |
+
+`fileName` goes without the extension. With `onExport` the button hands you the file instead of downloading it, and stays pending while an upload runs.
+
+### Image Options
+
+| Option        | Type      | Default                     |
+| ------------- | --------- | --------------------------- |
+| `crop`        | `boolean` | `true`                      |
+| `padding`     | `number`  | `8`                         |
+| `color`       | `string`  | `"#000"`                    |
+| `background`  | `string`  | Transparent, white for JPEG |
+| `scale`       | `number`  | `3`, for PNG and JPEG       |
+| `width`       | `number`  | The area's `width`          |
+| `height`      | `number`  | The area's `height`         |
+| `strokeWidth` | `number`  | The area's `strokeWidth`    |
+
+A cropped image never goes past the edge of the area, where the ink wasn't visible.
+
+### signatureToBlob and signatureToSvg
+
+Turn a saved value into a file without a pad. `signatureToBlob` takes a `format` and the image options. `signatureToSvg` returns the SVG as a string and also runs on the server.
+
+```tsx showLineNumbers
+const png = await signatureToBlob(signature, { format: "png" })
+const svg = signatureToSvg(signature)
+```
+
+Without a pad, `width`, `height` and `strokeWidth` default to 400, 160 and 2.5.
+
+### useSignaturePad
+
+Reads and changes the pad from a component inside `SignaturePad`, for controls of your own.
+
+| Name       | Type                          | Description                                      |
+| ---------- | ----------------------------- | ------------------------------------------------ |
+| `value`    | `() => string`                | The current value.                               |
+| `isEmpty`  | `() => boolean`               | Whether the pad has no strokes.                  |
+| `isLocked` | `() => boolean`               | Whether the pad is disabled or read only.        |
+| `setValue` | `(value: string) => void`     | Replaces the value, like with a saved one.       |
+| `undo`     | `() => void`                  | Removes the last stroke.                         |
+| `redo`     | `() => void`                  | Brings back the last undone stroke.              |
+| `canRedo`  | `() => boolean`               | Whether there is a stroke to redo.               |
+| `clear`    | `() => void`                  | Removes every stroke.                            |
+| `toBlob`   | `(options?) => Promise<Blob>` | The signature as a file, like `signatureToBlob`. |
+
+`undo`, `redo` and `clear` do nothing while the pad is disabled or read only.

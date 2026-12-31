@@ -16,7 +16,7 @@ export default function ButtonGroupPopover() {
   return (
     <ButtonGroup>
       <Button variant="outline">
-        <IconPlaceholder lucide="BotIcon" class="size-4" />
+        <IconPlaceholder lucide="BotIcon" solar="BotIcon" class="size-4" />
         Copilot
       </Button>
       <Popover>
@@ -26,7 +26,11 @@ export default function ButtonGroupPopover() {
           )}
           aria-label="Open Popover"
         >
-          <IconPlaceholder lucide="ChevronDownIcon" class="size-4" />
+          <IconPlaceholder
+            lucide="ChevronDownIcon"
+            solar="AltArrowDownIcon"
+            class="size-4"
+          />
         </PopoverTrigger>
         <PopoverContent side="bottom" align="end" class="rounded-xl text-sm">
           <PopoverHeader>

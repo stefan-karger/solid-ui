@@ -35,19 +35,19 @@ export default function CodeBlockActionsExample() {
       <CodeBlock>
         <CodeBlockHeader>
           <CodeBlockTitle>
-            <IconPlaceholder lucide="TerminalIcon" />
+            <IconPlaceholder lucide="TerminalIcon" solar="ProgrammingIcon" />
             Terminal
           </CodeBlockTitle>
           <CodeBlockActions>
             <Button
               variant="ghost"
-              size="icon-xs"
+              size="xs"
               aria-label="Wrap lines"
               aria-pressed={wrap() ? "true" : "false"}
               class="aria-pressed:text-foreground"
               onClick={() => setWrap((enabled) => !enabled)}
             >
-              <IconPlaceholder lucide="TextWrapIcon" />
+              Wrap
             </Button>
             <Button
               variant="ghost"
@@ -55,7 +55,10 @@ export default function CodeBlockActionsExample() {
               aria-label="Download"
               onClick={() => download(output, "lint.log")}
             >
-              <IconPlaceholder lucide="DownloadIcon" />
+              <IconPlaceholder
+                lucide="DownloadIcon"
+                solar="DownloadMinimalisticIcon"
+              />
             </Button>
             <CodeBlockCopyButton value={output} />
           </CodeBlockActions>

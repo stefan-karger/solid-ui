@@ -18,7 +18,11 @@ export default function ItemLink() {
           </ItemDescription>
         </ItemContent>
         <ItemActions>
-          <IconPlaceholder lucide="ChevronRightIcon" class="size-4" />
+          <IconPlaceholder
+            lucide="ChevronRightIcon"
+            solar="AltArrowRightIcon"
+            class="size-4"
+          />
         </ItemActions>
       </Item>
 
@@ -36,7 +40,11 @@ export default function ItemLink() {
           </ItemDescription>
         </ItemContent>
         <ItemActions>
-          <IconPlaceholder lucide="ArrowUpRightIcon" class="size-4" />
+          <IconPlaceholder
+            lucide="ArrowUpRightIcon"
+            solar="ArrowRightUpIcon"
+            class="size-4"
+          />
         </ItemActions>
       </Item>
     </div>

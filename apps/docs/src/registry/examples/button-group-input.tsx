@@ -8,7 +8,11 @@ export default function ButtonGroupInput() {
     <ButtonGroup>
       <Input placeholder="Search..." />
       <Button aria-label="Search" variant="outline">
-        <IconPlaceholder lucide="SearchIcon" class="size-4" />
+        <IconPlaceholder
+          lucide="SearchIcon"
+          solar="MagnifierIcon"
+          class="size-4"
+        />
       </Button>
     </ButtonGroup>
   )

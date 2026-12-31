@@ -6,7 +6,7 @@ export default function ButtonDemo() {
     <div class="flex flex-wrap items-center gap-2 md:flex-row">
       <Button variant="outline">Button</Button>
       <Button variant="outline" size="icon" aria-label="Submit">
-        <IconPlaceholder lucide="ArrowUpIcon" />
+        <IconPlaceholder lucide="ArrowUpIcon" solar="ArrowUpIcon" />
       </Button>
     </div>
   )

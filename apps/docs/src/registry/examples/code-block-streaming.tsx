@@ -168,7 +168,7 @@ export default function CodeBlockStreaming() {
         disabled={length() < total}
         onClick={replay}
       >
-        <IconPlaceholder lucide="RotateCcwIcon" />
+        <IconPlaceholder lucide="RotateCcwIcon" solar="RestartIcon" />
         Replay
       </Button>
     </div>

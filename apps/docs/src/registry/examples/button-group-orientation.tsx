@@ -10,10 +10,10 @@ export default function ButtonGroupOrientation() {
       orientation="vertical"
     >
       <Button size="icon" variant="outline">
-        <IconPlaceholder lucide="PlusIcon" class="size-4" />
+        <IconPlaceholder lucide="PlusIcon" solar="AddIcon" class="size-4" />
       </Button>
       <Button size="icon" variant="outline">
-        <IconPlaceholder lucide="MinusIcon" class="size-4" />
+        <IconPlaceholder lucide="MinusIcon" solar="MinusIcon" class="size-4" />
       </Button>
     </ButtonGroup>
   )

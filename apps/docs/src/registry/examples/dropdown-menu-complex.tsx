@@ -39,43 +39,75 @@ export default function DropdownMenuComplex() {
         <DropdownMenuGroup>
           <DropdownMenuLabel>File</DropdownMenuLabel>
           <DropdownMenuItem>
-            <IconPlaceholder lucide="FileIcon" class="size-4" />
+            <IconPlaceholder
+              lucide="FileIcon"
+              solar="FileIcon"
+              class="size-4"
+            />
             New File
             <DropdownMenuShortcut>⌘N</DropdownMenuShortcut>
           </DropdownMenuItem>
           <DropdownMenuItem>
-            <IconPlaceholder lucide="FolderIcon" class="size-4" />
+            <IconPlaceholder
+              lucide="FolderIcon"
+              solar="FolderIcon"
+              class="size-4"
+            />
             New Folder
             <DropdownMenuShortcut>⇧⌘N</DropdownMenuShortcut>
           </DropdownMenuItem>
           <DropdownMenuSub>
             <DropdownMenuSubTrigger>
-              <IconPlaceholder lucide="FolderOpenIcon" class="size-4" />
+              <IconPlaceholder
+                lucide="FolderOpenIcon"
+                solar="FolderOpenIcon"
+                class="size-4"
+              />
               Open Recent
             </DropdownMenuSubTrigger>
             <DropdownMenuSubContent>
               <DropdownMenuGroup>
                 <DropdownMenuLabel>Recent Projects</DropdownMenuLabel>
                 <DropdownMenuItem>
-                  <IconPlaceholder lucide="FileCodeIcon" class="size-4" />
+                  <IconPlaceholder
+                    lucide="FileCodeIcon"
+                    solar="FileCodeIcon"
+                    class="size-4"
+                  />
                   Project Alpha
                 </DropdownMenuItem>
                 <DropdownMenuItem>
-                  <IconPlaceholder lucide="FileCodeIcon" class="size-4" />
+                  <IconPlaceholder
+                    lucide="FileCodeIcon"
+                    solar="FileCodeIcon"
+                    class="size-4"
+                  />
                   Project Beta
                 </DropdownMenuItem>
                 <DropdownMenuSub>
                   <DropdownMenuSubTrigger>
-                    <IconPlaceholder lucide="EllipsisIcon" class="size-4" />
+                    <IconPlaceholder
+                      lucide="EllipsisIcon"
+                      solar="bold/MenuDotsIcon"
+                      class="size-4"
+                    />
                     More Projects
                   </DropdownMenuSubTrigger>
                   <DropdownMenuSubContent>
                     <DropdownMenuItem>
-                      <IconPlaceholder lucide="FileCodeIcon" class="size-4" />
+                      <IconPlaceholder
+                        lucide="FileCodeIcon"
+                        solar="FileCodeIcon"
+                        class="size-4"
+                      />
                       Project Gamma
                     </DropdownMenuItem>
                     <DropdownMenuItem>
-                      <IconPlaceholder lucide="FileCodeIcon" class="size-4" />
+                      <IconPlaceholder
+                        lucide="FileCodeIcon"
+                        solar="FileCodeIcon"
+                        class="size-4"
+                      />
                       Project Delta
                     </DropdownMenuItem>
                   </DropdownMenuSubContent>
@@ -84,7 +116,11 @@ export default function DropdownMenuComplex() {
               <DropdownMenuSeparator />
               <DropdownMenuGroup>
                 <DropdownMenuItem>
-                  <IconPlaceholder lucide="FolderSearchIcon" class="size-4" />
+                  <IconPlaceholder
+                    lucide="FolderSearchIcon"
+                    solar="FolderSearchIcon"
+                    class="size-4"
+                  />
                   Browse...
                 </DropdownMenuItem>
               </DropdownMenuGroup>
@@ -92,12 +128,20 @@ export default function DropdownMenuComplex() {
           </DropdownMenuSub>
           <DropdownMenuSeparator />
           <DropdownMenuItem>
-            <IconPlaceholder lucide="SaveIcon" class="size-4" />
+            <IconPlaceholder
+              lucide="SaveIcon"
+              solar="DisketteIcon"
+              class="size-4"
+            />
             Save
             <DropdownMenuShortcut>⌘S</DropdownMenuShortcut>
           </DropdownMenuItem>
           <DropdownMenuItem>
-            <IconPlaceholder lucide="DownloadIcon" class="size-4" />
+            <IconPlaceholder
+              lucide="DownloadIcon"
+              solar="DownloadMinimalisticIcon"
+              class="size-4"
+            />
             Export
             <DropdownMenuShortcut>⇧⌘E</DropdownMenuShortcut>
           </DropdownMenuItem>
@@ -113,7 +157,7 @@ export default function DropdownMenuComplex() {
               setNotifications((prev) => ({ ...prev, email: checked === true }))
             }
           >
-            <IconPlaceholder lucide="EyeIcon" class="size-4" />
+            <IconPlaceholder lucide="EyeIcon" solar="EyeIcon" class="size-4" />
             Show Sidebar
           </DropdownMenuCheckboxItem>
           <DropdownMenuCheckboxItem
@@ -122,12 +166,20 @@ export default function DropdownMenuComplex() {
               setNotifications((prev) => ({ ...prev, sms: checked === true }))
             }
           >
-            <IconPlaceholder lucide="LayoutPanelTopIcon" class="size-4" />
+            <IconPlaceholder
+              lucide="LayoutPanelTopIcon"
+              solar="PanelsTopLeftIcon"
+              class="size-4"
+            />
             Show Status Bar
           </DropdownMenuCheckboxItem>
           <DropdownMenuSub>
             <DropdownMenuSubTrigger>
-              <IconPlaceholder lucide="PaletteIcon" class="size-4" />
+              <IconPlaceholder
+                lucide="PaletteIcon"
+                solar="Palette2Icon"
+                class="size-4"
+              />
               Theme
             </DropdownMenuSubTrigger>
             <DropdownMenuSubContent>
@@ -138,15 +190,27 @@ export default function DropdownMenuComplex() {
                   value={theme()}
                 >
                   <DropdownMenuRadioItem value="light">
-                    <IconPlaceholder lucide="SunIcon" class="size-4" />
+                    <IconPlaceholder
+                      lucide="SunIcon"
+                      solar="Sun2Icon"
+                      class="size-4"
+                    />
                     Light
                   </DropdownMenuRadioItem>
                   <DropdownMenuRadioItem value="dark">
-                    <IconPlaceholder lucide="MoonIcon" class="size-4" />
+                    <IconPlaceholder
+                      lucide="MoonIcon"
+                      solar="MoonIcon"
+                      class="size-4"
+                    />
                     Dark
                   </DropdownMenuRadioItem>
                   <DropdownMenuRadioItem value="system">
-                    <IconPlaceholder lucide="MonitorIcon" class="size-4" />
+                    <IconPlaceholder
+                      lucide="MonitorIcon"
+                      solar="MonitorIcon"
+                      class="size-4"
+                    />
                     System
                   </DropdownMenuRadioItem>
                 </DropdownMenuRadioGroup>
@@ -160,33 +224,57 @@ export default function DropdownMenuComplex() {
         <DropdownMenuGroup>
           <DropdownMenuLabel>Account</DropdownMenuLabel>
           <DropdownMenuItem>
-            <IconPlaceholder lucide="UserIcon" class="size-4" />
+            <IconPlaceholder
+              lucide="UserIcon"
+              solar="UserIcon"
+              class="size-4"
+            />
             Profile
             <DropdownMenuShortcut>⇧⌘P</DropdownMenuShortcut>
           </DropdownMenuItem>
           <DropdownMenuItem>
-            <IconPlaceholder lucide="CreditCardIcon" class="size-4" />
+            <IconPlaceholder
+              lucide="CreditCardIcon"
+              solar="CardIcon"
+              class="size-4"
+            />
             Billing
           </DropdownMenuItem>
           <DropdownMenuSub>
             <DropdownMenuSubTrigger>
-              <IconPlaceholder lucide="SettingsIcon" class="size-4" />
+              <IconPlaceholder
+                lucide="SettingsIcon"
+                solar="SettingsIcon"
+                class="size-4"
+              />
               Settings
             </DropdownMenuSubTrigger>
             <DropdownMenuSubContent>
               <DropdownMenuGroup>
                 <DropdownMenuLabel>Preferences</DropdownMenuLabel>
                 <DropdownMenuItem>
-                  <IconPlaceholder lucide="KeyboardIcon" class="size-4" />
+                  <IconPlaceholder
+                    lucide="KeyboardIcon"
+                    solar="KeyboardIcon"
+                    class="size-4"
+                  />
                   Keyboard Shortcuts
                 </DropdownMenuItem>
                 <DropdownMenuItem>
-                  <IconPlaceholder lucide="LanguagesIcon" class="size-4" />
+                  <IconPlaceholder
+                    lucide="LanguagesIcon"
+                    solar="TranslateIcon"
+                    class="size-4"
+                  />
                   Language
                 </DropdownMenuItem>
                 <DropdownMenuSub>
                   <DropdownMenuSubTrigger>
-                    <IconPlaceholder lucide="BellIcon" class="size-4" />
+                    <IconPlaceholder
+                      lucide="BellIcon"
+                      solar="BellIcon"
+                      class="size-4"
+                    />
                     Notifications
                   </DropdownMenuSubTrigger>
                   <DropdownMenuSubContent>
@@ -201,7 +289,11 @@ export default function DropdownMenuComplex() {
                           }))
                         }
                       >
-                        <IconPlaceholder lucide="BellIcon" class="size-4" />
+                        <IconPlaceholder
+                          lucide="BellIcon"
+                          solar="BellIcon"
+                          class="size-4"
+                        />
                         Push Notifications
                       </DropdownMenuCheckboxItem>
                       <DropdownMenuCheckboxItem
@@ -213,7 +305,11 @@ export default function DropdownMenuComplex() {
                           }))
                         }
                       >
-                        <IconPlaceholder lucide="MailIcon" class="size-4" />
+                        <IconPlaceholder
+                          lucide="MailIcon"
+                          solar="LetterIcon"
+                          class="size-4"
+                        />
                         Email Notifications
                       </DropdownMenuCheckboxItem>
                     </DropdownMenuGroup>
@@ -223,7 +319,11 @@ export default function DropdownMenuComplex() {
               <DropdownMenuSeparator />
               <DropdownMenuGroup>
                 <DropdownMenuItem>
-                  <IconPlaceholder lucide="ShieldIcon" class="size-4" />
+                  <IconPlaceholder
+                    lucide="ShieldIcon"
+                    solar="ShieldMinimalisticIcon"
+                    class="size-4"
+                  />
                   Privacy and Security
                 </DropdownMenuItem>
               </DropdownMenuGroup>
@@ -235,11 +335,19 @@ export default function DropdownMenuComplex() {
 
         <DropdownMenuGroup>
           <DropdownMenuItem>
-            <IconPlaceholder lucide="CircleQuestionMarkIcon" class="size-4" />
+            <IconPlaceholder
+              lucide="CircleQuestionMarkIcon"
+              solar="QuestionCircleIcon"
+              class="size-4"
+            />
             Help and Support
           </DropdownMenuItem>
           <DropdownMenuItem>
-            <IconPlaceholder lucide="FileTextIcon" class="size-4" />
+            <IconPlaceholder
+              lucide="FileTextIcon"
+              solar="FileTextIcon"
+              class="size-4"
+            />
             Documentation
           </DropdownMenuItem>
         </DropdownMenuGroup>
@@ -248,7 +356,11 @@ export default function DropdownMenuComplex() {
 
         <DropdownMenuGroup>
           <DropdownMenuItem variant="destructive">
-            <IconPlaceholder lucide="LogOutIcon" class="size-4" />
+            <IconPlaceholder
+              lucide="LogOutIcon"
+              solar="LogoutIcon"
+              class="size-4"
+            />
             Sign Out
             <DropdownMenuShortcut>⇧⌘Q</DropdownMenuShortcut>
           </DropdownMenuItem>

@@ -31,7 +31,7 @@ export default function ItemAvatar() {
             size="icon-sm"
             variant="outline"
           >
-            <IconPlaceholder lucide="PlusIcon" class="size-4" />
+            <IconPlaceholder lucide="PlusIcon" solar="AddIcon" class="size-4" />
           </Button>
         </ItemActions>
       </Item>

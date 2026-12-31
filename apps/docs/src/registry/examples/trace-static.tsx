@@ -6,7 +6,7 @@ export default function TraceStatic() {
     <Trace class="max-w-sm">
       <TraceLine>
         <TraceIcon>
-          <IconPlaceholder lucide="GitBranchIcon" />
+          <IconPlaceholder lucide="GitBranchIcon" solar="GitBranchIcon" />
         </TraceIcon>
         <TraceTitle>Created branch fix/frozen-lockfile</TraceTitle>
       </TraceLine>

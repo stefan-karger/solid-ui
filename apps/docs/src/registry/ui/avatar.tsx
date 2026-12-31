@@ -1,13 +1,12 @@
 import { type ComponentProps } from "@solidjs/web"
-import {
-  Avatar as SdkAvatar,
-  AvatarImage as SdkAvatarImage,
-  AvatarFallback as SdkAvatarFallback
-} from "@ui-sdk/solid/avatar"
+import * as AvatarPrimitive from "@ui-sdk/solid/avatar"
 import { merge, omit } from "solid-js"
 
 import { cn } from "~/lib/utils"
-type AvatarProps = (Omit<ComponentProps<typeof SdkAvatar>, "class"> & {
+type AvatarProps = (Omit<
+  ComponentProps<typeof AvatarPrimitive.Avatar>,
+  "class"
+> & {
   class?: string
 }) & {
   size?: "sm" | "default" | "lg"
@@ -16,7 +15,7 @@ const Avatar = (props: AvatarProps) => {
   const local = merge({ size: "default" } as const, props) as AvatarProps
   const others = omit(props, "class", "size")
   return (
-    <SdkAvatar
+    <AvatarPrimitive.Avatar
       class={cn(
         "cn-avatar group/avatar relative flex shrink-0 select-none after:absolute after:inset-0 after:border after:border-border after:mix-blend-darken dark:after:mix-blend-lighten",
         local.class
@@ -27,11 +26,14 @@ const Avatar = (props: AvatarProps) => {
     />
   )
 }
-type AvatarImageProps = Omit<ComponentProps<typeof SdkAvatarImage>, "class"> & {
+type AvatarImageProps = Omit<
+  ComponentProps<typeof AvatarPrimitive.AvatarImage>,
+  "class"
+> & {
   class?: string
 }
 const AvatarImage = (props: AvatarImageProps) => (
-  <SdkAvatarImage
+  <AvatarPrimitive.AvatarImage
     {...props}
     class={cn(
       "cn-avatar-image aspect-square size-full object-cover",
@@ -40,13 +42,13 @@ const AvatarImage = (props: AvatarImageProps) => (
   />
 )
 type AvatarFallbackProps = Omit<
-  ComponentProps<typeof SdkAvatarFallback>,
+  ComponentProps<typeof AvatarPrimitive.AvatarFallback>,
   "class"
 > & {
   class?: string
 }
 const AvatarFallback = (props: AvatarFallbackProps) => (
-  <SdkAvatarFallback
+  <AvatarPrimitive.AvatarFallback
     {...props}
     class={cn(
       "cn-avatar-fallback flex size-full items-center justify-center text-sm group-data-[size=sm]/avatar:text-xs",

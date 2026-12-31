@@ -12,7 +12,11 @@ export default function ItemSize() {
     <div class="flex w-full max-w-md flex-col gap-6">
       <Item variant="outline">
         <ItemMedia variant="icon">
-          <IconPlaceholder lucide="InboxIcon" class="size-4" />
+          <IconPlaceholder
+            lucide="InboxIcon"
+            solar="InboxIcon"
+            class="size-4"
+          />
         </ItemMedia>
         <ItemContent>
           <ItemTitle>Default Size</ItemTitle>
@@ -24,7 +28,11 @@ export default function ItemSize() {
 
       <Item size="sm" variant="outline">
         <ItemMedia variant="icon">
-          <IconPlaceholder lucide="InboxIcon" class="size-4" />
+          <IconPlaceholder
+            lucide="InboxIcon"
+            solar="InboxIcon"
+            class="size-4"
+          />
         </ItemMedia>
         <ItemContent>
           <ItemTitle>Small Size</ItemTitle>
@@ -34,7 +42,11 @@ export default function ItemSize() {
 
       <Item size="xs" variant="outline">
         <ItemMedia variant="icon">
-          <IconPlaceholder lucide="InboxIcon" class="size-4" />
+          <IconPlaceholder
+            lucide="InboxIcon"
+            solar="InboxIcon"
+            class="size-4"
+          />
         </ItemMedia>
         <ItemContent>
           <ItemTitle>Extra Small Size</ItemTitle>

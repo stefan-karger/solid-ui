@@ -14,7 +14,7 @@ export default function EmptyBackground() {
     <Empty class="h-full bg-muted/30">
       <EmptyHeader>
         <EmptyMedia variant="icon">
-          <IconPlaceholder lucide="BellIcon" />
+          <IconPlaceholder lucide="BellIcon" solar="BellIcon" />
         </EmptyMedia>
         <EmptyTitle>No Notifications</EmptyTitle>
         <EmptyDescription class="max-w-xs text-pretty">
@@ -23,7 +23,7 @@ export default function EmptyBackground() {
       </EmptyHeader>
       <EmptyContent>
         <Button variant="outline">
-          <IconPlaceholder lucide="RefreshCcwIcon" />
+          <IconPlaceholder lucide="RefreshCcwIcon" solar="RefreshIcon" />
           Refresh
         </Button>
       </EmptyContent>

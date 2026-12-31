@@ -20,19 +20,35 @@ export default function InputGroupTextareaExample() {
           <InputGroupText>Line 1, Column 1</InputGroupText>
           <InputGroupButton class="ml-auto" size="sm" variant="default">
             Run
-            <IconPlaceholder lucide="CornerDownLeftIcon" class="size-4" />
+            <IconPlaceholder
+              lucide="CornerDownLeftIcon"
+              solar="Reply2Icon"
+              class="size-4"
+            />
           </InputGroupButton>
         </InputGroupAddon>
         <InputGroupAddon align="block-start" class="border-b">
           <InputGroupText class="font-mono font-medium">
-            <IconPlaceholder lucide="CodeIcon" class="size-4" />
+            <IconPlaceholder
+              lucide="CodeIcon"
+              solar="CodeIcon"
+              class="size-4"
+            />
             script.js
           </InputGroupText>
           <InputGroupButton class="ml-auto" size="icon-xs">
-            <IconPlaceholder lucide="RefreshCwIcon" class="size-4" />
+            <IconPlaceholder
+              lucide="RefreshCwIcon"
+              solar="RestartIcon"
+              class="size-4"
+            />
           </InputGroupButton>
           <InputGroupButton size="icon-xs" variant="ghost">
-            <IconPlaceholder lucide="CopyIcon" class="size-4" />
+            <IconPlaceholder
+              lucide="CopyIcon"
+              solar="CopyIcon"
+              class="size-4"
+            />
           </InputGroupButton>
         </InputGroupAddon>
       </InputGroup>

@@ -1,5 +1,5 @@
 import { BookOpenIcon, BoxIcon, CornerDownLeftIcon } from "@lucide/solid"
-import { For } from "solid-js"
+import { createSignal, For } from "solid-js"
 
 import type { DocsNavigationGroup } from "~/lib/docs"
 import { Button } from "~/registry/ui/button"
@@ -25,16 +25,21 @@ import { Kbd } from "~/registry/ui/kbd"
 export default function DocsSearch(props: {
   navigation: DocsNavigationGroup[]
 }) {
+  // Mounting every page's item takes a moment, so the list mounts when a
+  // pointer or focus reaches the trigger, ahead of the click, and stays.
+  const [warm, setWarm] = createSignal(false)
   return (
     <Dialog>
       <DialogTrigger
         aria-label="Search documentation"
         shortcut="mod+k"
+        onPointerEnter={() => setWarm(true)}
+        onFocus={() => setWarm(true)}
         render={(part) => (
           <Button
             {...part}
-            variant="outline"
-            class="extend-touch-target relative h-8 min-w-0 shrink justify-start rounded-lg border-none bg-muted px-3 text-sm text-foreground shadow-none transition-colors hover:bg-muted/50 max-sm:hidden md:w-48 md:shrink-0 lg:w-40 xl:w-64 dark:bg-card"
+            variant="secondary"
+            class="extend-touch-target relative min-w-0 shrink justify-start bg-muted text-foreground hover:bg-muted/50 max-sm:hidden md:w-48 md:shrink-0 lg:w-40 xl:w-64 dark:bg-card"
           />
         )}
       >
@@ -44,9 +49,10 @@ export default function DocsSearch(props: {
         </span>
       </DialogTrigger>
       <DialogContent
+        keepMounted={warm()}
         initialFocus="[data-slot=command-input]"
         showCloseButton={false}
-        class="top-[15svh] flex w-[calc(100%-2rem)] max-w-lg translate-y-0 flex-col gap-0 overflow-hidden rounded-xl border-none bg-clip-padding p-0 shadow-2xl ring-4 ring-border/80 dark:ring-border"
+        class="top-[15svh] flex w-[calc(100%-2rem)] max-w-lg translate-y-0 flex-col gap-0 overflow-hidden p-0"
       >
         <DialogHeader class="sr-only">
           <DialogTitle>Search documentation</DialogTitle>
@@ -90,7 +96,7 @@ export default function DocsSearch(props: {
           data-slot="dialog-footer"
           class="flex h-10 shrink-0 items-center gap-2 border-t border-border bg-muted/70 px-4 text-xs font-medium text-muted-foreground"
         >
-          <Kbd class="size-5 min-w-5 rounded-sm border border-border bg-background p-0">
+          <Kbd class="bg-background">
             <CornerDownLeftIcon class="size-3" />
             <span class="sr-only">Enter</span>
           </Kbd>

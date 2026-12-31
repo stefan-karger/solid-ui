@@ -31,7 +31,11 @@ export default function DropdownMenuCheckboxes() {
             checked={showStatusBar()}
             onCheckedChange={setShowStatusBar}
           >
-            <IconPlaceholder lucide="LayoutPanelTopIcon" class="size-4" />
+            <IconPlaceholder
+              lucide="LayoutPanelTopIcon"
+              solar="PanelsTopLeftIcon"
+              class="size-4"
+            />
             Status Bar
           </DropdownMenuCheckboxItem>
           <DropdownMenuCheckboxItem
@@ -39,14 +43,22 @@ export default function DropdownMenuCheckboxes() {
             disabled
             onCheckedChange={setShowActivityBar}
           >
-            <IconPlaceholder lucide="ActivityIcon" class="size-4" />
+            <IconPlaceholder
+              lucide="ActivityIcon"
+              solar="PulseIcon"
+              class="size-4"
+            />
             Activity Bar
           </DropdownMenuCheckboxItem>
           <DropdownMenuCheckboxItem
             checked={showPanel()}
             onCheckedChange={setShowPanel}
           >
-            <IconPlaceholder lucide="PanelLeftIcon" class="size-4" />
+            <IconPlaceholder
+              lucide="PanelLeftIcon"
+              solar="PanelLeftIcon"
+              class="size-4"
+            />
             Panel
           </DropdownMenuCheckboxItem>
         </DropdownMenuGroup>

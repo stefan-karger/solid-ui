@@ -11,12 +11,20 @@ export default function ButtonRtl() {
       data-provider-direction={direction()}
     >
       <Button variant="outline">
-        <IconPlaceholder lucide="ArrowLeftIcon" data-icon="inline-start" />
+        <IconPlaceholder
+          lucide="ArrowLeftIcon"
+          solar="ArrowLeftIcon"
+          data-icon="inline-start"
+        />
         Previous
       </Button>
       <Button>
         Next
-        <IconPlaceholder lucide="ArrowRightIcon" data-icon="inline-end" />
+        <IconPlaceholder
+          lucide="ArrowRightIcon"
+          solar="ArrowRightIcon"
+          data-icon="inline-end"
+        />
       </Button>
     </div>
   )

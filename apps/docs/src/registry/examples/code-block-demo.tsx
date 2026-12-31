@@ -48,19 +48,19 @@ export default function CodeBlockDemo() {
       <CodeBlock>
         <CodeBlockHeader>
           <CodeBlockTitle>
-            <IconPlaceholder lucide="FileCodeIcon" />
+            <IconPlaceholder lucide="FileCodeIcon" solar="FileCodeIcon" />
             app/api/chat/route.ts
           </CodeBlockTitle>
           <CodeBlockActions>
             <Button
               variant="ghost"
-              size="icon-xs"
+              size="xs"
               aria-label="Wrap lines"
               aria-pressed={wrap() ? "true" : "false"}
               class="aria-pressed:text-foreground"
               onClick={() => setWrap(!wrap())}
             >
-              <IconPlaceholder lucide="TextWrapIcon" />
+              Wrap
             </Button>
             <Button
               variant="ghost"
@@ -68,7 +68,10 @@ export default function CodeBlockDemo() {
               aria-label="Download"
               onClick={() => download(code, "route.ts")}
             >
-              <IconPlaceholder lucide="DownloadIcon" />
+              <IconPlaceholder
+                lucide="DownloadIcon"
+                solar="DownloadMinimalisticIcon"
+              />
             </Button>
             <CodeBlockCopyButton value={code} />
           </CodeBlockActions>

@@ -11,7 +11,11 @@ export default function ButtonRounded() {
         Rounded Secondary
       </Button>
       <Button class="rounded-full" size="icon" variant="outline">
-        <IconPlaceholder lucide="SearchIcon" class="size-4" />
+        <IconPlaceholder
+          lucide="SearchIcon"
+          solar="MagnifierIcon"
+          class="size-4"
+        />
         <span class="sr-only">Search</span>
       </Button>
     </div>

@@ -1,7 +1,7 @@
 ---
 import type { MarkdownHeading } from "astro"
-type Props = { headings: MarkdownHeading[]; showTitle?: boolean }
-const { headings, showTitle = true } = Astro.props
+type Props = { headings: MarkdownHeading[] }
+const { headings } = Astro.props
 const entries = headings.filter(
   (heading) => heading.depth === 2 || heading.depth === 3
 )
@@ -13,11 +13,9 @@ const entries = headings.filter(
     class="flex flex-col gap-2 p-4 pt-0 text-sm"
     data-docs-toc
   >
-    {showTitle && (
-      <p class="h-6 bg-background text-xs font-medium text-muted-foreground">
-        On This Page
-      </p>
-    )}
+    <p class="h-6 bg-background text-xs font-medium text-muted-foreground">
+      On This Page
+    </p>
     {entries.map((heading) => (
       <a
         href={`#${heading.slug}`}

@@ -121,34 +121,10 @@ Use just the previous and next buttons without page numbers. This is useful for 
 
 <ComponentPreview name="pagination-icons-only" />
 
-## Next.js
+## Rows per Page
 
-By default the `<PaginationLink />` component will render an `<a />` tag.
+For a table that changes its page without a link, use buttons and show which rows are visible.
 
-To use the Next.js `<Link />` component, make the following updates to `pagination.tsx`.
-
-```diff showLineNumbers /typeof Link/ {1}
-+ import Link from "next/link"
-
-- type PaginationLinkProps = ... & ComponentProps<"a">
-+ type PaginationLinkProps = ... & ComponentProps<typeof Link>
-
-const PaginationLink = ({...props }: ) => (
-  <PaginationItem>
--   <a>
-+   <Link>
-      // ...
--   </a>
-+   </Link>
-  </PaginationItem>
-)
-
-```
-
-<Callout class="mt-6">
-
-**Note:** We are making updates to the cli to automatically do this for you.
-
-</Callout>
+<ComponentPreview name="pagination-rows" />
 
 ## Changelog

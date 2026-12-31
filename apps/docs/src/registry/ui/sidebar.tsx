@@ -293,7 +293,11 @@ const SidebarTrigger = (props: SidebarTriggerProps) => {
       }}
       {...others}
     >
-      <IconPlaceholder lucide="PanelLeftIcon" class="size-4" />
+      <IconPlaceholder
+        lucide="PanelLeftIcon"
+        solar="PanelLeftIcon"
+        class="size-4"
+      />
       <span class="sr-only">Toggle Sidebar</span>
     </Button>
   )
@@ -639,7 +643,10 @@ const SidebarMenuSub: Component<ComponentProps<"ul">> = (props) => (
     data-slot="sidebar-menu-sub"
     data-sidebar="menu-sub"
     {...props}
-    class={cn("cn-sidebar-menu-sub flex min-w-0 flex-col", props.class)}
+    class={cn(
+      "cn-sidebar-menu-sub flex min-w-0 flex-col group-data-[collapsible=icon]:hidden",
+      props.class
+    )}
   />
 )
 

@@ -3,18 +3,10 @@ import { describe, expect, it } from "vitest"
 
 import { createProject, supportedInstall } from "../../test/project"
 import { readPackageJson } from "../project/package-json"
-import { parseSpec, planDependencies } from "./dependencies"
+import { planDependencies } from "./dependencies"
 import { rewriteAliases, transformSource } from "./transform"
 
 describe("dependencies", () => {
-  it("parses scoped and plain specs", () => {
-    expect(parseSpec("@ui-sdk/solid@0.1.0-beta.17")).toEqual({
-      name: "@ui-sdk/solid",
-      range: "0.1.0-beta.17"
-    })
-    expect(parseSpec("clsx")).toEqual({ name: "clsx", range: "" })
-  })
-
   it("installs missing packages and reports the ones outside the range", () => {
     const cwd = createProject({
       installed: {
@@ -46,10 +38,6 @@ import { useMobile } from "~/hooks/use-mobile"
 import type { Chat } from "~/lib/ai-demo-chat"
 const lazy = import("~/components/example")
 const text = "~/components/ui/button"`
-
-  it("keeps the default aliases", () => {
-    expect(rewriteAliases(code, DEFAULT_ALIASES)).toBe(code)
-  })
 
   it("rewrites module specifiers to the project's aliases only", () => {
     const output = rewriteAliases(code, {

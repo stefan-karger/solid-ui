@@ -6,19 +6,19 @@ export default function MarkerBorderDemo() {
     <div class="flex w-full max-w-sm flex-col gap-3 py-12">
       <Marker variant="border">
         <MarkerIcon>
-          <IconPlaceholder lucide="GitBranchIcon" />
+          <IconPlaceholder lucide="GitBranchIcon" solar="GitBranchIcon" />
         </MarkerIcon>
         <MarkerContent>Switched to release-candidate</MarkerContent>
       </Marker>
       <Marker variant="border">
         <MarkerIcon>
-          <IconPlaceholder lucide="SearchIcon" />
+          <IconPlaceholder lucide="SearchIcon" solar="MagnifierIcon" />
         </MarkerIcon>
         <MarkerContent>Reviewed 8 related files</MarkerContent>
       </Marker>
       <Marker variant="border">
         <MarkerIcon>
-          <IconPlaceholder lucide="FileTextIcon" />
+          <IconPlaceholder lucide="FileTextIcon" solar="FileTextIcon" />
         </MarkerIcon>
         <MarkerContent>Opened implementation notes</MarkerContent>
       </Marker>

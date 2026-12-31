@@ -14,7 +14,7 @@ export default function EmptyOutline() {
     <Empty class="max-w-md border">
       <EmptyHeader>
         <EmptyMedia variant="icon">
-          <IconPlaceholder lucide="CloudIcon" />
+          <IconPlaceholder lucide="CloudIcon" solar="CloudIcon" />
         </EmptyMedia>
         <EmptyTitle>Cloud Storage Empty</EmptyTitle>
         <EmptyDescription>

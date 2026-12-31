@@ -91,12 +91,21 @@ function StatusIcon(componentProps: {
   const content = createMemo(() => {
     const { status } = componentProps
     if (status === "running") {
-      return <IconPlaceholder lucide="LoaderCircleIcon" class="animate-spin" />
+      return (
+        <IconPlaceholder
+          lucide="LoaderCircleIcon"
+          solar="LoaderIcon"
+          class="animate-spin"
+        />
+      )
     }
     return status === "error" ? (
-      <IconPlaceholder lucide="CircleExclamationPointIcon" />
+      <IconPlaceholder
+        lucide="CircleExclamationPointIcon"
+        solar="DangerCircleIcon"
+      />
     ) : (
-      <IconPlaceholder lucide="CircleCheckIcon" />
+      <IconPlaceholder lucide="CircleCheckIcon" solar="CheckCircleIcon" />
     )
   })
   return <>{content()}</>
@@ -164,14 +173,20 @@ function StepRow(componentProps: { part: StepPart; streaming: boolean }) {
                       <a href={result.url} target="_blank" rel="noreferrer">
                         <TraceLine>
                           <TraceIcon>
-                            <IconPlaceholder lucide="GlobeIcon" />
+                            <IconPlaceholder
+                              lucide="GlobeIcon"
+                              solar="GlobalIcon"
+                            />
                           </TraceIcon>
                           <TraceTitle>
                             {result.title}
                             <span class="sr-only"> (opens in a new tab)</span>
                           </TraceTitle>
                           <TraceIcon>
-                            <IconPlaceholder lucide="ArrowUpRightIcon" />
+                            <IconPlaceholder
+                              lucide="ArrowUpRightIcon"
+                              solar="ArrowRightUpIcon"
+                            />
                           </TraceIcon>
                         </TraceLine>
                       </a>

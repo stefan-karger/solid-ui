@@ -12,7 +12,11 @@ export default function InputGroupSpinner() {
       <InputGroup>
         <InputGroupInput placeholder="Searching..." />
         <InputGroupAddon align="inline-end">
-          <IconPlaceholder lucide="LoaderIcon" class="size-4 animate-spin" />
+          <IconPlaceholder
+            lucide="LoaderIcon"
+            solar="Star2Icon"
+            class="size-4 animate-spin"
+          />
         </InputGroupAddon>
       </InputGroup>
 
@@ -21,6 +25,7 @@ export default function InputGroupSpinner() {
         <InputGroupAddon>
           <IconPlaceholder
             lucide="LoaderCircleIcon"
+            solar="LoaderIcon"
             class="size-4 animate-spin"
           />
         </InputGroupAddon>
@@ -30,14 +35,22 @@ export default function InputGroupSpinner() {
         <InputGroupInput placeholder="Saving changes..." />
         <InputGroupAddon align="inline-end">
           <InputGroupText>Saving...</InputGroupText>
-          <IconPlaceholder lucide="LoaderIcon" class="size-4 animate-spin" />
+          <IconPlaceholder
+            lucide="LoaderIcon"
+            solar="Star2Icon"
+            class="size-4 animate-spin"
+          />
         </InputGroupAddon>
       </InputGroup>
 
       <InputGroup>
         <InputGroupInput placeholder="Refreshing data..." />
         <InputGroupAddon>
-          <IconPlaceholder lucide="RefreshCwIcon" class="size-4 animate-spin" />
+          <IconPlaceholder
+            lucide="RefreshCwIcon"
+            solar="LoaderIcon"
+            class="size-4 animate-spin"
+          />
         </InputGroupAddon>
         <InputGroupAddon align="inline-end">
           <InputGroupText class="text-muted-foreground">

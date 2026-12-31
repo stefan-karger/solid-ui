@@ -24,7 +24,11 @@ export default function ButtonGroupDemo() {
     <ButtonGroup>
       <ButtonGroup class="hidden sm:flex">
         <Button aria-label="Go Back" size="icon-sm" variant="outline">
-          <IconPlaceholder lucide="ArrowLeftIcon" class="size-4" />
+          <IconPlaceholder
+            lucide="ArrowLeftIcon"
+            solar="ArrowLeftIcon"
+            class="size-4"
+          />
         </Button>
       </ButtonGroup>
       <ButtonGroup>
@@ -47,36 +51,64 @@ export default function ButtonGroupDemo() {
             aria-label="More Options"
             class=""
           >
-            <IconPlaceholder lucide="EllipsisIcon" class="size-4" />
+            <IconPlaceholder
+              lucide="EllipsisIcon"
+              solar="bold/MenuDotsIcon"
+              class="size-4"
+            />
           </DropdownMenuTrigger>
           <DropdownMenuContent side="bottom" align="end" class="w-48">
             <DropdownMenuGroup>
               <DropdownMenuItem>
-                <IconPlaceholder lucide="MailCheckIcon" class="size-4" />
+                <IconPlaceholder
+                  lucide="MailCheckIcon"
+                  solar="LetterOpenedIcon"
+                  class="size-4"
+                />
                 Mark as Read
               </DropdownMenuItem>
               <DropdownMenuItem>
-                <IconPlaceholder lucide="ArchiveIcon" class="size-4" />
+                <IconPlaceholder
+                  lucide="ArchiveIcon"
+                  solar="ArchiveIcon"
+                  class="size-4"
+                />
                 Archive
               </DropdownMenuItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
               <DropdownMenuItem>
-                <IconPlaceholder lucide="Clock4Icon" class="size-4" />
+                <IconPlaceholder
+                  lucide="Clock4Icon"
+                  solar="ClockCircleIcon"
+                  class="size-4"
+                />
                 Snooze
               </DropdownMenuItem>
               <DropdownMenuItem>
-                <IconPlaceholder lucide="CalendarPlusIcon" class="size-4" />
+                <IconPlaceholder
+                  lucide="CalendarPlusIcon"
+                  solar="CalendarPlusIcon"
+                  class="size-4"
+                />
                 Add to Calendar
               </DropdownMenuItem>
               <DropdownMenuItem>
-                <IconPlaceholder lucide="ListFilterIcon" class="size-4" />
+                <IconPlaceholder
+                  lucide="ListFilterIcon"
+                  solar="SortIcon"
+                  class="size-4"
+                />
                 Add to List
               </DropdownMenuItem>
               <DropdownMenuSub>
                 <DropdownMenuSubTrigger>
-                  <IconPlaceholder lucide="TagIcon" class="size-4" />
+                  <IconPlaceholder
+                    lucide="TagIcon"
+                    solar="TagIcon"
+                    class="size-4"
+                  />
                   Label As...
                 </DropdownMenuSubTrigger>
                 <DropdownMenuSubContent>
@@ -100,7 +132,11 @@ export default function ButtonGroupDemo() {
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
               <DropdownMenuItem variant="destructive">
-                <IconPlaceholder lucide="TrashIcon" class="size-4" />
+                <IconPlaceholder
+                  lucide="TrashIcon"
+                  solar="TrashBinMinimalisticIcon"
+                  class="size-4"
+                />
                 Trash
               </DropdownMenuItem>
             </DropdownMenuGroup>

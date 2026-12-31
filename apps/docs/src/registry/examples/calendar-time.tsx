@@ -19,18 +19,18 @@ export default function CalendarTime() {
         <Field>
           <FieldLabel for="time-from">Start Time</FieldLabel>
           <InputGroup>
-            <InputGroupInput id="time-from" type="time" value="10:30" />
+            <InputGroupInput id="time-from" type="time" defaultValue="10:30" />
             <InputGroupAddon>
-              <IconPlaceholder lucide="Clock4Icon" />
+              <IconPlaceholder lucide="Clock4Icon" solar="ClockCircleIcon" />
             </InputGroupAddon>
           </InputGroup>
         </Field>
         <Field>
           <FieldLabel for="time-to">End Time</FieldLabel>
           <InputGroup>
-            <InputGroupInput id="time-to" type="time" value="12:30" />
+            <InputGroupInput id="time-to" type="time" defaultValue="12:30" />
             <InputGroupAddon>
-              <IconPlaceholder lucide="Clock4Icon" />
+              <IconPlaceholder lucide="Clock4Icon" solar="ClockCircleIcon" />
             </InputGroupAddon>
           </InputGroup>
         </Field>

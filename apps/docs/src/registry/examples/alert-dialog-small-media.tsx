@@ -24,7 +24,7 @@ export default function AlertDialogSmallMedia() {
       <AlertDialogContent size="sm">
         <AlertDialogHeader>
           <AlertDialogMedia>
-            <IconPlaceholder lucide="ActivityIcon" />
+            <IconPlaceholder lucide="ActivityIcon" solar="PulseIcon" />
           </AlertDialogMedia>
           <AlertDialogTitle>Allow accessory to connect?</AlertDialogTitle>
           <AlertDialogDescription>

@@ -24,7 +24,11 @@ export default function SpinnerInputGroup() {
           <Spinner />
           Validating...
           <InputGroupButton class="ml-auto" variant="default">
-            <IconPlaceholder lucide="ArrowUpIcon" class="size-4" />
+            <IconPlaceholder
+              lucide="ArrowUpIcon"
+              solar="ArrowUpIcon"
+              class="size-4"
+            />
             <span class="sr-only">Send</span>
           </InputGroupButton>
         </InputGroupAddon>

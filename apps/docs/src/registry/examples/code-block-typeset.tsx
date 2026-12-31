@@ -37,7 +37,7 @@ export default function CodeBlockTypeset() {
       <CodeBlock>
         <CodeBlockHeader>
           <CodeBlockTitle>
-            <IconPlaceholder lucide="FileCodeIcon" />
+            <IconPlaceholder lucide="FileCodeIcon" solar="FileCodeIcon" />
             app/api/chat/route.ts
           </CodeBlockTitle>
           <CodeBlockActions>

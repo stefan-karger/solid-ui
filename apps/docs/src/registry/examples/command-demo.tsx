@@ -36,18 +36,34 @@ const options: CommandGroupOption[] = [
         value: "calculator",
         label: "Calculator",
         disabled: true,
-        icon: (props) => <IconPlaceholder lucide="CalculatorIcon" {...props} />
+        icon: (props) => (
+          <IconPlaceholder
+            lucide="CalculatorIcon"
+            solar="CalculatorIcon"
+            {...props}
+          />
+        )
       },
       {
         value: "calendar",
         label: "Calendar",
-        icon: (props) => <IconPlaceholder lucide="CalendarIcon" {...props} />
+        icon: (props) => (
+          <IconPlaceholder
+            lucide="CalendarIcon"
+            solar="CalendarMinimalisticIcon"
+            {...props}
+          />
+        )
       },
       {
         value: "search-emoji",
         label: "Search Emoji",
         icon: (props) => (
-          <IconPlaceholder lucide="FaceSlightlySmilingIcon" {...props} />
+          <IconPlaceholder
+            lucide="FaceSlightlySmilingIcon"
+            solar="SmileCircleIcon"
+            {...props}
+          />
         )
       }
     ]
@@ -59,19 +75,33 @@ const options: CommandGroupOption[] = [
         value: "profile",
         label: "Profile",
         shortcut: "⌘P",
-        icon: (props) => <IconPlaceholder lucide="UserIcon" {...props} />
+        icon: (props) => (
+          <IconPlaceholder lucide="UserIcon" solar="UserIcon" {...props} />
+        )
       },
       {
         value: "billing",
         label: "Billing",
         shortcut: "⌘B",
-        icon: (props) => <IconPlaceholder lucide="CreditCardIcon" {...props} />
+        icon: (props) => (
+          <IconPlaceholder
+            lucide="CreditCardIcon"
+            solar="CardIcon"
+            {...props}
+          />
+        )
       },
       {
         value: "settings",
         label: "Settings",
         shortcut: "⌘S",
-        icon: (props) => <IconPlaceholder lucide="SettingsIcon" {...props} />
+        icon: (props) => (
+          <IconPlaceholder
+            lucide="SettingsIcon"
+            solar="SettingsIcon"
+            {...props}
+          />
+        )
       }
     ]
   }

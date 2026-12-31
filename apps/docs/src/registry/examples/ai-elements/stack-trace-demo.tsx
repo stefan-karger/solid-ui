@@ -100,7 +100,7 @@ function StackTrace(componentProps: { stack: string }) {
         <TraceCollapsibleTrigger>
           <TraceLine status="error">
             <TraceIcon>
-              <IconPlaceholder lucide="TerminalIcon" />
+              <IconPlaceholder lucide="TerminalIcon" solar="ProgrammingIcon" />
             </TraceIcon>
             <TraceTitle>Failed: {error}</TraceTitle>
           </TraceLine>
@@ -114,7 +114,10 @@ function StackTrace(componentProps: { stack: string }) {
                   <a href={`#${frame.file}:${frame.lineNumber}`}>
                     <TraceLine>
                       <TraceIcon>
-                        <IconPlaceholder lucide="FileCodeIcon" />
+                        <IconPlaceholder
+                          lucide="FileCodeIcon"
+                          solar="FileCodeIcon"
+                        />
                       </TraceIcon>
                       <TraceTitle>
                         {frame.name} in {frame.file}:{frame.lineNumber}
@@ -128,7 +131,10 @@ function StackTrace(componentProps: { stack: string }) {
               <TraceCollapsibleTrigger>
                 <TraceLine>
                   <TraceIcon>
-                    <IconPlaceholder lucide="LayersIcon" />
+                    <IconPlaceholder
+                      lucide="LayersIcon"
+                      solar="LayersMinimalisticIcon"
+                    />
                   </TraceIcon>
                   <TraceTitle>
                     {internalFrames.length} framework frames
@@ -168,7 +174,10 @@ function CommandRow(componentProps: { part: ToolPart; streaming: boolean }) {
           <TraceCollapsibleTrigger>
             <TraceLine>
               <TraceIcon>
-                <IconPlaceholder lucide="TerminalIcon" />
+                <IconPlaceholder
+                  lucide="TerminalIcon"
+                  solar="ProgrammingIcon"
+                />
               </TraceIcon>
               <TraceTitle>Ran {command}</TraceTitle>
             </TraceLine>
@@ -186,7 +195,7 @@ function CommandRow(componentProps: { part: ToolPart; streaming: boolean }) {
     return (
       <TraceLine status={streaming ? "running" : "error"}>
         <TraceIcon>
-          <IconPlaceholder lucide="TerminalIcon" />
+          <IconPlaceholder lucide="TerminalIcon" solar="ProgrammingIcon" />
         </TraceIcon>
         <TraceTitle>
           {streaming ? "Running" : "Failed to run"} {command}

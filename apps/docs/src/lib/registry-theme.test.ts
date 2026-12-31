@@ -1,45 +1,39 @@
+// @vitest-environment node
 import { readdirSync, readFileSync } from "node:fs"
 import { resolve } from "node:path"
 
 import { createThemeCss } from "@solid-ui/registry/css"
 import { MENU_TRANSLUCENT_CLASSES } from "@solid-ui/registry/menu"
 import { defaultPreset } from "@solid-ui/registry/preset"
-import { extractStyleMap } from "@solid-ui/registry/source"
 import { describe, expect, it } from "vitest"
 
 import { styles } from "./appearance"
 
 describe("registry themes", () => {
-  it.each(styles)("writes parent variants before dark: in %s", (theme) => {
-    const map = extractStyleMap(
-      readFileSync(
-        resolve(`apps/docs/src/registry/styles/style-${theme}.css`),
-        "utf8"
-      ),
-      theme
-    )
-    // Nested theme scopes compile `dark:group-*` to a selector that never matches.
-    for (const [token, utilities] of map)
-      expect({
-        token,
-        variants: utilities.match(/(?:^|\s)dark:(?:group|peer|in)-\S+/g) ?? []
-      }).toEqual({ token, variants: [] })
-  })
-})
-
-describe("installed themes", () => {
   const styleCss = (style: string) =>
     readFileSync(
       resolve(`apps/docs/src/registry/styles/style-${style}.css`),
       "utf8"
     )
 
-  it.each(styles)("uses the CLI's translucent menu classes in %s", (style) => {
-    const css = styleCss(style)
-    const rule = css.slice(css.indexOf(".cn-menu-translucent {"))
-    expect(rule.match(/@apply\s+([^;]+);/)?.[1]?.trim()).toBe(
-      MENU_TRANSLUCENT_CLASSES
-    )
+  it("writes parent variants before dark:", () => {
+    // Nested theme scopes compile `dark:group-*` to a selector that never matches.
+    for (const style of styles)
+      expect({
+        style,
+        variants: styleCss(style).match(/\sdark:(?:group|peer|in)-\S+/g) ?? []
+      }).toEqual({ style, variants: [] })
+  })
+
+  it("uses the CLI's translucent menu classes", () => {
+    for (const style of styles) {
+      const css = styleCss(style)
+      const rule = css.slice(css.indexOf(".cn-menu-translucent {"))
+      expect({
+        style,
+        classes: rule.match(/@apply\s+([^;]+);/)?.[1]?.trim()
+      }).toEqual({ style, classes: MENU_TRANSLUCENT_CLASSES })
+    }
   })
 
   it("maps every theme color the registry components use", () => {

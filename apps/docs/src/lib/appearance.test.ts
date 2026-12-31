@@ -4,78 +4,45 @@ import {
   appearanceBootstrap,
   appearanceKey,
   colorModeBootstrap,
-  isDocsStyle,
   readAppearance,
-  styles
+  styles,
+  themeStylesheets
 } from "./appearance"
 
 describe("documentation appearance", () => {
-  it("reads supported styles and explicit color preferences", () => {
-    expect(styles).toEqual([
-      "vega",
-      "nova",
-      "maia",
-      "lyra",
-      "mira",
-      "luma",
-      "sera",
-      "rhea"
-    ])
-    expect(
-      readAppearance({ getItem: () => '{"style":"lyra","mode":"dark"}' })
-    ).toEqual({
-      style: "lyra",
-      mode: "dark"
-    })
-    expect(isDocsStyle("luma")).toBe(true)
-    expect(isDocsStyle("luna")).toBe(false)
+  it("has a stylesheet for every style", () => {
+    expect(Object.keys(themeStylesheets).toSorted()).toEqual(styles.toSorted())
   })
-  it("uses system color mode when no preference exists and rejects corrupt data", () => {
-    expect(readAppearance({ getItem: () => null }, true)).toEqual({
-      style: "nova",
-      mode: "dark"
-    })
+
+  it("bootstraps the saved style's stylesheet and class", () => {
+    const root = document.documentElement
+    localStorage.setItem(appearanceKey, '{"style":"mira","mode":"dark"}')
+    new Function(appearanceBootstrap)()
+    expect(root.classList.value).toBe("style-mira dark")
     expect(
-      readAppearance({ getItem: () => '{"style":"unknown","mode":"oops"}' })
-    ).toEqual({
-      style: "nova",
-      mode: "light"
-    })
-    expect(readAppearance({ getItem: () => "broken" })).toEqual({
-      style: "nova",
-      mode: "light"
-    })
+      document.querySelector("link[data-docs-theme]")?.getAttribute("href")
+    ).toBe(themeStylesheets.mira)
   })
-  it("handles unavailable storage and applies saved appearance before hydration", () => {
+
+  it("falls back when the saved appearance is missing, corrupt or blocked", () => {
+    const fallback = { style: "rhea", mode: "light" }
+    for (const saved of [null, '{"style":"unknown","mode":"oops"}', "broken"])
+      expect(readAppearance({ getItem: () => saved })).toEqual(fallback)
     expect(
       readAppearance({
         getItem: () => {
           throw new Error("blocked")
         }
       })
-    ).toEqual({ style: "nova", mode: "light" })
-    localStorage.setItem(appearanceKey, '{"style":"mira","mode":"dark"}')
-    new Function(appearanceBootstrap)()
-    expect(document.documentElement.dataset.docsStyle).toBe("mira")
-    expect(document.documentElement.classList.contains("dark")).toBe(true)
-    localStorage.removeItem(appearanceKey)
-    document.documentElement.classList.remove("dark", "style-mira")
+    ).toEqual(fallback)
   })
 
   it("bootstraps the saved color mode without switching the preset style", () => {
     const root = document.documentElement
     root.classList.add("dark", "style-sera")
     localStorage.setItem(appearanceKey, '{"style":"mira","mode":"light"}')
-    try {
-      new Function(colorModeBootstrap)()
-      expect(root.classList.value).toBe("style-sera")
-      expect(root.dataset.colorMode).toBe("light")
-      expect(root.style.colorScheme).toBe("light")
-    } finally {
-      localStorage.removeItem(appearanceKey)
-      root.classList.remove("style-sera")
-      delete root.dataset.colorMode
-      root.style.removeProperty("color-scheme")
-    }
+    new Function(colorModeBootstrap)()
+    expect(root.classList.value).toBe("style-sera")
+    expect(root.dataset.colorMode).toBe("light")
   })
 })

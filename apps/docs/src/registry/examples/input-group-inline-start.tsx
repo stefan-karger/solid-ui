@@ -15,6 +15,7 @@ export default function InputGroupInlineStart() {
         <InputGroupAddon align="inline-start">
           <IconPlaceholder
             lucide="SearchIcon"
+            solar="MagnifierIcon"
             class="size-4 text-muted-foreground"
           />
         </InputGroupAddon>

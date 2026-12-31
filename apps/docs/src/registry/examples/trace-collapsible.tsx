@@ -16,7 +16,7 @@ export default function TraceCollapsibleDemo() {
         <TraceCollapsibleTrigger>
           <TraceLine>
             <TraceIcon>
-              <IconPlaceholder lucide="TerminalIcon" />
+              <IconPlaceholder lucide="TerminalIcon" solar="ProgrammingIcon" />
             </TraceIcon>
             <TraceTitle>Ran node --version</TraceTitle>
           </TraceLine>

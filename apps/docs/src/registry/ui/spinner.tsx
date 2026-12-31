@@ -8,6 +8,7 @@ type SpinnerProps = ComponentProps<"svg">
 const Spinner = (props: SpinnerProps) => (
   <IconPlaceholder
     lucide="LoaderCircleIcon"
+    solar="LoaderIcon"
     role="status"
     aria-label="Loading"
     data-slot="spinner"

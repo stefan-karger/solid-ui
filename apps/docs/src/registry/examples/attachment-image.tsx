@@ -50,7 +50,7 @@ export default function AttachmentImage() {
               </AttachmentContent>
               <AttachmentActions>
                 <AttachmentAction aria-label={`Remove ${image.name}`}>
-                  <IconPlaceholder lucide="XIcon" />
+                  <IconPlaceholder lucide="XIcon" solar="CloseIcon" />
                 </AttachmentAction>
               </AttachmentActions>
               <AttachmentTrigger

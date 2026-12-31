@@ -14,6 +14,7 @@ export default function KbdInputGroup() {
         <InputGroupAddon>
           <IconPlaceholder
             lucide="SearchIcon"
+            solar="MagnifierIcon"
             class="size-4 text-muted-foreground"
           />
         </InputGroupAddon>

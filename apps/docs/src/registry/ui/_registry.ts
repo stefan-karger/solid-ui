@@ -14,6 +14,12 @@ export const ui: Registry["items"] = [
     ]
   },
   {
+    name: "autocomplete",
+    type: "registry:ui",
+    registryDependencies: ["input-group"],
+    files: [{ path: "ui/autocomplete.tsx", type: "registry:ui" }]
+  },
+  {
     name: "bubble",
     type: "registry:ui",
     dependencies: ["class-variance-authority"],
@@ -24,6 +30,63 @@ export const ui: Registry["items"] = [
         type: "registry:ui"
       }
     ]
+  },
+  {
+    name: "color-picker",
+    type: "registry:ui",
+    registryDependencies: ["button"],
+    files: [{ path: "ui/color-picker.tsx", type: "registry:ui" }]
+  },
+  {
+    name: "file-upload",
+    type: "registry:ui",
+    registryDependencies: ["attachment", "button"],
+    files: [{ path: "ui/file-upload.tsx", type: "registry:ui" }]
+  },
+  {
+    name: "event-calendar",
+    type: "registry:ui",
+    dependencies: ["@ui-sdk/core"],
+    registryDependencies: [
+      "button",
+      "popover",
+      "range-drag",
+      "recurrence",
+      "time-zone",
+      "toggle-group"
+    ],
+    files: [{ path: "ui/event-calendar.tsx", type: "registry:ui" }]
+  },
+  {
+    name: "gantt",
+    type: "registry:ui",
+    dependencies: ["@ui-sdk/solid", "@ui-sdk/core"],
+    registryDependencies: [
+      "button",
+      "range-drag",
+      "toggle-group",
+      "tooltip",
+      "use-mobile"
+    ],
+    files: [{ path: "ui/gantt.tsx", type: "registry:ui" }]
+  },
+  {
+    name: "token-input",
+    type: "registry:ui",
+    files: [{ path: "ui/token-input.tsx", type: "registry:ui" }]
+  },
+  {
+    name: "phone-input",
+    type: "registry:ui",
+    dependencies: ["libphonenumber-js"],
+    registryDependencies: ["combobox", "input-group"],
+    files: [{ path: "ui/phone-input.tsx", type: "registry:ui" }]
+  },
+  {
+    name: "kanban",
+    type: "registry:ui",
+    dependencies: ["@ui-sdk/solid", "@ui-sdk/core"],
+    files: [{ path: "ui/kanban.tsx", type: "registry:ui" }]
   },
   {
     name: "marker",
@@ -47,6 +110,49 @@ export const ui: Registry["items"] = [
         type: "registry:ui"
       }
     ]
+  },
+  {
+    name: "number-field",
+    type: "registry:ui",
+    registryDependencies: ["input-group"],
+    files: [{ path: "ui/number-field.tsx", type: "registry:ui" }]
+  },
+  {
+    name: "rating",
+    type: "registry:ui",
+    dependencies: ["@ui-sdk/solid", "@ui-sdk/core"],
+    files: [{ path: "ui/rating.tsx", type: "registry:ui" }]
+  },
+  {
+    name: "sortable",
+    type: "registry:ui",
+    dependencies: ["@ui-sdk/solid", "@ui-sdk/core"],
+    files: [{ path: "ui/sortable.tsx", type: "registry:ui" }]
+  },
+  {
+    name: "sortable-tree",
+    type: "registry:ui",
+    dependencies: ["@ui-sdk/solid", "@ui-sdk/core"],
+    registryDependencies: ["tree"],
+    files: [{ path: "ui/sortable-tree.tsx", type: "registry:ui" }]
+  },
+  {
+    name: "stepper",
+    type: "registry:ui",
+    registryDependencies: ["button"],
+    files: [{ path: "ui/stepper.tsx", type: "registry:ui" }]
+  },
+  {
+    name: "time-picker",
+    type: "registry:ui",
+    registryDependencies: ["button", "input-group", "popover"],
+    files: [{ path: "ui/time-picker.tsx", type: "registry:ui" }]
+  },
+  {
+    name: "timeline",
+    type: "registry:ui",
+    dependencies: ["@ui-sdk/solid", "@ui-sdk/core"],
+    files: [{ path: "ui/timeline.tsx", type: "registry:ui" }]
   },
   {
     name: "trace",
@@ -168,6 +274,17 @@ export const ui: Registry["items"] = [
     ]
   },
   {
+    name: "sonner",
+    type: "registry:ui",
+    dependencies: ["solid-sonner"],
+    files: [
+      {
+        path: "ui/sonner.tsx",
+        type: "registry:ui"
+      }
+    ]
+  },
+  {
     name: "questionnaire",
     type: "registry:ui",
     dependencies: ["@ui-sdk/solid", "@ui-sdk/core"],
@@ -263,7 +380,7 @@ export const ui: Registry["items"] = [
     registryDependencies: [],
     name: "button",
     type: "registry:ui",
-    dependencies: ["class-variance-authority"],
+    dependencies: ["@ui-sdk/solid", "@ui-sdk/core", "class-variance-authority"],
     files: [
       {
         path: "ui/button.tsx",
@@ -435,6 +552,7 @@ export const ui: Registry["items"] = [
   {
     name: "input",
     type: "registry:ui",
+    dependencies: ["@ui-sdk/solid", "@ui-sdk/core"],
     files: [
       {
         path: "ui/input.tsx",
@@ -487,7 +605,7 @@ export const ui: Registry["items"] = [
     ]
   },
   {
-    registryDependencies: [],
+    registryDependencies: ["dropdown-menu"],
     name: "menubar",
     type: "registry:ui",
     dependencies: ["@ui-sdk/solid", "@ui-sdk/core"],
@@ -607,6 +725,17 @@ export const ui: Registry["items"] = [
     files: [
       {
         path: "ui/sidebar.tsx",
+        type: "registry:ui"
+      }
+    ]
+  },
+  {
+    name: "signature-pad",
+    type: "registry:ui",
+    registryDependencies: ["button"],
+    files: [
+      {
+        path: "ui/signature-pad.tsx",
         type: "registry:ui"
       }
     ]
@@ -734,5 +863,11 @@ export const ui: Registry["items"] = [
         type: "registry:ui"
       }
     ]
+  },
+  {
+    name: "tree",
+    type: "registry:ui",
+    dependencies: ["@ui-sdk/solid", "@ui-sdk/core"],
+    files: [{ path: "ui/tree.tsx", type: "registry:ui" }]
   }
 ]

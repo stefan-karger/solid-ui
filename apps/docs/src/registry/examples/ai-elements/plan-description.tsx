@@ -26,7 +26,7 @@ export default function PlanDescription() {
         <TraceCollapsibleTrigger>
           <TraceLine>
             <TraceIcon>
-              <IconPlaceholder lucide="RouteIcon" />
+              <IconPlaceholder lucide="RouteIcon" solar="RoutingIcon" />
             </TraceIcon>
             <TraceTitle>Plan: add dark mode</TraceTitle>
             <TraceDescription>1 of {steps.length} done</TraceDescription>
@@ -44,9 +44,15 @@ export default function PlanDescription() {
                   <TraceLine status={index() > 0 ? "pending" : undefined}>
                     <TraceIcon>
                       {index() === 0 ? (
-                        <IconPlaceholder lucide="CircleCheckIcon" />
+                        <IconPlaceholder
+                          lucide="CircleCheckIcon"
+                          solar="CheckCircleIcon"
+                        />
                       ) : (
-                        <IconPlaceholder lucide="CircleIcon" />
+                        <IconPlaceholder
+                          lucide="CircleIcon"
+                          solar="CircleIcon"
+                        />
                       )}
                     </TraceIcon>
                     <TraceTitle>{step}</TraceTitle>

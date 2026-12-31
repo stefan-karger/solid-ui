@@ -6,7 +6,11 @@ import DocsAppearance from "~/components/docs-appearance"
 import DocsMobileNav from "~/components/docs-mobile-nav"
 import DocsSearch from "~/components/docs-search"
 import GitHubLink from "~/components/github-link.astro"
-import { appearanceBootstrap } from "~/lib/appearance"
+import {
+  appearanceBootstrap,
+  defaultStyle,
+  themeStylesheets
+} from "~/lib/appearance"
 import { createDocsNavigation, type DocsNavigationGroup } from "~/lib/docs"
 import { repositoryUrl } from "~/lib/site"
 
@@ -16,34 +20,44 @@ type Props = {
   title: string
   description: string
   navigation?: DocsNavigationGroup[]
+  // The page's Markdown version, announced to agents that fetch the HTML.
+  markdown?: string
 }
-const { title, description } = Astro.props
+const { title, description, markdown } = Astro.props
 const navigation =
   Astro.props.navigation ?? createDocsNavigation(await getCollection("docs"))
 const currentPath = Astro.url.pathname.replace(/\/$/, "") || "/"
 const isHome = currentPath === "/"
-const defaultStyle = isHome ? "rhea" : "nova"
 // Absolute URLs for link previews on Discord, X and other sites. The image
 // URL carries a content hash, so a new image isn't hidden by their caches.
 const pageUrl = new URL(Astro.url.pathname, Astro.site).href
 const imageUrl = new URL(ogImage.src, Astro.site).href
+// Chromium fetches a page's HTML while the pointer hovers over its link, so
+// the click finds it. Links to files (.md, .json) stay out.
+const speculationRules = JSON.stringify({
+  prefetch: [
+    {
+      where: {
+        and: [{ href_matches: "/*" }, { not: { href_matches: "/*.*" } }]
+      },
+      eagerness: "moderate"
+    }
+  ]
+})
 const onComponentsPage =
   currentPath === "/docs/components" ||
   currentPath.startsWith("/docs/components/")
 ---
 
 <!doctype html>
-<html
-  lang="en"
-  class={`style-${defaultStyle}`}
-  data-default-style={defaultStyle}
->
+<html lang="en" class={`style-${defaultStyle}`}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="generator" content={Astro.generator} />
     {description && <meta name="description" content={description} />}
     <link rel="canonical" href={pageUrl} />
+    {markdown && <link rel="alternate" type="text/markdown" href={markdown} />}
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Solid UI" />
     <meta property="og:title" content={title} />
@@ -58,6 +72,10 @@ const onComponentsPage =
     />
     <meta name="twitter:card" content="summary_large_image" />
     <script is:inline set:html={appearanceBootstrap} />
+    <noscript>
+      <link rel="stylesheet" href={themeStylesheets[defaultStyle]} />
+    </noscript>
+    <script is:inline type="speculationrules" set:html={speculationRules} />
     <link href="/favicon.svg" rel="icon" type="image/svg+xml" />
     <title>{title === "Solid UI" ? title : `${title} · Solid UI`}</title>
   </head>
@@ -134,7 +152,7 @@ const onComponentsPage =
             class="h-4 w-px shrink-0 bg-border max-sm:hidden sm:me-2"
             aria-hidden="true"
           ></div>
-          <DocsAppearance {defaultStyle} client:load />
+          <DocsAppearance client:load />
         </div>
       </div>
     </header>

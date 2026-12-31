@@ -31,15 +31,27 @@ export default function DropdownMenuRadioIcons() {
             value={paymentMethod()}
           >
             <DropdownMenuRadioItem value="card">
-              <IconPlaceholder lucide="CreditCardIcon" class="size-4" />
+              <IconPlaceholder
+                lucide="CreditCardIcon"
+                solar="CardIcon"
+                class="size-4"
+              />
               Credit Card
             </DropdownMenuRadioItem>
             <DropdownMenuRadioItem value="paypal">
-              <IconPlaceholder lucide="WalletIcon" class="size-4" />
+              <IconPlaceholder
+                lucide="WalletIcon"
+                solar="WalletIcon"
+                class="size-4"
+              />
               PayPal
             </DropdownMenuRadioItem>
             <DropdownMenuRadioItem value="bank">
-              <IconPlaceholder lucide="BuildingComplexIcon" class="size-4" />
+              <IconPlaceholder
+                lucide="BuildingComplexIcon"
+                solar="BankIcon"
+                class="size-4"
+              />
               Bank Transfer
             </DropdownMenuRadioItem>
           </DropdownMenuRadioGroup>

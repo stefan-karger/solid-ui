@@ -22,6 +22,13 @@ export type DocsNavigationGroup = {
   links: { title: string; href: string; isNew?: boolean }[]
 }
 
+/**
+ * Docs navigation links take their shape from the style's SidebarMenuButton.
+ * Hover stays a muted gray, so it doesn't look like the active link.
+ */
+export const docsNavLinkClass =
+  "cn-sidebar-menu-button cn-sidebar-menu-button-variant-default cn-sidebar-menu-button-size-default flex w-full min-w-0 items-center gap-2 overflow-hidden outline-hidden not-data-active:hover:bg-muted not-data-active:hover:text-foreground"
+
 export type ComponentListVariant = "all" | "new"
 
 export type DocsCollectionLoader = () => Promise<DocsPage[]>
@@ -38,6 +45,7 @@ const docsSections = [
   { title: "CLI", routeId: "cli" },
   { title: "Migration", routeId: "migration" },
   { title: "Components", routeId: "components" },
+  { title: "Forms", routeId: "forms" },
   { title: "AI Elements", routeId: "ai-elements" }
 ]
 
@@ -64,11 +72,11 @@ export function sortDocsPages<T extends DocsPageLike>(pages: readonly T[]) {
   const order = new Map(
     docsSections.map(({ routeId }, index) => [routeId, index])
   )
-  // AI patterns and framework guides sort with their section; component
-  // pages come last.
+  // AI patterns, framework guides and form libraries sort with their
+  // section; component pages come last.
   const sectionOrder = (id: string) =>
     order.get(id) ??
-    (/^(?:ai-elements|installation)\//.test(id)
+    (/^(?:ai-elements|forms|installation)\//.test(id)
       ? order.get(id.split("/")[0]!)!
       : order.size)
   return pages.toSorted((a, b) => {
@@ -174,3 +182,9 @@ export async function getComponentLinks(
 ) {
   return createComponentLinks(await getDocsPages(loadDocs), variant)
 }
+
+// MDX tags that stand for registry code: an example preview or a source file.
+export const registryCodeTag = /<Component(?:Preview|Source)\b([^>]*?)\/>/g
+
+export const tagAttribute = (attributes: string, key: string) =>
+  attributes.match(new RegExp(`\\b${key}=["']([^"']+)["']`))?.[1]

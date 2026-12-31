@@ -38,9 +38,9 @@ function TodoRow(componentProps: { todo: (typeof todos)[number] }) {
       <TraceLine>
         <TraceIcon>
           {todo.done ? (
-            <IconPlaceholder lucide="CircleCheckIcon" />
+            <IconPlaceholder lucide="CircleCheckIcon" solar="CheckCircleIcon" />
           ) : (
-            <IconPlaceholder lucide="CircleIcon" />
+            <IconPlaceholder lucide="CircleIcon" solar="CircleIcon" />
           )}
         </TraceIcon>
         <TraceTitle>{todo.title}</TraceTitle>
@@ -69,7 +69,10 @@ export default function QueueDescriptions() {
         <TraceCollapsibleTrigger>
           <TraceLine>
             <TraceIcon>
-              <IconPlaceholder lucide="ListTodoIcon" />
+              <IconPlaceholder
+                lucide="ListTodoIcon"
+                solar="ChecklistMinimalisticIcon"
+              />
             </TraceIcon>
             <TraceTitle>{pending.length} to do</TraceTitle>
           </TraceLine>
@@ -84,7 +87,7 @@ export default function QueueDescriptions() {
         <TraceCollapsibleTrigger>
           <TraceLine>
             <TraceIcon>
-              <IconPlaceholder lucide="ListChecksIcon" />
+              <IconPlaceholder lucide="ListChecksIcon" solar="ChecklistIcon" />
             </TraceIcon>
             <TraceTitle>{completed.length} completed</TraceTitle>
           </TraceLine>

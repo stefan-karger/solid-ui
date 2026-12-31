@@ -14,7 +14,7 @@ export default function EmptyDemo() {
     <Empty class="max-w-md">
       <EmptyHeader>
         <EmptyMedia variant="icon">
-          <IconPlaceholder lucide="FolderCodeIcon" />
+          <IconPlaceholder lucide="FolderCodeIcon" solar="FolderCodeIcon" />
         </EmptyMedia>
         <EmptyTitle>No projects yet</EmptyTitle>
         <EmptyDescription>
@@ -27,8 +27,13 @@ export default function EmptyDemo() {
           <Button>Create project</Button>
           <Button variant="outline">Import project</Button>
         </div>
-        <Button as="a" href="#" variant="link" class="text-muted-foreground">
-          Learn more <IconPlaceholder lucide="ArrowUpRightIcon" />
+        <Button
+          variant="link"
+          class="text-muted-foreground"
+          render={(part) => <a {...part} href="#" />}
+        >
+          Learn more{" "}
+          <IconPlaceholder lucide="ArrowUpRightIcon" solar="ArrowRightUpIcon" />
         </Button>
       </EmptyContent>
     </Empty>

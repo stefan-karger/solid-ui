@@ -41,7 +41,7 @@ export default function MessageAttachmentDemo() {
           </Bubble>
           <Attachment>
             <AttachmentMedia>
-              <IconPlaceholder lucide="FileTextIcon" />
+              <IconPlaceholder lucide="FileTextIcon" solar="FileTextIcon" />
             </AttachmentMedia>
             <AttachmentContent>
               <AttachmentTitle>sales-dashboard.pdf</AttachmentTitle>
@@ -55,7 +55,10 @@ export default function MessageAttachmentDemo() {
                 size="icon-sm"
                 variant="secondary"
               >
-                <IconPlaceholder lucide="DownloadIcon" />
+                <IconPlaceholder
+                  lucide="DownloadIcon"
+                  solar="DownloadMinimalisticIcon"
+                />
               </AttachmentAction>
             </AttachmentActions>
           </Attachment>

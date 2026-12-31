@@ -33,7 +33,7 @@ export default function TraceSources() {
         <TraceCollapsibleTrigger>
           <TraceLine>
             <TraceIcon>
-              <IconPlaceholder lucide="GlobeIcon" />
+              <IconPlaceholder lucide="GlobeIcon" solar="GlobalIcon" />
             </TraceIcon>
             <TraceTitle>Used {sources.length} sources</TraceTitle>
           </TraceLine>
@@ -45,14 +45,17 @@ export default function TraceSources() {
                 <a href={source.href} target="_blank" rel="noreferrer">
                   <TraceLine>
                     <TraceIcon>
-                      <IconPlaceholder lucide="GlobeIcon" />
+                      <IconPlaceholder lucide="GlobeIcon" solar="GlobalIcon" />
                     </TraceIcon>
                     <TraceTitle>
                       {source.title}
                       <span class="sr-only"> (opens in a new tab)</span>
                     </TraceTitle>
                     <TraceIcon>
-                      <IconPlaceholder lucide="ArrowUpRightIcon" />
+                      <IconPlaceholder
+                        lucide="ArrowUpRightIcon"
+                        solar="ArrowRightUpIcon"
+                      />
                     </TraceIcon>
                   </TraceLine>
                 </a>

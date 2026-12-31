@@ -11,7 +11,7 @@ export default function TooltipKeyboard() {
           <Button {...partProps} variant="outline" size="icon-sm" />
         )}
       >
-        <IconPlaceholder lucide="SaveIcon" />
+        <IconPlaceholder lucide="SaveIcon" solar="DisketteIcon" />
       </TooltipTrigger>
       <TooltipContent>
         Save Changes <Kbd>S</Kbd>

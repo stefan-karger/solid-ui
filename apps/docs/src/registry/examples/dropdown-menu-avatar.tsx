@@ -30,6 +30,7 @@ export default function DropdownMenuAvatar() {
           </div>
           <IconPlaceholder
             lucide="ChevronsUpDownIcon"
+            solar="ChevronsUpDownIcon"
             class="ml-auto size-4 text-muted-foreground"
           />
         </DropdownMenuTrigger>
@@ -40,21 +41,37 @@ export default function DropdownMenuAvatar() {
         >
           <DropdownMenuGroup>
             <DropdownMenuItem>
-              <IconPlaceholder lucide="BadgeCheckIcon" class="size-4" />
+              <IconPlaceholder
+                lucide="BadgeCheckIcon"
+                solar="VerifiedCheckIcon"
+                class="size-4"
+              />
               Account
             </DropdownMenuItem>
             <DropdownMenuItem>
-              <IconPlaceholder lucide="CreditCardIcon" class="size-4" />
+              <IconPlaceholder
+                lucide="CreditCardIcon"
+                solar="CardIcon"
+                class="size-4"
+              />
               Billing
             </DropdownMenuItem>
             <DropdownMenuItem>
-              <IconPlaceholder lucide="BellIcon" class="size-4" />
+              <IconPlaceholder
+                lucide="BellIcon"
+                solar="BellIcon"
+                class="size-4"
+              />
               Notifications
             </DropdownMenuItem>
           </DropdownMenuGroup>
           <DropdownMenuSeparator />
           <DropdownMenuItem>
-            <IconPlaceholder lucide="LogOutIcon" class="size-4" />
+            <IconPlaceholder
+              lucide="LogOutIcon"
+              solar="LogoutIcon"
+              class="size-4"
+            />
             Sign Out
           </DropdownMenuItem>
         </DropdownMenuContent>
@@ -76,21 +93,37 @@ export default function DropdownMenuAvatar() {
         <DropdownMenuContent>
           <DropdownMenuGroup>
             <DropdownMenuItem>
-              <IconPlaceholder lucide="BadgeCheckIcon" class="size-4" />
+              <IconPlaceholder
+                lucide="BadgeCheckIcon"
+                solar="VerifiedCheckIcon"
+                class="size-4"
+              />
               Account
             </DropdownMenuItem>
             <DropdownMenuItem>
-              <IconPlaceholder lucide="CreditCardIcon" class="size-4" />
+              <IconPlaceholder
+                lucide="CreditCardIcon"
+                solar="CardIcon"
+                class="size-4"
+              />
               Billing
             </DropdownMenuItem>
             <DropdownMenuItem>
-              <IconPlaceholder lucide="BellIcon" class="size-4" />
+              <IconPlaceholder
+                lucide="BellIcon"
+                solar="BellIcon"
+                class="size-4"
+              />
               Notifications
             </DropdownMenuItem>
           </DropdownMenuGroup>
           <DropdownMenuSeparator />
           <DropdownMenuItem>
-            <IconPlaceholder lucide="LogOutIcon" class="size-4" />
+            <IconPlaceholder
+              lucide="LogOutIcon"
+              solar="LogoutIcon"
+              class="size-4"
+            />
             Sign Out
           </DropdownMenuItem>
         </DropdownMenuContent>

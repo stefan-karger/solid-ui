@@ -1,5 +1,5 @@
 // Field order and widths from shadcn/ui f50887a, packages/registry/src/preset/preset.ts (MIT).
-import { iconLibraryNames } from "../icons.ts"
+import { iconLibraries, iconLibraryNames } from "../icons.ts"
 
 const BASE62 = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
 const styles = [
@@ -119,13 +119,28 @@ const fieldLayout = {
 
 const fields = Object.keys(fieldLayout) as (keyof Preset)[]
 
+// Icon libraries carry their index, so shadcn's stay free for its libraries.
+function fieldIndex(preset: Preset, field: keyof Preset) {
+  if (field === "iconLibrary") return iconLibraries[preset.iconLibrary].preset
+  const values: readonly string[] = presetOptions[field]
+  return Math.max(values.indexOf(preset[field]), 0)
+}
+
+function fieldValue(field: keyof Preset, index: number) {
+  const values = presetOptions[field]
+  const value =
+    field === "iconLibrary"
+      ? iconLibraryNames.find((name) => iconLibraries[name].preset === index)
+      : values[index]
+  return value ?? values[0]
+}
+
 function unpackPreset(bits: number): Preset {
   return Object.fromEntries(
     fields.map((field) => {
       const [offset, width] = fieldLayout[field]
-      const values = presetOptions[field]
       const index = Math.floor(bits / 2 ** offset) % 2 ** width
-      return [field, values[index] ?? values[0]]
+      return [field, fieldValue(field, index)]
     })
   ) as Preset
 }
@@ -134,11 +149,8 @@ export const defaultPreset = unpackPreset(0)
 
 export function encodePreset(preset: Preset): string {
   let bits = 0
-  for (const field of fields) {
-    const values: readonly string[] = presetOptions[field]
-    const index = values.indexOf(preset[field])
-    bits += Math.max(index, 0) * 2 ** fieldLayout[field][0]
-  }
+  for (const field of fields)
+    bits += fieldIndex(preset, field) * 2 ** fieldLayout[field][0]
   let code = ""
   do {
     code = BASE62[bits % 62] + code

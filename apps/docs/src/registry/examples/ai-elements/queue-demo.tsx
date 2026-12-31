@@ -94,11 +94,14 @@ function TodoLine(componentProps: { todo: Todo; streaming: boolean }) {
       >
         <TraceIcon>
           {todo.status === "completed" ? (
-            <IconPlaceholder lucide="CircleCheckIcon" />
+            <IconPlaceholder lucide="CircleCheckIcon" solar="CheckCircleIcon" />
           ) : todo.status === "in_progress" ? (
-            <IconPlaceholder lucide="CircleDotIcon" />
+            <IconPlaceholder
+              lucide="CircleDotIcon"
+              solar="RecordAudioCircleIcon"
+            />
           ) : (
-            <IconPlaceholder lucide="CircleIcon" />
+            <IconPlaceholder lucide="CircleIcon" solar="CircleIcon" />
           )}
         </TraceIcon>
         <TraceTitle>{todo.content}</TraceTitle>
@@ -120,7 +123,10 @@ function TodoQueue(componentProps: { todos: Todo[]; streaming: boolean }) {
             <TraceCollapsibleTrigger>
               <TraceLine>
                 <TraceIcon>
-                  <IconPlaceholder lucide="ListTodoIcon" />
+                  <IconPlaceholder
+                    lucide="ListTodoIcon"
+                    solar="ChecklistMinimalisticIcon"
+                  />
                 </TraceIcon>
                 <TraceTitle>{pending.length} to do</TraceTitle>
               </TraceLine>
@@ -141,7 +147,10 @@ function TodoQueue(componentProps: { todos: Todo[]; streaming: boolean }) {
             <TraceCollapsibleTrigger>
               <TraceLine>
                 <TraceIcon>
-                  <IconPlaceholder lucide="ListChecksIcon" />
+                  <IconPlaceholder
+                    lucide="ListChecksIcon"
+                    solar="ChecklistIcon"
+                  />
                 </TraceIcon>
                 <TraceTitle>{completed.length} completed</TraceTitle>
               </TraceLine>

@@ -88,6 +88,7 @@ export default function CodeBlockShowMoreScroll() {
           >
             <IconPlaceholder
               lucide="ChevronDownIcon"
+              solar="AltArrowDownIcon"
               class="transition-transform in-aria-expanded:rotate-180"
             />
             {expanded() ? "Show less" : "Show more"}

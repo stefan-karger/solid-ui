@@ -1,3 +1,4 @@
+import { IconPlaceholder } from "~/registry/icons/icon-placeholder"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -34,8 +35,6 @@ import { RadioGroup, RadioGroupItem } from "~/registry/ui/radio-group"
 import { Switch } from "~/registry/ui/switch"
 import { Textarea } from "~/registry/ui/textarea"
 
-import { ShowcaseIcon } from "./showcase-icon"
-
 export function UIElements() {
   return (
     <Card class="w-full">
@@ -43,7 +42,11 @@ export function UIElements() {
         <div class="flex flex-wrap gap-2">
           <Button>
             Button{" "}
-            <ShowcaseIcon name="ArrowRight02Icon" data-icon="inline-end" />
+            <IconPlaceholder
+              lucide="ArrowRightIcon"
+              solar="ArrowRightIcon"
+              data-icon="inline-end"
+            />
           </Button>
           <Button variant="secondary">Secondary</Button>
           <Button variant="outline">Outline</Button>
@@ -54,7 +57,7 @@ export function UIElements() {
               <InputGroupInput aria-label="Name" placeholder="Name" />
               <InputGroupAddon align="inline-end">
                 <InputGroupText>
-                  <ShowcaseIcon name="Search01Icon" />
+                  <IconPlaceholder lucide="SearchIcon" solar="MagnifierIcon" />
                 </InputGroupText>
               </InputGroupAddon>
             </InputGroup>
@@ -133,7 +136,10 @@ export function UIElements() {
                   />
                 )}
               >
-                <ShowcaseIcon name="ArrowUp01Icon" />
+                <IconPlaceholder
+                  lucide="ChevronUpIcon"
+                  solar="AltArrowUpIcon"
+                />
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" side="top" class="w-40">
                 <DropdownMenuGroup>

@@ -2,6 +2,7 @@
 import type { HTMLAttributes } from "astro/types"
 
 import { cn } from "~/lib/utils"
+import { buttonVariants } from "~/registry/ui/button"
 
 type Props = HTMLAttributes<"div"> & {
   variant: "preview" | "source"
@@ -16,7 +17,7 @@ const isPreview = variant === "preview"
     "group/code-collapsible relative block",
     isPreview
       ? "[&_pre]:max-h-72"
-      : "mt-6 overflow-hidden rounded-2xl bg-code md:-mx-1 [&_[data-rehype-pretty-code-figure]]:m-0!",
+      : "mt-6 overflow-hidden rounded-frame bg-code md:-mx-1 [&_[data-rehype-pretty-code-figure]]:m-0!",
     className
   )}
   data-code-collapsible
@@ -27,32 +28,39 @@ const isPreview = variant === "preview"
     <slot />
   </div>
 
-  <div
-    class={cn(
-      "absolute z-20 items-center",
-      isPreview ? "top-3 right-13" : "top-1.5 right-9"
-    )}
-    data-code-control
-    data-code-top-control
-  >
-    <button
-      class={cn(
-        "inline-flex h-7 items-center rounded-md px-2 text-sm text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50",
-        isPreview && "bg-code"
-      )}
-      data-code-toggle
-      data-code-top-toggle
-      type="button"
+  {/* An opened preview keeps its code open, so only a source block collapses.
+      The bar covers the copy button below it, so only Expand takes clicks. */}
+  {!isPreview && (
+    <div
+      class="pointer-events-none absolute top-1.5 right-2 z-20 items-center"
+      data-code-control
+      data-code-top-control
     >
-      <span data-code-label-collapsed>Expand</span>
-      <span data-code-label-expanded hidden>
-        Collapse
-      </span>
-    </button>
-    {!isPreview && (
+      <button
+        class={cn(
+          buttonVariants({ variant: "ghost", size: "sm" }),
+          "pointer-events-auto text-muted-foreground hover:text-foreground"
+        )}
+        data-code-toggle
+        data-code-top-toggle
+        type="button"
+      >
+        <span data-code-label-collapsed>Expand</span>
+        <span data-code-label-expanded hidden>
+          Collapse
+        </span>
+      </button>
       <span aria-hidden="true" class="mx-1.5 h-4 w-px bg-border" />
-    )}
-  </div>
+      {/* Holds the copy button's place, which is as wide as the style makes it. */}
+      <span
+        aria-hidden="true"
+        class={cn(
+          buttonVariants({ variant: "ghost", size: "icon-sm" }),
+          "invisible"
+        )}
+      />
+    </div>
+  )}
 
   <div
     class={cn(
@@ -65,21 +73,19 @@ const isPreview = variant === "preview"
     <div class="pointer-events-none absolute inset-0 bg-linear-to-t from-code via-code/60 to-transparent"></div>
     <button
       class={cn(
-        "relative z-10 inline-flex items-center justify-center text-sm font-medium transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
+        "relative z-10",
         isPreview
-          ? "h-8 rounded-lg border border-input bg-background px-3 text-foreground hover:bg-muted"
-          : "h-8 rounded-md px-3 text-muted-foreground hover:text-foreground"
+          ? buttonVariants({ variant: "outline" })
+          : [
+              buttonVariants({ variant: "ghost" }),
+              "text-muted-foreground hover:text-foreground"
+            ]
       )}
       data-code-toggle
       data-code-reveal-toggle
       type="button"
     >
-      <span data-code-label-collapsed>
-        {isPreview ? "View Code" : "Expand"}
-      </span>
-      <span data-code-label-expanded hidden>
-        Collapse
-      </span>
+      {isPreview ? "View Code" : "Expand"}
     </button>
   </div>
 </div>

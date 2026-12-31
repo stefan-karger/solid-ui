@@ -57,7 +57,7 @@ export default function ComboxboxInputGroup() {
         aria-label="Select a timezone"
       >
         <InputGroupAddon>
-          <IconPlaceholder lucide="GlobeIcon" />
+          <IconPlaceholder lucide="GlobeIcon" solar="GlobalIcon" />
         </InputGroupAddon>
       </ComboboxInput>
       <ComboboxContent alignOffset={-28} class="w-60">

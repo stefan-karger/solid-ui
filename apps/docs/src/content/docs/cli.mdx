@@ -95,7 +95,16 @@ npx solidui-cli@latest init --alias @
 
 ### Icons
 
-Components name their icons for each icon library. `init` asks which library to use, saves it as `iconLibrary` in `components.json` and installs its package. `add` turns every icon into that library's component, so the Select chevron arrives as `import { ChevronDownIcon } from "@lucide/solid"`. Lucide is the only library for now, and the default for projects set up before `iconLibrary` existed. A preset code from the [Create](/create) page carries its icon library, so `init --preset` doesn't ask.
+Components name their icons for each icon library. `init` asks which one to use, saves it as `iconLibrary` in `components.json` and installs its package. `add` turns every icon into that library's component:
+
+| Library                                | `iconLibrary` | Select chevron                                                    |
+| -------------------------------------- | ------------- | ----------------------------------------------------------------- |
+| [Lucide](https://lucide.dev) (default) | `lucide`      | `import { ChevronDownIcon } from "@lucide/solid"`                 |
+| [Solar](https://solar-icons.dev)       | `solar`       | `import { AltArrowDownIcon } from "@solar-icons/solid-v2/linear"` |
+
+A preset code from the [Create](/create) page carries its icon library, so `init --preset` doesn't ask. To switch an existing project, run `init` again with `--force`, then re-add your components with `--overwrite`; until then they keep the icons they have.
+
+Most Solar icons are by 480 Design under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), so credit them in your app, for example with "Solar Icons by 480 Design, CC BY 4.0". Lucide's ISC license asks for no visible credit.
 
 ### Choose the app stylesheet
 
@@ -118,7 +127,7 @@ export default defineConfig({
 
 ### Unsupported versions
 
-`init` stops when `solid-js` or `tailwindcss` is newer than the [tested versions](/docs/installation/#tested-versions). Newer versions ship with a CLI patch release once the components are tested with them, so run `solidui-cli@latest` again later. An older minor within the same major is fine: `init` offers to update it.
+`init` stops when `solid-js` or `tailwindcss` is newer than the [tested versions](/docs/installation/#built-for-solid-20). Newer versions ship with a CLI patch release once the components are tested with them, so run `solidui-cli@latest` again later. An older minor within the same major is fine: `init` offers to update it.
 
 ### Solid 1 projects
 

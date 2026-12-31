@@ -12,7 +12,8 @@ export default function CollapsibleBasic() {
         <span>Can I use this component in my project?</span>
         <IconPlaceholder
           lucide="ChevronDownIcon"
-          class="size-4 shrink-0 text-muted-foreground transition-transform group-data-[expanded]/collapsible-trigger:rotate-180"
+          solar="AltArrowDownIcon"
+          class="size-4 shrink-0 text-muted-foreground transition-transform group-data-open/collapsible-trigger:rotate-180"
         />
       </CollapsibleTrigger>
       <CollapsibleContent class="px-4 pb-4 text-sm text-muted-foreground">

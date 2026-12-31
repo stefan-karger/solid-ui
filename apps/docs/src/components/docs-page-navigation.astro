@@ -24,12 +24,9 @@ const links = [
             class:list={[
               buttonVariants({
                 variant: "secondary",
-                size: compact ? "icon-sm" : "sm"
+                size: compact ? "icon" : "default"
               }),
-              "shadow-none",
-              compact
-                ? "extend-touch-target size-8 md:size-7"
-                : "h-auto min-h-8 whitespace-normal",
+              compact ? "extend-touch-target" : "max-w-1/2 min-w-0",
               !compact && direction === "Next" && "ml-auto"
             ]}
           >
@@ -41,7 +38,7 @@ const links = [
               stroke-linecap="round"
               stroke-linejoin="round"
               aria-hidden="true"
-              class:list={["size-4", direction === "Next" && "order-last"]}
+              class:list={[direction === "Next" && "order-last"]}
             >
               <path
                 d={
@@ -51,7 +48,7 @@ const links = [
                 }
               />
             </svg>
-            {!compact && <span>{page.data.title}</span>}
+            {!compact && <span class="truncate">{page.data.title}</span>}
           </a>
         )
     )}

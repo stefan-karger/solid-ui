@@ -33,11 +33,14 @@ export default function TraceDialog() {
         <DialogTrigger>
           <TraceLine>
             <TraceIcon>
-              <IconPlaceholder lucide="GlobeIcon" />
+              <IconPlaceholder lucide="GlobeIcon" solar="GlobalIcon" />
             </TraceIcon>
             <TraceTitle>Searched the web for cache keys</TraceTitle>
             <TraceIcon>
-              <IconPlaceholder lucide="ChevronRightIcon" />
+              <IconPlaceholder
+                lucide="ChevronRightIcon"
+                solar="AltArrowRightIcon"
+              />
             </TraceIcon>
           </TraceLine>
         </DialogTrigger>
@@ -54,14 +57,17 @@ export default function TraceDialog() {
                 <a href={result.url} target="_blank" rel="noreferrer">
                   <TraceLine>
                     <TraceIcon>
-                      <IconPlaceholder lucide="GlobeIcon" />
+                      <IconPlaceholder lucide="GlobeIcon" solar="GlobalIcon" />
                     </TraceIcon>
                     <TraceTitle>
                       {result.title}
                       <span class="sr-only"> (opens in a new tab)</span>
                     </TraceTitle>
                     <TraceIcon>
-                      <IconPlaceholder lucide="ArrowUpRightIcon" />
+                      <IconPlaceholder
+                        lucide="ArrowUpRightIcon"
+                        solar="ArrowRightUpIcon"
+                      />
                     </TraceIcon>
                   </TraceLine>
                 </a>

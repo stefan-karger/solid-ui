@@ -26,7 +26,7 @@ export default function AvatarGroupCountIconExample() {
         <AvatarFallback>ER</AvatarFallback>
       </Avatar>
       <AvatarGroupCount>
-        <IconPlaceholder lucide="PlusIcon" />
+        <IconPlaceholder lucide="PlusIcon" solar="AddIcon" />
       </AvatarGroupCount>
     </AvatarGroup>
   )

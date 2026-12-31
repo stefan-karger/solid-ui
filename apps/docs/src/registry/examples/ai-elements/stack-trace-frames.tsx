@@ -43,7 +43,7 @@ export default function StackTraceFrames() {
         <TraceCollapsibleTrigger>
           <TraceLine status="error">
             <TraceIcon>
-              <IconPlaceholder lucide="CircleXIcon" />
+              <IconPlaceholder lucide="CircleXIcon" solar="CloseCircleIcon" />
             </TraceIcon>
             <TraceTitle>Failed: {error}</TraceTitle>
           </TraceLine>
@@ -57,7 +57,10 @@ export default function StackTraceFrames() {
                   <a href={`#${frame.file}:${frame.lineNumber}`}>
                     <TraceLine>
                       <TraceIcon>
-                        <IconPlaceholder lucide="FileCodeIcon" />
+                        <IconPlaceholder
+                          lucide="FileCodeIcon"
+                          solar="FileCodeIcon"
+                        />
                       </TraceIcon>
                       <TraceTitle>
                         {frame.name} in {frame.file}:{frame.lineNumber}
@@ -71,7 +74,10 @@ export default function StackTraceFrames() {
               <TraceCollapsibleTrigger>
                 <TraceLine>
                   <TraceIcon>
-                    <IconPlaceholder lucide="LayersIcon" />
+                    <IconPlaceholder
+                      lucide="LayersIcon"
+                      solar="LayersMinimalisticIcon"
+                    />
                   </TraceIcon>
                   <TraceTitle>
                     {internalFrames.length} framework frames

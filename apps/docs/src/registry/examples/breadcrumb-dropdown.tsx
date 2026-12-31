@@ -17,7 +17,7 @@ import {
 
 export default function BreadcrumbDropdown() {
   return (
-    <Breadcrumb separator={<IconPlaceholder lucide="DotIcon" />}>
+    <Breadcrumb separator="•">
       <BreadcrumbList>
         <BreadcrumbItem>
           <BreadcrumbLink href="#">Home</BreadcrumbLink>
@@ -30,7 +30,11 @@ export default function BreadcrumbDropdown() {
               class="flex items-center gap-1"
             >
               Components
-              <IconPlaceholder lucide="ChevronDownIcon" class="size-3.5" />
+              <IconPlaceholder
+                lucide="ChevronDownIcon"
+                solar="AltArrowDownIcon"
+                class="size-3.5"
+              />
             </DropdownMenuTrigger>
             <DropdownMenuContent>
               <DropdownMenuGroup>

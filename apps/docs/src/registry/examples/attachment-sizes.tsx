@@ -12,7 +12,7 @@ export default function AttachmentSizes() {
     <div class="mx-auto flex w-full max-w-sm flex-col gap-3 py-12">
       <Attachment size="default" class="w-full">
         <AttachmentMedia>
-          <IconPlaceholder lucide="FileTextIcon" />
+          <IconPlaceholder lucide="FileTextIcon" solar="FileTextIcon" />
         </AttachmentMedia>
         <AttachmentContent>
           <AttachmentTitle>Default attachment</AttachmentTitle>
@@ -21,7 +21,7 @@ export default function AttachmentSizes() {
       </Attachment>
       <Attachment size="sm" class="w-full">
         <AttachmentMedia>
-          <IconPlaceholder lucide="FileTextIcon" />
+          <IconPlaceholder lucide="FileTextIcon" solar="FileTextIcon" />
         </AttachmentMedia>
         <AttachmentContent>
           <AttachmentTitle>Small attachment</AttachmentTitle>
@@ -30,7 +30,7 @@ export default function AttachmentSizes() {
       </Attachment>
       <Attachment size="xs" class="w-full">
         <AttachmentMedia>
-          <IconPlaceholder lucide="FileTextIcon" />
+          <IconPlaceholder lucide="FileTextIcon" solar="FileTextIcon" />
         </AttachmentMedia>
         <AttachmentContent>
           <AttachmentTitle>Extra small attachment</AttachmentTitle>

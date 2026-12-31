@@ -162,7 +162,7 @@ The `Field` family is designed for composing accessible forms. A typical field i
 
 ## Form
 
-`Field` works with native form submission and with Solid form libraries. Pass `name`, `required`, and validation attributes to the controls, and render `FieldError` for messages.
+See the [Forms](/docs/forms/) documentation for building forms with the `Field` component and [Formisch](/docs/forms/formisch/).
 
 ## Input
 
@@ -222,13 +222,13 @@ Stack `Field` components with `FieldGroup`. Add `FieldSeparator` to divide them.
 ## Validation and Errors
 
 - Add `data-invalid` to `Field` to switch the entire block into an error state.
-- Add `aria-invalid` on the control itself for assistive technologies.
+- Add `aria-invalid="true"` on the control itself for assistive technologies.
 - Render `FieldError` after the control or inside `FieldContent` to keep errors aligned.
 
 ```tsx showLineNumbers /data-invalid/ /aria-invalid/
 <Field data-invalid>
   <FieldLabel for="email">Email</FieldLabel>
-  <Input id="email" type="email" aria-invalid />
+  <Input id="email" type="email" aria-invalid="true" />
   <FieldError>Enter a valid email address.</FieldError>
 </Field>
 ```

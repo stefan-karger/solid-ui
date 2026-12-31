@@ -53,6 +53,30 @@ export function Trigger(props: ComponentProps<"svg">) {
 }`)
   })
 
+  it("imports Solar's Linear icons and names the Bold ones apart", () => {
+    const output = transformIcons(
+      `import { IconPlaceholder } from "~/registry/icons/icon-placeholder"
+
+export const Icon = () => (
+  <>
+    <IconPlaceholder lucide="ThumbsUpIcon" solar="bold/LikeIcon" class="fill-current" />
+    <IconPlaceholder lucide="ThumbsUpIcon" solar="LikeIcon" />
+  </>
+)`,
+      "solar"
+    )
+    expect(output)
+      .toBe(`import { LikeIcon as LikeBoldIcon } from "@solar-icons/solid-v2/bold"
+import { LikeIcon } from "@solar-icons/solid-v2/linear"
+
+export const Icon = () => (
+  <>
+    <LikeBoldIcon class="fill-current" />
+    <LikeIcon />
+  </>
+)`)
+  })
+
   it("removes the group of a lone placeholder import", () => {
     const output = transformIcons(
       `import { omit } from "solid-js"

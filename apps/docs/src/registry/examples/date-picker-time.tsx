@@ -1,7 +1,4 @@
-import {
-  CalendarMonthSelect as SdkCalendarMonthSelect,
-  CalendarYearSelect as SdkCalendarYearSelect
-} from "@ui-sdk/solid/calendar"
+import * as CalendarPrimitive from "@ui-sdk/solid/calendar"
 import { createSignal } from "solid-js"
 
 import { IconPlaceholder } from "~/registry/icons/icon-placeholder"
@@ -41,7 +38,10 @@ export default function DatePickerTime() {
             )}
           >
             {date() ? formatDate.format(new Date(date()!)) : "Select date"}
-            <IconPlaceholder lucide="ChevronDownIcon" />
+            <IconPlaceholder
+              lucide="ChevronDownIcon"
+              solar="AltArrowDownIcon"
+            />
           </PopoverTrigger>
           <PopoverContent class="w-auto overflow-hidden p-0" align="start">
             <Calendar
@@ -54,8 +54,8 @@ export default function DatePickerTime() {
             >
               <div class="flex items-center justify-between">
                 <CalendarPrevious />
-                <SdkCalendarMonthSelect aria-label="Month" />
-                <SdkCalendarYearSelect aria-label="Year" />
+                <CalendarPrimitive.CalendarMonthSelect aria-label="Month" />
+                <CalendarPrimitive.CalendarYearSelect aria-label="Year" />
                 <CalendarNext />
               </div>
               <CalendarMonth />
@@ -69,7 +69,7 @@ export default function DatePickerTime() {
           id="time-picker-optional"
           type="time"
           step="1"
-          value="10:30:00"
+          defaultValue="10:30:00"
           class="appearance-none bg-background [&::-webkit-calendar-picker-indicator]:hidden [&::-webkit-calendar-picker-indicator]:appearance-none"
         />
       </Field>

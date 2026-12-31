@@ -15,7 +15,7 @@ export default function AttachmentStates() {
     <div class="mx-auto flex w-full max-w-sm flex-col gap-2 py-12">
       <Attachment state="idle" class="w-full">
         <AttachmentMedia>
-          <IconPlaceholder lucide="Clock4Icon" />
+          <IconPlaceholder lucide="Clock4Icon" solar="ClockCircleIcon" />
         </AttachmentMedia>
         <AttachmentContent>
           <AttachmentTitle>selected-file.pdf</AttachmentTitle>
@@ -23,7 +23,7 @@ export default function AttachmentStates() {
         </AttachmentContent>
         <AttachmentActions>
           <AttachmentAction aria-label="Remove selected-file.pdf">
-            <IconPlaceholder lucide="XIcon" />
+            <IconPlaceholder lucide="XIcon" solar="CloseIcon" />
           </AttachmentAction>
         </AttachmentActions>
       </Attachment>
@@ -37,13 +37,13 @@ export default function AttachmentStates() {
         </AttachmentContent>
         <AttachmentActions>
           <AttachmentAction aria-label="Cancel upload">
-            <IconPlaceholder lucide="XIcon" />
+            <IconPlaceholder lucide="XIcon" solar="CloseIcon" />
           </AttachmentAction>
         </AttachmentActions>
       </Attachment>
       <Attachment state="processing" class="w-full">
         <AttachmentMedia>
-          <IconPlaceholder lucide="FileTextIcon" />
+          <IconPlaceholder lucide="FileTextIcon" solar="FileTextIcon" />
         </AttachmentMedia>
         <AttachmentContent>
           <AttachmentTitle>market-research.pdf</AttachmentTitle>
@@ -51,13 +51,16 @@ export default function AttachmentStates() {
         </AttachmentContent>
         <AttachmentActions>
           <AttachmentAction aria-label="Remove market-research.pdf">
-            <IconPlaceholder lucide="XIcon" />
+            <IconPlaceholder lucide="XIcon" solar="CloseIcon" />
           </AttachmentAction>
         </AttachmentActions>
       </Attachment>
       <Attachment state="error" class="w-full">
         <AttachmentMedia>
-          <IconPlaceholder lucide="FileExclamationPointIcon" />
+          <IconPlaceholder
+            lucide="FileExclamationPointIcon"
+            solar="FileWarningIcon"
+          />
         </AttachmentMedia>
         <AttachmentContent>
           <AttachmentTitle>financial-model.xlsx</AttachmentTitle>
@@ -67,16 +70,16 @@ export default function AttachmentStates() {
         </AttachmentContent>
         <AttachmentActions>
           <AttachmentAction aria-label="Retry upload">
-            <IconPlaceholder lucide="RefreshCwIcon" />
+            <IconPlaceholder lucide="RefreshCwIcon" solar="RestartIcon" />
           </AttachmentAction>
           <AttachmentAction aria-label="Remove financial-model.xlsx">
-            <IconPlaceholder lucide="XIcon" />
+            <IconPlaceholder lucide="XIcon" solar="CloseIcon" />
           </AttachmentAction>
         </AttachmentActions>
       </Attachment>
       <Attachment state="done" class="w-full">
         <AttachmentMedia>
-          <IconPlaceholder lucide="CheckIcon" />
+          <IconPlaceholder lucide="CheckIcon" solar="CheckIcon" />
         </AttachmentMedia>
         <AttachmentContent>
           <AttachmentTitle>uploaded-report.pdf</AttachmentTitle>
@@ -84,7 +87,7 @@ export default function AttachmentStates() {
         </AttachmentContent>
         <AttachmentActions>
           <AttachmentAction aria-label="Remove uploaded-report.pdf">
-            <IconPlaceholder lucide="XIcon" />
+            <IconPlaceholder lucide="XIcon" solar="CloseIcon" />
           </AttachmentAction>
         </AttachmentActions>
       </Attachment>

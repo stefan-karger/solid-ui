@@ -1,10 +1,11 @@
-import { dynamic, type ComponentProps, type ValidComponent } from "@solidjs/web"
+import { type ComponentProps } from "@solidjs/web"
+import * as ButtonPrimitive from "@ui-sdk/solid/button"
 import { cva, type VariantProps } from "class-variance-authority"
-import { isStatic, omit } from "solid-js"
+import { merge, omit } from "solid-js"
 
 import { cn } from "~/lib/utils"
 const buttonVariants = cva(
-  "group/button cn-button inline-flex shrink-0 items-center justify-center whitespace-nowrap transition-all outline-none select-none disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+  "group/button cn-button inline-flex shrink-0 items-center justify-center whitespace-nowrap transition-all outline-none select-none disabled:pointer-events-none disabled:opacity-50 data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
   {
     variants: {
       variant: {
@@ -32,31 +33,42 @@ const buttonVariants = cva(
     }
   }
 )
-type ButtonProps<T extends ValidComponent = "button"> = Omit<
-  ComponentProps<NoInfer<T>>,
-  "as" | "class" | "variant" | "size"
+type ButtonProps = Omit<
+  ComponentProps<typeof ButtonPrimitive.Button>,
+  "class"
 > &
   VariantProps<typeof buttonVariants> & {
-    as?: T
     class?: string
   }
 
-function Button<T extends ValidComponent = "button">(props: ButtonProps<T>) {
-  const Comp = dynamic<ValidComponent>(() => props.as ?? "button", {
-    static: isStatic(props, "as")
-  })
-  const rest = omit(props, "as", "class", "variant", "size")
+// UI SDK gives every part its own data-slot. A Button that another part
+// renders, like a dialog close, keeps that part's slot, which its styles and
+// behavior read.
+const Button = (props: ButtonProps) => {
+  const rest = omit(props, "class", "variant", "size", "render")
   return (
-    <Comp
-      type={(props.as ?? "button") === "button" ? "button" : undefined}
-      data-slot="button"
-      data-variant={props.variant === undefined ? "default" : props.variant}
-      data-size={props.size === undefined ? "default" : props.size}
+    <ButtonPrimitive.Button
+      data-variant={props.variant ?? "default"}
+      data-size={props.size ?? "default"}
+      {...rest}
       class={cn(
         buttonVariants({ variant: props.variant, size: props.size }),
+        // A focusable disabled button keeps its pointer events for a tooltip.
+        !props.focusableWhenDisabled && "data-disabled:pointer-events-none",
         props.class
       )}
-      {...rest}
+      render={(part, state) => {
+        const slotted = merge(part, {
+          get "data-slot"() {
+            return props["data-slot"] ?? part["data-slot"]
+          }
+        })
+        return props.render ? (
+          props.render(slotted, state)
+        ) : (
+          <button {...slotted} />
+        )
+      }}
     />
   )
 }

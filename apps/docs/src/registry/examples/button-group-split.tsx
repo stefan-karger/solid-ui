@@ -8,7 +8,7 @@ export default function ButtonGroupSplit() {
       <Button variant="secondary">Button</Button>
       <ButtonGroupSeparator class="" />
       <Button size="icon" variant="secondary">
-        <IconPlaceholder lucide="PlusIcon" class="size-4" />
+        <IconPlaceholder lucide="PlusIcon" solar="AddIcon" class="size-4" />
       </Button>
     </ButtonGroup>
   )

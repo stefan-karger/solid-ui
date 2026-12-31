@@ -18,18 +18,30 @@ export default function ContextMenuDestructive() {
       <ContextMenuContent>
         <ContextMenuGroup>
           <ContextMenuItem>
-            <IconPlaceholder lucide="PencilIcon" class="size-4" />
+            <IconPlaceholder
+              lucide="PencilIcon"
+              solar="PenIcon"
+              class="size-4"
+            />
             Edit
           </ContextMenuItem>
           <ContextMenuItem>
-            <IconPlaceholder lucide="ShareIcon" class="size-4" />
+            <IconPlaceholder
+              lucide="ShareIcon"
+              solar="ShareIcon"
+              class="size-4"
+            />
             Share
           </ContextMenuItem>
         </ContextMenuGroup>
         <ContextMenuSeparator />
         <ContextMenuGroup>
           <ContextMenuItem variant="destructive">
-            <IconPlaceholder lucide="TrashIcon" class="size-4" />
+            <IconPlaceholder
+              lucide="TrashIcon"
+              solar="TrashBinMinimalisticIcon"
+              class="size-4"
+            />
             Delete
           </ContextMenuItem>
         </ContextMenuGroup>

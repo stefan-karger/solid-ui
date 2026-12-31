@@ -62,13 +62,13 @@ export default function AttachmentDemo() {
         </AttachmentContent>
         <AttachmentActions>
           <AttachmentAction aria-label="Cancel upload">
-            <IconPlaceholder lucide="XIcon" />
+            <IconPlaceholder lucide="XIcon" solar="CloseIcon" />
           </AttachmentAction>
         </AttachmentActions>
       </Attachment>
       <Attachment class="w-full">
         <AttachmentMedia>
-          <IconPlaceholder lucide="FileCodeIcon" />
+          <IconPlaceholder lucide="FileCodeIcon" solar="FileCodeIcon" />
         </AttachmentMedia>
         <AttachmentContent>
           <AttachmentTitle>message-renderer.tsx</AttachmentTitle>
@@ -76,7 +76,7 @@ export default function AttachmentDemo() {
         </AttachmentContent>
         <AttachmentActions>
           <AttachmentAction aria-label="Remove message-renderer.tsx">
-            <IconPlaceholder lucide="XIcon" />
+            <IconPlaceholder lucide="XIcon" solar="CloseIcon" />
           </AttachmentAction>
         </AttachmentActions>
       </Attachment>

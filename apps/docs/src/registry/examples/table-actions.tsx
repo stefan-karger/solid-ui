@@ -60,7 +60,10 @@ export default function TableActions() {
                     )}
                     class="size-8"
                   >
-                    <IconPlaceholder lucide="EllipsisIcon" />
+                    <IconPlaceholder
+                      lucide="EllipsisIcon"
+                      solar="bold/MenuDotsIcon"
+                    />
                     <span class="sr-only">Open menu</span>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent side="bottom" align="end">

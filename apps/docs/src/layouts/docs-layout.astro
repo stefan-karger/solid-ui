@@ -17,7 +17,7 @@ const navigation = createDocsNavigation(await getCollection("docs"))
 const currentPath = Astro.url.pathname.replace(/\/$/, "")
 ---
 
-<SiteLayout {title} {description} {navigation}>
+<SiteLayout {title} {description} {navigation} markdown={`${currentPath}.md`}>
   <div class="grid w-full flex-1 grid-cols-1 items-start px-2 lg:grid-cols-[18rem_minmax(0,1fr)] xl:grid-cols-[18rem_minmax(0,1fr)_18rem]">
     <aside class="sticky top-[calc(var(--header-height)+0.6rem)] z-30 hidden h-[calc(100svh-10rem)] min-w-0 overflow-hidden lg:block">
       <div
@@ -33,18 +33,6 @@ const currentPath = Astro.url.pathname.replace(/\/$/, "")
       </div>
     </aside>
     <main id="main-content" class="min-w-0" tabindex="-1">
-      {headings.some(
-        (heading) => heading.depth === 2 || heading.depth === 3
-      ) && (
-        <details class="mx-4 mt-5 border-b pb-4 sm:mx-6 xl:hidden">
-          <summary class="cursor-pointer text-sm font-medium">
-            On This Page
-          </summary>
-          <div class="pt-4">
-            <DocsToc {headings} showTitle={false} />
-          </div>
-        </details>
-      )}
       <slot />
     </main>
     <aside
@@ -58,14 +46,14 @@ const currentPath = Astro.url.pathname.replace(/\/$/, "")
     import { initializeCodeCollapsibles } from "~/lib/code-collapsibles"
     import { initializeCopyButtons } from "~/lib/copy-buttons"
     import { initializeDocsAccordions } from "~/lib/docs-accordions"
-    import { initializeSourceThemes } from "~/lib/docs-source-theme"
     import { initializeDocsTabs } from "~/lib/docs-tabs"
+    // Source themes start with the appearance island instead: they need
+    // Solid, and this script would otherwise wait for the shared chunk.
     function initializeDocs() {
       initializeDocsAccordions()
       initializeCodeCollapsibles()
       initializeCopyButtons()
       initializeDocsTabs()
-      initializeSourceThemes()
     }
     initializeDocs()
     document.addEventListener("astro:page-load", initializeDocs)

@@ -43,7 +43,7 @@ export default function EmptyAvatarGroup() {
       </EmptyHeader>
       <EmptyContent>
         <Button size="sm">
-          <IconPlaceholder lucide="PlusIcon" />
+          <IconPlaceholder lucide="PlusIcon" solar="AddIcon" />
           Invite Members
         </Button>
       </EmptyContent>

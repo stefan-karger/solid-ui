@@ -1,6 +1,7 @@
 import type { JSX } from "@solidjs/web"
 
 import { cn } from "~/lib/utils"
+import { IconPlaceholder } from "~/registry/icons/icon-placeholder"
 import { Card } from "~/registry/ui/card"
 import {
   Sidebar,
@@ -13,8 +14,6 @@ import {
   SidebarMenuItem,
   SidebarProvider
 } from "~/registry/ui/sidebar"
-
-import { ShowcaseIcon } from "./showcase-icon"
 
 function SidebarSection(props: {
   label: string
@@ -45,31 +44,34 @@ export function SidebarNav() {
       <SidebarSection label="Overview" class="xl:col-start-1 xl:row-start-2">
         <SidebarMenuItem>
           <SidebarMenuButton isActive>
-            <ShowcaseIcon name="Analytics01Icon" />
+            <IconPlaceholder lucide="ChartColumnIcon" solar="ChartSquareIcon" />
             Analytics
           </SidebarMenuButton>
         </SidebarMenuItem>
         <SidebarMenuItem>
           <SidebarMenuButton>
-            <ShowcaseIcon name="ArrowDataTransferHorizontalIcon" />
+            <IconPlaceholder
+              lucide="ArrowLeftRightIcon"
+              solar="SortHorizontalIcon"
+            />
             Transactions
           </SidebarMenuButton>
         </SidebarMenuItem>
         <SidebarMenuItem>
           <SidebarMenuButton>
-            <ShowcaseIcon name="AnalyticsUpIcon" />
+            <IconPlaceholder lucide="TrendingUpIcon" solar="CourseUpIcon" />
             Investments
           </SidebarMenuButton>
         </SidebarMenuItem>
         <SidebarMenuItem>
           <SidebarMenuButton>
-            <ShowcaseIcon name="BankIcon" />
+            <IconPlaceholder lucide="LandmarkIcon" solar="BankIcon" />
             Accounts
           </SidebarMenuButton>
         </SidebarMenuItem>
         <SidebarMenuItem>
           <SidebarMenuButton>
-            <ShowcaseIcon name="PieChartIcon" />
+            <IconPlaceholder lucide="ChartPieIcon" solar="PieChartIcon" />
             Spending
           </SidebarMenuButton>
         </SidebarMenuItem>
@@ -78,31 +80,37 @@ export function SidebarNav() {
       <SidebarSection label="Planning" class="xl:col-start-1 xl:row-start-1">
         <SidebarMenuItem>
           <SidebarMenuButton>
-            <ShowcaseIcon name="File02Icon" />
+            <IconPlaceholder lucide="FileTextIcon" solar="FileTextIcon" />
             Documents
           </SidebarMenuButton>
         </SidebarMenuItem>
         <SidebarMenuItem>
           <SidebarMenuButton>
-            <ShowcaseIcon name="Wallet01Icon" />
+            <IconPlaceholder lucide="WalletIcon" solar="WalletIcon" />
             Budget
           </SidebarMenuButton>
         </SidebarMenuItem>
         <SidebarMenuItem>
           <SidebarMenuButton>
-            <ShowcaseIcon name="ChartBarLineIcon" />
+            <IconPlaceholder
+              lucide="ChartNoAxesColumnIcon"
+              solar="Chart2Icon"
+            />
             Reports
           </SidebarMenuButton>
         </SidebarMenuItem>
         <SidebarMenuItem>
           <SidebarMenuButton>
-            <ShowcaseIcon name="Target02Icon" />
+            <IconPlaceholder lucide="TargetIcon" solar="TargetIcon" />
             Goals
           </SidebarMenuButton>
         </SidebarMenuItem>
         <SidebarMenuItem>
           <SidebarMenuButton>
-            <ShowcaseIcon name="Calendar03Icon" />
+            <IconPlaceholder
+              lucide="CalendarIcon"
+              solar="CalendarMinimalisticIcon"
+            />
             Calendar
           </SidebarMenuButton>
         </SidebarMenuItem>
@@ -114,31 +122,40 @@ export function SidebarNav() {
       >
         <SidebarMenuItem>
           <SidebarMenuButton>
-            <ShowcaseIcon name="HelpCircleIcon" />
+            <IconPlaceholder
+              lucide="CircleQuestionMarkIcon"
+              solar="QuestionCircleIcon"
+            />
             Help Center
           </SidebarMenuButton>
         </SidebarMenuItem>
         <SidebarMenuItem>
           <SidebarMenuButton>
-            <ShowcaseIcon name="BookOpen02Icon" />
+            <IconPlaceholder
+              lucide="BookOpenIcon"
+              solar="NotebookMinimalisticIcon"
+            />
             Docs
           </SidebarMenuButton>
         </SidebarMenuItem>
         <SidebarMenuItem>
           <SidebarMenuButton>
-            <ShowcaseIcon name="Message01Icon" />
+            <IconPlaceholder
+              lucide="MessageSquareIcon"
+              solar="ChatSquareIcon"
+            />
             Contact Us
           </SidebarMenuButton>
         </SidebarMenuItem>
         <SidebarMenuItem>
           <SidebarMenuButton>
-            <ShowcaseIcon name="ActivityIcon" />
+            <IconPlaceholder lucide="ActivityIcon" solar="PulseIcon" />
             Status
           </SidebarMenuButton>
         </SidebarMenuItem>
         <SidebarMenuItem>
           <SidebarMenuButton>
-            <ShowcaseIcon name="Globe02Icon" />
+            <IconPlaceholder lucide="GlobeIcon" solar="GlobalIcon" />
             Community
           </SidebarMenuButton>
         </SidebarMenuItem>
@@ -150,31 +167,34 @@ export function SidebarNav() {
       >
         <SidebarMenuItem>
           <SidebarMenuButton>
-            <ShowcaseIcon name="UserIcon" />
+            <IconPlaceholder lucide="UserIcon" solar="UserIcon" />
             Profile
           </SidebarMenuButton>
         </SidebarMenuItem>
         <SidebarMenuItem>
           <SidebarMenuButton isActive>
-            <ShowcaseIcon name="CreditCardIcon" />
+            <IconPlaceholder lucide="CreditCardIcon" solar="CardIcon" />
             Billing
           </SidebarMenuButton>
         </SidebarMenuItem>
         <SidebarMenuItem>
           <SidebarMenuButton>
-            <ShowcaseIcon name="Notification03Icon" />
+            <IconPlaceholder lucide="BellIcon" solar="BellIcon" />
             Notifications
           </SidebarMenuButton>
         </SidebarMenuItem>
         <SidebarMenuItem>
           <SidebarMenuButton>
-            <ShowcaseIcon name="ShieldIcon" />
+            <IconPlaceholder
+              lucide="ShieldIcon"
+              solar="ShieldMinimalisticIcon"
+            />
             Security
           </SidebarMenuButton>
         </SidebarMenuItem>
         <SidebarMenuItem>
           <SidebarMenuButton>
-            <ShowcaseIcon name="PaintBoardIcon" />
+            <IconPlaceholder lucide="PaletteIcon" solar="Palette2Icon" />
             Appearance
           </SidebarMenuButton>
         </SidebarMenuItem>

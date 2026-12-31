@@ -35,8 +35,7 @@ export default function DatePickerInputDemo() {
           id="date-required"
           placeholder="June 01, 2025"
           value={value()}
-          onInput={(event) => {
-            const text = event.currentTarget.value
+          onValueChange={(text) => {
             setValue(text)
             const parsed = new Date(text)
             if (Number.isNaN(parsed.getTime())) return
@@ -71,7 +70,10 @@ export default function DatePickerInputDemo() {
                   size="icon-xs"
                   aria-label="Select date"
                 >
-                  <IconPlaceholder lucide="CalendarIcon" />
+                  <IconPlaceholder
+                    lucide="CalendarIcon"
+                    solar="CalendarMinimalisticIcon"
+                  />
                 </InputGroupButton>
               )}
             />

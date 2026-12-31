@@ -18,22 +18,38 @@ export default function ContextMenuIcons() {
       <ContextMenuContent>
         <ContextMenuGroup>
           <ContextMenuItem>
-            <IconPlaceholder lucide="CopyIcon" class="size-4" />
+            <IconPlaceholder
+              lucide="CopyIcon"
+              solar="CopyIcon"
+              class="size-4"
+            />
             Copy
           </ContextMenuItem>
           <ContextMenuItem>
-            <IconPlaceholder lucide="ScissorsIcon" class="size-4" />
+            <IconPlaceholder
+              lucide="ScissorsIcon"
+              solar="ScissorsIcon"
+              class="size-4"
+            />
             Cut
           </ContextMenuItem>
           <ContextMenuItem>
-            <IconPlaceholder lucide="ClipboardPasteIcon" class="size-4" />
+            <IconPlaceholder
+              lucide="ClipboardPasteIcon"
+              solar="ClipboardPasteIcon"
+              class="size-4"
+            />
             Paste
           </ContextMenuItem>
         </ContextMenuGroup>
         <ContextMenuSeparator />
         <ContextMenuGroup>
           <ContextMenuItem variant="destructive">
-            <IconPlaceholder lucide="TrashIcon" class="size-4" />
+            <IconPlaceholder
+              lucide="TrashIcon"
+              solar="TrashBinMinimalisticIcon"
+              class="size-4"
+            />
             Delete
           </ContextMenuItem>
         </ContextMenuGroup>

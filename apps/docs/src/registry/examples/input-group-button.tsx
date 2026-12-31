@@ -21,9 +21,13 @@ export default function InputGroupButtonExample() {
   let resetCopyTimeout: ReturnType<typeof setTimeout> | undefined
 
   const handleCopy = async () => {
-    await navigator.clipboard?.writeText(
-      "https://github.com/stefan-karger/solid-ui"
-    )
+    try {
+      await navigator.clipboard.writeText(
+        "https://github.com/stefan-karger/solid-ui"
+      )
+    } catch {
+      return
+    }
     setIsCopied(true)
 
     if (resetCopyTimeout) {
@@ -50,9 +54,17 @@ export default function InputGroupButtonExample() {
             title="Copy"
           >
             {isCopied() ? (
-              <IconPlaceholder lucide="CheckIcon" class="size-4" />
+              <IconPlaceholder
+                lucide="CheckIcon"
+                solar="CheckIcon"
+                class="size-4"
+              />
             ) : (
-              <IconPlaceholder lucide="CopyIcon" class="size-4" />
+              <IconPlaceholder
+                lucide="CopyIcon"
+                solar="CopyIcon"
+                class="size-4"
+              />
             )}
           </InputGroupButton>
         </InputGroupAddon>
@@ -62,6 +74,7 @@ export default function InputGroupButtonExample() {
         <InputGroupAddon>
           <Popover>
             <PopoverTrigger
+              aria-label="Connection info"
               render={(partProps) => (
                 <InputGroupButton
                   {...partProps}
@@ -70,7 +83,11 @@ export default function InputGroupButtonExample() {
                 />
               )}
             >
-              <IconPlaceholder lucide="InfoIcon" class="size-4" />
+              <IconPlaceholder
+                lucide="InfoIcon"
+                solar="InfoCircleIcon"
+                class="size-4"
+              />
             </PopoverTrigger>
             <PopoverContent class="rounded-xl text-sm">
               <PopoverTitle class="text-sm">
@@ -95,6 +112,7 @@ export default function InputGroupButtonExample() {
           >
             <IconPlaceholder
               lucide="StarIcon"
+              solar="StarIcon"
               class="size-4"
               style={
                 isFavorite() ? { color: "var(--color-primary)" } : undefined

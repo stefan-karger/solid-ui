@@ -17,7 +17,11 @@ export default function InputInputGroup() {
           <InputGroupText>https://</InputGroupText>
         </InputGroupAddon>
         <InputGroupAddon align="inline-end">
-          <IconPlaceholder lucide="InfoIcon" class="size-4" />
+          <IconPlaceholder
+            lucide="InfoIcon"
+            solar="InfoCircleIcon"
+            class="size-4"
+          />
         </InputGroupAddon>
       </InputGroup>
     </Field>

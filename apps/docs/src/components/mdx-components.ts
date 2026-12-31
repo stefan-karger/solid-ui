@@ -36,6 +36,7 @@ import Ol from "~/components/docs/ol.astro"
 import P from "~/components/docs/p.astro"
 import Pre from "~/components/docs/pre.astro"
 import SolidUiCss from "~/components/docs/solid-ui-css.astro"
+import SonnerToaster from "~/components/docs/sonner-toaster.astro"
 import Step from "~/components/docs/step.astro"
 import Steps from "~/components/docs/steps.astro"
 import Strong from "~/components/docs/strong.astro"
@@ -47,6 +48,7 @@ import TabsTrigger from "~/components/docs/tabs-trigger.astro"
 import Tabs from "~/components/docs/tabs.astro"
 import Td from "~/components/docs/td.astro"
 import Th from "~/components/docs/th.astro"
+import ThemedImage from "~/components/docs/themed-image.astro"
 import Tr from "~/components/docs/tr.astro"
 import Ul from "~/components/docs/ul.astro"
 
@@ -82,8 +84,10 @@ export const mdxComponents = {
   Tab: "div",
   Step,
   SolidUiCss,
+  SonnerToaster,
   SupportedVersions,
   Steps,
+  ThemedImage,
   h1: H1,
   h2: H2,
   h3: H3,

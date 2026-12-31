@@ -62,7 +62,10 @@ export default function TraceToolCalls() {
                       fallback={
                         <TraceLine status="running">
                           <TraceIcon>
-                            <IconPlaceholder lucide="TerminalIcon" />
+                            <IconPlaceholder
+                              lucide="TerminalIcon"
+                              solar="ProgrammingIcon"
+                            />
                           </TraceIcon>
                           <TraceTitle>Running {call.command}</TraceTitle>
                         </TraceLine>
@@ -72,7 +75,10 @@ export default function TraceToolCalls() {
                         <TraceCollapsibleTrigger>
                           <TraceLine status={call.failed ? "error" : undefined}>
                             <TraceIcon>
-                              <IconPlaceholder lucide="TerminalIcon" />
+                              <IconPlaceholder
+                                lucide="TerminalIcon"
+                                solar="ProgrammingIcon"
+                              />
                             </TraceIcon>
                             <TraceTitle>
                               {call.failed ? "Failed" : "Ran"} {call.command}

@@ -1,7 +1,4 @@
-import {
-  CalendarMonthSelect as SdkCalendarMonthSelect,
-  CalendarYearSelect as SdkCalendarYearSelect
-} from "@ui-sdk/solid/calendar"
+import * as CalendarPrimitive from "@ui-sdk/solid/calendar"
 import { parseDate } from "chrono-node"
 import { createSignal } from "solid-js"
 
@@ -49,9 +46,9 @@ export default function DatePickerNaturalLanguage() {
           id="date-optional"
           value={value()}
           placeholder="Tomorrow or next week"
-          onInput={(event) => {
-            setValue(event.currentTarget.value)
-            const parsed = parseDate(event.currentTarget.value, referenceDate)
+          onValueChange={(text) => {
+            setValue(text)
+            const parsed = parseDate(text, referenceDate)
             if (parsed) setDate(isoDate(parsed))
           }}
           onKeyDown={(event) => {
@@ -71,7 +68,10 @@ export default function DatePickerNaturalLanguage() {
                   size="icon-xs"
                   aria-label="Select date"
                 >
-                  <IconPlaceholder lucide="CalendarIcon" />
+                  <IconPlaceholder
+                    lucide="CalendarIcon"
+                    solar="CalendarMinimalisticIcon"
+                  />
                 </InputGroupButton>
               )}
             />
@@ -93,8 +93,8 @@ export default function DatePickerNaturalLanguage() {
               >
                 <div class="flex items-center justify-between">
                   <CalendarPrevious />
-                  <SdkCalendarMonthSelect aria-label="Month" />
-                  <SdkCalendarYearSelect aria-label="Year" />
+                  <CalendarPrimitive.CalendarMonthSelect aria-label="Month" />
+                  <CalendarPrimitive.CalendarYearSelect aria-label="Year" />
                   <CalendarNext />
                 </div>
                 <CalendarMonth />

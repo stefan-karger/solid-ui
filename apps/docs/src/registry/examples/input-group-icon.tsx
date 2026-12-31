@@ -11,32 +11,52 @@ export default function InputGroupIcon() {
       <InputGroup>
         <InputGroupInput placeholder="Search..." />
         <InputGroupAddon>
-          <IconPlaceholder lucide="SearchIcon" class="size-4" />
+          <IconPlaceholder
+            lucide="SearchIcon"
+            solar="MagnifierIcon"
+            class="size-4"
+          />
         </InputGroupAddon>
       </InputGroup>
 
       <InputGroup>
         <InputGroupInput placeholder="Enter your email" type="email" />
         <InputGroupAddon>
-          <IconPlaceholder lucide="MailIcon" class="size-4" />
+          <IconPlaceholder
+            lucide="MailIcon"
+            solar="LetterIcon"
+            class="size-4"
+          />
         </InputGroupAddon>
       </InputGroup>
 
       <InputGroup>
         <InputGroupInput placeholder="Card number" />
         <InputGroupAddon>
-          <IconPlaceholder lucide="CreditCardIcon" class="size-4" />
+          <IconPlaceholder
+            lucide="CreditCardIcon"
+            solar="CardIcon"
+            class="size-4"
+          />
         </InputGroupAddon>
         <InputGroupAddon align="inline-end">
-          <IconPlaceholder lucide="CheckIcon" class="size-4" />
+          <IconPlaceholder
+            lucide="CheckIcon"
+            solar="CheckIcon"
+            class="size-4"
+          />
         </InputGroupAddon>
       </InputGroup>
 
       <InputGroup>
         <InputGroupInput placeholder="Card number" />
         <InputGroupAddon align="inline-end">
-          <IconPlaceholder lucide="StarIcon" class="size-4" />
-          <IconPlaceholder lucide="InfoIcon" class="size-4" />
+          <IconPlaceholder lucide="StarIcon" solar="StarIcon" class="size-4" />
+          <IconPlaceholder
+            lucide="InfoIcon"
+            solar="InfoCircleIcon"
+            class="size-4"
+          />
         </InputGroupAddon>
       </InputGroup>
     </div>

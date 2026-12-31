@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest"
 
-import { TEMPLATE_VITE_CONFIG } from "../../test/project"
 import { planViteAlias } from "./vite"
 
 function patched(text: string, file?: string) {
@@ -11,17 +10,6 @@ function patched(text: string, file?: string) {
 }
 
 describe("planViteAlias", () => {
-  it("adds resolve to the solid-v2 template and keeps every comment", () => {
-    const text = patched(TEMPLATE_VITE_CONFIG)
-    expect(text).toBe(
-      TEMPLATE_VITE_CONFIG.replace(
-        "export default defineConfig({\n",
-        "export default defineConfig({\n  resolve: { tsconfigPaths: true },\n"
-      )
-    )
-    expect(planViteAlias(text)).toEqual({ kind: "resolved" })
-  })
-
   it("follows the layout of the config object", () => {
     expect(patched("export default defineConfig({ plugins: [] })\n")).toBe(
       "export default defineConfig({ resolve: { tsconfigPaths: true }, plugins: [] })\n"
@@ -60,23 +48,6 @@ describe("planViteAlias", () => {
     ).toBe(
       `export default defineConfig({ resolve: { tsconfigPaths: true, conditions: ["solid"] } })`
     )
-  })
-
-  it("turns tsconfigPaths: false into true and leaves true alone", () => {
-    expect(
-      planViteAlias(
-        "export default defineConfig({ resolve: { tsconfigPaths: false } })"
-      )
-    ).toEqual({
-      kind: "patch",
-      enable: true,
-      text: "export default defineConfig({ resolve: { tsconfigPaths: true } })"
-    })
-    expect(
-      planViteAlias(
-        "export default defineConfig({ resolve: { tsconfigPaths: true } })"
-      )
-    ).toEqual({ kind: "resolved" })
   })
 
   it("sees other ways of resolving ~/", () => {

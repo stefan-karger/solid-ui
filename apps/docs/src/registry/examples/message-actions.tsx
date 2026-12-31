@@ -15,10 +15,10 @@ export default function MessageActionsDemo() {
           </Bubble>
           <MessageFooter>
             <Button variant="ghost" size="icon" aria-label="Copy" title="Copy">
-              <IconPlaceholder lucide="CopyIcon" />
+              <IconPlaceholder lucide="CopyIcon" solar="CopyIcon" />
             </Button>
             <Button variant="ghost" size="icon" aria-label="Like" title="Like">
-              <IconPlaceholder lucide="ThumbsUpIcon" />
+              <IconPlaceholder lucide="ThumbsUpIcon" solar="LikeIcon" />
             </Button>
             <Button
               variant="ghost"
@@ -26,7 +26,7 @@ export default function MessageActionsDemo() {
               aria-label="Dislike"
               title="Dislike"
             >
-              <IconPlaceholder lucide="ThumbsDownIcon" />
+              <IconPlaceholder lucide="ThumbsDownIcon" solar="DislikeIcon" />
             </Button>
           </MessageFooter>
         </MessageContent>
@@ -44,7 +44,7 @@ export default function MessageActionsDemo() {
               title="Retry"
               aria-label="Retry"
             >
-              <IconPlaceholder lucide="RefreshCcwIcon" />
+              <IconPlaceholder lucide="RefreshCcwIcon" solar="RefreshIcon" />
             </Button>
           </MessageFooter>
         </MessageContent>

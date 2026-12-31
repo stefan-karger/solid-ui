@@ -29,6 +29,15 @@ export default function MessagePattern() {
     }
   )
 
+  const copyReply = async () => {
+    try {
+      await navigator.clipboard.writeText(reply)
+    } catch {
+      return
+    }
+    setCopied(true)
+  }
+
   return (
     <div class="mx-auto flex w-full max-w-md flex-col gap-8 py-6 text-sm">
       <Message align="end">
@@ -41,10 +50,10 @@ export default function MessagePattern() {
           </Bubble>
           <MessageFooter>
             <MessageAction label="Copy">
-              <IconPlaceholder lucide="CopyIcon" />
+              <IconPlaceholder lucide="CopyIcon" solar="CopyIcon" />
             </MessageAction>
             <MessageAction label="Edit">
-              <IconPlaceholder lucide="PencilIcon" />
+              <IconPlaceholder lucide="PencilIcon" solar="PenIcon" />
             </MessageAction>
           </MessageFooter>
         </MessageContent>
@@ -55,41 +64,48 @@ export default function MessagePattern() {
           <MessageFooter class="px-0">
             <MessageAction
               label={copied() ? "Copied" : "Copy"}
-              onClick={() => {
-                navigator.clipboard.writeText(reply)
-                setCopied(true)
-              }}
+              onClick={copyReply}
             >
               {copied() ? (
-                <IconPlaceholder lucide="CheckIcon" />
+                <IconPlaceholder lucide="CheckIcon" solar="CheckIcon" />
               ) : (
-                <IconPlaceholder lucide="CopyIcon" />
+                <IconPlaceholder lucide="CopyIcon" solar="CopyIcon" />
               )}
             </MessageAction>
             <MessageAction
               label="Good response"
-              aria-pressed={feedback() === "like"}
+              aria-pressed={feedback() === "like" ? "true" : "false"}
               onClick={() => setFeedback(feedback() === "like" ? null : "like")}
             >
-              <IconPlaceholder
-                lucide="ThumbsUpIcon"
-                class={feedback() === "like" ? "fill-current" : ""}
-              />
+              {feedback() === "like" ? (
+                <IconPlaceholder
+                  lucide="ThumbsUpIcon"
+                  solar="bold/LikeIcon"
+                  class="fill-current"
+                />
+              ) : (
+                <IconPlaceholder lucide="ThumbsUpIcon" solar="LikeIcon" />
+              )}
             </MessageAction>
             <MessageAction
               label="Bad response"
-              aria-pressed={feedback() === "dislike"}
+              aria-pressed={feedback() === "dislike" ? "true" : "false"}
               onClick={() =>
                 setFeedback(feedback() === "dislike" ? null : "dislike")
               }
             >
-              <IconPlaceholder
-                lucide="ThumbsDownIcon"
-                class={feedback() === "dislike" ? "fill-current" : ""}
-              />
+              {feedback() === "dislike" ? (
+                <IconPlaceholder
+                  lucide="ThumbsDownIcon"
+                  solar="bold/DislikeIcon"
+                  class="fill-current"
+                />
+              ) : (
+                <IconPlaceholder lucide="ThumbsDownIcon" solar="DislikeIcon" />
+              )}
             </MessageAction>
             <MessageAction label="Retry">
-              <IconPlaceholder lucide="RefreshCcwIcon" />
+              <IconPlaceholder lucide="RefreshCcwIcon" solar="RefreshIcon" />
             </MessageAction>
           </MessageFooter>
         </MessageContent>

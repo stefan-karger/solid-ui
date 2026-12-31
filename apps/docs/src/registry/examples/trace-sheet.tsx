@@ -16,11 +16,17 @@ export default function TraceSheet() {
         <SheetTrigger>
           <TraceLine>
             <TraceIcon>
-              <IconPlaceholder lucide="FolderSearchIcon" />
+              <IconPlaceholder
+                lucide="FolderSearchIcon"
+                solar="FolderSearchIcon"
+              />
             </TraceIcon>
             <TraceTitle>Explored 4 files</TraceTitle>
             <TraceIcon>
-              <IconPlaceholder lucide="ChevronRightIcon" />
+              <IconPlaceholder
+                lucide="ChevronRightIcon"
+                solar="AltArrowRightIcon"
+              />
             </TraceIcon>
           </TraceLine>
         </SheetTrigger>

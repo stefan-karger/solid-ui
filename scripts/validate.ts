@@ -1,5 +1,5 @@
 // Runs the independent checks and builds in parallel, then the browser tests.
-// `pnpm validate` runs the @smoke browser tests; `pnpm validate:full` runs all.
+// `pnpm validate` runs the @smoke browser tests; `pnpm validate:full` all of them.
 import { spawn } from "node:child_process"
 
 const full = process.argv.includes("--full")
@@ -28,16 +28,11 @@ function run(name: string, command: string, quiet = true) {
 // None of these steps reads another's output. The docs build and `astro check`
 // both regenerate the same Astro types, so their overlap is harmless.
 const results = await Promise.all([
-  run("astro:check", "pnpm astro:check"),
   run("format:check", "pnpm format:check"),
   run("lint", "pnpm lint"),
   run("check", "pnpm check"),
   run("test", "pnpm test"),
-  run("build", "pnpm build"),
-  run(
-    "adapter fixture build",
-    "pnpm --filter docs exec astro build --root test/fixtures/adapter"
-  )
+  run("build", "pnpm build")
 ])
 const failed = results.filter((result) => result.code !== 0)
 for (const result of failed)

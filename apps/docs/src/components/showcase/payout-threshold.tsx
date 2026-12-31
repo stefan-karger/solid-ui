@@ -1,5 +1,6 @@
 import { For } from "solid-js"
 
+import { IconPlaceholder } from "~/registry/icons/icon-placeholder"
 import { Button } from "~/registry/ui/button"
 import {
   Card,
@@ -27,8 +28,6 @@ import {
 } from "~/registry/ui/select"
 import { Textarea } from "~/registry/ui/textarea"
 
-import { ShowcaseIcon } from "./showcase-icon"
-
 const CURRENCIES = [
   { label: "USD — United States Dollar", value: "usd" },
   { label: "EUR — Euro", value: "eur" },
@@ -51,7 +50,7 @@ export function PayoutThreshold() {
             class="bg-muted"
             aria-label="Dismiss payout threshold"
           >
-            <ShowcaseIcon name="Cancel01Icon" />
+            <IconPlaceholder lucide="XIcon" solar="CloseIcon" />
           </Button>
         </CardAction>
       </CardHeader>

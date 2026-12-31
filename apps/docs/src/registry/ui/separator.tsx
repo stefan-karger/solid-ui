@@ -1,9 +1,12 @@
 import { type ComponentProps } from "@solidjs/web"
-import { Separator as SdkSeparator } from "@ui-sdk/solid/separator"
+import * as SeparatorPrimitive from "@ui-sdk/solid/separator"
 import { merge, omit } from "solid-js"
 
 import { cn } from "~/lib/utils"
-type SeparatorProps = Omit<ComponentProps<typeof SdkSeparator>, "class"> & {
+type SeparatorProps = Omit<
+  ComponentProps<typeof SeparatorPrimitive.Separator>,
+  "class"
+> & {
   class?: string
   "data-slot"?: string
 }
@@ -20,7 +23,7 @@ const Separator = (props: SeparatorProps) => {
     )
   }
   return (
-    <SdkSeparator
+    <SeparatorPrimitive.Separator
       {...others}
       orientation={props.orientation ?? "horizontal"}
       class={cn(

@@ -1,13 +1,7 @@
 import type { ComponentProps, JSX } from "@solidjs/web"
-import {
-  Checkbox as SdkCheckbox,
-  CheckboxGroup as SdkCheckboxGroup
-} from "@ui-sdk/solid/checkbox"
-import { Input as SdkInput } from "@ui-sdk/solid/input"
-import {
-  Radio as SdkRadio,
-  RadioGroup as SdkRadioGroup
-} from "@ui-sdk/solid/radio"
+import * as CheckboxPrimitive from "@ui-sdk/solid/checkbox"
+import * as InputPrimitive from "@ui-sdk/solid/input"
+import * as RadioPrimitive from "@ui-sdk/solid/radio"
 import {
   createContext,
   createMemo,
@@ -272,7 +266,7 @@ export function QuestionnaireChoices(props: {
       <Show
         when={props.multiple}
         fallback={
-          <SdkRadioGroup
+          <RadioPrimitive.RadioGroup
             name={item.value}
             aria-labelledby={`${item.id}-title`}
             aria-describedby={`${item.id}-description`}
@@ -285,10 +279,10 @@ export function QuestionnaireChoices(props: {
             class={classes()}
           >
             {props.children}
-          </SdkRadioGroup>
+          </RadioPrimitive.RadioGroup>
         }
       >
-        <SdkCheckboxGroup
+        <CheckboxPrimitive.CheckboxGroup
           name={item.value}
           aria-labelledby={`${item.id}-title`}
           aria-describedby={`${item.id}-description`}
@@ -301,7 +295,7 @@ export function QuestionnaireChoices(props: {
           class={classes()}
         >
           {props.children}
-        </SdkCheckboxGroup>
+        </CheckboxPrimitive.CheckboxGroup>
       </Show>
     </ChoiceContext>
   )
@@ -339,7 +333,7 @@ export function QuestionnaireChoice(props: {
       <Show
         when={multiple()}
         fallback={
-          <SdkRadio
+          <RadioPrimitive.Radio
             value={props.value}
             disabled={props.disabled ?? false}
             aria-keyshortcuts={shortcut()}
@@ -347,7 +341,7 @@ export function QuestionnaireChoice(props: {
           />
         }
       >
-        <SdkCheckbox
+        <CheckboxPrimitive.Checkbox
           value={props.value}
           disabled={props.disabled ?? false}
           aria-keyshortcuts={shortcut()}
@@ -365,6 +359,7 @@ export function QuestionnaireChoice(props: {
         />
         <IconPlaceholder
           lucide="CheckIcon"
+          solar="CheckIcon"
           data-slot="questionnaire-choice-indicator-check"
           class="cn-questionnaire-choice-indicator-check hidden group-data-[type=radio]/questionnaire-choice:hidden group-data-checked/questionnaire-choice:block"
         />
@@ -395,7 +390,7 @@ export function QuestionnaireChoiceDescription(props: ComponentProps<"span">) {
 }
 export function QuestionnaireInput(
   props: Omit<
-    ComponentProps<typeof SdkInput>,
+    ComponentProps<typeof InputPrimitive.Input>,
     "class" | "value" | "onValueChange"
   > & {
     class?: string
@@ -409,7 +404,7 @@ export function QuestionnaireInput(
       data-slot="questionnaire-input-wrapper"
       class="cn-questionnaire-input-wrapper group/questionnaire-input relative min-w-0"
     >
-      <SdkInput
+      <InputPrimitive.Input
         {...rest}
         name={item.value}
         aria-labelledby={`${item.id}-title`}

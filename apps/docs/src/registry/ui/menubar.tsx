@@ -1,44 +1,41 @@
 import { type ComponentProps } from "@solidjs/web"
-import {
-  Menu as SdkMenu,
-  MenuTrigger as SdkMenuTrigger,
-  MenuContent as SdkMenuContent,
-  MenuGroup as SdkMenuGroup,
-  MenuItem as SdkMenuItem,
-  MenuCheckboxItem as SdkMenuCheckboxItem,
-  MenuItemIndicator as SdkMenuItemIndicator,
-  MenuRadioGroup as SdkMenuRadioGroup,
-  MenuRadioItem as SdkMenuRadioItem,
-  MenuGroupLabel as SdkMenuGroupLabel,
-  MenuSeparator as SdkMenuSeparator,
-  MenuSub as SdkMenuSub,
-  MenuSubTrigger as SdkMenuSubTrigger,
-  MenuSubContent as SdkMenuSubContent
-} from "@ui-sdk/solid/menu"
-import { Menubar as SdkMenubar } from "@ui-sdk/solid/menubar"
-import { createUniqueId, merge, omit } from "solid-js"
+import * as MenuPrimitive from "@ui-sdk/solid/menu"
+import * as MenubarPrimitive from "@ui-sdk/solid/menubar"
+import { createUniqueId, omit } from "solid-js"
 
 import { cn } from "~/lib/utils"
 import { IconPlaceholder } from "~/registry/icons/icon-placeholder"
-type MenubarProps = Omit<ComponentProps<typeof SdkMenubar>, "class"> & {
-  class?: string
-}
-const Menubar = (props: MenubarProps) => (
-  <SdkMenubar
-    {...props}
-    class={cn("cn-menubar flex items-center", props.class)}
-  />
-)
-type MenubarMenuProps = ComponentProps<typeof SdkMenu>
-const MenubarMenu = (props: MenubarMenuProps) => <SdkMenu {...props} />
-type MenubarTriggerProps = Omit<
-  ComponentProps<typeof SdkMenuTrigger>,
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuSeparator,
+  DropdownMenuShortcut,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
+  DropdownMenuTrigger
+} from "~/registry/ui/dropdown-menu"
+type MenubarProps = Omit<
+  ComponentProps<typeof MenubarPrimitive.Menubar>,
   "class"
 > & {
   class?: string
 }
+const Menubar = (props: MenubarProps) => (
+  <MenubarPrimitive.Menubar
+    {...props}
+    class={cn("cn-menubar flex items-center", props.class)}
+  />
+)
+type MenubarMenuProps = ComponentProps<typeof DropdownMenu>
+const MenubarMenu = (props: MenubarMenuProps) => <DropdownMenu {...props} />
+type MenubarTriggerProps = ComponentProps<typeof DropdownMenuTrigger>
 const MenubarTrigger = (props: MenubarTriggerProps) => (
-  <SdkMenuTrigger
+  <DropdownMenuTrigger
     {...props}
     class={cn(
       "cn-menubar-trigger flex items-center outline-hidden select-none",
@@ -46,55 +43,26 @@ const MenubarTrigger = (props: MenubarTriggerProps) => (
     )}
   />
 )
-type MenubarContentProps = Omit<
-  ComponentProps<typeof SdkMenuContent>,
-  "class"
-> & {
-  class?: string
-}
+type MenubarContentProps = ComponentProps<typeof DropdownMenuContent>
 const MenubarContent = (props: MenubarContentProps) => (
-  <>
-    <SdkMenuContent
-      {...props}
-      class={cn(
-        "cn-menubar-content cn-menu-target cn-menu-translucent z-50 max-h-(--available-height) min-w-32 origin-(--transform-origin) overflow-x-hidden overflow-y-auto outline-none data-closed:overflow-hidden",
-        props.class
-      )}
-    />
-  </>
+  <DropdownMenuContent
+    {...props}
+    class={cn("cn-menubar-content", props.class)}
+  />
 )
-type MenubarGroupProps = Omit<ComponentProps<typeof SdkMenuGroup>, "class"> & {
-  class?: string
-}
+type MenubarGroupProps = ComponentProps<typeof DropdownMenuGroup>
 const MenubarGroup = (props: MenubarGroupProps) => (
-  <SdkMenuGroup {...props} class={props.class} />
+  <DropdownMenuGroup {...props} />
 )
-type MenubarItemProps = (Omit<ComponentProps<typeof SdkMenuItem>, "class"> & {
-  class?: string
-}) & {
-  inset?: boolean
-  variant?: "default" | "destructive"
-}
-const MenubarItem = (rawProps: MenubarItemProps) => {
-  const local = merge(
-    { variant: "default" } as MenubarItemProps,
-    rawProps
-  ) as MenubarItemProps
-  const others = omit(rawProps, "class", "inset", "variant")
-  return (
-    <SdkMenuItem
-      data-inset={local.inset || undefined}
-      data-variant={local.variant}
-      class={cn(
-        "cn-menubar-item group/menubar-item relative flex cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
-        local.class
-      )}
-      {...others}
-    />
-  )
-}
+type MenubarItemProps = ComponentProps<typeof DropdownMenuItem>
+const MenubarItem = (props: MenubarItemProps) => (
+  <DropdownMenuItem
+    {...props}
+    class={cn("cn-menubar-item group/menubar-item", props.class)}
+  />
+)
 type MenubarCheckboxItemProps = Omit<
-  Omit<ComponentProps<typeof SdkMenuCheckboxItem>, "value"> & {
+  Omit<ComponentProps<typeof MenuPrimitive.MenuCheckboxItem>, "value"> & {
     value?: string
   },
   "class"
@@ -105,9 +73,8 @@ const MenubarCheckboxItem = (props: MenubarCheckboxItemProps) => {
   const others = omit(props, "class", "children", "value")
   const value = createUniqueId()
   return (
-    <SdkMenuCheckboxItem
+    <MenuPrimitive.MenuCheckboxItem
       value={props.value ?? value}
-
       class={cn(
         "cn-menubar-checkbox-item relative flex cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
         props.class
@@ -118,25 +85,20 @@ const MenubarCheckboxItem = (props: MenubarCheckboxItemProps) => {
         data-slot="menubar-checkbox-item-indicator"
         class="cn-menubar-checkbox-item-indicator pointer-events-none absolute flex items-center justify-center"
       >
-        <SdkMenuItemIndicator>
-          <IconPlaceholder lucide="CheckIcon" />
-        </SdkMenuItemIndicator>
+        <MenuPrimitive.MenuItemIndicator>
+          <IconPlaceholder lucide="CheckIcon" solar="CheckIcon" />
+        </MenuPrimitive.MenuItemIndicator>
       </span>
       {props.children}
-    </SdkMenuCheckboxItem>
+    </MenuPrimitive.MenuCheckboxItem>
   )
 }
-type MenubarRadioGroupProps = Omit<
-  ComponentProps<typeof SdkMenuRadioGroup>,
-  "class"
-> & {
-  class?: string
-}
+type MenubarRadioGroupProps = ComponentProps<typeof DropdownMenuRadioGroup>
 const MenubarRadioGroup = (props: MenubarRadioGroupProps) => (
-  <SdkMenuRadioGroup {...props} class={props.class} />
+  <DropdownMenuRadioGroup {...props} />
 )
 type MenubarRadioItemProps = Omit<
-  ComponentProps<typeof SdkMenuRadioItem>,
+  ComponentProps<typeof MenuPrimitive.MenuRadioItem>,
   "class"
 > & {
   class?: string
@@ -144,7 +106,7 @@ type MenubarRadioItemProps = Omit<
 const MenubarRadioItem = (props: MenubarRadioItemProps) => {
   const others = omit(props, "class", "children")
   return (
-    <SdkMenuRadioItem
+    <MenuPrimitive.MenuRadioItem
       class={cn(
         "cn-menubar-radio-item relative flex cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
         props.class
@@ -155,94 +117,48 @@ const MenubarRadioItem = (props: MenubarRadioItemProps) => {
         data-slot="menubar-radio-item-indicator"
         class="cn-menubar-radio-item-indicator pointer-events-none absolute flex items-center justify-center"
       >
-        <SdkMenuItemIndicator>
-          <IconPlaceholder lucide="CheckIcon" />
-        </SdkMenuItemIndicator>
+        <MenuPrimitive.MenuItemIndicator>
+          <IconPlaceholder lucide="CheckIcon" solar="CheckIcon" />
+        </MenuPrimitive.MenuItemIndicator>
       </span>
       {props.children}
-    </SdkMenuRadioItem>
+    </MenuPrimitive.MenuRadioItem>
   )
 }
-type MenubarLabelProps = (Omit<
-  ComponentProps<typeof SdkMenuGroupLabel>,
-  "class"
-> & {
-  class?: string
-}) & {
-  inset?: boolean
-}
-const MenubarLabel = (props: MenubarLabelProps) => {
-  const others = omit(props, "class", "inset")
-  return (
-    <SdkMenuGroupLabel
-      data-inset={props.inset || undefined}
-      class={cn("cn-menubar-label data-inset:pl-8", props.class)}
-      {...others}
-    />
-  )
-}
-type MenubarSeparatorProps = Omit<
-  ComponentProps<typeof SdkMenuSeparator>,
-  "class"
-> & {
-  class?: string
-}
+type MenubarLabelProps = ComponentProps<typeof DropdownMenuLabel>
+const MenubarLabel = (props: MenubarLabelProps) => (
+  <DropdownMenuLabel {...props} class={cn("cn-menubar-label", props.class)} />
+)
+type MenubarSeparatorProps = ComponentProps<typeof DropdownMenuSeparator>
 const MenubarSeparator = (props: MenubarSeparatorProps) => (
-  <SdkMenuSeparator
+  <DropdownMenuSeparator
     {...props}
     class={cn("cn-menubar-separator -mx-1 my-1 h-px", props.class)}
   />
 )
-type MenubarShortcutProps = ComponentProps<"span">
+type MenubarShortcutProps = ComponentProps<typeof DropdownMenuShortcut>
 const MenubarShortcut = (props: MenubarShortcutProps) => (
-  <span
+  <DropdownMenuShortcut
     data-slot="menubar-shortcut"
     {...props}
     class={cn("cn-menubar-shortcut ml-auto", props.class)}
   />
 )
-type MenubarSubProps = ComponentProps<typeof SdkMenuSub>
-const MenubarSub = (props: MenubarSubProps) => <SdkMenuSub {...props} />
-type MenubarSubTriggerProps = (Omit<
-  ComponentProps<typeof SdkMenuSubTrigger>,
-  "class"
-> & {
-  class?: string
-}) & {
-  inset?: boolean
-}
-const MenubarSubTrigger = (props: MenubarSubTriggerProps) => {
-  const others = omit(props, "class", "children", "inset")
-  return (
-    <SdkMenuSubTrigger
-      data-inset={props.inset || undefined}
-      class={cn(
-        "cn-menubar-sub-trigger flex cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
-        props.class
-      )}
-      {...others}
-    >
-      {props.children}
-      <IconPlaceholder lucide="ChevronRightIcon" class="ml-auto" />
-    </SdkMenuSubTrigger>
-  )
-}
-type MenubarSubContentProps = Omit<
-  ComponentProps<typeof SdkMenuSubContent>,
-  "class"
-> & {
-  class?: string
-}
+type MenubarSubProps = ComponentProps<typeof DropdownMenuSub>
+const MenubarSub = (props: MenubarSubProps) => <DropdownMenuSub {...props} />
+type MenubarSubTriggerProps = ComponentProps<typeof DropdownMenuSubTrigger>
+const MenubarSubTrigger = (props: MenubarSubTriggerProps) => (
+  <DropdownMenuSubTrigger
+    {...props}
+    class={cn("cn-menubar-sub-trigger", props.class)}
+  />
+)
+type MenubarSubContentProps = ComponentProps<typeof DropdownMenuSubContent>
 const MenubarSubContent = (props: MenubarSubContentProps) => (
-  <>
-    <SdkMenuSubContent
-      {...props}
-      class={cn(
-        "cn-menubar-sub-content cn-menu-target cn-menu-translucent z-50 max-h-(--available-height) min-w-32 origin-(--transform-origin) overflow-x-hidden overflow-y-auto outline-none data-closed:overflow-hidden",
-        props.class
-      )}
-    />
-  </>
+  <DropdownMenuSubContent
+    {...props}
+    class={cn("cn-menubar-sub-content", props.class)}
+  />
 )
 export {
   Menubar,

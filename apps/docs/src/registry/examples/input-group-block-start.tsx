@@ -42,11 +42,16 @@ export default function InputGroupBlockStart() {
           <InputGroupAddon align="block-start">
             <IconPlaceholder
               lucide="CodeIcon"
+              solar="CodeIcon"
               class="size-4 text-muted-foreground"
             />
             <InputGroupText class="font-mono">script.js</InputGroupText>
             <InputGroupButton aria-label="Copy" class="ml-auto" size="icon-xs">
-              <IconPlaceholder lucide="CopyIcon" class="size-4" />
+              <IconPlaceholder
+                lucide="CopyIcon"
+                solar="CopyIcon"
+                class="size-4"
+              />
             </InputGroupButton>
           </InputGroupAddon>
         </InputGroup>

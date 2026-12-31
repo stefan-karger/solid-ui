@@ -80,7 +80,7 @@ function PlanRow(componentProps: {
         <TraceCollapsibleTrigger>
           <TraceLine status={running ? "running" : undefined}>
             <TraceIcon>
-              <IconPlaceholder lucide="RouteIcon" />
+              <IconPlaceholder lucide="RouteIcon" solar="RoutingIcon" />
             </TraceIcon>
             <TraceTitle>{plan.title}</TraceTitle>
             <TraceDescription>
@@ -104,11 +104,20 @@ function PlanRow(componentProps: {
                   >
                     <TraceIcon>
                       {step.status === "done" ? (
-                        <IconPlaceholder lucide="CircleCheckIcon" />
+                        <IconPlaceholder
+                          lucide="CircleCheckIcon"
+                          solar="CheckCircleIcon"
+                        />
                       ) : step.status === "running" ? (
-                        <IconPlaceholder lucide="CircleDotIcon" />
+                        <IconPlaceholder
+                          lucide="CircleDotIcon"
+                          solar="RecordAudioCircleIcon"
+                        />
                       ) : (
-                        <IconPlaceholder lucide="CircleIcon" />
+                        <IconPlaceholder
+                          lucide="CircleIcon"
+                          solar="CircleIcon"
+                        />
                       )}
                     </TraceIcon>
                     <TraceTitle>{step.title}</TraceTitle>

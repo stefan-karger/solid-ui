@@ -14,7 +14,11 @@ export default function ItemIcon() {
     <div class="flex w-full max-w-lg flex-col gap-6">
       <Item variant="outline">
         <ItemMedia variant="icon">
-          <IconPlaceholder lucide="ShieldIcon" class="size-4" />
+          <IconPlaceholder
+            lucide="ShieldIcon"
+            solar="ShieldMinimalisticIcon"
+            class="size-4"
+          />
         </ItemMedia>
         <ItemContent>
           <ItemTitle>Security Alert</ItemTitle>

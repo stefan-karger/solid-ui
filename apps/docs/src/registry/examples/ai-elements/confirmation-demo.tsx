@@ -129,7 +129,10 @@ export default function ConfirmationDemo() {
                               return (
                                 <Item variant="outline" size="sm">
                                   <ItemMedia variant="icon">
-                                    <IconPlaceholder lucide="TerminalIcon" />
+                                    <IconPlaceholder
+                                      lucide="TerminalIcon"
+                                      solar="ProgrammingIcon"
+                                    />
                                   </ItemMedia>
                                   <ItemContent>
                                     <ItemTitle>
@@ -183,7 +186,10 @@ export default function ConfirmationDemo() {
                                   }
                                 >
                                   <TraceIcon>
-                                    <IconPlaceholder lucide="TerminalIcon" />
+                                    <IconPlaceholder
+                                      lucide="TerminalIcon"
+                                      solar="ProgrammingIcon"
+                                    />
                                   </TraceIcon>
                                   <TraceTitle>
                                     {denied
@@ -239,10 +245,14 @@ function ReasoningRow(componentProps: { text: string; running: boolean }) {
               {running ? (
                 <IconPlaceholder
                   lucide="LoaderCircleIcon"
+                  solar="LoaderIcon"
                   class="animate-spin"
                 />
               ) : (
-                <IconPlaceholder lucide="CircleCheckIcon" />
+                <IconPlaceholder
+                  lucide="CircleCheckIcon"
+                  solar="CheckCircleIcon"
+                />
               )}
             </TraceIcon>
             <TraceTitle>{running ? "Thinking" : "Thought"}</TraceTitle>

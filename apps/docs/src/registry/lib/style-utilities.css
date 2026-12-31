@@ -235,7 +235,7 @@
   --_base: currentColor;
   --_highlight: var(
     --shimmer-color,
-    oklch(from currentColor l c h / calc(alpha* 0.2))
+    oklch(from currentColor l c h / calc(alpha * 0.2))
   );
 
   background-image: var(

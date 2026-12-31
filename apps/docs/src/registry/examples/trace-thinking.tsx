@@ -59,7 +59,7 @@ export default function TraceThinking() {
                 <TraceCollapsibleTrigger>
                   <TraceLine status={running() ? "running" : undefined}>
                     <TraceIcon>
-                      <IconPlaceholder lucide="BrainIcon" />
+                      <IconPlaceholder lucide="BrainIcon" solar="BrainIcon" />
                     </TraceIcon>
                     <TraceTitle>
                       {running() ? "Thinking" : "Thought"}

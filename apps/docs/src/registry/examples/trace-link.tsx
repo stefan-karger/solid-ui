@@ -7,11 +7,14 @@ export default function TraceLink() {
       <a href="#link">
         <TraceLine>
           <TraceIcon>
-            <IconPlaceholder lucide="FileTextIcon" />
+            <IconPlaceholder lucide="FileTextIcon" solar="FileTextIcon" />
           </TraceIcon>
           <TraceTitle>Read apps/v4/lib/docs.ts</TraceTitle>
           <TraceIcon>
-            <IconPlaceholder lucide="ChevronRightIcon" />
+            <IconPlaceholder
+              lucide="ChevronRightIcon"
+              solar="AltArrowRightIcon"
+            />
           </TraceIcon>
         </TraceLine>
       </a>
@@ -22,14 +25,17 @@ export default function TraceLink() {
       >
         <TraceLine>
           <TraceIcon>
-            <IconPlaceholder lucide="GlobeIcon" />
+            <IconPlaceholder lucide="GlobeIcon" solar="GlobalIcon" />
           </TraceIcon>
           <TraceTitle>
             Install Astro | docs.astro.build
             <span class="sr-only"> (opens in a new tab)</span>
           </TraceTitle>
           <TraceIcon>
-            <IconPlaceholder lucide="ArrowUpRightIcon" />
+            <IconPlaceholder
+              lucide="ArrowUpRightIcon"
+              solar="ArrowRightUpIcon"
+            />
           </TraceIcon>
         </TraceLine>
       </a>

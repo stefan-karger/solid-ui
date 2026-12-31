@@ -41,6 +41,7 @@ export default function BubbleCollapsible() {
                     {open() ? "Show less" : "Show more"}
                     <IconPlaceholder
                       lucide="ChevronDownIcon"
+                      solar="AltArrowDownIcon"
                       data-icon="inline-end"
                       class="group-data-open/button:rotate-180"
                     />

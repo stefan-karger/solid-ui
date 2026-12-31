@@ -70,9 +70,10 @@ function FileTreeNode(componentProps: {
                 >
                   <IconPlaceholder
                     lucide="ChevronRightIcon"
+                    solar="AltArrowRightIcon"
                     class="transition-transform group-aria-expanded/folder-trigger:rotate-90"
                   />
-                  <IconPlaceholder lucide="FolderIcon" />
+                  <IconPlaceholder lucide="FolderIcon" solar="FolderIcon" />
                   {node.name}
                 </Button>
               )}
@@ -108,7 +109,7 @@ function FileTreeNode(componentProps: {
             }
             onClick={() => componentProps.onSelect(node.path)}
           >
-            <IconPlaceholder lucide="FileIcon" />
+            <IconPlaceholder lucide="FileIcon" solar="FileIcon" />
             {node.name}
           </Button>
         )

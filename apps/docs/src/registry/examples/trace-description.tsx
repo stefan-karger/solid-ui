@@ -12,7 +12,7 @@ export default function TraceDescriptionDemo() {
     <Trace class="max-w-sm">
       <TraceLine>
         <TraceIcon>
-          <IconPlaceholder lucide="FilePenIcon" />
+          <IconPlaceholder lucide="FilePenIcon" solar="FilePenIcon" />
         </TraceIcon>
         <TraceTitle>
           Edited components/settings/notification-preferences-form.tsx
@@ -21,14 +21,14 @@ export default function TraceDescriptionDemo() {
       </TraceLine>
       <TraceLine>
         <TraceIcon>
-          <IconPlaceholder lucide="TerminalIcon" />
+          <IconPlaceholder lucide="TerminalIcon" solar="ProgrammingIcon" />
         </TraceIcon>
         <TraceTitle>Ran pnpm test</TraceTitle>
         <TraceDescription>14s</TraceDescription>
       </TraceLine>
       <TraceLine>
         <TraceIcon>
-          <IconPlaceholder lucide="SearchIcon" />
+          <IconPlaceholder lucide="SearchIcon" solar="MagnifierIcon" />
         </TraceIcon>
         <TraceTitle>Searched for useChat</TraceTitle>
         <TraceDescription>8 results</TraceDescription>

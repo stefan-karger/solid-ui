@@ -28,13 +28,21 @@ export default function ItemDemo() {
 
       <Item as="a" href="#" size="sm" variant="outline">
         <ItemMedia variant="icon">
-          <IconPlaceholder lucide="BadgeCheckIcon" class="size-5" />
+          <IconPlaceholder
+            lucide="BadgeCheckIcon"
+            solar="VerifiedCheckIcon"
+            class="size-5"
+          />
         </ItemMedia>
         <ItemContent>
           <ItemTitle>Your profile has been verified.</ItemTitle>
         </ItemContent>
         <ItemActions>
-          <IconPlaceholder lucide="ChevronRightIcon" class="size-4" />
+          <IconPlaceholder
+            lucide="ChevronRightIcon"
+            solar="AltArrowRightIcon"
+            class="size-4"
+          />
         </ItemActions>
       </Item>
     </div>

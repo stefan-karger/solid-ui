@@ -32,7 +32,15 @@ async function loadHighlighter() {
   ])
   return core.createHighlighterCore({
     engine: engine.createJavaScriptRegexEngine(),
-    themes: [light.default, dark.default],
+    // Comments and function names in the GitHub themes fall below 4.5:1 on
+    // muted surfaces, so they take the shades GitHub's current themes use.
+    themes: [
+      {
+        ...light.default,
+        colorReplacements: { "#6e7781": "#59636e", "#8250df": "#6639ba" }
+      },
+      { ...dark.default, colorReplacements: { "#6a737d": "#8b949e" } }
+    ],
     langs: [
       js.default,
       jsx.default,

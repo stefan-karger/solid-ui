@@ -28,7 +28,7 @@ export default function TerminalError() {
     <Trace class="max-w-sm">
       <TraceLine>
         <TraceIcon>
-          <IconPlaceholder lucide="TerminalIcon" />
+          <IconPlaceholder lucide="TerminalIcon" solar="ProgrammingIcon" />
         </TraceIcon>
         <TraceTitle>Ran pnpm install</TraceTitle>
       </TraceLine>
@@ -36,7 +36,7 @@ export default function TerminalError() {
         <TraceCollapsibleTrigger>
           <TraceLine status="error">
             <TraceIcon>
-              <IconPlaceholder lucide="TerminalIcon" />
+              <IconPlaceholder lucide="TerminalIcon" solar="ProgrammingIcon" />
             </TraceIcon>
             <TraceTitle>pnpm lint exited with code 1</TraceTitle>
           </TraceLine>

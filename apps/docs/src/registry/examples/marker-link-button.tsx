@@ -11,7 +11,7 @@ export default function MarkerLinkButtonDemo() {
         render={(partProps) => (
           <a {...partProps} href="#links-and-buttons">
             <MarkerIcon>
-              <IconPlaceholder lucide="GitBranchIcon" />
+              <IconPlaceholder lucide="GitBranchIcon" solar="GitBranchIcon" />
             </MarkerIcon>
             <MarkerContent>View the pull request</MarkerContent>
           </a>
@@ -26,7 +26,10 @@ export default function MarkerLinkButtonDemo() {
             onClick={() => toast("You clicked the revert button")}
           >
             <MarkerIcon>
-              <IconPlaceholder lucide="RotateCcwIcon" />
+              <IconPlaceholder
+                lucide="RotateCcwIcon"
+                solar="UndoLeftRoundIcon"
+              />
             </MarkerIcon>
             <MarkerContent>Revert this change</MarkerContent>
           </button>

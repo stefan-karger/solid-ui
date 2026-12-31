@@ -16,7 +16,7 @@ export default function BubbleTooltipDemo() {
             <TooltipTrigger
               render={(partProps) => (
                 <Button {...partProps} variant="ghost" size="icon-xs">
-                  <IconPlaceholder lucide="CheckIcon" />
+                  <IconPlaceholder lucide="CheckIcon" solar="CheckIcon" />
                 </Button>
               )}
             />

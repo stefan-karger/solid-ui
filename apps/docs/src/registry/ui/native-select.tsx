@@ -28,6 +28,7 @@ const NativeSelect = (rawProps: NativeSelectProps) => {
       />
       <IconPlaceholder
         lucide="ChevronDownIcon"
+        solar="AltArrowDownIcon"
         class="cn-native-select-icon pointer-events-none absolute select-none"
         data-slot="native-select-icon"
       />

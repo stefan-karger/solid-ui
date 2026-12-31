@@ -2,7 +2,7 @@
 "docs": minor
 ---
 
-Components and examples get their icons from an icon library again, starting with Lucide's Solid 2 package, `@lucide/solid`.
+Components and examples get their icons from an icon library: Lucide or [Solar](https://solar-icons.dev).
 
 **Breaking changes**
 
@@ -11,4 +11,6 @@ Components and examples get their icons from an icon library again, starting wit
 
 **Docs**
 
-- The Create page has an Icon Library picker, and preset codes carry the icon library.
+- The Create page has an Icon Library picker that switches the preview, and preset codes carry the icon library.
+- The home page and preview cards show Lucide icons instead of Hugeicons.
+- The Code Block examples label the wrap button "Wrap", and the Breadcrumb examples use "•" as a separator.

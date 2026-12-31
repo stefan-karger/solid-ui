@@ -123,7 +123,7 @@ export default function MessageScrollerDemo() {
                   />
                 )}
               >
-                <IconPlaceholder lucide="RotateCwIcon" />
+                <IconPlaceholder lucide="RotateCwIcon" solar="RestartIcon" />
               </TooltipTrigger>
               <TooltipContent>Reset</TooltipContent>
             </Tooltip>
@@ -136,7 +136,10 @@ export default function MessageScrollerDemo() {
               <Empty class="h-full">
                 <EmptyHeader>
                   <EmptyMedia variant="icon">
-                    <IconPlaceholder lucide="MessageCircleDashedIcon" />
+                    <IconPlaceholder
+                      lucide="MessageCircleDashedIcon"
+                      solar="ChatRoundIcon"
+                    />
                   </EmptyMedia>
                   <EmptyTitle>Morning, Alex!</EmptyTitle>
                   <EmptyDescription>
@@ -217,22 +220,31 @@ export default function MessageScrollerDemo() {
                       />
                     )}
                   >
-                    <IconPlaceholder lucide="PlusIcon" />
+                    <IconPlaceholder lucide="PlusIcon" solar="AddIcon" />
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="start" side="top" class="w-44">
                     <DropdownMenuItem>
-                      <IconPlaceholder lucide="PaperclipIcon" /> Add Photos
-                      &amp; Files
+                      <IconPlaceholder
+                        lucide="PaperclipIcon"
+                        solar="PaperclipIcon"
+                      />{" "}
+                      Add Photos &amp; Files
                     </DropdownMenuItem>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem>
-                      <IconPlaceholder lucide="ImageIcon" /> Create Image
+                      <IconPlaceholder lucide="ImageIcon" solar="GalleryIcon" />{" "}
+                      Create Image
                     </DropdownMenuItem>
                     <DropdownMenuItem>
-                      <IconPlaceholder lucide="TelescopeIcon" /> Deep Research
+                      <IconPlaceholder
+                        lucide="TelescopeIcon"
+                        solar="TelescopeIcon"
+                      />{" "}
+                      Deep Research
                     </DropdownMenuItem>
                     <DropdownMenuItem>
-                      <IconPlaceholder lucide="GlobeIcon" /> Web Search
+                      <IconPlaceholder lucide="GlobeIcon" solar="GlobalIcon" />{" "}
+                      Web Search
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
@@ -243,7 +255,7 @@ export default function MessageScrollerDemo() {
                   disabled={!next() || busy()}
                   class="ms-auto"
                 >
-                  <IconPlaceholder lucide="ArrowUpIcon" />
+                  <IconPlaceholder lucide="ArrowUpIcon" solar="ArrowUpIcon" />
                   <span class="sr-only">Send</span>
                 </InputGroupButton>
               </InputGroupAddon>

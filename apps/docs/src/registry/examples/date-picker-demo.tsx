@@ -27,7 +27,7 @@ export default function DatePickerDemo() {
         <span>
           {date() ? formatDate.format(new Date(date()!)) : "Pick a date"}
         </span>
-        <IconPlaceholder lucide="ChevronDownIcon" />
+        <IconPlaceholder lucide="ChevronDownIcon" solar="AltArrowDownIcon" />
       </PopoverTrigger>
       <PopoverContent class="w-auto p-0" align="start">
         <Calendar

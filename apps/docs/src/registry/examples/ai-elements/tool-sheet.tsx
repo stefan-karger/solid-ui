@@ -111,7 +111,10 @@ export default function ToolSheet() {
                                     status={running ? "running" : "error"}
                                   >
                                     <TraceIcon>
-                                      <IconPlaceholder lucide="FileTextIcon" />
+                                      <IconPlaceholder
+                                        lucide="FileTextIcon"
+                                        solar="FileTextIcon"
+                                      />
                                     </TraceIcon>
                                     <TraceTitle>
                                       {running ? "Reading" : "Failed to read"}{" "}
@@ -128,13 +131,19 @@ export default function ToolSheet() {
                                   <SheetTrigger>
                                     <TraceLine>
                                       <TraceIcon>
-                                        <IconPlaceholder lucide="FileTextIcon" />
+                                        <IconPlaceholder
+                                          lucide="FileTextIcon"
+                                          solar="FileTextIcon"
+                                        />
                                       </TraceIcon>
                                       <TraceTitle>
                                         Read {part.output.path}
                                       </TraceTitle>
                                       <TraceIcon>
-                                        <IconPlaceholder lucide="ChevronRightIcon" />
+                                        <IconPlaceholder
+                                          lucide="ChevronRightIcon"
+                                          solar="AltArrowRightIcon"
+                                        />
                                       </TraceIcon>
                                     </TraceLine>
                                   </SheetTrigger>

@@ -32,22 +32,28 @@ const PaginationItem = (props: PaginationItemProps) => (
   <li data-slot="pagination-item" {...props} />
 )
 
-type PaginationLinkProps = Omit<ButtonProps<"a">, "as" | "variant"> & {
-  isActive?: boolean
-}
+type PaginationLinkProps = Omit<ComponentProps<"a">, "class"> &
+  Pick<ButtonProps, "size"> & {
+    class?: string
+    isActive?: boolean
+  }
 
 const PaginationLink = (props: PaginationLinkProps) => {
-  const others = omit(props, "isActive", "size")
+  const others = omit(props, "class", "isActive", "size")
   return (
     <Button
-      as="a"
       variant={props.isActive ? "outline" : "ghost"}
       size={props.size === undefined ? "icon" : props.size}
-      aria-current={props.isActive ? "page" : undefined}
       data-slot="pagination-link"
-      data-active={props.isActive}
-      {...others}
       class={cn("cn-pagination-link", props.class)}
+      render={(part) => (
+        <a
+          {...part}
+          {...others}
+          aria-current={props.isActive ? "page" : undefined}
+          data-active={props.isActive}
+        />
+      )}
     />
   )
 }
@@ -63,7 +69,11 @@ const PaginationPrevious = (props: PaginationPreviousProps) => {
       class={cn("cn-pagination-previous", props.class)}
       {...others}
     >
-      <IconPlaceholder lucide="ChevronLeftIcon" data-icon="inline-start" />
+      <IconPlaceholder
+        lucide="ChevronLeftIcon"
+        solar="AltArrowLeftIcon"
+        data-icon="inline-start"
+      />
       <span class="cn-pagination-previous-text hidden sm:block">Previous</span>
     </PaginationLink>
   )
@@ -81,7 +91,11 @@ const PaginationNext = (props: PaginationNextProps) => {
       {...others}
     >
       <span class="cn-pagination-next-text hidden sm:block">Next</span>
-      <IconPlaceholder lucide="ChevronRightIcon" data-icon="inline-end" />
+      <IconPlaceholder
+        lucide="ChevronRightIcon"
+        solar="AltArrowRightIcon"
+        data-icon="inline-end"
+      />
     </PaginationLink>
   )
 }
@@ -98,7 +112,7 @@ const PaginationEllipsis = (props: PaginationEllipsisProps) => (
       props.class
     )}
   >
-    <IconPlaceholder lucide="EllipsisIcon" />
+    <IconPlaceholder lucide="EllipsisIcon" solar="bold/MenuDotsIcon" />
     <span class="sr-only">More pages</span>
   </span>
 )

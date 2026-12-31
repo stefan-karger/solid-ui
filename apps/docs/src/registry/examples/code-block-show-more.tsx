@@ -86,6 +86,7 @@ export default function CodeBlockShowMore() {
           >
             <IconPlaceholder
               lucide="ChevronDownIcon"
+              solar="AltArrowDownIcon"
               class="transition-transform in-aria-expanded:rotate-180"
             />
             {expanded() ? "Show less" : "Show more"}

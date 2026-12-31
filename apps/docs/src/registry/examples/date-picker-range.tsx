@@ -33,7 +33,10 @@ export default function DatePickerRange() {
             />
           )}
         >
-          <IconPlaceholder lucide="CalendarIcon" />
+          <IconPlaceholder
+            lucide="CalendarIcon"
+            solar="CalendarMinimalisticIcon"
+          />
           {range()
             ?.map((date) => formatDate.format(new Date(date)))
             .join(" - ") ?? <span>Pick a date</span>}

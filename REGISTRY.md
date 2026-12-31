@@ -1,15 +1,20 @@
 # Registry
 
-Solid UI's components live in `apps/docs/src/registry`. They compose named UI
-SDK parts directly and import each part as `SdkXxx`, following
-[spec-01's convention](https://github.com/shuding/spec-01/tree/b8f91b6646d9280d9de8e0f5b2c6453cb4f237cb/registry/hardware/ui).
-There are no SDK namespace imports, `Primitive.Root` maps, fake portals, or
-collection compatibility helpers. The pins in `apps/docs/package.json` set the
+Solid UI's components live in `apps/docs/src/registry`. They import each UI SDK
+part module as a namespace (`import * as DialogPrimitive from
+"@ui-sdk/solid/dialog"`) and compose its parts directly under their SDK names
+(`DialogPrimitive.DialogTrigger`), following shadcn/ui's
+[UI SDK base](https://github.com/shadcn-ui/ui/tree/c666d3cf934de461faf5ebfb24717cf06ab3bbd5/apps/v4/registry/bases/ui-sdk/ui).
+Helper modules without parts and `@ui-sdk/core` keep named imports. There are
+no `Primitive.Root` maps, fake portals, or collection compatibility helpers. The pins in `apps/docs/package.json` set the
 Solid and UI SDK versions the registry is built and tested with.
 
 The structural reference is shadcn/ui
 [`968d8cb`](https://github.com/shadcn-ui/ui/tree/968d8cb9dc42ae5d52e8fd356cf84596ec832a26/apps/v4/registry/bases/base/ui),
-primarily its Base UI implementation. Delta Bar is a project extension.
+primarily its Base UI implementation. Autocomplete, Color Picker, Delta Bar,
+Event Calendar, File Upload, Gantt, Kanban, Number Field, Phone Input, Rating,
+Signature Pad, Sortable, Sortable Tree, Stepper, Time Picker, Timeline, Token Input and
+Tree are project extensions.
 
 ## Themes and shared styles
 
@@ -87,21 +92,35 @@ committed static files for `solidui-cli` 0.7.2 (Solid 1, Kobalte, Tailwind CSS
 
 Components and examples name each icon for every icon library, as shadcn/ui
 [`0e5b2e6`](https://github.com/shadcn-ui/ui/blob/0e5b2e621a9ee4cf6a604bbe6c5c0d5b70561eb4/apps/v4/app/%28app%29/%28create%29/components/icon-placeholder.tsx)
-does: `<IconPlaceholder lucide="ChevronDownIcon" class="size-4" />`, imported
-from `~/registry/icons/icon-placeholder`. Lucide (`@lucide/solid`, its Solid 2
-package) is the only library so far; `@solid-ui/registry/icons` lists the
-libraries in the order presets encode them, which is shadcn/ui's.
+does:
+`<IconPlaceholder lucide="ChevronDownIcon" solar="AltArrowDownIcon" class="size-4" />`,
+imported from `~/registry/icons/icon-placeholder`. Placeholders take string icon
+names and no children. `@solid-ui/registry/icons` lists the libraries:
+
+- Lucide (`@lucide/solid`), the default.
+- Solar (`@solar-icons/solid-v2`), in its Linear style. `solar="bold/LikeIcon"`
+  takes the Bold icon where Linear doesn't work: dots, which Linear draws as
+  rings, and icons that are filled when active.
+
+A library qualifies once its published package works with Solid 2 as it is. Each
+carries its index in preset codes: shadcn/ui's libraries keep theirs, so its
+codes never select another library here, and Solar has the field's last one.
 
 The registry serves the placeholders. `solidui-cli add` replaces each one with
 the component of the `iconLibrary` in `components.json`, keeping the other
 props, and swaps the placeholder import for the library's, as in
 `import { ChevronDownIcon } from "@lucide/solid"`. Items don't list the icon
-library; `init` and `add` install the project's. The docs show Lucide:
-their source views resolve the placeholders with the same transform, and the
-previews render `src/registry/icons/icon-placeholder.tsx`, which loads only the
-icons `scripts/build-icons.ts` collects into `__lucide__.ts` in the `prebuild`
-step. Placeholders take string icon names and no children. Lucide hides an
-icon from assistive technology unless it gets an `aria-*` prop or `role`.
+library; `init` and `add` install the project's.
+
+The docs show Lucide: their source views resolve the placeholders with the same
+transform, and the previews render `src/registry/icons/icon-placeholder.tsx`. The
+Create page's preview loads Solar when it is picked. `scripts/build-icons.ts`
+collects the icons in use into `__lucide__.ts` and `__solar__.ts` in the
+`prebuild` step.
+
+Both libraries hide icons from assistive technology by default. Name an icon with
+`aria-label`: Lucide accepts any `aria-*` prop or `role`, Solar only
+`aria-label`, `title` or `alt`.
 
 The LICENSE carries the shadcn/ui attribution; THIRD_PARTY_NOTICES.md carries
 Lucide's ISC notice for the icon paths the docs site still inlines.
@@ -137,16 +156,24 @@ element chosen by `as`.
 - Calendar uses ISO values and focusable table cells, Carousel the SDK
   page/controller API, Drawer native snap points, Input OTP one native field,
   Message Scroller native Scroll Area stick-to-end, and Toast the SDK queue.
+- Sonner themes [solid-sonner](https://github.com/wobsoriano/solid-sonner)
+  1.x instead of SDK parts, matching shadcn/ui's Sonner. Its docs page mounts
+  one `Toaster` for all of its examples.
+- Forms follow shadcn/ui's Formisch guide on `@formisch/solid/v2`, the
+  Solid 2 entry, with Valibot. Component inputs update through
+  `field.onInput`, and `aria-invalid` is the string `"true"`: Solid 2
+  renders a boolean `true` as an empty attribute. `.cn-field` styles the
+  presence of `data-invalid` for the same reason. TanStack Form waits for a
+  Solid 2 release of `@tanstack/solid-form`.
 - Chart (Recharts) and Data Table (TanStack Table, whose Solid adapter targets
   Solid 1) are not ported yet. The Persian calendar and RTL sections are
   deferred.
 
 ## Verification
 
-Unit tests cover the registry catalog and source export, the preset codec, the
-shared package, the CLI, the adapter, and component logic such as filtered
-auto-highlight, Questionnaire answers, and slider thumb identity. Browser tests
-hydrate every docs preview, exercise the component flows, and check SDK
-controls in all eight styles in light/LTR and dark/RTL. They don't pin one-off
+Unit tests cover the source export, the preset codec, the shared package, the
+CLI, the adapter patches, and component logic such as Questionnaire answers and
+slider thumb identity. Browser tests hydrate every component page and exercise
+what the components add to UI SDK. They don't pin
 pixel geometry or retest SDK behavior through thin wrappers, and they don't
 claim DOM or pixel equality with Radix or Base UI.

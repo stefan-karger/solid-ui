@@ -10,7 +10,7 @@ export default function InputGroupCustom() {
       <InputGroup>
         <textarea
           class="min-h-16 w-full flex-1 resize-none border-0 bg-transparent px-3 py-2.5 text-sm outline-none placeholder:text-muted-foreground"
-          data-slot="input-group-control"
+          data-ui="input-group-control"
           placeholder="Autoresize-style custom control..."
           rows={3}
         />

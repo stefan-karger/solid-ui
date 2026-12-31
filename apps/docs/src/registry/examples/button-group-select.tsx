@@ -55,7 +55,11 @@ export default function ButtonGroupSelect() {
 
       <ButtonGroup>
         <Button aria-label="Send" size="icon" variant="outline">
-          <IconPlaceholder lucide="ArrowRightIcon" class="size-4" />
+          <IconPlaceholder
+            lucide="ArrowRightIcon"
+            solar="ArrowRightIcon"
+            class="size-4"
+          />
         </Button>
       </ButtonGroup>
     </ButtonGroup>

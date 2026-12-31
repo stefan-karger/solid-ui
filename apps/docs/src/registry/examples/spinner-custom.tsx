@@ -10,6 +10,7 @@ const CustomSpinner = (props: ComponentProps<"svg">) => {
   return (
     <IconPlaceholder
       lucide="LoaderIcon"
+      solar="Star2Icon"
       role="status"
       aria-label="Loading"
       class={cn("size-4 animate-spin", props.class)}

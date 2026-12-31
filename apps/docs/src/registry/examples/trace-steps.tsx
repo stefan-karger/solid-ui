@@ -26,7 +26,10 @@ export default function TraceSteps() {
               <TraceCollapsibleTrigger>
                 <TraceLine>
                   <TraceIcon>
-                    <IconPlaceholder lucide="SearchIcon" />
+                    <IconPlaceholder
+                      lucide="SearchIcon"
+                      solar="MagnifierIcon"
+                    />
                   </TraceIcon>
                   <TraceTitle>Searched for the checkout build log</TraceTitle>
                 </TraceLine>
@@ -39,11 +42,14 @@ export default function TraceSteps() {
             <a href="#steps">
               <TraceLine>
                 <TraceIcon>
-                  <IconPlaceholder lucide="FileTextIcon" />
+                  <IconPlaceholder lucide="FileTextIcon" solar="FileTextIcon" />
                 </TraceIcon>
                 <TraceTitle>Read the last twelve deploys</TraceTitle>
                 <TraceIcon>
-                  <IconPlaceholder lucide="ChevronRightIcon" />
+                  <IconPlaceholder
+                    lucide="ChevronRightIcon"
+                    solar="AltArrowRightIcon"
+                  />
                 </TraceIcon>
               </TraceLine>
             </a>
@@ -51,7 +57,10 @@ export default function TraceSteps() {
               <TraceCollapsibleTrigger>
                 <TraceLine status="running">
                   <TraceIcon>
-                    <IconPlaceholder lucide="SearchIcon" />
+                    <IconPlaceholder
+                      lucide="SearchIcon"
+                      solar="MagnifierIcon"
+                    />
                   </TraceIcon>
                   <TraceTitle>Searching for the cache key</TraceTitle>
                 </TraceLine>

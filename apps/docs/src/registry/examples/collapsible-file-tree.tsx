@@ -79,9 +79,14 @@ const renderItem = (item: FileTreeItem): JSX.Element => {
         >
           <IconPlaceholder
             lucide="ChevronRightIcon"
-            class="size-4 transition-transform group-data-[expanded]/collapsible-trigger:rotate-90"
+            solar="AltArrowRightIcon"
+            class="size-4 transition-transform group-data-open/collapsible-trigger:rotate-90"
           />
-          <IconPlaceholder lucide="FolderIcon" class="size-4" />
+          <IconPlaceholder
+            lucide="FolderIcon"
+            solar="FolderIcon"
+            class="size-4"
+          />
           {item.name}
         </CollapsibleTrigger>
         <CollapsibleContent class="mt-1 ml-5">
@@ -99,7 +104,7 @@ const renderItem = (item: FileTreeItem): JSX.Element => {
       size="sm"
       variant="link"
     >
-      <IconPlaceholder lucide="FileIcon" class="size-4" />
+      <IconPlaceholder lucide="FileIcon" solar="FileIcon" class="size-4" />
       <span>{item.name}</span>
     </Button>
   )

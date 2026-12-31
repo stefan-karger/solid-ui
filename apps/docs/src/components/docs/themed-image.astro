@@ -1,0 +1,42 @@
+---
+import type { ImageMetadata } from "astro"
+import { Picture } from "astro:assets"
+
+type Props = {
+  // A file in src/assets/docs, with its dark variant next to it as <name>-dark.png.
+  name: string
+  alt: string
+}
+
+const images = import.meta.glob<ImageMetadata>("/src/assets/docs/*.png", {
+  eager: true,
+  import: "default"
+})
+const { name, alt } = Astro.props
+const variants = [
+  [name, "dark:hidden"],
+  [`${name}-dark`, "hidden dark:block"]
+].map(([file, mode]) => {
+  const image = images[`/src/assets/docs/${file}.png`]
+  if (!image) throw new Error(`[themed-image] No image ${file}.png`)
+  return { image, mode }
+})
+---
+
+{
+  /* The article column is at most 640px wide. Lazy loading also skips the
+     variant the color mode hides. */
+  variants.map(({ image, mode }) => (
+    <Picture
+      src={image}
+      alt={alt}
+      formats={["avif"]}
+      fallbackFormat="webp"
+      widths={[640, 1280]}
+      sizes="(min-width: 768px) 640px, 100vw"
+      loading="lazy"
+      decoding="async"
+      class={`mt-6 block h-auto w-full overflow-hidden rounded-lg border ${mode}`}
+    />
+  ))
+}

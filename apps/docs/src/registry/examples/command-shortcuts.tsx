@@ -36,19 +36,33 @@ const options: CommandGroupOption[] = [
         value: "profile",
         label: "Profile",
         shortcut: "⌘P",
-        icon: (props) => <IconPlaceholder lucide="UserIcon" {...props} />
+        icon: (props) => (
+          <IconPlaceholder lucide="UserIcon" solar="UserIcon" {...props} />
+        )
       },
       {
         value: "billing",
         label: "Billing",
         shortcut: "⌘B",
-        icon: (props) => <IconPlaceholder lucide="CreditCardIcon" {...props} />
+        icon: (props) => (
+          <IconPlaceholder
+            lucide="CreditCardIcon"
+            solar="CardIcon"
+            {...props}
+          />
+        )
       },
       {
         value: "settings",
         label: "Settings",
         shortcut: "⌘S",
-        icon: (props) => <IconPlaceholder lucide="SettingsIcon" {...props} />
+        icon: (props) => (
+          <IconPlaceholder
+            lucide="SettingsIcon"
+            solar="SettingsIcon"
+            {...props}
+          />
+        )
       }
     ]
   }

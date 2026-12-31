@@ -135,7 +135,10 @@ function StepRow(componentProps: {
           <TraceCollapsibleTrigger>
             <TraceLine>
               <TraceIcon>
-                <IconPlaceholder lucide="CircleCheckIcon" />
+                <IconPlaceholder
+                  lucide="CircleCheckIcon"
+                  solar="CheckCircleIcon"
+                />
               </TraceIcon>
               <TraceTitle>Ran {command}</TraceTitle>
             </TraceLine>
@@ -154,9 +157,16 @@ function StepRow(componentProps: {
       <TraceLine status={running ? "running" : "error"}>
         <TraceIcon>
           {running ? (
-            <IconPlaceholder lucide="LoaderCircleIcon" class="animate-spin" />
+            <IconPlaceholder
+              lucide="LoaderCircleIcon"
+              solar="LoaderIcon"
+              class="animate-spin"
+            />
           ) : (
-            <IconPlaceholder lucide="CircleExclamationPointIcon" />
+            <IconPlaceholder
+              lucide="CircleExclamationPointIcon"
+              solar="DangerCircleIcon"
+            />
           )}
         </TraceIcon>
         <TraceTitle>
@@ -184,11 +194,18 @@ function SubagentRow(componentProps: {
       <TraceLine status={done ? undefined : running ? "running" : "error"}>
         <TraceIcon>
           {done ? (
-            <IconPlaceholder lucide="CircleCheckIcon" />
+            <IconPlaceholder lucide="CircleCheckIcon" solar="CheckCircleIcon" />
           ) : running ? (
-            <IconPlaceholder lucide="LoaderCircleIcon" class="animate-spin" />
+            <IconPlaceholder
+              lucide="LoaderCircleIcon"
+              solar="LoaderIcon"
+              class="animate-spin"
+            />
           ) : (
-            <IconPlaceholder lucide="CircleExclamationPointIcon" />
+            <IconPlaceholder
+              lucide="CircleExclamationPointIcon"
+              solar="DangerCircleIcon"
+            />
           )}
         </TraceIcon>
         <TraceTitle>
