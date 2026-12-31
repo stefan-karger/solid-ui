@@ -8,7 +8,7 @@ test("Create edits the preview in place and shuffles around locks", async ({
   const root = frame.locator("html")
   await expect(root).toHaveClass(/style-sera/)
   const notes = frame.getByRole("textbox", { name: "Notes", exact: true })
-  // A card hydrates once it scrolls into view.
+  // Cards hydrate when the page is idle.
   await notes.scrollIntoViewIfNeeded()
   await expect(
     notes.locator("xpath=ancestor::astro-island")
@@ -37,7 +37,7 @@ test("Create edits the preview in place and shuffles around locks", async ({
   await expect(value("Chart Color")).toHaveText("Stone")
   await expect(value("Theme")).toHaveText("Cyan")
 
-  // Cards that hydrate after the switch show the chosen library too.
+  // Cards below the fold switch too.
   await page.getByRole("button", { name: /^Icon Library / }).click()
   await page.getByRole("menuitemradio", { name: "Solar", exact: true }).click()
   await page.keyboard.press("Escape")
