@@ -131,21 +131,12 @@ const blockHref = `/view/${encodeURIComponent(name)}`
           dir={direction}
           lang={resolvedLocale}
         >
-          {descriptor.clientOnly ? (
-            <RegistryPreview
-              direction={direction}
-              locale={resolvedLocale}
-              moduleId={descriptor.moduleId}
-              client:only="solid-js"
-            />
-          ) : (
-            <RegistryPreview
-              direction={direction}
-              locale={resolvedLocale}
-              moduleId={descriptor.moduleId}
-              client:visible={{ rootMargin: "200px" }}
-            />
-          )}
+          <RegistryPreview
+            direction={direction}
+            locale={resolvedLocale}
+            moduleId={descriptor.moduleId}
+            client:visible={{ rootMargin: "200px" }}
+          />
         </div>
       </div>
       {source && highlightedCode && (

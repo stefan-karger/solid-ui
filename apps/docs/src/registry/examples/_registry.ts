@@ -1428,7 +1428,6 @@ export const examples: Registry["items"] = [
   {
     name: "button-group-demo",
     type: "registry:example",
-    meta: { docs: { clientOnly: true } },
     registryDependencies: ["button", "button-group"],
     files: [
       {
@@ -2134,7 +2133,6 @@ export const examples: Registry["items"] = [
   {
     name: "dialog-demo",
     type: "registry:example",
-    meta: { docs: { clientOnly: true } },
     registryDependencies: ["button", "dialog", "input", "label"],
     files: [
       {
