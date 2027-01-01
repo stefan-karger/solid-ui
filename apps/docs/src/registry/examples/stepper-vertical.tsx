@@ -1,4 +1,4 @@
-import { For, Show } from "solid-js"
+import { For } from "solid-js"
 
 import {
   Stepper,
@@ -38,38 +38,30 @@ const steps = [
 
 export default function StepperVertical() {
   return (
-    <Stepper
-      steps={steps.map((step) => step.value)}
-      orientation="vertical"
-      class="max-w-sm"
-    >
-      <StepperList aria-label="Setup">
+    <Stepper aria-label="Setup" orientation="vertical" class="max-w-sm">
+      <StepperList>
         <For each={steps}>
-          {(step, index) => (
+          {(step) => (
             <StepperItem value={step.value}>
               <StepperTrigger>
                 <StepperIndicator />
-                <StepperContent>
-                  <StepperTitle>{step.title}</StepperTitle>
-                  <StepperDescription>{step.description}</StepperDescription>
-                </StepperContent>
               </StepperTrigger>
+              <StepperContent>
+                <StepperTitle>{step.title}</StepperTitle>
+                <StepperDescription>{step.description}</StepperDescription>
+              </StepperContent>
               <StepperSeparator />
               <StepperPanel value={step.value}>
                 <p class="text-sm text-muted-foreground">{step.text}</p>
-                <div class="mt-4 flex gap-2">
-                  <Show when={index() > 0}>
-                    <StepperPrevious size="sm" />
-                  </Show>
-                  <Show when={index() < steps.length - 1}>
-                    <StepperNext size="sm" />
-                  </Show>
-                </div>
               </StepperPanel>
             </StepperItem>
           )}
         </For>
       </StepperList>
+      <div class="flex gap-2 ps-[calc(var(--stepper-size)+var(--stepper-gap))]">
+        <StepperPrevious size="sm" />
+        <StepperNext size="sm" />
+      </div>
     </Stepper>
   )
 }
