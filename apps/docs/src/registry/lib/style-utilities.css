@@ -31,12 +31,20 @@
 @custom-variant data-vertical (&:where([data-orientation="vertical"]));
 
 /* Forced colors (Windows high contrast) drop the shadows that draw focus rings
-   and the backgrounds that mark a highlighted item. */
+   and the backgrounds that mark a highlighted or chosen item. */
 @layer base {
   @media (forced-colors: active) {
     :focus-visible,
     [data-highlighted] {
       outline: 2px solid Highlight !important;
+    }
+    [role="tab"][aria-selected="true"],
+    [aria-pressed="true"],
+    [data-slot="calendar-day"][aria-selected="true"] {
+      forced-color-adjust: none;
+      background: Highlight !important;
+      color: HighlightText !important;
+      outline-color: CanvasText !important;
     }
   }
 }
