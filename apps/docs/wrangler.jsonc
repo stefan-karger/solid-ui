@@ -4,6 +4,7 @@
   "name": "solid-ui",
   "compatibility_date": "2026-12-01",
   "workers_dev": true,
+  "preview_urls": true,
   // Required by `wrangler preview`, even without settings of its own.
   "previews": {},
   "assets": {
