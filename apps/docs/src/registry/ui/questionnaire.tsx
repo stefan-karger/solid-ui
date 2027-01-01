@@ -326,7 +326,7 @@ export function QuestionnaireChoice(props: {
       data-disabled={props.disabled || undefined}
       data-shortcut={shortcut()}
       class={cn(
-        "cn-questionnaire-choice group/questionnaire-choice relative flex min-h-11 cursor-pointer items-start text-start outline-none select-none data-disabled:opacity-50",
+        "cn-questionnaire-choice group/questionnaire-choice relative flex min-h-11 cursor-pointer items-start text-start outline-none select-none has-[>button:focus-visible]:outline-hidden data-disabled:opacity-50",
         props.class
       )}
     >

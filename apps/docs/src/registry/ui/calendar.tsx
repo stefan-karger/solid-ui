@@ -114,7 +114,7 @@ function renderCalendarSelect(
   state: CalendarPrimitive.CalendarSelectState
 ) {
   return (
-    <span class="cn-calendar-dropdown-root relative rounded-(--cell-radius)">
+    <span class="cn-calendar-dropdown-root relative rounded-(--cell-radius) has-focus-visible:outline-hidden">
       <select {...select} />
       <span
         aria-hidden="true"
