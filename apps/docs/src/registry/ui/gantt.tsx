@@ -1,4 +1,3 @@
-// Inline SVG icons from Lucide (https://lucide.dev), ISC License, Copyright (c) Lucide Icons and Contributors.
 import type { ComponentProps, JSX } from "@solidjs/web"
 import { announce, bindDrag, isRTL } from "@ui-sdk/core"
 import {
@@ -32,6 +31,7 @@ import {
 
 import { cn } from "~/lib/utils"
 import { useIsMobile } from "~/registry/hooks/use-mobile"
+import { IconPlaceholder } from "~/registry/icons/icon-placeholder"
 import { useRangeDrag, type Range } from "~/registry/lib/range-drag"
 import { Button } from "~/registry/ui/button"
 import { ToggleGroup, ToggleGroupItem } from "~/registry/ui/toggle-group"
@@ -1033,20 +1033,11 @@ const GanttContent = <T extends GanttTask>(props: GanttContentProps<T>) => {
                     <WaterfallPrimitive.WaterfallRowHeader class="cn-gantt-name flex w-(--gantt-names) shrink-0 items-center gap-1 border-b outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset">
                       <Show when={hasParts()}>
                         <WaterfallPrimitive.WaterfallIndicator class="ms-[calc((var(--waterfall-level)-1)*1rem)] flex size-5 shrink-0 items-center justify-center text-muted-foreground not-data-branch:invisible data-expanded:[&_svg]:rotate-90 rtl:data-expanded:[&_svg]:-rotate-90">
-                          <svg
-                            width="24"
-                            height="24"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="2"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            aria-hidden="true"
+                          <IconPlaceholder
+                            lucide="ChevronRightIcon"
+                            solar="AltArrowRightIcon"
                             class="size-4 transition-transform rtl:-scale-x-100"
-                          >
-                            <path d="m9 18 6-6-6-6" />
-                          </svg>
+                          />
                         </WaterfallPrimitive.WaterfallIndicator>
                       </Show>
                       {props.children?.(named() as T) ?? (
@@ -1509,7 +1500,7 @@ const StepButton = (
   props: ComponentProps<typeof Button> & {
     by: 1 | -1
     label: string
-    icon: string
+    icon: JSX.Element
   }
 ) => {
   const others = omit(props, "by", "children", "icon", "label")
@@ -1525,22 +1516,7 @@ const StepButton = (
       }}
       {...others}
     >
-      {props.children ?? (
-        <svg
-          width="24"
-          height="24"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
-          class="rtl:rotate-180"
-        >
-          <path d={props.icon} />
-        </svg>
-      )}
+      {props.children ?? props.icon}
     </Button>
   )
 }
@@ -1553,7 +1529,13 @@ const GanttPrevious = (props: ComponentProps<typeof Button>) => {
       {...props}
       by={-1}
       label={gantt.labels().previous}
-      icon="m15 18-6-6 6-6"
+      icon={
+        <IconPlaceholder
+          lucide="ChevronLeftIcon"
+          solar="AltArrowLeftIcon"
+          class="rtl:rotate-180"
+        />
+      }
     />
   )
 }
@@ -1566,7 +1548,13 @@ const GanttNext = (props: ComponentProps<typeof Button>) => {
       {...props}
       by={1}
       label={gantt.labels().next}
-      icon="m9 18 6-6-6-6"
+      icon={
+        <IconPlaceholder
+          lucide="ChevronRightIcon"
+          solar="AltArrowRightIcon"
+          class="rtl:rotate-180"
+        />
+      }
     />
   )
 }

@@ -45,6 +45,23 @@ const items: Record<string, Partial<RegistryItem>> = {
       }
     ]
   },
+  accordion: {
+    name: "accordion",
+    type: "registry:ui",
+    files: [
+      {
+        path: "ui/accordion.tsx",
+        type: "registry:ui",
+        content: [
+          'import { IconPlaceholder } from "~/registry/icons/icon-placeholder"',
+          'import { cn } from "~/lib/utils"',
+          "",
+          'export const Icon = () => <IconPlaceholder lucide="ChevronDownIcon" class={cn("size-4")} />',
+          ""
+        ].join("\n")
+      }
+    ]
+  },
   marker: {
     name: "marker",
     type: "registry:ui",
@@ -137,6 +154,24 @@ describe("add", () => {
         "class-variance-authority@^0.7.1",
         UI_SDK
       ]
+    ])
+  })
+
+  it("resolves icons to the project's library and installs it", async () => {
+    const cwd = setUp()
+    const { installer } = await add(cwd, ["accordion"])
+    expect(read(cwd, "src/components/ui/accordion.tsx")).toBe(
+      [
+        'import { ChevronDownIcon } from "@lucide/solid"',
+        "",
+        'import { cn } from "~/lib/utils"',
+        "",
+        'export const Icon = () => <ChevronDownIcon class={cn("size-4")} />',
+        ""
+      ].join("\n")
+    )
+    expect(installer.calls).toEqual([
+      [`@lucide/solid@${supportedRange("@lucide/solid")}`]
     ])
   })
 

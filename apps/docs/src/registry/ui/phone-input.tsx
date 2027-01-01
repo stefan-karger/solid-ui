@@ -1,4 +1,3 @@
-// Inline SVG icons from Lucide (https://lucide.dev), ISC License, Copyright (c) Lucide Icons and Contributors.
 import type { ComponentProps } from "@solidjs/web"
 import * as SelectPrimitive from "@ui-sdk/solid/select"
 import {
@@ -10,6 +9,7 @@ import {
 } from "libphonenumber-js"
 import { createMemo, createSignal, For, omit, Show } from "solid-js"
 
+import { IconPlaceholder } from "~/registry/icons/icon-placeholder"
 import {
   InputGroup,
   InputGroupAddon,
@@ -179,20 +179,11 @@ const PhoneInput = (props: PhoneInputProps) => {
           >
             <span aria-hidden="true">{toFlag(phone().country)}</span>
             <span dir="ltr">+{getCountryCallingCode(phone().country)}</span>
-            <svg
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
+            <IconPlaceholder
+              lucide="ChevronDownIcon"
+              solar="AltArrowDownIcon"
               class="cn-combobox-trigger-icon"
-            >
-              <path d="m6 9 6 6 6-6" />
-            </svg>
+            />
           </SelectPrimitive.SelectTrigger>
         </InputGroupAddon>
         <InputGroupInput

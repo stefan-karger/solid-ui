@@ -1,7 +1,7 @@
-// Inline SVG icons from Lucide (https://lucide.dev), ISC License, Copyright (c) Lucide Icons and Contributors.
 import { weekday } from "@ui-sdk/core/date"
 import { createSignal } from "solid-js"
 
+import { IconPlaceholder } from "~/registry/icons/icon-placeholder"
 import { Button } from "~/registry/ui/button"
 import { Calendar } from "~/registry/ui/calendar"
 import {
@@ -66,20 +66,10 @@ export default function EventCalendarSettings() {
             render={(part) => <Button {...part} variant="ghost" size="icon" />}
             aria-label="Go to a date"
           >
-            <svg
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M8 2v4M16 2v4M3 10h18" />
-              <rect width="18" height="18" x="3" y="4" rx="2" />
-            </svg>
+            <IconPlaceholder
+              lucide="CalendarIcon"
+              solar="CalendarMinimalisticIcon"
+            />
           </PopoverTrigger>
           <PopoverContent class="w-auto p-0" align="start">
             <Calendar

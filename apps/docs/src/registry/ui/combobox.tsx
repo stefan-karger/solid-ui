@@ -1,9 +1,9 @@
-// Inline SVG icons from Lucide (https://lucide.dev), ISC License, Copyright (c) Lucide Icons and Contributors.
 import type { ComponentProps, JSX } from "@solidjs/web"
 import * as ComboboxPrimitive from "@ui-sdk/solid/combobox"
 import { omit, Show } from "solid-js"
 
 import { cn } from "~/lib/utils"
+import { IconPlaceholder } from "~/registry/icons/icon-placeholder"
 import {
   InputGroup,
   InputGroupAddon,
@@ -64,20 +64,11 @@ const ComboboxTrigger = (
     class={cn("cn-combobox-trigger", props.class)}
   >
     {props.children ?? (
-      <svg
-        width="24"
-        height="24"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        aria-hidden="true"
+      <IconPlaceholder
+        lucide="ChevronDownIcon"
+        solar="AltArrowDownIcon"
         class="cn-combobox-trigger-icon pointer-events-none"
-      >
-        <path d="m6 9 6 6 6-6" />
-      </svg>
+      />
     )}
   </ComboboxPrimitive.ComboboxTrigger>
 )
@@ -98,21 +89,11 @@ const ComboboxClear = (
     {...props}
     class={cn("cn-combobox-clear", props.class)}
   >
-    <svg
-      width="24"
-      height="24"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="2"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-      aria-hidden="true"
+    <IconPlaceholder
+      lucide="XIcon"
+      solar="CloseIcon"
       class="cn-combobox-clear-icon pointer-events-none"
-    >
-      <path d="M18 6 6 18" />
-      <path d="m6 6 12 12" />
-    </svg>
+    />
   </ComboboxPrimitive.ComboboxClear>
 )
 const ComboboxContent = (
@@ -165,20 +146,11 @@ const ComboboxItem = (
   <ComboboxPrimitive.ComboboxItem {...props} class={cn(itemClass, props.class)}>
     {props.children}
     <ComboboxPrimitive.ComboboxItemIndicator class="cn-combobox-item-indicator">
-      <svg
-        width="24"
-        height="24"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        aria-hidden="true"
+      <IconPlaceholder
+        lucide="CheckIcon"
+        solar="CheckIcon"
         class="cn-combobox-item-indicator-icon pointer-events-none"
-      >
-        <path d="M20 6 9 17l-5-5" />
-      </svg>
+      />
     </ComboboxPrimitive.ComboboxItemIndicator>
   </ComboboxPrimitive.ComboboxItem>
 )
@@ -201,20 +173,19 @@ const ComboboxSelectAll = (
         {props.children ?? "Select all"}
         <Show when={state.checked || state.indeterminate}>
           <span class="cn-combobox-item-indicator">
-            <svg
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-              class="cn-combobox-item-indicator-icon pointer-events-none"
-            >
-              <path d={state.checked ? "M20 6 9 17l-5-5" : "M5 12h14"} />
-            </svg>
+            {state.checked ? (
+              <IconPlaceholder
+                lucide="CheckIcon"
+                solar="CheckIcon"
+                class="cn-combobox-item-indicator-icon pointer-events-none"
+              />
+            ) : (
+              <IconPlaceholder
+                lucide="MinusIcon"
+                solar="MinusIcon"
+                class="cn-combobox-item-indicator-icon pointer-events-none"
+              />
+            )}
           </span>
         </Show>
       </>
@@ -236,20 +207,7 @@ const ComboboxCreate = (
     {props.children ??
       ((state) => (
         <>
-          <svg
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M5 12h14" />
-            <path d="M12 5v14" />
-          </svg>
+          <IconPlaceholder lucide="PlusIcon" solar="AddIcon" />
           Create “{state.query}”
         </>
       ))}
@@ -361,21 +319,11 @@ const ComboboxChipRemove = (
     )}
   >
     {props.children ?? (
-      <svg
-        width="24"
-        height="24"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        aria-hidden="true"
+      <IconPlaceholder
+        lucide="XIcon"
+        solar="CloseIcon"
         class="cn-combobox-chip-indicator-icon size-3"
-      >
-        <path d="M18 6 6 18" />
-        <path d="m6 6 12 12" />
-      </svg>
+      />
     )}
   </ComboboxPrimitive.ComboboxChipRemove>
 )

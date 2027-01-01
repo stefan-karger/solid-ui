@@ -33,22 +33,22 @@
     "@changesets/changelog-github": "2.0.1",
     "@changesets/cli": "3.2.0",
     "@eslint/js": "10.0.1",
-    "@playwright/test": "1.65.2",
+    "@playwright/test": "1.66.1",
     "@solidjs/vite-plugin": "3.0.1",
-    "@solidjs/web": "2.0.5",
+    "@solidjs/web": "2.0.6",
     "@types/node": "24.19.5",
-    "@vitest/eslint-plugin": "1.6.28",
+    "@vitest/eslint-plugin": "1.6.30",
     "eslint": "10.17.0",
     "eslint-plugin-astro": "3.2.3",
     "eslint-plugin-jsx-a11y-x": "0.2.1",
     "eslint-plugin-solid": "0.20.1",
     "happy-dom": "21.0.4",
-    "oxfmt": "0.83.0",
-    "solid-js": "2.0.5",
-    "turbo": "2.11.16",
+    "oxfmt": "0.85.0",
+    "solid-js": "2.0.6",
+    "turbo": "2.11.19",
     "typescript": "6.0.3",
-    "typescript-eslint": "8.76.0",
-    "vite": "8.4.4",
+    "typescript-eslint": "8.79.0",
+    "vite": "8.4.6",
     "vitest": "5.1.2"
   },
   "devEngines": {
@@ -60,7 +60,7 @@
   },
   "engines": {
     "node": ">=24.24.0 <25",
-    "pnpm": "12.29.0"
+    "pnpm": "12.31.0"
   },
-  "packageManager": "pnpm@12.29.0"
+  "packageManager": "pnpm@12.31.0"
 }

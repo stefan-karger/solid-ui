@@ -1,9 +1,9 @@
-// Inline SVG icons from Lucide (https://lucide.dev), ISC License, Copyright (c) Lucide Icons and Contributors.
 import type { ComponentProps, JSX } from "@solidjs/web"
 import * as NumberInputPrimitive from "@ui-sdk/solid/number-input"
 import { omit } from "solid-js"
 
 import { cn } from "~/lib/utils"
+import { IconPlaceholder } from "~/registry/icons/icon-placeholder"
 import {
   InputGroup,
   InputGroupAddon,
@@ -80,19 +80,7 @@ const NumberFieldDecrement = (props: NumberFieldStepProps) => {
         )}
       >
         {props.children ?? (
-          <svg
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M5 12h14" />
-          </svg>
+          <IconPlaceholder lucide="MinusIcon" solar="MinusIcon" />
         )}
       </NumberInputPrimitive.NumberInputDecrement>
     </InputGroupAddon>
@@ -111,20 +99,7 @@ const NumberFieldIncrement = (props: NumberFieldStepProps) => {
         )}
       >
         {props.children ?? (
-          <svg
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M5 12h14" />
-            <path d="M12 5v14" />
-          </svg>
+          <IconPlaceholder lucide="PlusIcon" solar="AddIcon" />
         )}
       </NumberInputPrimitive.NumberInputIncrement>
     </InputGroupAddon>
@@ -150,22 +125,11 @@ const NumberFieldScrubArea = (props: NumberFieldScrubAreaProps) => (
     {props.children}
     {/* Pointer lock hides the real cursor during a drag. */}
     <NumberInputPrimitive.NumberInputScrubAreaCursor class="-mt-3 -ml-3 size-6 text-foreground drop-shadow-sm">
-      <svg
-        width="24"
-        height="24"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        aria-hidden="true"
-        class={props.orientation === "vertical" ? "rotate-90" : undefined}
-      >
-        <path d="m18 8 4 4-4 4" />
-        <path d="M2 12h20" />
-        <path d="m6 8-4 4 4 4" />
-      </svg>
+      <IconPlaceholder
+        lucide="MoveHorizontalIcon"
+        solar="MoveHorizontalIcon"
+        class={cn(props.orientation === "vertical" && "rotate-90")}
+      />
     </NumberInputPrimitive.NumberInputScrubAreaCursor>
   </NumberInputPrimitive.NumberInputScrubArea>
 )

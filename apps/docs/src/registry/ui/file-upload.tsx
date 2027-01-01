@@ -1,9 +1,9 @@
-// Inline SVG icons from Lucide (https://lucide.dev), ISC License, Copyright (c) Lucide Icons and Contributors.
 import type { ComponentProps, JSX } from "@solidjs/web"
 import * as FileInputPrimitive from "@ui-sdk/solid/file-input"
 import { createMemo, omit, onCleanup } from "solid-js"
 
 import { cn } from "~/lib/utils"
+import { IconPlaceholder } from "~/registry/icons/icon-placeholder"
 import { Attachment, AttachmentAction } from "~/registry/ui/attachment"
 import { Button, type ButtonProps } from "~/registry/ui/button"
 
@@ -128,22 +128,7 @@ const FileUploadItemRemove = (props: FileUploadItemRemoveProps) => {
         />
       )}
     >
-      {props.children ?? (
-        <svg
-          width="24"
-          height="24"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
-        >
-          <path d="M18 6 6 18" />
-          <path d="m6 6 12 12" />
-        </svg>
-      )}
+      {props.children ?? <IconPlaceholder lucide="XIcon" solar="CloseIcon" />}
     </FileInputPrimitive.FileInputItemRemove>
   )
 }

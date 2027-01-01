@@ -1,6 +1,6 @@
-// Inline SVG icons from Lucide (https://lucide.dev), ISC License, Copyright (c) Lucide Icons and Contributors.
 import { createSignal, For } from "solid-js"
 
+import { IconPlaceholder } from "~/registry/icons/icon-placeholder"
 import { Button } from "~/registry/ui/button"
 import { Field, FieldLabel } from "~/registry/ui/field"
 import {
@@ -31,12 +31,48 @@ export default function PaginationRows() {
   }
 
   const buttons = [
-    { label: "First page", icon: "m11 17-5-5 5-5M18 17l-5-5 5-5", to: () => 0 },
-    { label: "Previous page", icon: "m15 18-6-6 6-6", to: () => page() - 1 },
-    { label: "Next page", icon: "m9 18 6-6-6-6", to: () => page() + 1 },
+    {
+      label: "First page",
+      icon: () => (
+        <IconPlaceholder
+          lucide="ChevronsLeftIcon"
+          solar="DoubleAltArrowLeftIcon"
+          class="rtl:rotate-180"
+        />
+      ),
+      to: () => 0
+    },
+    {
+      label: "Previous page",
+      icon: () => (
+        <IconPlaceholder
+          lucide="ChevronLeftIcon"
+          solar="AltArrowLeftIcon"
+          class="rtl:rotate-180"
+        />
+      ),
+      to: () => page() - 1
+    },
+    {
+      label: "Next page",
+      icon: () => (
+        <IconPlaceholder
+          lucide="ChevronRightIcon"
+          solar="AltArrowRightIcon"
+          class="rtl:rotate-180"
+        />
+      ),
+      to: () => page() + 1
+    },
     {
       label: "Last page",
-      icon: "m6 17 5-5-5-5M13 17l5-5-5-5",
+      icon: () => (
+        <IconPlaceholder
+          lucide="ChevronsRightIcon"
+          solar="DoubleAltArrowRightIcon"
+          class="rtl:rotate-180"
+        />
+      ),
       to: () => lastPage()
     }
   ]
@@ -80,20 +116,7 @@ export default function PaginationRows() {
                     disabled={isOff(button.to())}
                     onClick={() => setPage(button.to())}
                   >
-                    <svg
-                      width="24"
-                      height="24"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      aria-hidden="true"
-                      class="rtl:rotate-180"
-                    >
-                      <path d={button.icon} />
-                    </svg>
+                    {button.icon()}
                   </Button>
                 </PaginationItem>
               )}

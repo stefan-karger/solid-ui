@@ -1,7 +1,7 @@
-// Inline SVG icons from Lucide (https://lucide.dev), ISC License, Copyright (c) Lucide Icons and Contributors.
 import { createSignal, For, Show } from "solid-js"
 
 import { cn } from "~/lib/utils"
+import { IconPlaceholder } from "~/registry/icons/icon-placeholder"
 import { Field, FieldDescription, FieldLabel } from "~/registry/ui/field"
 import {
   InputGroup,
@@ -46,39 +46,9 @@ export default function InputPassword() {
           >
             <Show
               when={visible()}
-              fallback={
-                <svg
-                  width="24"
-                  height="24"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" />
-                  <circle cx="12" cy="12" r="3" />
-                </svg>
-              }
+              fallback={<IconPlaceholder lucide="EyeIcon" solar="EyeIcon" />}
             >
-              <svg
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49" />
-                <path d="M14.084 14.158a3 3 0 0 1-4.242-4.242" />
-                <path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143" />
-                <path d="m2 2 20 20" />
-              </svg>
+              <IconPlaceholder lucide="EyeOffIcon" solar="EyeOffIcon" />
             </Show>
           </InputGroupButton>
         </InputGroupAddon>
@@ -109,20 +79,19 @@ export default function InputPassword() {
                   !met() && "text-muted-foreground"
                 )}
               >
-                <svg
-                  width="24"
-                  height="24"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                  class="size-3.5 shrink-0"
-                >
-                  <path d={met() ? "M20 6 9 17l-5-5" : "M5 12h14"} />
-                </svg>
+                {met() ? (
+                  <IconPlaceholder
+                    lucide="CheckIcon"
+                    solar="CheckIcon"
+                    class="size-3.5 shrink-0"
+                  />
+                ) : (
+                  <IconPlaceholder
+                    lucide="MinusIcon"
+                    solar="MinusIcon"
+                    class="size-3.5 shrink-0"
+                  />
+                )}
                 {rule.label}
                 <span class="sr-only">{met() ? "(met)" : "(not met)"}</span>
               </li>

@@ -20,3 +20,6 @@ export function presetShortcut(event: KeyboardEvent) {
     return null
   return event.key === "r" || event.key === "o" ? event.key : null
 }
+
+// Tells the preview's icon island that `data-icon-library` changed.
+export const iconLibraryChange = "solid-ui:icon-library"

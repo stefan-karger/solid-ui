@@ -121,6 +121,18 @@ describe("init preflight", () => {
     expect(result.ok && result.project.tailwindCss).toBe("src/extra.css")
   })
 
+  it("stops when the --css file doesn't import Tailwind CSS", () => {
+    const cwd = createProject({
+      files: {
+        "tsconfig.json": TEMPLATE_TSCONFIG,
+        "src/App.css": "@import 'tailwindcss';\n",
+        "src/extra.css": "body { margin: 0 }\n"
+      }
+    })
+    const result = runInitPreflight(cwd, { ...options, css: "src/extra.css" })
+    expect(codes(result)).toEqual(["error:no-tailwind-css"])
+  })
+
   it("asks for a package.json first", () => {
     const result = runInitPreflight(
       process.platform === "win32" ? "C:\\" : "/",

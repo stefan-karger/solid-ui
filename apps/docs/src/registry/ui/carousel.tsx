@@ -1,9 +1,9 @@
-// Inline SVG icons from Lucide (https://lucide.dev), ISC License, Copyright (c) Lucide Icons and Contributors.
 import type { ComponentProps } from "@solidjs/web"
 import * as CarouselPrimitive from "@ui-sdk/solid/carousel"
 import { omit } from "solid-js"
 
 import { cn } from "~/lib/utils"
+import { IconPlaceholder } from "~/registry/icons/icon-placeholder"
 import { Button } from "~/registry/ui/button"
 
 export { createCarouselController } from "@ui-sdk/solid/carousel"
@@ -89,20 +89,11 @@ export function CarouselPrevious(
       )}
     >
       {props.children ?? (
-        <svg
-          width="24"
-          height="24"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
+        <IconPlaceholder
+          lucide="ChevronLeftIcon"
+          solar="AltArrowLeftIcon"
           class="size-4 rtl:group-data-[orientation=horizontal]/carousel:rotate-180"
-        >
-          <path d="m15 18-6-6 6-6" />
-        </svg>
+        />
       )}
     </CarouselPrimitive.CarouselPrevious>
   )
@@ -128,20 +119,11 @@ export function CarouselNext(
       )}
     >
       {props.children ?? (
-        <svg
-          width="24"
-          height="24"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
+        <IconPlaceholder
+          lucide="ChevronRightIcon"
+          solar="AltArrowRightIcon"
           class="size-4 rtl:group-data-[orientation=horizontal]/carousel:rotate-180"
-        >
-          <path d="m9 18 6-6-6-6" />
-        </svg>
+        />
       )}
     </CarouselPrimitive.CarouselNext>
   )

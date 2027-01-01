@@ -1,8 +1,8 @@
-// Inline SVG icons from Lucide (https://lucide.dev), ISC License, Copyright (c) Lucide Icons and Contributors.
 import * as CalendarPrimitive from "@ui-sdk/solid/calendar"
 import { parseDate } from "chrono-node"
 import { createSignal } from "solid-js"
 
+import { IconPlaceholder } from "~/registry/icons/icon-placeholder"
 import {
   Calendar,
   CalendarMonth,
@@ -68,22 +68,10 @@ export default function DatePickerNaturalLanguage() {
                   size="icon-xs"
                   aria-label="Select date"
                 >
-                  <svg
-                    width="24"
-                    height="24"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true"
-                  >
-                    <path d="M8 2v3" />
-                    <path d="M16 2v3" />
-                    <rect x="3" y="3" width="18" height="18" rx="2" />
-                    <path d="M3 9h18" />
-                  </svg>
+                  <IconPlaceholder
+                    lucide="CalendarIcon"
+                    solar="CalendarMinimalisticIcon"
+                  />
                 </InputGroupButton>
               )}
             />

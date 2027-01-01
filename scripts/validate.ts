@@ -31,6 +31,7 @@ const results = await Promise.all([
   run("format:check", "pnpm format:check"),
   run("lint", "pnpm lint"),
   run("check", "pnpm check"),
+  run("check:icons", "pnpm --filter docs check:icons"),
   run("test", "pnpm test"),
   run("build", "pnpm build")
 ])

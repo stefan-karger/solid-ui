@@ -34,3 +34,9 @@ html[data-preset-preview] {
 html[data-preset-preview] [data-slot="card-title"] {
   font-family: var(--preview-font-heading);
 }
+
+/* The delay keeps a quick switch from flickering. */
+html[data-preset-preview]:is([data-style-loading], [data-icons-loading]) main {
+  opacity: 0.5;
+  transition: opacity 150ms 200ms;
+}

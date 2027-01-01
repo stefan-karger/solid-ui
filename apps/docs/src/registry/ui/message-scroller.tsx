@@ -1,9 +1,9 @@
-// Inline SVG icons from Lucide (https://lucide.dev), ISC License, Copyright (c) Lucide Icons and Contributors.
 import type { ComponentProps } from "@solidjs/web"
 import * as ScrollAreaPrimitive from "@ui-sdk/solid/scroll-area"
 import { omit } from "solid-js"
 
 import { cn } from "~/lib/utils"
+import { IconPlaceholder } from "~/registry/icons/icon-placeholder"
 import { Button } from "~/registry/ui/button"
 
 export { createScrollAreaController as createMessageScrollerController } from "@ui-sdk/solid/scroll-area"
@@ -91,20 +91,7 @@ export function MessageScrollerButton(
       )}
     >
       {props.children ?? (
-        <svg
-          width="24"
-          height="24"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
-        >
-          <path d="M12 5v14" />
-          <path d="m19 12-7 7-7-7" />
-        </svg>
+        <IconPlaceholder lucide="ArrowDownIcon" solar="ArrowDownIcon" />
       )}
     </ScrollAreaPrimitive.ScrollAreaScrollToEnd>
   )

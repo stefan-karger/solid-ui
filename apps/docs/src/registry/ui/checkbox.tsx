@@ -1,9 +1,9 @@
-// Inline SVG icons from Lucide (https://lucide.dev), ISC License, Copyright (c) Lucide Icons and Contributors.
 import type { ComponentProps } from "@solidjs/web"
 import * as CheckboxPrimitive from "@ui-sdk/solid/checkbox"
 import { omit } from "solid-js"
 
 import { cn } from "~/lib/utils"
+import { IconPlaceholder } from "~/registry/icons/icon-placeholder"
 type CheckboxProps = Omit<
   ComponentProps<typeof CheckboxPrimitive.Checkbox>,
   "class"
@@ -21,34 +21,16 @@ const Checkbox = (props: CheckboxProps) => {
       )}
     >
       <CheckboxPrimitive.CheckboxIndicator class="cn-checkbox-indicator">
-        <svg
-          width="24"
-          height="24"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
+        <IconPlaceholder
+          lucide="CheckIcon"
+          solar="CheckIcon"
           class="group-data-indeterminate/checkbox:hidden"
-        >
-          <path d="M20 6 9 17l-5-5" />
-        </svg>
-        <svg
-          width="24"
-          height="24"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
+        />
+        <IconPlaceholder
+          lucide="MinusIcon"
+          solar="MinusIcon"
           class="hidden group-data-indeterminate/checkbox:block"
-        >
-          <path d="M5 12h14" />
-        </svg>
+        />
       </CheckboxPrimitive.CheckboxIndicator>
     </CheckboxPrimitive.Checkbox>
   )

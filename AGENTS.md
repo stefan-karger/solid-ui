@@ -5,8 +5,8 @@ Before using UI SDK, follow the ui-sdk skill if installed and read
 pages under `docs/components`. For a new primitive, search `docs/core.md` by heading
 and read `docs/rendering.md`.
 
-Keep `solid-js`, `@solidjs/web` and the signals package at `2.0.5`, and both compiler
-backends at `2.0.4`, the patch released with it. The docs and tests must use the
+Keep `solid-js`, `@solidjs/web` and the signals package at `2.0.6`, and both compiler
+backends at `2.0.5`, the patch released with it. The docs and tests must use the
 same versions.
 
 Import each SDK part module as a namespace, `import * as DialogPrimitive from
@@ -14,7 +14,9 @@ Import each SDK part module as a namespace, `import * as DialogPrimitive from
 (`DialogPrimitive.DialogTrigger`), as shadcn's UI SDK base does. Helper modules
 without parts (`primitive`, `shortcuts`, `async-options`) and `@ui-sdk/core`
 keep named imports. Compose the parts directly rather than introducing
-`Primitive.Root` maps. Use SDK `render` for
+`Primitive.Root` maps. Registry files name icons with
+`<IconPlaceholder lucide="ChevronDownIcon" solar="AltArrowDownIcon" />` (see
+REGISTRY.md), never inline SVG or an icon library import. Use SDK `render` for
 composition and explicit collection children. Edit the theme CSS directly in
 `apps/docs/src/registry/styles`. The docs and registry source export both use
 these styles. Shared Tailwind utilities live in

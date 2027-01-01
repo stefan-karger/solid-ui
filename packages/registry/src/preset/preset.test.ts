@@ -6,9 +6,10 @@ import { DEFAULT_PRESETS } from "./defaults.ts"
 import { normalizePreset } from "./normalize.ts"
 
 describe("shadcn presets", () => {
-  it("decodes the upstream example without exposing the icon library", () => {
+  it("decodes the upstream example, reading other icon libraries as Lucide", () => {
     const preset = decodePreset("b2Whd5Ob2")
     expect(preset).toEqual({
+      iconLibrary: "lucide",
       style: "sera",
       baseColor: "mist",
       theme: "cyan",
@@ -20,6 +21,11 @@ describe("shadcn presets", () => {
       menuColor: "default"
     })
     expect(decodePreset("b2Whd5fe4")).toEqual(preset)
+  })
+
+  it("keeps Solar apart from the libraries in shadcn's codes", () => {
+    const solar = { ...defaultPreset, iconLibrary: "solar" } as const
+    expect(decodePreset(encodePreset(solar))).toEqual(solar)
   })
 
   it("accepts the zero code and rejects unsupported or malformed codes", () => {

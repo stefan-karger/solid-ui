@@ -1,4 +1,3 @@
-// Inline SVG icons from Lucide (https://lucide.dev), ISC License, Copyright (c) Lucide Icons and Contributors.
 import type { ComponentProps, JSX } from "@solidjs/web"
 import {
   createChange,
@@ -11,6 +10,7 @@ import { createParts } from "@ui-sdk/solid/primitive"
 import { omit } from "solid-js"
 
 import { cn } from "~/lib/utils"
+import { IconPlaceholder } from "~/registry/icons/icon-placeholder"
 import { buttonVariants, type ButtonProps } from "~/registry/ui/button"
 
 type StepperChangeReason =
@@ -338,20 +338,11 @@ const StepperIndicator = (props: StepperIndicatorProps) => {
         {props.children ?? (
           <>
             <span class="group-data-completed/stepper-indicator:hidden before:content-[counter(step)]" />
-            <svg
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
+            <IconPlaceholder
+              lucide="CheckIcon"
+              solar="CheckIcon"
               class="hidden group-data-completed/stepper-indicator:block"
-            >
-              <path d="M20 6 9 17l-5-5" />
-            </svg>
+            />
           </>
         )}
       </span>

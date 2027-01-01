@@ -1,9 +1,9 @@
-// Inline SVG icons from Lucide (https://lucide.dev), ISC License, Copyright (c) Lucide Icons and Contributors.
 import type { ComponentProps, JSX } from "@solidjs/web"
 import * as TreePrimitive from "@ui-sdk/solid/tree"
 import { omit } from "solid-js"
 
 import { cn } from "~/lib/utils"
+import { IconPlaceholder } from "~/registry/icons/icon-placeholder"
 const Tree = TreePrimitive.Tree
 type TreeItemProps = Omit<
   ComponentProps<typeof TreePrimitive.TreeItem>,
@@ -49,34 +49,16 @@ const TreeItemIndicator = (props: TreeItemIndicatorProps) => {
     >
       {props.children ?? (
         <>
-          <svg
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
+          <IconPlaceholder
+            lucide="ChevronRightIcon"
+            solar="AltArrowRightIcon"
             class="transition-transform group-data-expanded/tree-indicator:rotate-90 group-data-loading/tree-indicator:hidden rtl:-scale-x-100 rtl:group-data-expanded/tree-indicator:-rotate-90"
-          >
-            <path d="m9 18 6-6-6-6" />
-          </svg>
-          <svg
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
+          />
+          <IconPlaceholder
+            lucide="LoaderCircleIcon"
+            solar="LoaderIcon"
             class="hidden animate-spin group-data-loading/tree-indicator:block"
-          >
-            <path d="M21 12a9 9 0 1 1-6.219-8.56" />
-          </svg>
+          />
         </>
       )}
     </TreePrimitive.TreeItemIndicator>
@@ -97,34 +79,16 @@ const TreeItemCheckbox = (props: TreeItemCheckboxProps) => (
     )}
   >
     <span class="cn-checkbox-indicator">
-      <svg
-        width="24"
-        height="24"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        aria-hidden="true"
+      <IconPlaceholder
+        lucide="CheckIcon"
+        solar="CheckIcon"
         class="hidden group-data-checked/tree-checkbox:block"
-      >
-        <path d="M20 6 9 17l-5-5" />
-      </svg>
-      <svg
-        width="24"
-        height="24"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        aria-hidden="true"
+      />
+      <IconPlaceholder
+        lucide="MinusIcon"
+        solar="MinusIcon"
         class="hidden group-data-indeterminate/tree-checkbox:block"
-      >
-        <path d="M5 12h14" />
-      </svg>
+      />
     </span>
   </TreePrimitive.TreeItemCheckbox>
 )

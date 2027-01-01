@@ -27,6 +27,12 @@ npx solidui-cli@latest add breadcrumb
 
 <Steps class="mb-0 pt-2">
 
+<Step>Install the following dependencies:</Step>
+
+```bash
+npm install @lucide/solid
+```
+
 <Step>Copy and paste the following code into your project.</Step>
 
 <ComponentSource name="breadcrumb" title="components/ui/breadcrumb.tsx" />
@@ -98,7 +104,7 @@ A basic breadcrumb with a home link and a components link.
 Pass the `separator` prop to `Breadcrumb` to override the separator for the entire trail.
 
 ```tsx showLineNumbers
-<Breadcrumb separator={<DotIcon />}>
+<Breadcrumb separator="•">
   <BreadcrumbList>
     <BreadcrumbItem>
       <BreadcrumbLink href="#">Home</BreadcrumbLink>

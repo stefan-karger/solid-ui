@@ -1,7 +1,7 @@
-// Inline SVG icons from Lucide (https://lucide.dev), ISC License, Copyright (c) Lucide Icons and Contributors.
 import { addDays, todayDate } from "@ui-sdk/core/date"
 import { createSignal, For } from "solid-js"
 
+import { IconPlaceholder } from "~/registry/icons/icon-placeholder"
 import { Button } from "~/registry/ui/button"
 import { Calendar } from "~/registry/ui/calendar"
 import { Popover, PopoverContent, PopoverTrigger } from "~/registry/ui/popover"
@@ -58,22 +58,10 @@ export default function DatePickerPresets() {
           />
         )}
       >
-        <svg
-          width="24"
-          height="24"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
-        >
-          <path d="M8 2v3" />
-          <path d="M16 2v3" />
-          <rect x="3" y="3" width="18" height="18" rx="2" />
-          <path d="M3 9h18" />
-        </svg>
+        <IconPlaceholder
+          lucide="CalendarIcon"
+          solar="CalendarMinimalisticIcon"
+        />
         {label()}
       </PopoverTrigger>
       <PopoverContent

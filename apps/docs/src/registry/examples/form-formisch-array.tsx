@@ -1,4 +1,3 @@
-// Inline SVG icons from Lucide (https://lucide.dev), ISC License, Copyright (c) Lucide Icons and Contributors.
 import {
   createForm,
   FieldArray,
@@ -13,6 +12,7 @@ import { For, Show } from "solid-js"
 import { toast } from "solid-sonner"
 import * as v from "valibot"
 
+import { IconPlaceholder } from "~/registry/icons/icon-placeholder"
 import { Button } from "~/registry/ui/button"
 import {
   Card,
@@ -135,20 +135,10 @@ export default function FormFormischArray() {
                                       }
                                       aria-label={`Remove email ${index() + 1}`}
                                     >
-                                      <svg
-                                        width="24"
-                                        height="24"
-                                        viewBox="0 0 24 24"
-                                        fill="none"
-                                        stroke="currentColor"
-                                        stroke-width="2"
-                                        stroke-linecap="round"
-                                        stroke-linejoin="round"
-                                        aria-hidden="true"
-                                      >
-                                        <path d="M18 6 6 18" />
-                                        <path d="m6 6 12 12" />
-                                      </svg>
+                                      <IconPlaceholder
+                                        lucide="XIcon"
+                                        solar="CloseIcon"
+                                      />
                                     </InputGroupButton>
                                   </InputGroupAddon>
                                 </Show>

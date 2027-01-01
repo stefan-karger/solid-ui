@@ -2,6 +2,7 @@
 import { defaultPreset } from "@solid-ui/registry/preset"
 import { resolvePresetTheme } from "@solid-ui/registry/theme"
 
+import PreviewIcons from "~/components/create/preview-icons"
 import { showcaseColumns } from "~/components/showcase"
 import ShowcaseCard from "~/components/showcase/card"
 import { colorModeBootstrap, themeStylesheets } from "~/lib/appearance"
@@ -46,12 +47,13 @@ const cards = showcaseColumns.flatMap((column) => column.cards)
               data-preset-card={card.id}
               class="mb-4 min-w-0 break-inside-avoid **:data-[slot=card]:w-full sm:mb-6"
             >
-              <ShowcaseCard id={card.id} client:visible />
+              <ShowcaseCard id={card.id} client:idle />
             </div>
           ))}
         </div>
       </div>
     </main>
+    <PreviewIcons client:load />
   </body>
 </html>
 
@@ -67,6 +69,7 @@ const cards = showcaseColumns.flatMap((column) => column.cards)
     switchThemeStylesheet
   } from "~/lib/appearance"
   import {
+    iconLibraryChange,
     presetShortcut,
     presetShortcutMessage,
     presetUpdateMessage
@@ -89,9 +92,16 @@ const cards = showcaseColumns.flatMap((column) => column.cards)
   function applyPreset(preset: NonNullable<ReturnType<typeof decodePreset>>) {
     const theme = resolvePresetTheme(preset)
     const request = ++requested
-    // The whole preset switches once its style's stylesheet is in.
+    if (preset.iconLibrary !== (root.dataset.iconLibrary ?? "lucide")) {
+      root.dataset.iconLibrary = preset.iconLibrary
+      root.toggleAttribute("data-icons-loading", true)
+      window.dispatchEvent(new Event(iconLibraryChange))
+    }
+    root.toggleAttribute("data-style-loading", true)
     void loadThemeStylesheet(preset.style).then((loaded) => {
-      if (!loaded || request !== requested) return
+      if (request !== requested) return
+      root.toggleAttribute("data-style-loading", false)
+      if (!loaded) return
       document.getElementById("preset-theme")!.textContent =
         presetThemeCss(theme)
       switchThemeStylesheet(preset.style)

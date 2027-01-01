@@ -1,4 +1,3 @@
-// Inline SVG icons from Lucide (https://lucide.dev), ISC License, Copyright (c) Lucide Icons and Contributors.
 import type { ComponentProps, JSX } from "@solidjs/web"
 import { pageLocale } from "@ui-sdk/core"
 import * as ListboxPrimitive from "@ui-sdk/solid/listbox"
@@ -14,6 +13,7 @@ import {
   useContext
 } from "solid-js"
 
+import { IconPlaceholder } from "~/registry/icons/icon-placeholder"
 import { Button, type ButtonProps } from "~/registry/ui/button"
 import {
   InputGroup,
@@ -308,20 +308,7 @@ const TimePicker = (props: TimePickerProps) => {
               disabled={Boolean(props.disabled || props.readOnly)}
               render={(part) => <InputGroupButton {...part} size="icon-xs" />}
             >
-              <svg
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <circle cx="12" cy="12" r="10" />
-                <path d="M12 6v6l4 2" />
-              </svg>
+              <IconPlaceholder lucide="Clock4Icon" solar="ClockCircleIcon" />
             </PopoverTrigger>
           </InputGroupAddon>
         </TimeInput>
