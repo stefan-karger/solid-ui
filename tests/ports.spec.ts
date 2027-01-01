@@ -525,6 +525,29 @@ test("a select finds and shows items by their text", async ({ page }) => {
   await expect(trigger).toHaveText("German")
 })
 
+test("an invalid select shows its focus ring in light and dark mode", async ({
+  page
+}) => {
+  await page.goto("/docs/components/select/")
+  const trigger = page.locator('[data-slot="select-trigger"][aria-invalid]')
+  const shadow = () =>
+    trigger.evaluate((element) => {
+      element.style.transition = "none"
+      return getComputedStyle(element).boxShadow
+    })
+
+  for (const dark of [false, true]) {
+    await page.evaluate(
+      (isDark) => document.documentElement.classList.toggle("dark", isDark),
+      dark
+    )
+    await trigger.blur()
+    const atRest = await shadow()
+    await trigger.focus()
+    expect(await shadow()).not.toBe(atRest)
+  }
+})
+
 test("phone input formats a number and follows its country", async ({
   page
 }) => {
