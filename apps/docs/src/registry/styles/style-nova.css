@@ -1454,7 +1454,7 @@
   }
 
   .cn-questionnaire-choice {
-    @apply gap-2.5 rounded-lg border border-input bg-transparent px-3 py-2.5 text-sm hover:bg-muted/50 has-[>input:focus-visible]:border-ring has-[>input:focus-visible]:ring-3 has-[>input:focus-visible]:ring-ring/50 data-invalid:border-destructive dark:bg-input/20 data-checked:border-primary/40 data-checked:bg-muted dark:data-checked:bg-muted;
+    @apply gap-2.5 rounded-lg border border-input bg-transparent px-3 py-2.5 text-sm hover:bg-muted/50 has-[>button:focus-visible]:border-ring has-[>button:focus-visible]:ring-3 has-[>button:focus-visible]:ring-ring/50 data-invalid:border-destructive dark:bg-input/20 data-checked:border-primary/40 data-checked:bg-muted dark:data-checked:bg-muted;
   }
 
   .cn-questionnaire-choice-indicator {
