@@ -1,5 +1,6 @@
 import { expect, test, type Locator, type Page } from "@playwright/test"
 
+import { styles } from "../packages/registry/src/styles"
 import { switchAppearance } from "./appearance"
 
 // What the registry components add to UI SDK, which tests its own keyboard,
@@ -523,6 +524,27 @@ test("a select finds and shows items by their text", async ({ page }) => {
   await expect(page.getByRole("option")).toHaveText(["German"])
   await page.keyboard.press("Enter")
   await expect(trigger).toHaveText("German")
+})
+
+test("an invalid select shows its focus in every style", async ({ page }) => {
+  await page.goto("/docs/components/select/")
+  const trigger = page.locator('[data-slot="select-trigger"][aria-invalid]')
+  // Sera changes its border, the other styles their ring.
+  const look = () =>
+    trigger.evaluate((element) => {
+      element.style.transition = "none"
+      const { borderColor, boxShadow } = getComputedStyle(element)
+      return `${borderColor} ${boxShadow}`
+    })
+
+  for (const style of styles)
+    for (const mode of ["light", "dark"] as const) {
+      await switchAppearance(page, style, mode)
+      await trigger.blur()
+      const atRest = await look()
+      await trigger.focus()
+      expect(await look(), `${style} ${mode}`).not.toBe(atRest)
+    }
 })
 
 test("forced colors outline the focused control and the highlighted item", async ({
