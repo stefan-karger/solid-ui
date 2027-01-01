@@ -154,7 +154,7 @@ const AutocompleteContent = (props: AutocompleteContentProps) => {
       anchor={field() ?? null}
       {...props}
       class={cn(
-        "cn-autocomplete-content cn-menu-target cn-menu-translucent group/autocomplete-content relative z-50 max-h-(--available-height) w-(--anchor-width) max-w-(--available-width) origin-(--transform-origin) [--list-height:var(--available-height)]",
+        "cn-autocomplete-content cn-menu-target cn-menu-translucent group/autocomplete-content relative z-50 max-h-(--available-height) w-(--anchor-width) max-w-(--available-width) origin-(--transform-origin) outline-hidden [--list-height:var(--available-height)]",
         props.class
       )}
     />
@@ -183,7 +183,7 @@ const AutocompleteItem = (props: AutocompleteItemProps) => (
   <AutocompletePrimitive.AutocompleteItem
     {...props}
     class={cn(
-      "cn-autocomplete-item relative flex w-full cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+      "cn-autocomplete-item relative flex w-full cursor-default items-center outline-none select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
       props.class
     )}
   />

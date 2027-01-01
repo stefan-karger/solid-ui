@@ -40,6 +40,10 @@
     }
     [role="tab"][aria-selected="true"],
     [aria-pressed="true"],
+    [data-slot="pagination-link"][aria-current="page"],
+    [data-slot="stepper-indicator"][data-current],
+    [data-slot="tree-label"]:is([data-selected], [data-current]),
+    [data-slot^="sidebar-menu"][data-active],
     [data-slot="calendar-day"][aria-selected="true"] {
       forced-color-adjust: none;
       background: Highlight !important;

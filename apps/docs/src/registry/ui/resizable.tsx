@@ -50,12 +50,12 @@ export function ResizableHandle(
     <ResizablePrimitive.ResizableHandle
       {...rest}
       class={cn(
-        "cn-resizable-handle relative flex w-px shrink-0 items-center justify-center bg-border outline-none focus-visible:ring-1 focus-visible:ring-ring data-[orientation=vertical]:h-px data-[orientation=vertical]:w-full [&[data-orientation=vertical]>div]:rotate-90",
+        "cn-resizable-handle relative flex w-px shrink-0 items-center justify-center bg-border outline-none focus-visible:ring-1 focus-visible:ring-ring data-[orientation=vertical]:h-px data-[orientation=vertical]:w-full forced-colors:bg-[CanvasText] [&[data-orientation=vertical]>div]:rotate-90",
         props.class
       )}
     >
       {props.withHandle && (
-        <div class="cn-resizable-handle-icon z-10 flex shrink-0" />
+        <div class="cn-resizable-handle-icon z-10 flex shrink-0 forced-colors:bg-[CanvasText]" />
       )}
     </ResizablePrimitive.ResizableHandle>
   )

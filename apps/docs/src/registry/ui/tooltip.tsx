@@ -26,7 +26,7 @@ const TooltipContent = (props: TooltipContentProps) => {
     <>
       <TooltipPrimitive.TooltipContent
         class={cn(
-          "cn-tooltip-content z-50 w-fit max-w-xs origin-(--transform-origin) bg-foreground text-background",
+          "cn-tooltip-content z-50 w-fit max-w-xs origin-(--transform-origin) bg-foreground text-background outline-hidden",
           props.class
         )}
         {...others}

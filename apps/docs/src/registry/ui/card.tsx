@@ -12,7 +12,10 @@ const Card = (props: CardProps) => {
   const others = omit(props, "class", "size")
   return (
     <div
-      class={cn("cn-card group/card flex flex-col", local.class)}
+      class={cn(
+        "cn-card group/card flex flex-col forced-colors:outline",
+        local.class
+      )}
       data-size={local.size}
       data-slot="card"
       {...others}

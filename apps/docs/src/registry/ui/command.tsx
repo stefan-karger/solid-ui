@@ -45,7 +45,7 @@ const CommandInput = (
         data-ui="input-group-control"
         {...props}
         class={cn(
-          "cn-command-input outline-hidden disabled:cursor-not-allowed disabled:opacity-50",
+          "cn-command-input outline-none disabled:cursor-not-allowed disabled:opacity-50",
           props.class
         )}
       />

@@ -41,7 +41,7 @@ const TimelineMarker = (props: TimelineMarkerProps) => (
   <TimelinePrimitive.TimelineMarker
     {...props}
     class={cn(
-      "cn-timeline-marker flex size-(--timeline-marker) items-center justify-center text-muted-foreground not-empty:border not-empty:bg-background empty:before:size-2.5 empty:before:bg-primary has-data-[slot=avatar]:border-0 data-complete:not-empty:border-primary data-complete:not-empty:bg-primary data-complete:not-empty:text-primary-foreground data-current:not-empty:border-primary data-current:not-empty:bg-primary data-current:not-empty:text-primary-foreground data-current:not-empty:ring-3 data-current:not-empty:ring-primary/20 data-current:empty:before:ring-3 data-current:empty:before:ring-primary/20 data-upcoming:empty:before:bg-border data-[orientation=horizontal]:mb-1 data-[orientation=vertical]:absolute data-[orientation=vertical]:start-0 data-[orientation=vertical]:top-0 [&_[data-slot=avatar]]:size-full [&_svg]:pointer-events-none [&_svg]:shrink-0",
+      "cn-timeline-marker flex size-(--timeline-marker) items-center justify-center text-muted-foreground not-empty:border not-empty:bg-background empty:before:size-2.5 empty:before:bg-primary has-data-[slot=avatar]:border-0 data-complete:not-empty:border-primary data-complete:not-empty:bg-primary data-complete:not-empty:text-primary-foreground data-current:not-empty:border-primary data-current:not-empty:bg-primary data-current:not-empty:text-primary-foreground data-current:not-empty:ring-3 data-current:not-empty:ring-primary/20 data-current:empty:before:ring-3 data-current:empty:before:ring-primary/20 data-upcoming:empty:before:bg-border data-[orientation=horizontal]:mb-1 data-[orientation=vertical]:absolute data-[orientation=vertical]:start-0 data-[orientation=vertical]:top-0 forced-colors:empty:before:bg-[CanvasText]! forced-colors:data-upcoming:empty:before:bg-[GrayText]! [&_[data-slot=avatar]]:size-full [&_svg]:pointer-events-none [&_svg]:shrink-0",
       props.class
     )}
   />
@@ -55,7 +55,7 @@ const TimelineConnector = (props: TimelineConnectorProps) => (
   <TimelinePrimitive.TimelineConnector
     {...props}
     class={cn(
-      "cn-timeline-connector absolute bg-border group-last/timeline-item:hidden data-complete:bg-primary data-[orientation=horizontal]:start-[calc(50%+var(--timeline-marker)/2)] data-[orientation=horizontal]:end-[calc(var(--timeline-marker)/2-50%)] data-[orientation=horizontal]:top-[calc(var(--timeline-marker)/2)] data-[orientation=horizontal]:mx-1 data-[orientation=horizontal]:h-px data-[orientation=vertical]:start-[calc(var(--timeline-marker)/2)] data-[orientation=vertical]:top-(--timeline-marker) data-[orientation=vertical]:-bottom-(--timeline-gap) data-[orientation=vertical]:my-1 data-[orientation=vertical]:w-px",
+      "cn-timeline-connector absolute bg-border group-last/timeline-item:hidden data-complete:bg-primary data-[orientation=horizontal]:start-[calc(50%+var(--timeline-marker)/2)] data-[orientation=horizontal]:end-[calc(var(--timeline-marker)/2-50%)] data-[orientation=horizontal]:top-[calc(var(--timeline-marker)/2)] data-[orientation=horizontal]:mx-1 data-[orientation=horizontal]:h-px data-[orientation=vertical]:start-[calc(var(--timeline-marker)/2)] data-[orientation=vertical]:top-(--timeline-marker) data-[orientation=vertical]:-bottom-(--timeline-gap) data-[orientation=vertical]:my-1 data-[orientation=vertical]:w-px forced-colors:bg-[CanvasText]!",
       props.class
     )}
   />

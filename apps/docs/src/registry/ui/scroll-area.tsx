@@ -88,7 +88,7 @@ export function ScrollAreaThumb(
     <ScrollAreaPrimitive.ScrollAreaThumb
       {...props}
       class={cn(
-        "cn-scroll-area-thumb relative flex-1 rounded-full bg-border",
+        "cn-scroll-area-thumb relative flex-1 rounded-full bg-border forced-colors:bg-[CanvasText]",
         props.class
       )}
     />

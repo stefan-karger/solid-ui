@@ -379,7 +379,7 @@
   }
 
   .cn-command-item {
-    @apply relative flex min-h-7 cursor-default items-center gap-2 rounded-md px-2.5 py-1.5 text-xs/relaxed outline-hidden select-none in-data-[slot=dialog-content]:rounded-md data-highlighted:bg-muted data-highlighted:text-foreground [&_svg:not([class*='size-'])]:size-3.5 data-highlighted:*:[svg]:text-foreground;
+    @apply relative flex min-h-7 cursor-default items-center gap-2 rounded-md px-2.5 py-1.5 text-xs/relaxed outline-none select-none in-data-[slot=dialog-content]:rounded-md data-highlighted:bg-muted data-highlighted:text-foreground [&_svg:not([class*='size-'])]:size-3.5 data-highlighted:*:[svg]:text-foreground;
   }
 
   .cn-command-shortcut {

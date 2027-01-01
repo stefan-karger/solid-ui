@@ -119,7 +119,7 @@ const NavigationMenuViewport = (props: NavigationMenuViewportProps) => (
   <NavigationMenuPrimitive.NavigationMenuViewport
     {...props}
     class={cn(
-      "cn-navigation-menu-viewport h-(--viewport-height) w-(--viewport-width) max-w-(--available-width) origin-(--transform-origin) overflow-hidden",
+      "cn-navigation-menu-viewport h-(--viewport-height) w-(--viewport-width) max-w-(--available-width) origin-(--transform-origin) overflow-hidden outline-hidden",
       props.class
     )}
   />

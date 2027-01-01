@@ -49,7 +49,7 @@ const AlertDialogContent = (props: AlertDialogContentProps) => {
         data-size={props.size ?? "default"}
         {...others}
         class={cn(
-          "group/alert-dialog-content cn-alert-dialog-content fixed top-1/2 left-1/2 z-50 grid w-full -translate-x-1/2 -translate-y-1/2 outline-none",
+          "group/alert-dialog-content cn-alert-dialog-content fixed top-1/2 left-1/2 z-50 grid w-full -translate-x-1/2 -translate-y-1/2 outline-hidden",
           props.class
         )}
       />
