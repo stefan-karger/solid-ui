@@ -30,7 +30,7 @@ This repository is a monorepo.
 
 ### Requirements
 
-The root `package.json` pins Node.js `24.24.0` and pnpm `12.29.0`. Install pnpm `12.29.0` (or run `pnpm self-update 12.29.0`); `pnpm install` downloads the pinned Node.js runtime for the repository scripts.
+The root `package.json` pins Node.js `24.24.0` and pnpm `12.31.0`. Install pnpm `12.31.0` (or run `pnpm self-update 12.31.0`); `pnpm install` downloads the pinned Node.js runtime for the repository scripts.
 
 ### Setup
 
@@ -62,7 +62,7 @@ The root `package.json` pins Node.js `24.24.0` and pnpm `12.29.0`. Install pnpm 
 
 ## Components
 
-Components target **Solid 2** (`solid-js` and `@solidjs/web` `2.0.5`). Solid 1 APIs and Solid 1-only libraries such as Kobalte or Corvu won't work. If you're new to Solid 2, read its [migration guide](https://github.com/solidjs/solid/blob/main/documentation/solid-2.0/MIGRATION.md) first.
+Components target **Solid 2** (`solid-js` and `@solidjs/web` `2.0.6`). Solid 1 APIs and Solid 1-only libraries such as Kobalte or Corvu won't work. If you're new to Solid 2, read its [migration guide](https://github.com/solidjs/solid/blob/main/documentation/solid-2.0/MIGRATION.md) first.
 
 When adding or updating a component:
 

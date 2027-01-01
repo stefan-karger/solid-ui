@@ -5,8 +5,8 @@ Before using UI SDK, follow the ui-sdk skill if installed and read
 pages under `docs/components`. For a new primitive, search `docs/core.md` by heading
 and read `docs/rendering.md`.
 
-Keep `solid-js`, `@solidjs/web` and the signals package at `2.0.5`, and both compiler
-backends at `2.0.4`, the patch released with it. The docs and tests must use the
+Keep `solid-js`, `@solidjs/web` and the signals package at `2.0.6`, and both compiler
+backends at `2.0.5`, the patch released with it. The docs and tests must use the
 same versions.
 
 Import each SDK part module as a namespace, `import * as DialogPrimitive from
