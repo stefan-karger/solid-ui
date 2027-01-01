@@ -36,7 +36,7 @@ export default function QuestionnaireControlled() {
   return (
     <>
       <Toaster toaster={toast} />
-      <div class="relative mx-auto flex h-full w-full max-w-md flex-col">
+      <div class="relative mx-auto w-full max-w-md">
         <p
           class="absolute end-0 top-0 text-sm text-muted-foreground"
           role="status"
@@ -45,7 +45,6 @@ export default function QuestionnaireControlled() {
         </p>
 
         <Questionnaire
-          class="mt-auto"
           step={step()}
           steps={["scope", "checks", "output"]}
           required={["scope", "checks", "output"]}

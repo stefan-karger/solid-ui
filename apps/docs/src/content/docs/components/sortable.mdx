@@ -31,7 +31,7 @@ npx solidui-cli@latest add sortable
 <Step>Install the following dependencies:</Step>
 
 ```bash
-npm install @ui-sdk/solid @ui-sdk/core
+npm install @ui-sdk/solid @ui-sdk/core @lucide/solid
 ```
 
 <Step>Copy and paste the following code into your project.</Step>
@@ -119,8 +119,9 @@ Renders its children once for each item. It also accepts the props of a `div`.
 | `getKey`        | `(item: T) => string`                  | `String`     |
 | `getLabel`      | `(item: T) => string`                  | Its text     |
 | `orientation`   | `"vertical" \| "horizontal" \| "grid"` | `"vertical"` |
+| `message`       | `(message: ReorderMessage) => string`  | English      |
 
-Pass `getKey` when the items are objects. It returns the same key as the `value` of the item's `SortableItem`. `getLabel` is what screen readers call an item as it moves.
+Pass `getKey` when the items are objects. It returns the same key as the `value` of the item's `SortableItem`. `getLabel` is what screen readers call an item as it moves. `message` returns the whole sentence for each step, like in another language.
 
 ### SortableItem
 

@@ -28,6 +28,12 @@ npx solidui-cli@latest add file-upload
 
 <Steps class="mb-0 pt-2">
 
+<Step>Install the following dependencies:</Step>
+
+```bash
+npm install @lucide/solid
+```
+
 <Step>Install the required Solid UI dependencies:</Step>
 
 ```bash
@@ -105,7 +111,7 @@ FileUpload
         └── FileUploadItemRemove
 ```
 
-`FileUploadItem` is an [Attachment](/docs/components/attachment/), so its parts go inside. The drop zone looks like an [Empty](/docs/components/empty/) and takes its parts. For a plain file input without a list, use an [Input](/docs/components/input/#file) with `type="file"`.
+`FileUploadItem` is an [Attachment](/docs/components/attachment), so its parts go inside. The drop zone looks like an [Empty](/docs/components/empty) and takes its parts. For a plain file input without a list, use an [Input](/docs/components/input#file) with `type="file"`.
 
 `FileUpload` holds the files. Sending them to your server is up to your app.
 
@@ -119,7 +125,7 @@ A trigger is enough when you only need the file picker. The children of `FileUpl
 
 ### Avatar
 
-Without `multiple`, a new file replaces the current one. `createFileUploadController` clears it from a button of your own.
+Without `multiple`, a new file replaces the current one. Set `value` to an empty list to clear it.
 
 <ComponentPreview name="file-upload-avatar" />
 
@@ -140,6 +146,12 @@ Set `accept`, `maxFiles` and `maxSize`, and show what `onReject` reports. Check 
 Start the upload in a component inside the item. It runs once for each file, and its cleanup aborts the upload when the file is removed. This example simulates the request.
 
 <ComponentPreview name="file-upload-progress" previewClassName="h-[30rem]" />
+
+### Saved Files
+
+Show the files your server already has in a list of their own. `FileUpload` only holds the new ones.
+
+<ComponentPreview name="file-upload-saved" previewClassName="h-[26rem]" />
 
 ## Accessibility
 
@@ -180,7 +192,7 @@ Sizes are in bytes. Each rejection has its `file` and `reasons`, such as `"file-
 
 ### FileUploadTrigger
 
-Opens the file picker. It accepts the [Button](/docs/components/button/) props.
+Opens the file picker. It accepts the [Button](/docs/components/button) props.
 
 | Prop      | Type                     | Default     |
 | --------- | ------------------------ | ----------- |
@@ -211,7 +223,7 @@ Renders its children once for each file, and nothing is shown while it's empty.
 
 ### FileUploadItem
 
-One file. Its children can be a function that gets `file` and `index`. It accepts the [Attachment](/docs/components/attachment/) props.
+One file. Its children can be a function that gets `file` and `index`. It accepts the [Attachment](/docs/components/attachment) props.
 
 | Prop          | Type                                                         | Default        |
 | ------------- | ------------------------------------------------------------ | -------------- |
@@ -221,7 +233,7 @@ One file. Its children can be a function that gets `file` and `index`. It accept
 
 ### FileUploadItemRemove
 
-Removes its file. It accepts the [Button](/docs/components/button/) props and is named “Remove” and the file name.
+Removes its file. It accepts the [Button](/docs/components/button) props and is named “Remove” and the file name.
 
 ### FileUploadImage
 

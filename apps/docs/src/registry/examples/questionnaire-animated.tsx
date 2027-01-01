@@ -15,8 +15,9 @@ import {
 } from "~/registry/ui/questionnaire"
 import { createToaster, Toaster } from "~/registry/ui/toast"
 
+// Only the current item is displayed, so the animation runs whenever one appears.
 const itemClassName =
-  "data-active:animate-in data-active:fade-in-0 data-active:slide-in-from-bottom-2 data-active:duration-300 motion-reduce:animate-none"
+  "animate-in fade-in-0 slide-in-from-bottom-2 duration-300 motion-reduce:animate-none"
 
 export default function QuestionnaireAnimated() {
   const toast = createToaster()

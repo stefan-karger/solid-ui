@@ -1,3 +1,4 @@
+import { IconPlaceholder } from "~/registry/icons/icon-placeholder"
 import { Button } from "~/registry/ui/button"
 import {
   Card,
@@ -16,8 +17,6 @@ import {
   ItemMedia,
   ItemTitle
 } from "~/registry/ui/item"
-
-import { ShowcaseIcon } from "./showcase-icon"
 
 export function AccountAccess() {
   return (
@@ -58,12 +57,16 @@ export function AccountAccess() {
       </CardContent>
       <CardFooter class="flex-col gap-4">
         <Button class="w-full">
-          <ShowcaseIcon name="SquareLock02Icon" />
+          <IconPlaceholder lucide="LockIcon" solar="LockIcon" />
           Update Security
         </Button>
         <Item variant="muted" as="a" href="#">
           <ItemMedia variant="icon">
-            <ShowcaseIcon name="AlertCircleIcon" class="text-destructive" />
+            <IconPlaceholder
+              lucide="CircleExclamationPointIcon"
+              solar="DangerCircleIcon"
+              class="text-destructive"
+            />
           </ItemMedia>
           <ItemContent>
             <ItemTitle>Danger Zone</ItemTitle>
@@ -71,7 +74,11 @@ export function AccountAccess() {
               Archive account and remove catalog
             </ItemDescription>
           </ItemContent>
-          <ShowcaseIcon name="ArrowRight01Icon" class="size-4" />
+          <IconPlaceholder
+            lucide="ChevronRightIcon"
+            solar="AltArrowRightIcon"
+            class="size-4"
+          />
         </Item>
       </CardFooter>
     </Card>

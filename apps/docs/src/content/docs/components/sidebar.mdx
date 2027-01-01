@@ -17,8 +17,6 @@ to any application and often contain a lot of moving parts.
 We now have a solid foundation to build on top of. Composable. Themeable.
 Customizable.
 
-[Browse the Blocks Library](/blocks/).
-
 ## Installation
 
 <CodeTabs>
@@ -39,6 +37,12 @@ npx solidui-cli@latest add sidebar
 <TabsContent value="manual">
 
 <Steps class="mb-0 pt-2">
+
+<Step>Install the following dependencies:</Step>
+
+```bash
+npm install @lucide/solid
+```
 
 <Step>Install the required Solid UI dependencies:</Step>
 
@@ -144,20 +148,7 @@ A `Sidebar` component is composed of the following parts:
 - `SidebarGroup` defines a section inside `SidebarContent`.
 - `SidebarTrigger` toggles the sidebar.
 
-<img
-  src="/images/sidebar-structure.png"
-  width="2862"
-  height="1840"
-  alt="Sidebar structure"
-  class="mt-6 w-full overflow-hidden rounded-lg border dark:hidden"
-/>
-<img
-  src="/images/sidebar-structure-dark.png"
-  width="2862"
-  height="1840"
-  alt="Sidebar structure"
-  class="mt-6 hidden w-full overflow-hidden rounded-lg border dark:block"
-/>
+<ThemedImage name="sidebar-structure" alt="Sidebar structure" />
 
 ## SidebarProvider
 
@@ -353,7 +344,7 @@ To make a `SidebarGroup` collapsible, wrap it in `Collapsible`.
       class="group/collapsible-trigger w-full"
     >
       Help
-      <ChevronDownIcon class="ml-auto transition-transform group-data-[expanded]/collapsible-trigger:rotate-180" />
+      <ChevronDownIcon class="ml-auto transition-transform group-data-open/collapsible-trigger:rotate-180" />
     </CollapsibleTrigger>
     <CollapsibleContent>
       <SidebarGroupContent />
@@ -366,31 +357,20 @@ To make a `SidebarGroup` collapsible, wrap it in `Collapsible`.
 
 Use `SidebarMenu` to build menus inside a `SidebarGroup`.
 
-<img
-  src="/images/sidebar-menu.png"
-  width="2862"
-  height="1840"
-  alt="Sidebar menu"
-  class="mt-6 w-full overflow-hidden rounded-lg border dark:hidden"
-/>
-<img
-  src="/images/sidebar-menu-dark.png"
-  width="2862"
-  height="1840"
-  alt="Sidebar menu"
-  class="mt-6 hidden w-full overflow-hidden rounded-lg border dark:block"
-/>
+<ThemedImage name="sidebar-menu" alt="Sidebar menu" />
 
 ```tsx showLineNumbers
 <SidebarMenu>
-  {projects.map((project) => (
-    <SidebarMenuItem>
-      <SidebarMenuButton as="a" href={project.url}>
-        <project.icon />
-        <span>{project.name}</span>
-      </SidebarMenuButton>
-    </SidebarMenuItem>
-  ))}
+  <For each={projects}>
+    {(project) => (
+      <SidebarMenuItem>
+        <SidebarMenuButton as="a" href={project.url}>
+          <project.icon />
+          <span>{project.name}</span>
+        </SidebarMenuButton>
+      </SidebarMenuItem>
+    )}
+  </For>
 </SidebarMenu>
 ```
 
@@ -560,7 +540,7 @@ Use data attributes to style the sidebar across different states.
 ```tsx
 <SidebarMenuItem>
   <SidebarMenuButton />
-  <SidebarMenuAction class="peer-data-[active=true]/menu-button:opacity-100" />
+  <SidebarMenuAction class="peer-data-active/menu-button:opacity-100" />
 </SidebarMenuItem>
 ```
 

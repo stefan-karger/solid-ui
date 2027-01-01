@@ -14,6 +14,19 @@ export const lib: Registry["items"] = [
     files: [{ path: "lib/ai-demo-markdown.tsx", type: "registry:lib" }]
   },
   {
+    name: "range-drag",
+    type: "registry:lib",
+    dependencies: ["@ui-sdk/core"],
+    files: [{ path: "lib/range-drag.ts", type: "registry:lib" }]
+  },
+  {
+    name: "recurrence",
+    type: "registry:lib",
+    dependencies: ["@ui-sdk/core"],
+    registryDependencies: ["time-zone"],
+    files: [{ path: "lib/recurrence.ts", type: "registry:lib" }]
+  },
+  {
     name: "style-utilities",
     type: "registry:style",
     dependencies: ["tw-animate-css"],
@@ -24,6 +37,11 @@ export const lib: Registry["items"] = [
         type: "registry:file"
       }
     ]
+  },
+  {
+    name: "time-zone",
+    type: "registry:lib",
+    files: [{ path: "lib/time-zone.ts", type: "registry:lib" }]
   },
   {
     name: "utils",

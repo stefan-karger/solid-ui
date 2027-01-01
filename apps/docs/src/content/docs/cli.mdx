@@ -61,7 +61,7 @@ Without `--preset` and `--alias`, `--yes` uses the Nova preset and the `~` alias
 
 ### Switch the theme
 
-Build a new preset on the [Create](/create/) page and run `init` again with `--force`:
+Build a new preset on the [Create](/create) page and run `init` again with `--force`:
 
 ```bash
 npx solidui-cli@latest init --preset <code> --force
@@ -92,6 +92,19 @@ npx solidui-cli@latest init --alias @
 ```
 
 `init` saves the aliases in `components.json` and adds `@/*` to `tsconfig.json` unless it's there already. `add` rewrites the imports of every component to match, so `~/lib/utils` arrives as `@/lib/utils`. Running `init` again keeps the aliases from `components.json`.
+
+### Icons
+
+Components name their icons for each icon library. `init` asks which one to use, saves it as `iconLibrary` in `components.json` and installs its package. `add` turns every icon into that library's component:
+
+| Library                                | `iconLibrary` | Select chevron                                                    |
+| -------------------------------------- | ------------- | ----------------------------------------------------------------- |
+| [Lucide](https://lucide.dev) (default) | `lucide`      | `import { ChevronDownIcon } from "@lucide/solid"`                 |
+| [Solar](https://solar-icons.dev)       | `solar`       | `import { AltArrowDownIcon } from "@solar-icons/solid-v2/linear"` |
+
+A preset code from the [Create](/create) page carries its icon library, so `init --preset` doesn't ask. To switch an existing project, run `init` again with `--force`, then re-add your components with `--overwrite`; until then they keep the icons they have.
+
+Most Solar icons are by 480 Design under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), so credit them in your app, for example with "Solar Icons by 480 Design, CC BY 4.0". Lucide's ISC license asks for no visible credit.
 
 ### Choose the app stylesheet
 

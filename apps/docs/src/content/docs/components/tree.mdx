@@ -31,7 +31,7 @@ npx solidui-cli@latest add tree
 <Step>Install the following dependencies:</Step>
 
 ```bash
-npm install @ui-sdk/solid @ui-sdk/core
+npm install @ui-sdk/solid @ui-sdk/core @lucide/solid
 ```
 
 <Step>Copy and paste the following code into your project.</Step>
@@ -80,6 +80,8 @@ import {
 An item with a `TreeGroup` is a branch. Set `branch` on it too, so the server HTML already marks it as one. Every row is indented by its level.
 
 When the rows come from data, pass the data to `items` as well, as the examples do. The tree then knows the items in collapsed branches, and the server HTML already shows a partly checked branch.
+
+To let people move the items, use [Sortable Tree](/docs/components/sortable-tree).
 
 ## Composition
 

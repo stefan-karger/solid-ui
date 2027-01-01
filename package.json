@@ -8,8 +8,6 @@
   },
   "type": "module",
   "scripts": {
-    "astro:build": "node scripts/build-astro-solid.ts",
-    "astro:check": "node scripts/build-astro-solid.ts --check",
     "build": "turbo run build",
     "build:cli": "turbo run build --filter=solidui-cli",
     "build:docs": "turbo run build --filter=docs",
@@ -31,38 +29,38 @@
     "validate:full": "node scripts/validate.ts --full"
   },
   "devDependencies": {
-    "@astrojs/compiler-rs": "0.5.3",
+    "@astrojs/compiler-rs": "0.6.0",
     "@changesets/changelog-github": "2.0.1",
-    "@changesets/cli": "3.1.0",
+    "@changesets/cli": "3.2.0",
     "@eslint/js": "10.0.1",
-    "@playwright/test": "1.65.2",
+    "@playwright/test": "1.66.1",
     "@solidjs/vite-plugin": "3.0.1",
-    "@solidjs/web": "2.0.5",
-    "@types/node": "24.19.4",
-    "@vitest/eslint-plugin": "1.6.28",
-    "eslint": "10.16.0",
+    "@solidjs/web": "2.0.6",
+    "@types/node": "24.19.5",
+    "@vitest/eslint-plugin": "1.6.30",
+    "eslint": "10.17.0",
     "eslint-plugin-astro": "3.2.3",
     "eslint-plugin-jsx-a11y-x": "0.2.1",
     "eslint-plugin-solid": "0.20.1",
     "happy-dom": "21.0.4",
-    "oxfmt": "0.80.0",
-    "solid-js": "2.0.5",
-    "turbo": "2.11.14",
+    "oxfmt": "0.85.0",
+    "solid-js": "2.0.6",
+    "turbo": "2.11.19",
     "typescript": "6.0.3",
-    "typescript-eslint": "8.74.0",
-    "vite": "8.4.1",
+    "typescript-eslint": "8.79.0",
+    "vite": "8.4.6",
     "vitest": "5.1.2"
   },
   "devEngines": {
     "runtime": {
       "name": "node",
-      "version": "24.22.0",
+      "version": "24.24.0",
       "onFail": "download"
     }
   },
   "engines": {
-    "node": ">=24.22.0 <25",
-    "pnpm": "12.14.0"
+    "node": ">=24.24.0 <25",
+    "pnpm": "12.31.0"
   },
-  "packageManager": "pnpm@12.14.0"
+  "packageManager": "pnpm@12.31.0"
 }

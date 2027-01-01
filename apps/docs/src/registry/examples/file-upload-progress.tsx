@@ -1,6 +1,6 @@
-// Inline SVG icons from Lucide (https://lucide.dev), ISC License, Copyright (c) Lucide Icons and Contributors.
 import { createSignal, onSettled, Show } from "solid-js"
 
+import { IconPlaceholder } from "~/registry/icons/icon-placeholder"
 import {
   AttachmentActions,
   AttachmentContent,
@@ -70,20 +70,7 @@ function UploadItem() {
       {(item) => (
         <>
           <AttachmentMedia>
-            <svg
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" />
-              <path d="M14 2v5a1 1 0 0 0 1 1h5" />
-            </svg>
+            <IconPlaceholder lucide="FileIcon" solar="FileIcon" />
           </AttachmentMedia>
           <AttachmentContent>
             <AttachmentTitle>{item.file.name}</AttachmentTitle>
@@ -108,21 +95,10 @@ export default function FileUploadProgress() {
       <FileUploadDropzone>
         <EmptyHeader>
           <EmptyMedia variant="icon">
-            <svg
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M12 3v12" />
-              <path d="m17 8-5-5-5 5" />
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-            </svg>
+            <IconPlaceholder
+              lucide="UploadIcon"
+              solar="UploadMinimalisticIcon"
+            />
           </EmptyMedia>
           <EmptyTitle>Drop files here</EmptyTitle>
           <EmptyDescription>

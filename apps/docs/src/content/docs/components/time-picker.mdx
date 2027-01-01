@@ -28,10 +28,16 @@ npx solidui-cli@latest add time-picker
 
 <Steps class="mb-0 pt-2">
 
+<Step>Install the following dependencies:</Step>
+
+```bash
+npm install @lucide/solid
+```
+
 <Step>Install the required Solid UI dependencies:</Step>
 
 ```bash
-npx solidui-cli@latest add input-group popover
+npx solidui-cli@latest add button input-group popover
 ```
 
 <Step>Copy and paste the following code into your project.</Step>
@@ -72,9 +78,35 @@ The picker uses the clock of the page's language. Set `hourCycle` to `12` or `24
 
 <ComponentPreview name="time-picker-range" />
 
+### Blocked Times
+
+`isTimeDisabled` turns off times between the limits, like booked ones. An hour with no time left is off too. A blocked time that was typed is invalid and stops the form. Return a string to say why.
+
+<ComponentPreview name="time-picker-blocked" />
+
+Check the time on the server as well. Someone else may have booked it in the meantime.
+
+### Start and End
+
+Pass the start as `min` of the end.
+
+<ComponentPreview name="time-picker-start-end" />
+
+### Now and Clear
+
+The children of the picker go under the columns. `TimePickerNow` takes the current time, and is off while that time can't be chosen. `TimePickerClear` empties the picker.
+
+<ComponentPreview name="time-picker-actions" />
+
+### Seconds
+
+Set `granularity="second"` to add seconds, and `secondStep` for the seconds in the list. With `"hour"` the picker shows only hours.
+
+<ComponentPreview name="time-picker-seconds" />
+
 ### Input Only
 
-`TimeInput` is the field without the list. Set `granularity="second"` to add seconds.
+`TimeInput` is the field without the list.
 
 <ComponentPreview name="time-picker-input" />
 
@@ -100,30 +132,35 @@ Each part of the time is a spin button, and each column of the list is a listbox
 
 In a form, set `name` to submit the time and `required` to ask for one. It also accepts the props of a `div`.
 
-| Prop            | Type                                       | Default         |
-| --------------- | ------------------------------------------ | --------------- |
-| `value`         | `string \| null`                           | -               |
-| `defaultValue`  | `string \| null`                           | `null`          |
-| `onValueChange` | `(value: string \| null, details) => void` | -               |
-| `hourCycle`     | `12 \| 24`                                 | From the locale |
-| `locale`        | `string`                                   | The page's      |
-| `minuteStep`    | `number`                                   | `5`             |
-| `min`           | `string`                                   | -               |
-| `max`           | `string`                                   | -               |
-| `name`          | `string`                                   | -               |
-| `required`      | `boolean`                                  | `false`         |
-| `readOnly`      | `boolean`                                  | `false`         |
-| `disabled`      | `boolean`                                  | `false`         |
-| `controller`    | `TimeInputController`                      | -               |
+| Prop             | Type                                       | Default         |
+| ---------------- | ------------------------------------------ | --------------- |
+| `value`          | `string \| null`                           | -               |
+| `defaultValue`   | `string \| null`                           | `null`          |
+| `onValueChange`  | `(value: string \| null, details) => void` | -               |
+| `hourCycle`      | `12 \| 24`                                 | From the locale |
+| `locale`         | `string`                                   | The page's      |
+| `granularity`    | `"hour" \| "minute" \| "second"`           | `"minute"`      |
+| `minuteStep`     | `number`                                   | `5`             |
+| `secondStep`     | `number`                                   | `5`             |
+| `isTimeDisabled` | `(time: string) => boolean \| string`      | -               |
+| `min`            | `string`                                   | -               |
+| `max`            | `string`                                   | -               |
+| `name`           | `string`                                   | -               |
+| `required`       | `boolean`                                  | `false`         |
+| `readOnly`       | `boolean`                                  | `false`         |
+| `disabled`       | `boolean`                                  | `false`         |
+| `controller`     | `TimeInputController`                      | -               |
 
 `onValueChange` runs once every part is filled, and with `null` when one is emptied.
 
+`isTimeDisabled` gets a time like `"09:30"`, or `"09:30:15"` with seconds.
+
+### TimePickerNow, TimePickerClear
+
+Buttons for the space under the columns. They take the props of a [Button](/docs/components/button), and their text as children.
+
 ### TimeInput
 
-Takes the same props except `minuteStep`, and these. Its children are [Input Group](/docs/components/input-group/) addons.
-
-| Prop          | Type                             | Default    |
-| ------------- | -------------------------------- | ---------- |
-| `granularity` | `"hour" \| "minute" \| "second"` | `"minute"` |
+Takes the same props except `minuteStep`, `secondStep` and `isTimeDisabled`. Its children are [Input Group](/docs/components/input-group) addons.
 
 See the [UI SDK Time Input docs](https://ui-sdk.dev/docs/solid/components/time-input) for the full API.

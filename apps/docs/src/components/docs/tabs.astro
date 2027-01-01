@@ -12,8 +12,9 @@ const { defaultValue, storageKey, class: className, ...props } = Astro.props
 ---
 
 <div
-  class={cn("relative flex w-full flex-col gap-2", className)}
+  class={cn("group/tabs cn-tabs relative flex w-full flex-col", className)}
   data-docs-tabs
+  data-orientation="horizontal"
   data-default-value={defaultValue}
   data-storage-key={storageKey}
   {...props}

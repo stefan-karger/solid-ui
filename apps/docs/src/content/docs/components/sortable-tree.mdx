@@ -1,0 +1,150 @@
+---
+title: Sortable Tree
+description: A tree whose items people move and nest by dragging or with the keyboard.
+component: true
+new: true
+---
+
+<ComponentPreview name="sortable-tree-demo" previewClassName="h-[30rem]" />
+
+## Installation
+
+<CodeTabs>
+
+<TabsList>
+  <TabsTrigger value="cli">Command</TabsTrigger>
+  <TabsTrigger value="manual">Manual</TabsTrigger>
+</TabsList>
+
+<TabsContent value="cli">
+
+```bash
+npx solidui-cli@latest add sortable-tree
+```
+
+</TabsContent>
+
+<TabsContent value="manual">
+
+<Steps class="mb-0 pt-2">
+
+<Step>Install the following dependencies:</Step>
+
+```bash
+npm install @lucide/solid
+```
+
+<Step>Install the required Solid UI dependencies:</Step>
+
+```bash
+npx solidui-cli@latest add tree
+```
+
+<Step>Copy and paste the following code into your project.</Step>
+
+<ComponentSource name="sortable-tree" title="components/ui/sortable-tree.tsx" />
+
+<Step>Update the import paths to match your project setup.</Step>
+
+</Steps>
+
+</TabsContent>
+
+</CodeTabs>
+
+## Usage
+
+```tsx showLineNumbers
+import {
+  SortableTree,
+  SortableTreeHandle,
+  SortableTreeItem
+} from "~/components/ui/sortable-tree"
+import { TreeItemIndicator } from "~/components/ui/tree"
+```
+
+```tsx showLineNumbers
+const [pages, setPages] = createSignal<Page[]>([
+  { value: "home", label: "Home" },
+  {
+    value: "docs",
+    label: "Docs",
+    children: [{ value: "start", label: "Getting started" }]
+  }
+])
+
+<SortableTree
+  aria-label="Pages"
+  items={pages()}
+  onItemsChange={(next) => setPages(next)}
+>
+  {(page) => (
+    <SortableTreeItem value={page.value}>
+      <TreeItemIndicator />
+      {page.label}
+      <SortableTreeHandle />
+    </SortableTreeItem>
+  )}
+</SortableTree>
+```
+
+The rows come from `items`. Each item has a unique `value`, a `label` that screen readers hear, and its `children`. The other rows make room while an item moves, and dragging sideways changes its level. `onItemsChange` runs once, when it's dropped.
+
+To sort a list without levels, use [Sortable](/docs/components/sortable).
+
+## Composition
+
+```text
+SortableTree
+└── SortableTreeItem
+    ├── TreeItemIndicator
+    └── SortableTreeHandle
+```
+
+## Examples
+
+### Folders and Files
+
+`accepts` decides whether an item can go into another one. Here, only folders take files. An empty `children` list makes an empty folder.
+
+<ComponentPreview name="sortable-tree-files" previewClassName="h-96" />
+
+## Accessibility
+
+The tree has one tab stop. Name it with `aria-label`. Screen readers hear how to move an item, and its parent and place after each step.
+
+| Key                      | Action                                                    |
+| ------------------------ | --------------------------------------------------------- |
+| `Space`                  | Picks up the item, or drops it.                           |
+| `ArrowUp` `ArrowDown`    | Move the picked-up item, with everything in it.           |
+| `ArrowRight` `ArrowLeft` | Move the picked-up item a level in or out.                |
+| `Home` `End`             | Move the picked-up item to the start or end.              |
+| `Escape`                 | Puts the item back. It also ends a drag with the pointer. |
+| `Enter`                  | Selects the item, or drops it when it's picked up.        |
+
+While no item is picked up, the arrow keys work as in the [Tree](/docs/components/tree#accessibility).
+
+## API Reference
+
+### SortableTree
+
+It also accepts the props of a [Tree](/docs/components/tree#tree), except `checkable`: `Space` moves items here.
+
+| Prop            | Type                                      | Default |
+| --------------- | ----------------------------------------- | ------- |
+| `items`         | `T[]`                                     | -       |
+| `onItemsChange` | `(items: T[], details) => void`           | -       |
+| `accepts`       | `(item: T, parent: T \| null) => boolean` | -       |
+| `message`       | `(message: TreeReorderMessage) => string` | English |
+
+`details` holds the moved item's `key`, its new `parent`, or `null` at the top level, and its `index` there. `accepts` also gets `null` for the top level. When it turns a parent down, the item moves out to the next level that fits.
+
+`message` returns the whole sentence for each step, like in another language.
+
+### SortableTreeItem
+
+Its `value` is the item's. Set `disabled` in `items` to keep an item in place. While it moves it has `data-moving`, with the pointer also `data-dragging`. The copy under the pointer has `data-drag-preview`.
+
+### SortableTreeHandle
+
+A grip at the end of the row. A mouse can drag the whole row, but touch screens need the handle, because swiping over the rows scrolls.

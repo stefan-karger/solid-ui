@@ -1,18 +1,27 @@
-// Inline SVG icons from Lucide (https://lucide.dev), ISC License, Copyright (c) Lucide Icons and Contributors.
 import type { ComponentProps, JSX } from "@solidjs/web"
 import {
   createChange,
   createTransfer,
   definePrimitive,
+  transferMessage,
   type ChangeDetails,
   type TransferDraft,
   type TransferLists,
+  type TransferMessage,
   type TransferReason
 } from "@ui-sdk/core"
 import { createParts } from "@ui-sdk/solid/primitive"
-import { createMemo, omit, type Accessor } from "solid-js"
+import {
+  createContext,
+  createMemo,
+  For,
+  omit,
+  useContext,
+  type Accessor
+} from "solid-js"
 
 import { cn } from "~/lib/utils"
+import { IconPlaceholder } from "~/registry/icons/icon-placeholder"
 
 type KanbanOptions = {
   value: TransferLists
@@ -22,6 +31,7 @@ type KanbanOptions = {
   accepts?: ((key: string, column: string) => boolean) | undefined
   label?: ((key: string) => string | undefined) | undefined
   columnLabel?: ((column: string) => string | undefined) | undefined
+  message?: ((message: TransferMessage) => string) | undefined
 }
 
 type KanbanState = {
@@ -36,7 +46,8 @@ const kanban = definePrimitive({
     onValueChange: "callback",
     accepts: "callback",
     label: "callback",
-    columnLabel: "callback"
+    columnLabel: "callback",
+    message: "callback"
   },
   controlled: ["value"],
   state: (options: KanbanOptions): KanbanState => ({
@@ -54,17 +65,19 @@ const kanban = definePrimitive({
           context.options().accepts?.(key, column) ?? true,
         label: (key) => context.options().label?.(key),
         listLabel: (column) => context.options().columnLabel?.(column),
+        message: (message) =>
+          (context.options().message ?? transferMessage)(message),
         set: (value, details) => change("value", value, details)
       })
     }
   },
   slots: (slot) => ({
-    root: slot<object, { lists: TransferLists }>({
-      state: (state, { api }) => ({ lists: api.transfer.lists(state) }),
-      attrs: (state) => ({ "data-moving": state.draft ? "" : undefined })
-    }),
-    list: slot<{ value: string }>({
+    root: slot({}),
+    list: slot<{ value: string }, { order: string[] }>({
       props: { value: "string" },
+      state: (state, { api, key }) => ({
+        order: api.transfer.lists(state)[key] ?? []
+      }),
       role: "list",
       bind: (el, { api, key }) => api.transfer.bindList(el, key)
     }),
@@ -107,15 +120,11 @@ const {
 
 type WithClass<T> = Omit<T, "class"> & { class?: string }
 
+const KanbanItems = createContext<Accessor<Map<string, unknown>>>()
+
 type KanbanProps<T, Column extends string> = Omit<
   ComponentProps<typeof KanbanRoot>,
-  | "accepts"
-  | "children"
-  | "class"
-  | "columnLabel"
-  | "label"
-  | "onValueChange"
-  | "value"
+  "accepts" | "class" | "columnLabel" | "label" | "onValueChange" | "value"
 > & {
   class?: string
   value: Record<Column, T[]>
@@ -129,17 +138,16 @@ type KanbanProps<T, Column extends string> = Omit<
   getLabel?: (item: T) => string
   /** What screen readers call a column. Defaults to its key. */
   getColumnLabel?: (column: Column) => string
+  /** What screen readers hear for each step, like in another language. */
+  message?: (message: TransferMessage) => string
   /** Whether a column takes an item, like one at its limit. */
   accepts?: (item: T, column: Column) => boolean
-  /** Gets the columns to show, with the moving item where it would land. */
-  children: (columns: Accessor<Record<Column, T[]>>) => JSX.Element
 }
 
 const Kanban = <T, Column extends string>(props: KanbanProps<T, Column>) => {
   const others = omit(
     props,
     "accepts",
-    "children",
     "class",
     "getColumnLabel",
     "getKey",
@@ -171,21 +179,21 @@ const Kanban = <T, Column extends string>(props: KanbanProps<T, Column>) => {
       ])
     ) as Record<Column, T[]>
   return (
-    <KanbanRoot
-      {...others}
-      value={keys()}
-      onValueChange={(lists, details) =>
-        props.onValueChange(toColumns(lists), details)
-      }
-      accepts={(key, column) =>
-        props.accepts?.(items().get(key)!, column as Column) ?? true
-      }
-      label={(key) => props.getLabel?.(items().get(key)!)}
-      columnLabel={(column) => props.getColumnLabel?.(column as Column)}
-      class={cn("cn-kanban flex overflow-x-auto", props.class)}
-    >
-      {(state) => props.children(createMemo(() => toColumns(state.lists)))}
-    </KanbanRoot>
+    <KanbanItems value={items}>
+      <KanbanRoot
+        {...others}
+        value={keys()}
+        onValueChange={(lists, details) =>
+          props.onValueChange(toColumns(lists), details)
+        }
+        accepts={(key, column) =>
+          props.accepts?.(items().get(key)!, column as Column) ?? true
+        }
+        label={(key) => props.getLabel?.(items().get(key)!)}
+        columnLabel={(column) => props.getColumnLabel?.(column as Column)}
+        class={cn("cn-kanban flex overflow-x-auto", props.class)}
+      />
+    </KanbanItems>
   )
 }
 
@@ -202,14 +210,33 @@ const KanbanColumn = (props: KanbanColumnProps) => (
   />
 )
 
-type KanbanListProps = WithClass<ComponentProps<typeof KanbanListPart>>
+type KanbanListProps<T> = Omit<
+  WithClass<ComponentProps<typeof KanbanListPart>>,
+  "children"
+> & {
+  children: (item: T) => JSX.Element
+}
 
-const KanbanList = (props: KanbanListProps) => (
-  <KanbanListPart
-    {...props}
-    class={cn("cn-kanban-list flex min-h-16 flex-1 flex-col", props.class)}
-  />
-)
+const KanbanList = <T,>(props: KanbanListProps<T>) => {
+  const others = omit(props, "class", "children")
+  const items = useContext(KanbanItems)
+  return (
+    <KanbanListPart
+      {...others}
+      class={cn("cn-kanban-list flex min-h-16 flex-1 flex-col", props.class)}
+    >
+      {(state) => (
+        <For
+          each={state.order
+            .filter((key) => items().has(key))
+            .map((key) => items().get(key) as T)}
+        >
+          {props.children}
+        </For>
+      )}
+    </KanbanListPart>
+  )
+}
 
 type KanbanItemProps = WithClass<ComponentProps<typeof KanbanItemPart>>
 
@@ -241,24 +268,7 @@ const KanbanHandle = (props: KanbanHandleProps) => {
       )}
     >
       {props.children ?? (
-        <svg
-          width="24"
-          height="24"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
-        >
-          <circle cx="9" cy="12" r="1" />
-          <circle cx="9" cy="5" r="1" />
-          <circle cx="9" cy="19" r="1" />
-          <circle cx="15" cy="12" r="1" />
-          <circle cx="15" cy="5" r="1" />
-          <circle cx="15" cy="19" r="1" />
-        </svg>
+        <IconPlaceholder lucide="GripVerticalIcon" solar="GripVerticalIcon" />
       )}
     </KanbanHandlePart>
   )

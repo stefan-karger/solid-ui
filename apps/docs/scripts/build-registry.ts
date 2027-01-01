@@ -8,13 +8,13 @@ import {
   normalizeRegistryPath,
   prepareRegistrySource
 } from "@solid-ui/registry/source"
+import { styles, type Style } from "@solid-ui/registry/styles"
 import {
   PROJECT_PACKAGES,
   SUPPORTED_VERSIONS
 } from "@solid-ui/registry/versions"
 import ts from "typescript"
 
-import { styles, type DocsStyle } from "../src/lib/appearance.ts"
 import { registry } from "../src/registry/index.ts"
 
 const installableTypes = new Set<RegistryItem["type"]>([
@@ -64,7 +64,7 @@ function readSource(path: string) {
   return source
 }
 
-async function prepareFiles(item: RegistryItem, styleName: DocsStyle) {
+async function prepareFiles(item: RegistryItem, styleName: Style) {
   const styleCss = await readSource(`styles/style-${styleName}.css`)
   return Promise.all(
     (item.files ?? []).map(async (file) => {
@@ -93,6 +93,8 @@ async function prepareItem(item: RegistryItem) {
     if (!/\.[jt]sx?$/.test(file.path)) continue
     for (const { fileName } of ts.preProcessFile(file.content, true, true)
       .importedFiles) {
+      // The CLI swaps the placeholder for the project's icon library.
+      if (fileName.endsWith("/icon-placeholder")) continue
       if (fileName.startsWith("~/") || fileName.startsWith(".")) {
         const path = fileName.startsWith(".")
           ? posix.join(posix.dirname(file.path), fileName)

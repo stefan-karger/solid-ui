@@ -15,7 +15,7 @@ const InputGroup = (props: InputGroupProps) => (
     role="group"
     {...props}
     class={cn(
-      "cn-input-group group/input-group relative flex w-full min-w-0 items-center outline-none has-[>textarea]:h-auto",
+      "cn-input-group group/input-group relative flex w-full min-w-0 items-center outline-none has-[>[data-slot=token-input-editor]]:h-auto has-[>textarea]:h-auto",
       props.class
     )}
   />
@@ -47,10 +47,17 @@ const handleInputGroupAddonClick: JSX.EventHandler<
   HTMLDivElement,
   MouseEvent
 > = (event) => {
-  if ((event.target as HTMLElement).closest("button")) {
+  // An open menu or popover is still inside the addon in the DOM. One around the
+  // whole group doesn't count.
+  const own = (event.target as HTMLElement).closest("button, [popover]")
+  if (own && event.currentTarget.contains(own)) {
     return
   }
-  event.currentTarget.parentElement?.querySelector("input")?.focus()
+  event.currentTarget.parentElement
+    ?.querySelector<HTMLElement>(
+      "input, textarea, [data-slot=token-input-editor]"
+    )
+    ?.focus()
 }
 
 const InputGroupAddon = (props: InputGroupAddonProps) => {

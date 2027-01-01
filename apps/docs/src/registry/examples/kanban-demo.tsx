@@ -25,26 +25,22 @@ export default function KanbanDemo() {
       getColumnLabel={(column) => titles[column]}
       class="w-full max-w-2xl"
     >
-      {(columns) => (
-        <For each={order}>
-          {(column) => (
-            <KanbanColumn>
-              <h3 class="text-sm font-medium">{titles[column]}</h3>
-              <KanbanList value={column} aria-label={titles[column]}>
-                <For each={columns()[column]}>
-                  {(task) => (
-                    <KanbanItem value={task} class="p-0">
-                      <KanbanHandle class="w-full p-2.5 text-start">
-                        {task}
-                      </KanbanHandle>
-                    </KanbanItem>
-                  )}
-                </For>
-              </KanbanList>
-            </KanbanColumn>
-          )}
-        </For>
-      )}
+      <For each={order}>
+        {(column) => (
+          <KanbanColumn>
+            <h3 class="text-sm font-medium">{titles[column]}</h3>
+            <KanbanList value={column} aria-label={titles[column]}>
+              {(task: string) => (
+                <KanbanItem value={task} class="p-0">
+                  <KanbanHandle class="w-full p-2.5 text-start">
+                    {task}
+                  </KanbanHandle>
+                </KanbanItem>
+              )}
+            </KanbanList>
+          </KanbanColumn>
+        )}
+      </For>
     </Kanban>
   )
 }

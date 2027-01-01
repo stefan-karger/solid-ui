@@ -64,7 +64,6 @@ import {
 ```
 
 ```tsx showLineNumbers
-import { For } from "solid-js"
 const [error, ...frames] = stack.split("\n").map((line) => line.trim())
 
 <Trace>
@@ -81,16 +80,17 @@ const [error, ...frames] = stack.split("\n").map((line) => line.trim())
       <div class="flex flex-col gap-2 rounded-md bg-muted p-3 font-mono text-xs">
         <p class="text-destructive">{error}</p>
         <ol>
-          {<For each={frames}>{(frame, index) => ((
-            <li
-
-              class={
-                frame.includes("node_modules") ? undefined : "text-foreground"
-              }
-            >
-              {frame}
-            </li>
-          ))}</For>}
+          <For each={frames}>
+            {(frame) => (
+              <li
+                class={
+                  frame.includes("node_modules") ? undefined : "text-foreground"
+                }
+              >
+                {frame}
+              </li>
+            )}
+          </For>
         </ol>
       </div>
     </TraceCollapsibleContent>
@@ -120,13 +120,9 @@ return result.toUIMessageStreamResponse({
 A stack shows file paths from your server, so only send it in development.
 
 ```tsx showLineNumbers
-if (part.state === "output-error") {
-  const [error, ...frames] = part.errorText
-    .split("\n")
-    .map((line) => line.trim())
-
-  return <TraceCollapsible>…</TraceCollapsible>
-}
+<Show when={part.state === "output-error" && part}>
+  {(failed) => <StackTrace stack={failed().errorText} />}
+</Show>
 ```
 
 Map the other tool states as in [Tool](/docs/ai-elements/tool/#states).

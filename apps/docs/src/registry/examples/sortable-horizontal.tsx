@@ -14,7 +14,7 @@ export default function SortableHorizontal() {
       onValueChange={(next) => setFields(next)}
     >
       {(field) => (
-        <SortableItem value={field}>
+        <SortableItem class="bg-background" value={field}>
           <SortableHandle class={badgeVariants({ variant: "secondary" })}>
             {field}
           </SortableHandle>

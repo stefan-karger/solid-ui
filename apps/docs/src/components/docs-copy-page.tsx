@@ -1,9 +1,9 @@
-// Inline SVG icons from Lucide (https://lucide.dev), ISC License, Copyright (c) Lucide Icons and Contributors.
+import { CheckIcon, ChevronDownIcon, CopyIcon } from "@lucide/solid"
 import { createSignal, For, onCleanup, onSettled, Show } from "solid-js"
 
 import { copyToClipboard } from "~/lib/clipboard"
 import { Button } from "~/registry/ui/button"
-import { ButtonGroup } from "~/registry/ui/button-group"
+import { ButtonGroup, ButtonGroupSeparator } from "~/registry/ui/button-group"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -53,76 +53,24 @@ export default function DocsCopyPage(props: {
 
   return (
     <>
-      <ButtonGroup class="relative rounded-lg bg-secondary">
-        <Button
-          type="button"
-          variant="secondary"
-          size="sm"
-          class="h-8 shadow-none md:h-7 md:text-[0.8rem]"
-          onClick={copyPage}
-        >
-          <Show
-            when={status() === "Page copied"}
-            fallback={
-              <svg
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
-                <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
-              </svg>
-            }
-          >
-            <svg
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M20 6 9 17l-5-5" />
-            </svg>
+      <ButtonGroup>
+        <Button type="button" variant="secondary" onClick={copyPage}>
+          <Show when={status() === "Page copied"} fallback={<CopyIcon />}>
+            <CheckIcon />
           </Show>
           Copy Page
         </Button>
+        <ButtonGroupSeparator class="bg-foreground/10" />
         <DropdownMenu>
           <DropdownMenuTrigger
             aria-label="Copy Page options"
             render={(part) => (
-              <Button
-                {...part}
-                variant="secondary"
-                size="icon-sm"
-                class="size-8 shadow-none md:size-7"
-              />
+              <Button {...part} variant="secondary" size="icon" />
             )}
           >
-            <svg
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <path d="m6 9 6 6 6-6" />
-            </svg>
+            <ChevronDownIcon />
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" class="w-max rounded-lg shadow-none">
+          <DropdownMenuContent align="end" class="w-max">
             <For each={menuItems}>
               {(item) => (
                 <DropdownMenuItem
@@ -155,10 +103,6 @@ export default function DocsCopyPage(props: {
             </For>
           </DropdownMenuContent>
         </DropdownMenu>
-        <span
-          aria-hidden="true"
-          class="pointer-events-none absolute inset-y-1.5 right-8 w-px bg-foreground/10 md:right-7"
-        />
       </ButtonGroup>
       <span class="sr-only" role="status">
         {status()}

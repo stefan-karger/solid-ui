@@ -7,8 +7,12 @@ test("Create edits the preview in place and shuffles around locks", async ({
   const frame = page.frameLocator('iframe[title="Preset preview"]')
   const root = frame.locator("html")
   await expect(root).toHaveClass(/style-sera/)
-  await expect(frame.locator("astro-island[ssr]")).toHaveCount(0)
   const notes = frame.getByRole("textbox", { name: "Notes", exact: true })
+  // Cards hydrate when the page is idle.
+  await notes.scrollIntoViewIfNeeded()
+  await expect(
+    notes.locator("xpath=ancestor::astro-island")
+  ).not.toHaveAttribute("ssr", "")
   await notes.fill("Keep this after editing")
   const value = (picker: string) =>
     page.locator(`[data-create-picker="${picker}"] [data-create-value]`)
@@ -19,7 +23,8 @@ test("Create edits the preview in place and shuffles around locks", async ({
   const original = await foreground()
 
   await page.getByRole("button", { name: "Lock Theme", exact: true }).click()
-  await page.getByRole("button", { name: "Base Color", exact: true }).click()
+  // The trigger's name is its visible label and value, as in "Base Color Neutral".
+  await page.getByRole("button", { name: /^Base Color / }).click()
   const stone = page.getByRole("menuitemradio", { name: "Stone", exact: true })
   // Hovering previews a color without choosing it.
   const opened = page.url()
@@ -31,6 +36,15 @@ test("Create edits the preview in place and shuffles around locks", async ({
   await expect(value("Base Color")).toHaveText("Stone")
   await expect(value("Chart Color")).toHaveText("Stone")
   await expect(value("Theme")).toHaveText("Cyan")
+
+  // Cards below the fold switch too.
+  await page.getByRole("button", { name: /^Icon Library / }).click()
+  await page.getByRole("menuitemradio", { name: "Solar", exact: true }).click()
+  await page.keyboard.press("Escape")
+  await expect(value("Icon Library")).toHaveText("Solar")
+  const options = frame.getByRole("button", { name: "Account options" })
+  await options.scrollIntoViewIfNeeded()
+  await expect(options.locator("svg.solar")).toBeVisible()
 
   const edited = page.url()
   await page.getByRole("button", { name: "Shuffle", exact: true }).click()
@@ -69,8 +83,12 @@ test("a preset link themes the cards and top-layer menus", async ({ page }) => {
   await expect(
     page.locator('[data-preset-card] [data-slot="card-title"]').first()
   ).toHaveCSS("font-family", /Instrument Serif/)
-  await expect(page.locator("astro-island[ssr]")).toHaveCount(0)
-  await page.getByRole("button", { name: "Account options" }).click()
+  const options = page.getByRole("button", { name: "Account options" })
+  await options.scrollIntoViewIfNeeded()
+  await expect(
+    options.locator("xpath=ancestor::astro-island")
+  ).not.toHaveAttribute("ssr", "")
+  await options.click()
   // This preset inverts its menus, so they open dark on the light page.
   await expect(page.locator("body")).toHaveCSS("background-color", /^oklch\(1 /)
   await expect(page.getByRole("menu")).toHaveCSS(
@@ -82,15 +100,16 @@ test("a preset link themes the cards and top-layer menus", async ({ page }) => {
   await expect(page.locator("#preset-notice")).toBeVisible()
 })
 
-test("the site toggle overrides the system mode and updates an embedded preset preview", async ({
+test("the site starts light whatever the system mode, and its toggle updates an embedded preset preview", async ({
   page
 }) => {
   await page.emulateMedia({ colorScheme: "dark" })
   await page.goto("/docs/")
   const toggle = page.getByRole("button", { name: "Toggle theme" })
-  await expect(toggle).toHaveAttribute("aria-pressed", "true")
-  await toggle.click()
+  await expect(page.locator("html")).toHaveAttribute("data-color-mode", "light")
   await expect(toggle).toHaveAttribute("aria-pressed", "false")
+  await toggle.click()
+  await expect(toggle).toHaveAttribute("aria-pressed", "true")
 
   await page.evaluate(() => {
     const iframe = document.createElement("iframe")
@@ -101,9 +120,9 @@ test("the site toggle overrides the system mode and updates an embedded preset p
   const root = page
     .frameLocator('iframe[title="Preset preview"]')
     .locator("html")
-  await expect(root).toHaveAttribute("data-color-mode", "light")
-  await expect(root).toHaveClass("style-sera")
-  await toggle.click()
   await expect(root).toHaveAttribute("data-color-mode", "dark")
   await expect(root).toHaveClass(/style-sera/)
+  await toggle.click()
+  await expect(root).toHaveAttribute("data-color-mode", "light")
+  await expect(root).toHaveClass("style-sera")
 })

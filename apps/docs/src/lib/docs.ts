@@ -22,6 +22,13 @@ export type DocsNavigationGroup = {
   links: { title: string; href: string; isNew?: boolean }[]
 }
 
+/**
+ * Docs navigation links take their shape from the style's SidebarMenuButton.
+ * Hover stays a muted gray, so it doesn't look like the active link.
+ */
+export const docsNavLinkClass =
+  "cn-sidebar-menu-button cn-sidebar-menu-button-variant-default cn-sidebar-menu-button-size-default flex w-full min-w-0 items-center gap-2 overflow-hidden outline-hidden not-data-active:hover:bg-muted not-data-active:hover:text-foreground"
+
 export type ComponentListVariant = "all" | "new"
 
 export type DocsCollectionLoader = () => Promise<DocsPage[]>
@@ -59,11 +66,6 @@ export function toRouteId(id: string) {
 export function toDocsPath(routeId: string) {
   const normalizedId = toRouteId(routeId)
   return normalizedId ? `/docs/${normalizedId}` : "/docs"
-}
-
-// Links end with a slash: Cloudflare redirects a page URL without one.
-export function toDocsHref(routeId: string) {
-  return `${toDocsPath(routeId)}/`
 }
 
 export function sortDocsPages<T extends DocsPageLike>(pages: readonly T[]) {
@@ -128,7 +130,7 @@ export function createComponentLinks(
     )
     .map((page) => ({
       title: page.data.title,
-      href: toDocsHref(page.id),
+      href: toDocsPath(page.id),
       isNew: Boolean(page.data.new)
     }))
     .toSorted(
@@ -144,7 +146,7 @@ export function createDocsNavigation(
       title: "Sections",
       links: docsSections.map(({ title, routeId }) => ({
         title,
-        href: toDocsHref(routeId)
+        href: toDocsPath(routeId)
       }))
     },
     { title: "Components", links: createComponentLinks(pages) },
@@ -152,7 +154,7 @@ export function createDocsNavigation(
       title: "AI Elements",
       links: sortDocsPages(pages)
         .filter((page) => toRouteId(page.id).startsWith("ai-elements/"))
-        .map((page) => ({ title: page.data.title, href: toDocsHref(page.id) }))
+        .map((page) => ({ title: page.data.title, href: toDocsPath(page.id) }))
     }
   ]
 }

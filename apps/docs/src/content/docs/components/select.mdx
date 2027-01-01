@@ -30,7 +30,13 @@ npx solidui-cli@latest add select
 <Step>Install the following dependencies:</Step>
 
 ```bash
-npm install @ui-sdk/solid @ui-sdk/core
+npm install @ui-sdk/solid @ui-sdk/core @lucide/solid
+```
+
+<Step>Install the required Solid UI dependencies:</Step>
+
+```bash
+npx solidui-cli@latest add input-group
 ```
 
 <Step>Copy and paste the following code into your project.</Step>
@@ -57,8 +63,10 @@ import {
   SelectTrigger,
   SelectValue
 } from "~/components/ui/select"
+```
 
-;<Select placeholder="Select a fruit">
+```tsx
+<Select placeholder="Select a fruit">
   <SelectTrigger aria-label="Fruit">
     <SelectValue />
   </SelectTrigger>
@@ -105,6 +113,12 @@ Use the `position` prop on `SelectContent` to control alignment. When `position=
 Use `SelectGroup`, `SelectLabel`, and `SelectSeparator` to organize items.
 
 <ComponentPreview name="select-groups" />
+
+## Search
+
+Pass a `SelectInput` and a `SelectEmpty` to `search` on `SelectContent` to filter a long list. They stay above the items while those scroll.
+
+<ComponentPreview name="select-search" />
 
 ## Scrollable
 

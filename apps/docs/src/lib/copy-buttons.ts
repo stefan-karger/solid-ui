@@ -44,6 +44,14 @@ export function setCopyFeedback(
   if (copyStatus) copyStatus.textContent = status
 }
 
+// The figure's code as its lines read; empty lines hold a space for the grid.
+function codeText(button: HTMLButtonElement) {
+  const lines = button.closest("figure")?.querySelectorAll("code [data-line]")
+  return Array.from(lines ?? [], (line) => line.textContent.trimEnd())
+    .join("\n")
+    .trimEnd()
+}
+
 function initializeCopyButton(button: HTMLButtonElement) {
   if (button.dataset.initialized === "true") return
   button.dataset.initialized = "true"
@@ -52,7 +60,7 @@ function initializeCopyButton(button: HTMLButtonElement) {
   let resetTimer: number | undefined
 
   button.addEventListener("click", async () => {
-    const value = button.dataset.copyValue
+    const value = codeText(button)
     if (!value) return
 
     const current = ++operation

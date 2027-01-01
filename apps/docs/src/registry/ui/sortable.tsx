@@ -1,11 +1,12 @@
-// Inline SVG icons from Lucide (https://lucide.dev), ISC License, Copyright (c) Lucide Icons and Contributors.
 import type { ComponentProps, JSX } from "@solidjs/web"
 import {
   createChange,
   createReorder,
   definePrimitive,
+  reorderMessage,
   type ChangeDetails,
   type ReorderDraft,
+  type ReorderMessage,
   type ReorderOrientation,
   type ReorderReason
 } from "@ui-sdk/core"
@@ -13,6 +14,7 @@ import { createParts } from "@ui-sdk/solid/primitive"
 import { createMemo, For, omit } from "solid-js"
 
 import { cn } from "~/lib/utils"
+import { IconPlaceholder } from "~/registry/icons/icon-placeholder"
 
 type SortableOptions = {
   value: string[]
@@ -21,6 +23,7 @@ type SortableOptions = {
     | undefined
   orientation?: ReorderOrientation | undefined
   label?: ((key: string) => string | undefined) | undefined
+  message?: ((message: ReorderMessage) => string) | undefined
 }
 
 type SortableState = {
@@ -40,7 +43,8 @@ const sortable = definePrimitive({
     value: "list",
     onValueChange: "callback",
     orientation: "string",
-    label: "callback"
+    label: "callback",
+    message: "callback"
   },
   controlled: ["value"],
   state: (options: SortableOptions): SortableState => ({
@@ -58,6 +62,8 @@ const sortable = definePrimitive({
         preview: true,
         orientation: () => context.store.get().orientation,
         label: (key) => context.options().label?.(key),
+        message: (message) =>
+          (context.options().message ?? reorderMessage)(message),
         set: (value, details) => change("value", value, details)
       })
     }
@@ -110,6 +116,8 @@ type SortableProps<T> = Omit<
   getKey?: (item: T) => string
   /** What screen readers call an item as it moves. Defaults to its text. */
   getLabel?: (item: T) => string
+  /** What screen readers hear for each step, like in another language. */
+  message?: (message: ReorderMessage) => string
   children: (item: T) => JSX.Element
 }
 
@@ -185,24 +193,7 @@ const SortableHandle = (props: SortableHandleProps) => {
       )}
     >
       {props.children ?? (
-        <svg
-          width="24"
-          height="24"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
-        >
-          <circle cx="9" cy="12" r="1" />
-          <circle cx="9" cy="5" r="1" />
-          <circle cx="9" cy="19" r="1" />
-          <circle cx="15" cy="12" r="1" />
-          <circle cx="15" cy="5" r="1" />
-          <circle cx="15" cy="19" r="1" />
-        </svg>
+        <IconPlaceholder lucide="GripVerticalIcon" solar="GripVerticalIcon" />
       )}
     </SortableHandlePart>
   )

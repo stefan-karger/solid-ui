@@ -1,5 +1,6 @@
 import { For } from "solid-js"
 
+import { IconPlaceholder } from "~/registry/icons/icon-placeholder"
 import { Button } from "~/registry/ui/button"
 import {
   Card,
@@ -16,8 +17,6 @@ import {
   ItemGroup,
   ItemTitle
 } from "~/registry/ui/item"
-
-import { ShowcaseIcon } from "./showcase-icon"
 
 const HOLDINGS = [
   {
@@ -81,7 +80,7 @@ export function DividendIncome() {
             class="bg-muted"
             aria-label="Dismiss dividend income"
           >
-            <ShowcaseIcon name="Cancel01Icon" />
+            <IconPlaceholder lucide="XIcon" solar="CloseIcon" />
           </Button>
         </CardAction>
       </CardHeader>

@@ -1,3 +1,5 @@
+import { Sun2Icon } from "@solar-icons/solid-v2/linear/sun-2"
+import { iconLibraries } from "@solid-ui/registry/icons"
 import {
   baseColors,
   defaultPreset,
@@ -9,6 +11,7 @@ import { fontFamilies } from "@solid-ui/registry/theme"
 import { type JSX } from "@solidjs/web"
 import { createEffect, createSignal, For, onSettled, Show } from "solid-js"
 
+import { prefetchThemeStylesheets } from "~/lib/appearance"
 import { copyToClipboard } from "~/lib/clipboard"
 import {
   editPreset,
@@ -41,7 +44,7 @@ const groups = [
   ["style"],
   ["baseColor", "theme", "chartColor"],
   ["fontHeading", "font"],
-  ["radius"],
+  ["iconLibrary", "radius"],
   ["menuColor", "menuAccent"]
 ] as const satisfies readonly (readonly PresetField[])[]
 const labels: Record<PresetField, string> = {
@@ -51,6 +54,7 @@ const labels: Record<PresetField, string> = {
   chartColor: "Chart Color",
   fontHeading: "Heading",
   font: "Font",
+  iconLibrary: "Icon Library",
   radius: "Radius",
   menuColor: "Menu",
   menuAccent: "Menu Accent"
@@ -104,7 +108,7 @@ function Swatch(props: { color: string }) {
 }
 
 // Trigger glyphs from shadcn/ui 055aa6b (MIT): the radius corner, Hugeicons Menu02Icon
-// and the menu accent bucket.
+// and the menu accent bucket; the Lucide logo from its icon-library-picker.tsx.
 const samples: Record<PresetField, (preset: Preset) => JSX.Element> = {
   style: (preset) => <StyleGlyph style={preset.style} />,
   baseColor: (preset) => <Swatch color={presetColorSwatch(preset.baseColor)} />,
@@ -126,6 +130,23 @@ const samples: Record<PresetField, (preset: Preset) => JSX.Element> = {
   font: (preset) => (
     <span style={{ "font-family": fontFamily(preset.font) }}>Aa</span>
   ),
+  iconLibrary: (preset) =>
+    preset.iconLibrary === "solar" ? (
+      <Sun2Icon class="size-4" />
+    ) : (
+      <svg
+        class="size-4"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="2"
+      >
+        <path d="M14 12a4 4 0 0 0-8 0 8 8 0 1 0 16 0 11.97 11.97 0 0 0-4-8.944" />
+        <path d="M10 12a4 4 0 0 0 8 0 8 8 0 1 0-16 0 11.97 11.97 0 0 0 4.063 9" />
+      </svg>
+    ),
   radius: () => (
     <svg
       class="size-4 rotate-90"
@@ -392,6 +413,15 @@ export default function CreateEditor() {
         ]
       case "font":
         return fontSections(field)
+      case "iconLibrary":
+        return [
+          {
+            key: field,
+            options: presetOptions.iconLibrary.map((library) =>
+              option(field, library, iconLibraries[library].title)
+            )
+          }
+        ]
       case "menuAccent":
         return [
           {
@@ -405,6 +435,7 @@ export default function CreateEditor() {
   function display(field: PresetField) {
     const current = preset()
     if (field === "font") return fontLabel(current.font)
+    if (field === "iconLibrary") return iconLibraries[current.iconLibrary].title
     if (field === "fontHeading")
       return fontLabel(
         current.fontHeading === "inherit" ? current.font : current.fontHeading
@@ -506,6 +537,10 @@ export default function CreateEditor() {
         }}
         class="dark isolate flex max-h-full min-h-0 w-full shrink-0 flex-col gap-3 self-start overflow-hidden rounded-2xl bg-background/90 pt-3 text-sm text-card-foreground ring-1 ring-foreground/10 backdrop-blur-xl md:w-48 2xl:w-56 [html.dark_&]:bg-card/90"
         aria-label="Preset settings"
+        // The preview applies each style people hover, so every style's
+        // stylesheet loads once a pointer or focus reaches the settings.
+        onPointerEnter={prefetchThemeStylesheets}
+        onFocusIn={prefetchThemeStylesheets}
       >
         <div class="no-scrollbar min-h-0 flex-1 overflow-x-auto overflow-y-hidden px-3 md:overflow-y-auto">
           <div class="flex w-full flex-row gap-2.5 py-px md:flex-col md:gap-3.25">
@@ -561,6 +596,11 @@ export default function CreateEditor() {
                             }
                           />
                         )}
+                        <Show when={field === "iconLibrary"}>
+                          <p class="px-2 py-1.5 text-xs text-muted-foreground">
+                            Solar Icons by 480 Design, CC BY 4.0
+                          </p>
+                        </Show>
                       </PresetPicker>
                     )}
                   </For>

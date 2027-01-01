@@ -1,24 +1,22 @@
-// Inline SVG icons from Lucide (https://lucide.dev), ISC License, Copyright (c) Lucide Icons and Contributors.
 import type { ComponentProps } from "@solidjs/web"
-import {
-  ScrollArea as SdkScrollArea,
-  ScrollAreaViewport as SdkScrollAreaViewport,
-  ScrollAreaContent as SdkScrollAreaContent,
-  ScrollAreaScrollToEnd as SdkScrollAreaScrollToEnd
-} from "@ui-sdk/solid/scroll-area"
+import * as ScrollAreaPrimitive from "@ui-sdk/solid/scroll-area"
 import { omit } from "solid-js"
 
 import { cn } from "~/lib/utils"
+import { IconPlaceholder } from "~/registry/icons/icon-placeholder"
 import { Button } from "~/registry/ui/button"
 
 export { createScrollAreaController as createMessageScrollerController } from "@ui-sdk/solid/scroll-area"
 export function MessageScroller(
-  props: Omit<ComponentProps<typeof SdkScrollArea>, "class"> & {
+  props: Omit<
+    ComponentProps<typeof ScrollAreaPrimitive.ScrollArea>,
+    "class"
+  > & {
     class?: string
   }
 ) {
   return (
-    <SdkScrollArea
+    <ScrollAreaPrimitive.ScrollArea
       stickToEnd
       {...props}
       class={cn(
@@ -29,12 +27,15 @@ export function MessageScroller(
   )
 }
 export function MessageScrollerViewport(
-  props: Omit<ComponentProps<typeof SdkScrollAreaViewport>, "class"> & {
+  props: Omit<
+    ComponentProps<typeof ScrollAreaPrimitive.ScrollAreaViewport>,
+    "class"
+  > & {
     class?: string
   }
 ) {
   return (
-    <SdkScrollAreaViewport
+    <ScrollAreaPrimitive.ScrollAreaViewport
       {...props}
       class={cn(
         "cn-message-scroller-viewport size-full overflow-auto outline-none focus-visible:ring-2 focus-visible:ring-ring",
@@ -44,12 +45,15 @@ export function MessageScrollerViewport(
   )
 }
 export function MessageScrollerContent(
-  props: Omit<ComponentProps<typeof SdkScrollAreaContent>, "class"> & {
+  props: Omit<
+    ComponentProps<typeof ScrollAreaPrimitive.ScrollAreaContent>,
+    "class"
+  > & {
     class?: string
   }
 ) {
   return (
-    <SdkScrollAreaContent
+    <ScrollAreaPrimitive.ScrollAreaContent
       {...props}
       class={cn(
         "cn-message-scroller-content flex min-w-0 flex-col",
@@ -68,37 +72,27 @@ export function MessageScrollerItem(props: ComponentProps<"div">) {
   )
 }
 export function MessageScrollerButton(
-  props: Omit<ComponentProps<typeof SdkScrollAreaScrollToEnd>, "class"> & {
+  props: Omit<
+    ComponentProps<typeof ScrollAreaPrimitive.ScrollAreaScrollToEnd>,
+    "class"
+  > & {
     class?: string
   }
 ) {
   const rest = omit(props, "class", "children")
   return (
-    <SdkScrollAreaScrollToEnd
+    <ScrollAreaPrimitive.ScrollAreaScrollToEnd
       aria-label="Scroll to end"
       render={(p) => <Button {...p} variant="outline" size="icon-sm" />}
       {...rest}
       class={cn(
-        "cn-message-scroller-button absolute start-1/2 bottom-4 -translate-x-1/2 not-data-visible:pointer-events-none not-data-visible:opacity-0 rtl:translate-x-1/2",
+        "cn-message-scroller-button absolute start-1/2 bottom-4 -translate-x-1/2 bg-background not-data-visible:pointer-events-none not-data-visible:opacity-0 hover:bg-muted rtl:translate-x-1/2 dark:bg-background dark:hover:bg-muted",
         props.class
       )}
     >
       {props.children ?? (
-        <svg
-          width="24"
-          height="24"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
-        >
-          <path d="M12 5v14" />
-          <path d="m19 12-7 7-7-7" />
-        </svg>
+        <IconPlaceholder lucide="ArrowDownIcon" solar="ArrowDownIcon" />
       )}
-    </SdkScrollAreaScrollToEnd>
+    </ScrollAreaPrimitive.ScrollAreaScrollToEnd>
   )
 }

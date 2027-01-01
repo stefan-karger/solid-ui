@@ -11,7 +11,7 @@ test-results
 *.local
 .env
 .env*.local
-.wrangler
+.vercel
 .idea/
 
 /docs/

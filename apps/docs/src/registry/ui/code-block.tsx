@@ -1,9 +1,9 @@
-// Inline SVG icons from Lucide (https://lucide.dev), ISC License, Copyright (c) Lucide Icons and Contributors.
 import type { ComponentProps, JSX } from "@solidjs/web"
 import { cva, type VariantProps } from "class-variance-authority"
-import { createSignal, For, omit, onCleanup } from "solid-js"
+import { children, createSignal, For, omit, onCleanup } from "solid-js"
 
 import { cn } from "~/lib/utils"
+import { IconPlaceholder } from "~/registry/icons/icon-placeholder"
 import { Button, type ButtonProps } from "~/registry/ui/button"
 
 const codeBlockVariants = cva(
@@ -136,34 +136,9 @@ export function CodeBlockCopyButton(
         onClick={copy}
       >
         {copied() ? (
-          <svg
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M20 6 9 17l-5-5" />
-          </svg>
+          <IconPlaceholder lucide="CheckIcon" solar="CheckIcon" />
         ) : (
-          <svg
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
-            <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
-          </svg>
+          <IconPlaceholder lucide="CopyIcon" solar="CopyIcon" />
         )}
       </Button>
       <span aria-live="polite" class="sr-only">
@@ -190,6 +165,7 @@ export function CodeBlockContent(
     "startLine",
     "style"
   )
+  const content = children(() => props.children)
   return (
     <pre
       {...rest}
@@ -211,12 +187,12 @@ export function CodeBlockContent(
         data-slot="code-block-code"
         class="cn-code-block-code grid min-h-lh min-w-max content-start in-data-numbered:grid-cols-[auto_1fr] in-data-wrap:min-w-0"
       >
-        {typeof props.children === "string" && props.lineNumbers ? (
-          <For each={props.children.replace(/\n$/, "").split("\n")}>
+        {typeof content() === "string" && props.lineNumbers ? (
+          <For each={(content() as string).replace(/\n$/, "").split("\n")}>
             {(line) => <CodeBlockLine>{line}</CodeBlockLine>}
           </For>
         ) : (
-          props.children
+          content()
         )}
       </code>
     </pre>
@@ -227,6 +203,7 @@ export function CodeBlockLine(
   props: ComponentProps<"span"> & VariantProps<typeof codeBlockLineVariants>
 ) {
   const rest = omit(props, "class", "children", "variant")
+  const content = children(() => props.children)
   return (
     <span
       {...rest}
@@ -235,11 +212,9 @@ export function CodeBlockLine(
       class={cn(codeBlockLineVariants({ variant: props.variant }), props.class)}
     >
       <span data-slot="code-block-line-content" class="min-w-0">
-        {props.children === undefined ||
-        props.children === null ||
-        props.children === ""
+        {content() === undefined || content() === null || content() === ""
           ? "\n"
-          : props.children}
+          : content()}
       </span>
     </span>
   )

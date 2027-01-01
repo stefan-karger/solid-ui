@@ -115,6 +115,12 @@ Save the string from `onValueChange` in your database, and pass it back as `valu
 
 <ComponentPreview name="signature-pad-save" previewClassName="h-[36rem]" />
 
+### Draw or Type
+
+Drawing needs a pointer. Let people type their name instead, so that everyone can sign.
+
+<ComponentPreview name="signature-pad-type" />
+
 ### Export
 
 `SignaturePadExport` downloads the signature as PNG, JPEG, SVG or path data. Images are cropped to the signature, ready to place in a PDF. The ink is black in light and dark mode, on a transparent background or, for JPEG, a white one.
@@ -137,6 +143,7 @@ Holds the value. In a form, set `name` to submit it and `required` to ask for a 
 | `defaultValue`  | `string`                  | `""`    |
 | `onValueChange` | `(value: string) => void` | -       |
 | `name`          | `string`                  | -       |
+| `form`          | `string`                  | -       |
 | `required`      | `boolean`                 | `false` |
 | `disabled`      | `boolean`                 | `false` |
 | `readOnly`      | `boolean`                 | `false` |
@@ -163,7 +170,7 @@ The surface to draw on. It also accepts the props of a `div`.
 
 `width` and `height` set the aspect ratio and the units of the value. The area fills its container. Keep both the same for signatures you already saved.
 
-The ink uses the text color, so `class="text-blue-700"` makes it blue. Inside a [Drawer](/docs/components/drawer/), signing doesn't drag the drawer.
+The ink uses the text color, so `class="text-blue-700"` makes it blue. Inside a [Drawer](/docs/components/drawer), signing doesn't drag the drawer.
 
 ### SignaturePadLine
 
@@ -175,7 +182,7 @@ The dashed line to sign on. It isn't part of the value.
 
 ### SignaturePadUndo
 
-Removes the last stroke. It accepts the [Button](/docs/components/button/) props except `onClick`, and is disabled while the pad is empty, disabled or read only.
+Removes the last stroke. It accepts the [Button](/docs/components/button) props except `onClick`, and is disabled while the pad is empty, disabled or read only.
 
 | Prop       | Type                     | Default   |
 | ---------- | ------------------------ | --------- |
@@ -205,7 +212,7 @@ Removes every stroke. It takes the same props as `SignaturePadUndo`.
 
 ### SignaturePadExport
 
-Downloads the signature. It accepts the [Button](/docs/components/button/) props except `onClick`, and also works on a read-only pad.
+Downloads the signature. It accepts the [Button](/docs/components/button) props except `onClick`, and also works on a read-only pad.
 
 | Prop       | Type                                    | Default           |
 | ---------- | --------------------------------------- | ----------------- |

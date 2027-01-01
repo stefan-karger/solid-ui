@@ -1,7 +1,11 @@
 ---
 // oxlint-disable-next-line import/no-unassigned-import
 import "~/styles/global.css"
-import { appearanceBootstrap } from "~/lib/appearance"
+import {
+  appearanceBootstrap,
+  defaultStyle,
+  themeStylesheets
+} from "~/lib/appearance"
 
 type Props = {
   title?: string
@@ -11,12 +15,15 @@ const { title = "Solid UI Preview" } = Astro.props
 ---
 
 <!doctype html>
-<html lang="en" class="layout-fixed style-nova">
+<html lang="en" class={`layout-fixed style-${defaultStyle}`}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="generator" content={Astro.generator} />
     <script is:inline set:html={appearanceBootstrap} />
+    <noscript>
+      <link rel="stylesheet" href={themeStylesheets[defaultStyle]} />
+    </noscript>
     <link href="/favicon.svg" rel="icon" type="image/svg+xml" />
     <title>{title}</title>
   </head>
@@ -30,13 +37,11 @@ const { title = "Solid UI Preview" } = Astro.props
 <script>
   import { applyAppearance, readAppearance } from "~/lib/appearance"
   function sync() {
-    const { style, mode } = readAppearance(
-      { getItem: (key) => localStorage.getItem(key) },
-      matchMedia("(prefers-color-scheme: dark)").matches
-    )
+    const { style, mode } = readAppearance({
+      getItem: (key) => localStorage.getItem(key)
+    })
     applyAppearance(style, mode)
   }
   window.addEventListener("storage", sync)
-  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", sync)
   sync()
 </script>

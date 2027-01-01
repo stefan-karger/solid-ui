@@ -8,7 +8,7 @@ import { expect, it } from "vitest"
 // leftover markers, so this only checks what the output looks like.
 it("rewrites aliases and expands style classes, also from nested blocks", async () => {
   const { code } = await prepareRegistrySource(
-    `import { Button } from "~/registry/ui/button"\r\nexport default () => <Button class="flex cn-missing cn-button grid" />\r\n`,
+    `import { Button } from "~/registry/ui/button"\r\nexport default () => <Button class="flex cn-missing cn-button gap-2" />\r\n`,
     {
       registryPath: "examples/demo.tsx",
       styleName: "test",
@@ -23,8 +23,26 @@ it("rewrites aliases and expands style classes, also from nested blocks", async 
     }
   )
   expect(code).toBe(
-    `import { Button } from "~/components/ui/button"\nexport default () => <Button class="flex rounded-md text-sm [&_svg:not([class*='size-'])]:size-4 grid" />`
+    `import { Button } from "~/components/ui/button"\nexport default () => <Button class="flex rounded-md text-sm [&_svg:not([class*='size-'])]:size-4 gap-2" />`
   )
+})
+
+it("keeps the last of two conflicting utilities from style classes", async () => {
+  const { code } = await prepareRegistrySource(
+    `// The group's ring
+<input class="cn-input cn-group-input" />
+// the input's`,
+    {
+      registryPath: "ui/demo.tsx",
+      styleName: "test",
+      styleCss: `
+.cn-input { @apply h-8 focus-visible:ring-3; }
+.cn-group-input { @apply focus-visible:ring-0; }`
+    }
+  )
+  expect(code).toBe(`// The group's ring
+<input class="h-8 focus-visible:ring-0" />
+// the input's`)
 })
 
 it("hides inline icons from assistive technology unless they are named", () => {

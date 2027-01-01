@@ -33,7 +33,7 @@ npx solidui-cli@latest add dialog
 <Step>Install the following dependencies:</Step>
 
 ```bash
-npm install @ui-sdk/solid @ui-sdk/core
+npm install @ui-sdk/solid @ui-sdk/core @lucide/solid
 ```
 
 <Step>Install the required Solid UI dependencies:</Step>
@@ -119,6 +119,12 @@ Keep actions visible while the content scrolls.
 Long content can scroll while the header stays in view.
 
 <ComponentPreview name="dialog-scrollable-content" />
+
+## Unsaved Changes
+
+An `AlertDialog` inside `DialogContent` asks before closing discards what was written.
+
+<ComponentPreview name="dialog-unsaved" />
 
 ## API Reference
 

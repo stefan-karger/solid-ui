@@ -44,6 +44,45 @@ export const ui: Registry["items"] = [
     files: [{ path: "ui/file-upload.tsx", type: "registry:ui" }]
   },
   {
+    name: "event-calendar",
+    type: "registry:ui",
+    dependencies: ["@ui-sdk/core"],
+    registryDependencies: [
+      "button",
+      "popover",
+      "range-drag",
+      "recurrence",
+      "time-zone",
+      "toggle-group"
+    ],
+    files: [{ path: "ui/event-calendar.tsx", type: "registry:ui" }]
+  },
+  {
+    name: "gantt",
+    type: "registry:ui",
+    dependencies: ["@ui-sdk/solid", "@ui-sdk/core"],
+    registryDependencies: [
+      "button",
+      "range-drag",
+      "toggle-group",
+      "tooltip",
+      "use-mobile"
+    ],
+    files: [{ path: "ui/gantt.tsx", type: "registry:ui" }]
+  },
+  {
+    name: "token-input",
+    type: "registry:ui",
+    files: [{ path: "ui/token-input.tsx", type: "registry:ui" }]
+  },
+  {
+    name: "phone-input",
+    type: "registry:ui",
+    dependencies: ["@ui-sdk/solid", "@ui-sdk/core", "libphonenumber-js"],
+    registryDependencies: ["input-group", "select"],
+    files: [{ path: "ui/phone-input.tsx", type: "registry:ui" }]
+  },
+  {
     name: "kanban",
     type: "registry:ui",
     dependencies: ["@ui-sdk/solid", "@ui-sdk/core"],
@@ -91,6 +130,13 @@ export const ui: Registry["items"] = [
     files: [{ path: "ui/sortable.tsx", type: "registry:ui" }]
   },
   {
+    name: "sortable-tree",
+    type: "registry:ui",
+    dependencies: ["@ui-sdk/solid", "@ui-sdk/core"],
+    registryDependencies: ["tree"],
+    files: [{ path: "ui/sortable-tree.tsx", type: "registry:ui" }]
+  },
+  {
     name: "stepper",
     type: "registry:ui",
     registryDependencies: ["button"],
@@ -99,7 +145,7 @@ export const ui: Registry["items"] = [
   {
     name: "time-picker",
     type: "registry:ui",
-    registryDependencies: ["input-group", "popover"],
+    registryDependencies: ["button", "input-group", "popover"],
     files: [{ path: "ui/time-picker.tsx", type: "registry:ui" }]
   },
   {
@@ -640,10 +686,10 @@ export const ui: Registry["items"] = [
     ]
   },
   {
-    registryDependencies: [],
     name: "select",
     type: "registry:ui",
     dependencies: ["@ui-sdk/solid", "@ui-sdk/core"],
+    registryDependencies: ["input-group"],
     files: [
       {
         path: "ui/select.tsx",

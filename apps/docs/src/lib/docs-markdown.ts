@@ -5,7 +5,7 @@ import {
   createComponentLinks,
   registryCodeTag,
   tagAttribute,
-  toDocsHref,
+  toDocsPath,
   type ComponentListVariant
 } from "~/lib/docs"
 import { getRegistrySource } from "~/lib/registry.server"
@@ -13,21 +13,24 @@ import { getRegistrySource } from "~/lib/registry.server"
 type DocsPage = CollectionEntry<"docs">
 
 // The page source with its generated lists written out as Markdown links.
-// The Sonner page's Toaster renders nothing to read, so it is left out.
+// The Sonner page's Toaster renders nothing to read and a ThemedImage only a
+// screenshot, so both are left out.
 export function formatDocsBody(page: DocsPage, pages: readonly DocsPage[]) {
   const descriptions = new Map(
-    pages.map((entry) => [toDocsHref(entry.id), entry.data.description])
+    pages.map((entry) => [toDocsPath(entry.id), entry.data.description])
   )
   const list = (variant: ComponentListVariant) =>
     createComponentLinks(pages, variant)
       .map(
-        ({ title, href }) => `- [${title}](${href}) — ${descriptions.get(href)}`
+        ({ title, href }) =>
+          `- [${title}](${href}/) — ${descriptions.get(href)}`
       )
       .join("\n")
   return (page.body ?? "")
     .replace(/<ComponentsList\s+variant=["']new["']\s*\/>/g, () => list("new"))
     .replace(/<ComponentsList\s*\/>/g, () => list("all"))
     .replace(/\n*<SonnerToaster\s*\/>/g, "")
+    .replace(/\n*<ThemedImage\s[^>]*\/>/g, "")
     .replace(/<AiPatternGrid\s*\/>/g, () =>
       aiPatterns
         .map(

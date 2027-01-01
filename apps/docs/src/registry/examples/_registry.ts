@@ -229,6 +229,14 @@ export const examples: Registry["items"] = [
     ]
   },
   {
+    name: "file-upload-saved",
+    type: "registry:example",
+    registryDependencies: ["attachment", "file-upload"],
+    files: [
+      { path: "examples/file-upload-saved.tsx", type: "registry:example" }
+    ]
+  },
+  {
     name: "input-otp-demo",
     type: "registry:example",
     registryDependencies: ["input-otp"],
@@ -251,6 +259,211 @@ export const examples: Registry["items"] = [
     ]
   },
   {
+    name: "phone-input-demo",
+    type: "registry:example",
+    registryDependencies: ["field", "phone-input"],
+    files: [{ path: "examples/phone-input-demo.tsx", type: "registry:example" }]
+  },
+  {
+    name: "phone-input-form",
+    type: "registry:example",
+    dependencies: ["libphonenumber-js"],
+    registryDependencies: ["button", "field", "phone-input"],
+    files: [{ path: "examples/phone-input-form.tsx", type: "registry:example" }]
+  },
+  {
+    name: "phone-input-countries",
+    type: "registry:example",
+    registryDependencies: ["field", "phone-input"],
+    files: [
+      { path: "examples/phone-input-countries.tsx", type: "registry:example" }
+    ]
+  },
+  {
+    name: "event-calendar-agenda",
+    type: "registry:example",
+    registryDependencies: ["event-calendar"],
+    files: [
+      { path: "examples/event-calendar-agenda.tsx", type: "registry:example" }
+    ]
+  },
+  {
+    name: "event-calendar-demo",
+    type: "registry:example",
+    registryDependencies: ["event-calendar"],
+    files: [
+      { path: "examples/event-calendar-demo.tsx", type: "registry:example" }
+    ]
+  },
+  {
+    name: "event-calendar-dialog",
+    type: "registry:example",
+    registryDependencies: [
+      "button",
+      "dialog",
+      "event-calendar",
+      "field",
+      "input"
+    ],
+    files: [
+      { path: "examples/event-calendar-dialog.tsx", type: "registry:example" }
+    ]
+  },
+  {
+    name: "event-calendar-locale",
+    type: "registry:example",
+    registryDependencies: ["event-calendar"],
+    files: [
+      { path: "examples/event-calendar-locale.tsx", type: "registry:example" }
+    ]
+  },
+  {
+    name: "event-calendar-people",
+    type: "registry:example",
+    registryDependencies: ["avatar", "event-calendar", "toggle-group"],
+    files: [
+      { path: "examples/event-calendar-people.tsx", type: "registry:example" }
+    ]
+  },
+  {
+    name: "event-calendar-rules",
+    type: "registry:example",
+    registryDependencies: ["event-calendar"],
+    files: [
+      { path: "examples/event-calendar-rules.tsx", type: "registry:example" }
+    ]
+  },
+  {
+    name: "event-calendar-loading",
+    type: "registry:example",
+    dependencies: ["@ui-sdk/core"],
+    registryDependencies: ["event-calendar"],
+    files: [
+      { path: "examples/event-calendar-loading.tsx", type: "registry:example" }
+    ]
+  },
+  {
+    name: "event-calendar-settings",
+    type: "registry:example",
+    dependencies: ["@ui-sdk/core"],
+    registryDependencies: [
+      "button",
+      "calendar",
+      "dropdown-menu",
+      "event-calendar",
+      "popover"
+    ],
+    files: [
+      { path: "examples/event-calendar-settings.tsx", type: "registry:example" }
+    ]
+  },
+  {
+    name: "event-calendar-recurring",
+    type: "registry:example",
+    registryDependencies: [
+      "button",
+      "dialog",
+      "event-calendar",
+      "field",
+      "input"
+    ],
+    files: [
+      {
+        path: "examples/event-calendar-recurring.tsx",
+        type: "registry:example"
+      }
+    ]
+  },
+  {
+    name: "event-calendar-resources",
+    type: "registry:example",
+    registryDependencies: ["event-calendar"],
+    files: [
+      {
+        path: "examples/event-calendar-resources.tsx",
+        type: "registry:example"
+      }
+    ]
+  },
+  {
+    name: "event-calendar-time-zone",
+    type: "registry:example",
+    registryDependencies: ["event-calendar", "native-select"],
+    files: [
+      {
+        path: "examples/event-calendar-time-zone.tsx",
+        type: "registry:example"
+      }
+    ]
+  },
+  {
+    name: "event-calendar-work-week",
+    type: "registry:example",
+    registryDependencies: ["event-calendar"],
+    files: [
+      {
+        path: "examples/event-calendar-work-week.tsx",
+        type: "registry:example"
+      }
+    ]
+  },
+  {
+    name: "gantt-columns",
+    type: "registry:example",
+    registryDependencies: ["badge", "checkbox", "gantt"],
+    files: [{ path: "examples/gantt-columns.tsx", type: "registry:example" }]
+  },
+  {
+    name: "gantt-demo",
+    type: "registry:example",
+    registryDependencies: ["gantt"],
+    files: [{ path: "examples/gantt-demo.tsx", type: "registry:example" }]
+  },
+  {
+    name: "gantt-baseline",
+    type: "registry:example",
+    registryDependencies: ["gantt"],
+    files: [{ path: "examples/gantt-baseline.tsx", type: "registry:example" }]
+  },
+  {
+    name: "gantt-dependencies",
+    type: "registry:example",
+    registryDependencies: ["gantt"],
+    files: [
+      { path: "examples/gantt-dependencies.tsx", type: "registry:example" }
+    ]
+  },
+  {
+    name: "gantt-dialog",
+    type: "registry:example",
+    registryDependencies: ["button", "dialog", "field", "gantt", "input"],
+    files: [{ path: "examples/gantt-dialog.tsx", type: "registry:example" }]
+  },
+  {
+    name: "gantt-locale",
+    type: "registry:example",
+    registryDependencies: ["gantt"],
+    files: [{ path: "examples/gantt-locale.tsx", type: "registry:example" }]
+  },
+  {
+    name: "gantt-roadmap",
+    type: "registry:example",
+    registryDependencies: ["avatar", "gantt"],
+    files: [{ path: "examples/gantt-roadmap.tsx", type: "registry:example" }]
+  },
+  {
+    name: "gantt-team",
+    type: "registry:example",
+    registryDependencies: ["gantt"],
+    files: [{ path: "examples/gantt-team.tsx", type: "registry:example" }]
+  },
+  {
+    name: "gantt-workdays",
+    type: "registry:example",
+    registryDependencies: ["gantt"],
+    files: [{ path: "examples/gantt-workdays.tsx", type: "registry:example" }]
+  },
+  {
     name: "kanban-demo",
     type: "registry:example",
     registryDependencies: ["kanban"],
@@ -267,6 +480,18 @@ export const examples: Registry["items"] = [
     type: "registry:example",
     registryDependencies: ["kanban"],
     files: [{ path: "examples/kanban-limit.tsx", type: "registry:example" }]
+  },
+  {
+    name: "kanban-columns",
+    type: "registry:example",
+    registryDependencies: ["kanban", "sortable"],
+    files: [{ path: "examples/kanban-columns.tsx", type: "registry:example" }]
+  },
+  {
+    name: "kanban-save",
+    type: "registry:example",
+    registryDependencies: ["checkbox", "field", "kanban", "toast"],
+    files: [{ path: "examples/kanban-save.tsx", type: "registry:example" }]
   },
   {
     name: "number-field-demo",
@@ -513,6 +738,38 @@ export const examples: Registry["items"] = [
     registryDependencies: ["field", "time-picker"],
     files: [
       { path: "examples/time-picker-range.tsx", type: "registry:example" }
+    ]
+  },
+  {
+    name: "time-picker-actions",
+    type: "registry:example",
+    registryDependencies: ["field", "time-picker"],
+    files: [
+      { path: "examples/time-picker-actions.tsx", type: "registry:example" }
+    ]
+  },
+  {
+    name: "time-picker-blocked",
+    type: "registry:example",
+    registryDependencies: ["field", "time-picker"],
+    files: [
+      { path: "examples/time-picker-blocked.tsx", type: "registry:example" }
+    ]
+  },
+  {
+    name: "time-picker-seconds",
+    type: "registry:example",
+    registryDependencies: ["time-picker"],
+    files: [
+      { path: "examples/time-picker-seconds.tsx", type: "registry:example" }
+    ]
+  },
+  {
+    name: "time-picker-start-end",
+    type: "registry:example",
+    registryDependencies: ["field", "time-picker"],
+    files: [
+      { path: "examples/time-picker-start-end.tsx", type: "registry:example" }
     ]
   },
   {
@@ -1171,7 +1428,6 @@ export const examples: Registry["items"] = [
   {
     name: "button-group-demo",
     type: "registry:example",
-    meta: { docs: { clientOnly: true } },
     registryDependencies: ["button", "button-group"],
     files: [
       {
@@ -1473,6 +1729,12 @@ export const examples: Registry["items"] = [
     ]
   },
   {
+    name: "checkbox-locked",
+    type: "registry:example",
+    registryDependencies: ["checkbox", "field", "tooltip"],
+    files: [{ path: "examples/checkbox-locked.tsx", type: "registry:example" }]
+  },
+  {
     name: "checkbox-group",
     type: "registry:example",
     registryDependencies: ["checkbox"],
@@ -1646,6 +1908,28 @@ export const examples: Registry["items"] = [
         path: "examples/combobox-popup.tsx",
         type: "registry:example"
       }
+    ]
+  },
+  {
+    name: "combobox-select-all",
+    type: "registry:example",
+    registryDependencies: ["combobox"],
+    files: [
+      { path: "examples/combobox-select-all.tsx", type: "registry:example" }
+    ]
+  },
+  {
+    name: "combobox-create",
+    type: "registry:example",
+    registryDependencies: ["combobox"],
+    files: [{ path: "examples/combobox-create.tsx", type: "registry:example" }]
+  },
+  {
+    name: "combobox-assignee",
+    type: "registry:example",
+    registryDependencies: ["avatar", "button", "combobox"],
+    files: [
+      { path: "examples/combobox-assignee.tsx", type: "registry:example" }
     ]
   },
   {
@@ -1849,7 +2133,6 @@ export const examples: Registry["items"] = [
   {
     name: "dialog-demo",
     type: "registry:example",
-    meta: { docs: { clientOnly: true } },
     registryDependencies: ["button", "dialog", "input", "label"],
     files: [
       {
@@ -1857,6 +2140,18 @@ export const examples: Registry["items"] = [
         type: "registry:example"
       }
     ]
+  },
+  {
+    name: "dialog-unsaved",
+    type: "registry:example",
+    registryDependencies: [
+      "alert-dialog",
+      "button",
+      "dialog",
+      "field",
+      "textarea"
+    ],
+    files: [{ path: "examples/dialog-unsaved.tsx", type: "registry:example" }]
   },
   {
     name: "dialog-close-button",
@@ -2068,6 +2363,12 @@ export const examples: Registry["items"] = [
     ]
   },
   {
+    name: "sheet-form",
+    type: "registry:example",
+    registryDependencies: ["button", "field", "input", "sheet", "textarea"],
+    files: [{ path: "examples/sheet-form.tsx", type: "registry:example" }]
+  },
+  {
     name: "sheet-no-close-button",
     type: "registry:example",
     registryDependencies: ["button", "sheet"],
@@ -2220,6 +2521,12 @@ export const examples: Registry["items"] = [
         type: "registry:example"
       }
     ]
+  },
+  {
+    name: "input-password",
+    type: "registry:example",
+    registryDependencies: ["field", "input-group"],
+    files: [{ path: "examples/input-password.tsx", type: "registry:example" }]
   },
   {
     name: "input-basic",
@@ -2824,6 +3131,12 @@ export const examples: Registry["items"] = [
     ]
   },
   {
+    name: "pagination-rows",
+    type: "registry:example",
+    registryDependencies: ["button", "field", "pagination", "select"],
+    files: [{ path: "examples/pagination-rows.tsx", type: "registry:example" }]
+  },
+  {
     name: "popover-demo",
     type: "registry:example",
     registryDependencies: ["button", "popover"],
@@ -3033,6 +3346,17 @@ export const examples: Registry["items"] = [
     ]
   },
   {
+    name: "select-search",
+    type: "registry:example",
+    registryDependencies: ["select"],
+    files: [
+      {
+        path: "examples/select-search.tsx",
+        type: "registry:example"
+      }
+    ]
+  },
+  {
     name: "select-scrollable",
     type: "registry:example",
     registryDependencies: ["select"],
@@ -3119,6 +3443,14 @@ export const examples: Registry["items"] = [
         path: "examples/signature-pad-save.tsx",
         type: "registry:example"
       }
+    ]
+  },
+  {
+    name: "signature-pad-type",
+    type: "registry:example",
+    registryDependencies: ["field", "input", "signature-pad", "tabs"],
+    files: [
+      { path: "examples/signature-pad-type.tsx", type: "registry:example" }
     ]
   },
   {
@@ -4241,6 +4573,22 @@ export const examples: Registry["items"] = [
     files: [{ path: "examples/trace-turn.tsx", type: "registry:example" }]
   },
   {
+    name: "sortable-tree-demo",
+    type: "registry:example",
+    registryDependencies: ["sortable-tree", "tree"],
+    files: [
+      { path: "examples/sortable-tree-demo.tsx", type: "registry:example" }
+    ]
+  },
+  {
+    name: "sortable-tree-files",
+    type: "registry:example",
+    registryDependencies: ["sortable-tree", "tree"],
+    files: [
+      { path: "examples/sortable-tree-files.tsx", type: "registry:example" }
+    ]
+  },
+  {
     name: "tree-demo",
     type: "registry:example",
     registryDependencies: ["tree"],
@@ -4618,6 +4966,14 @@ export const examples: Registry["items"] = [
     registryDependencies: ["button", "calendar", "field", "popover"],
     files: [
       { path: "examples/date-picker-range.tsx", type: "registry:example" }
+    ]
+  },
+  {
+    name: "date-picker-presets",
+    type: "registry:example",
+    registryDependencies: ["button", "calendar", "popover"],
+    files: [
+      { path: "examples/date-picker-presets.tsx", type: "registry:example" }
     ]
   },
   {
@@ -5012,5 +5368,63 @@ export const examples: Registry["items"] = [
     type: "registry:example",
     registryDependencies: ["bubble", "button", "message", "trace"],
     files: [{ path: "examples/trace-tool-calls.tsx", type: "registry:example" }]
+  },
+  {
+    name: "token-input-async",
+    type: "registry:example",
+    registryDependencies: ["token-input"],
+    files: [
+      { path: "examples/token-input-async.tsx", type: "registry:example" }
+    ]
+  },
+  {
+    name: "token-input-commands",
+    type: "registry:example",
+    registryDependencies: ["token-input"],
+    files: [
+      { path: "examples/token-input-commands.tsx", type: "registry:example" }
+    ]
+  },
+  {
+    name: "token-input-custom",
+    type: "registry:example",
+    registryDependencies: ["token-input"],
+    files: [
+      { path: "examples/token-input-custom.tsx", type: "registry:example" }
+    ]
+  },
+  {
+    name: "token-input-demo",
+    type: "registry:example",
+    registryDependencies: ["field", "token-input"],
+    files: [{ path: "examples/token-input-demo.tsx", type: "registry:example" }]
+  },
+  {
+    name: "token-input-form",
+    type: "registry:example",
+    registryDependencies: ["button", "field", "token-input"],
+    files: [{ path: "examples/token-input-form.tsx", type: "registry:example" }]
+  },
+  {
+    name: "token-input-group",
+    type: "registry:example",
+    registryDependencies: ["input-group", "token-input"],
+    files: [
+      { path: "examples/token-input-group.tsx", type: "registry:example" }
+    ]
+  },
+  {
+    name: "token-input-items",
+    type: "registry:example",
+    registryDependencies: ["avatar", "token-input"],
+    files: [
+      { path: "examples/token-input-items.tsx", type: "registry:example" }
+    ]
+  },
+  {
+    name: "token-input-text",
+    type: "registry:example",
+    registryDependencies: ["field", "token-input"],
+    files: [{ path: "examples/token-input-text.tsx", type: "registry:example" }]
   }
 ]

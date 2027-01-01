@@ -13,6 +13,7 @@ import {
 export default function CarouselPlugin() {
   return (
     <Carousel
+      aria-label="Autoplay slides"
       defaultPlaying
       interval={2000}
       loop

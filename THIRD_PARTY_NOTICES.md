@@ -2,8 +2,9 @@
 
 ## Lucide
 
-Registry items and the docs inline icon paths from Lucide (https://lucide.dev),
-distributed under the ISC License:
+The docs site inlines some icon paths from Lucide (https://lucide.dev), and
+registry items use its `@lucide/solid` package. Lucide is distributed under the
+ISC License:
 
 ```
 ISC License
@@ -29,3 +30,11 @@ Lucide derives some of these icons from Feather (https://feathericons.com),
 for example check, chevron-right, ellipsis, panel-left, triangle-alert and x.
 Those icons are Copyright (c) 2013-present Cole Bemis and licensed under the
 MIT License, the same terms as [LICENSE](LICENSE).
+
+## Solar Icons
+
+Registry items can use, and the Create page shows, icons from
+`@solar-icons/solid-v2` (https://solar-icons.dev). The original icons are by 480
+Design, licensed under CC BY 4.0
+(https://creativecommons.org/licenses/by/4.0/). The package's code and its added
+icons are MIT, Copyright (c) 2024 Hakim Saoudi.

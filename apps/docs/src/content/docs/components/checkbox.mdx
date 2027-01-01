@@ -30,7 +30,7 @@ npx solidui-cli@latest add checkbox
 <Step>Install the following dependencies:</Step>
 
 ```bash
-npm install @ui-sdk/solid @ui-sdk/core
+npm install @ui-sdk/solid @ui-sdk/core @lucide/solid
 ```
 
 <Step>Copy and paste the following code into your project.</Step>
@@ -84,6 +84,10 @@ Use `FieldContent` and `FieldDescription` for helper text.
 Use the `disabled` prop to prevent interaction and add the `data-disabled` attribute to the `<Field>` component for disabled styles.
 
 <ComponentPreview name="checkbox-disabled" />
+
+A tooltip next to the label can say why. Keep its trigger outside the label, so the keyboard reaches it.
+
+<ComponentPreview name="checkbox-locked" />
 
 ## Group
 

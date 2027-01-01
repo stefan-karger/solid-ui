@@ -102,55 +102,45 @@ The AI SDK does not time reasoning. Measure it on the server, send it as message
 Render each `reasoning` part as a line. It starts as a plain `TraceLine` and becomes a `TraceCollapsible` once text arrives, so there is nothing to open before the model has written anything. It opens while the model thinks and closes when it finishes. If the person opens or closes it, their choice wins. See [Open State](/docs/components/trace/#open-state).
 
 ```tsx showLineNumbers
-import { createSignal } from "solid-js"
-function ReasoningLine(componentProps: { text: string; running: boolean }) {
+function ReasoningLine(props: { text: string; running: boolean }) {
   const [open, setOpen] = createSignal<boolean>()
+
+  const Line = () => (
+    <TraceLine status={props.running ? "running" : undefined}>
+      <TraceIcon>
+        <Show when={props.running} fallback={<CircleCheckIcon />}>
+          <LoaderCircleIcon class="animate-spin" />
+        </Show>
+      </TraceIcon>
+      <TraceTitle>{props.running ? "Thinking" : "Thought"}</TraceTitle>
+    </TraceLine>
+  )
+
   return (
-    <>
-      {(() => {
-        const { text, running } = componentProps
-        const line = (
-          <TraceLine status={running ? "running" : undefined}>
-            <TraceIcon>
-              {running ? (
-                <LoaderCircleIcon class="animate-spin" />
-              ) : (
-                <CircleCheckIcon />
-              )}
-            </TraceIcon>
-            <TraceTitle>{running ? "Thinking" : "Thought"}</TraceTitle>
-          </TraceLine>
-        )
-        if (text.length === 0) {
-          return line
-        }
-        return (
-          <TraceCollapsible open={open() ?? running} onOpenChange={setOpen}>
-            <TraceCollapsibleTrigger>{line}</TraceCollapsibleTrigger>
-            <TraceCollapsibleContent class="whitespace-pre-wrap">
-              {text}
-            </TraceCollapsibleContent>
-          </TraceCollapsible>
-        )
-      })()}
-    </>
+    <Show when={props.text} fallback={<Line />}>
+      <TraceCollapsible open={open() ?? props.running} onOpenChange={setOpen}>
+        <TraceCollapsibleTrigger>
+          <Line />
+        </TraceCollapsibleTrigger>
+        <TraceCollapsibleContent class="whitespace-pre-wrap">
+          {props.text}
+        </TraceCollapsibleContent>
+      </TraceCollapsible>
+    </Show>
   )
 }
 ```
 
 ```tsx showLineNumbers
-import { For } from "solid-js"
-;<Trace>
-  {
-    <For each={message.parts.filter((part) => part.type === "reasoning")}>
-      {(part, index) => (
-        <ReasoningLine
-          text={part.text}
-          running={streaming && part.state === "streaming"}
-        />
-      )}
-    </For>
-  }
+<Trace>
+  <For each={message.parts.filter((part) => part.type === "reasoning")}>
+    {(part) => (
+      <ReasoningLine
+        text={part.text}
+        running={streaming() && part.state === "streaming"}
+      />
+    )}
+  </For>
 </Trace>
 ```
 

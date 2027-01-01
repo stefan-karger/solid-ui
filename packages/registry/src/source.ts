@@ -1,4 +1,7 @@
-import { MENU_MARKERS } from "./menu.ts"
+import { twMerge } from "tailwind-merge"
+
+import { transformIcons, type IconLibraryName } from "./icons.ts"
+import { MENU_MARKERS, STRING_LITERAL } from "./menu.ts"
 
 export const ACTIVE_REGISTRY_STYLE = "nova"
 
@@ -26,6 +29,9 @@ type PrepareRegistrySourceOptions = {
   // Keep the menu marker classes for the CLI, which resolves them from the
   // project's menu color. Without it they are removed, as for the default.
   keepMenuMarkers?: boolean
+  // Resolve the icon placeholders to this library, as the docs show them.
+  // Without it they stay for the CLI, which resolves them from the project.
+  iconLibrary?: IconLibraryName
 }
 
 const INTERNAL_ALIASES = [
@@ -188,9 +194,8 @@ function replaceSemanticTokens(
   registryPath: string,
   keep: ReadonlySet<string>
 ): string {
-  const stringLiteral = /(["'`])(?:\\.|(?!\1)[\s\S])*?\1/g
-
-  return source.replace(stringLiteral, (literal, quote: string) => {
+  return source.replace(STRING_LITERAL, (literal) => {
+    const quote = literal[0]
     if (!/\bcn-[a-z0-9-]+\b/.test(literal)) return literal
     if (quote === "`" && literal.includes("${")) {
       throw new Error(
@@ -216,9 +221,10 @@ function replaceSemanticTokens(
             : utilities.replaceAll('"', '\\"')
         return `${leadingWhitespace}${escapedUtilities}`
       })
-      .trim()
 
-    return `${quote}${value}${quote}`
+    // Tailwind orders utilities by its own rules, not by their place in the
+    // string. Keep only the last of those that conflict, as shadcn/ui does.
+    return `${quote}${twMerge(value)}${quote}`
   })
 }
 
@@ -231,6 +237,7 @@ export async function prepareRegistrySource(
   code = rewriteInternalAliases(code)
 
   if (SCRIPT_LANGUAGES.has(language)) {
+    if (options.iconLibrary) code = transformIcons(code, options.iconLibrary)
     if (!options.styleCss) {
       throw new Error(
         `[registry-source] Missing style-${options.styleName}.css while preparing ${options.registryPath}`

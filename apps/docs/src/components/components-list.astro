@@ -1,7 +1,11 @@
 ---
 import { getCollection } from "astro:content"
 
-import { getComponentLinks, type ComponentListVariant } from "~/lib/docs"
+import {
+  docsNavLinkClass,
+  getComponentLinks,
+  type ComponentListVariant
+} from "~/lib/docs"
 
 type Props = {
   variant?: ComponentListVariant
@@ -14,10 +18,7 @@ const links = await getComponentLinks(() => getCollection("docs"), variant)
 {links.length > 0 && (
   <div class="mt-6 grid grid-cols-2 gap-2 md:grid-cols-3" data-not-typeset>
     {links.map((link) => (
-      <a
-        class="relative flex min-w-0 items-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
-        href={link.href}
-      >
+      <a class={docsNavLinkClass} href={link.href}>
         <span class="truncate">{link.title}</span>
         {variant === "all" && link.isNew && (
           <>

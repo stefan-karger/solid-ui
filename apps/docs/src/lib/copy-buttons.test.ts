@@ -9,10 +9,13 @@ const icons = `
 
 function renderCopyButton() {
   document.body.innerHTML = `
-    <button aria-label="Copy code" data-copy-button data-copy-value="pnpm dev" type="button">
-      ${icons}
-      <span aria-live="polite" data-copy-status></span>
-    </button>
+    <figure>
+      <button aria-label="Copy code" data-copy-button type="button">
+        ${icons}
+        <span aria-live="polite" data-copy-status></span>
+      </button>
+      <code><span data-line>pnpm dev</span></code>
+    </figure>
   `
   initializeCopyButtons()
   return document.querySelector<HTMLButtonElement>("[data-copy-button]")!

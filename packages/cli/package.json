@@ -1,6 +1,6 @@
 {
   "name": "solidui-cli",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "Add Solid UI components to your Solid 2 app: shadcn/ui-style, copy-and-own components built with UI SDK and Tailwind CSS",
   "keywords": [
     "cli",
@@ -47,20 +47,20 @@
     "release": "changeset version"
   },
   "dependencies": {
-    "@babel/parser": "^8.1.5",
-    "@clack/prompts": "^1.9.0",
+    "@babel/parser": "^8.1.9",
+    "@clack/prompts": "^1.9.1",
     "commander": "^15.1.0",
     "execa": "^10.2.1",
     "jsonc-parser": "^3.3.1",
-    "package-manager-detector": "^1.10.0",
+    "package-manager-detector": "^1.11.0",
     "semver": "^7.8.6",
     "tailwind-merge": "^3.7.3",
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@babel/types": "^8.1.5",
+    "@babel/types": "^8.1.8",
     "@solid-ui/registry": "workspace:*",
-    "@types/node": "24.19.4",
+    "@types/node": "24.19.5",
     "@types/semver": "^7.8.0",
     "tsup": "^9.0.0",
     "typescript": "6.0.3"

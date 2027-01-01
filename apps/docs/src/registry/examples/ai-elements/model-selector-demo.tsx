@@ -1,6 +1,7 @@
-// Inline SVG icons from Lucide (https://lucide.dev), ISC License, Copyright (c) Lucide Icons and Contributors.
+import { isComposing } from "@ui-sdk/core"
 import { For, createSignal } from "solid-js"
 
+import { IconPlaceholder } from "~/registry/icons/icon-placeholder"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -77,7 +78,11 @@ export default function ModelSelectorDemo() {
             onInput={(event) => setText(event.currentTarget.value)}
             placeholder="Ask the agent to change your code..."
             onKeyDown={(event) => {
-              if (event.key === "Enter" && !event.shiftKey) {
+              if (
+                event.key === "Enter" &&
+                !event.shiftKey &&
+                !isComposing(event)
+              ) {
                 event.preventDefault()
                 formRef?.requestSubmit()
               }
@@ -86,27 +91,12 @@ export default function ModelSelectorDemo() {
           />
           <InputGroupAddon align="block-end">
             <InputGroupButton
-              type="submit"
               size="icon-sm"
               variant="outline"
               class="rounded-full"
-              disabled={canSend()}
               aria-label="Attach"
             >
-              <svg
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M5 12h14" />
-                <path d="M12 5v14" />
-              </svg>
+              <IconPlaceholder lucide="PlusIcon" solar="AddIcon" />
             </InputGroupButton>
             <DropdownMenu>
               <DropdownMenuTrigger
@@ -119,19 +109,10 @@ export default function ModelSelectorDemo() {
                     class="ml-auto"
                   >
                     {currentModel().name}
-                    <svg
-                      width="24"
-                      height="24"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      aria-hidden="true"
-                    >
-                      <path d="m6 9 6 6 6-6" />
-                    </svg>
+                    <IconPlaceholder
+                      lucide="ChevronDownIcon"
+                      solar="AltArrowDownIcon"
+                    />
                   </InputGroupButton>
                 )}
               />
@@ -177,19 +158,10 @@ export default function ModelSelectorDemo() {
                   >
                     <span class="text-muted-foreground">Effort</span>
                     {currentEffort().name}
-                    <svg
-                      width="24"
-                      height="24"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      aria-hidden="true"
-                    >
-                      <path d="m6 9 6 6 6-6" />
-                    </svg>
+                    <IconPlaceholder
+                      lucide="ChevronDownIcon"
+                      solar="AltArrowDownIcon"
+                    />
                   </InputGroupButton>
                 )}
               />
@@ -221,20 +193,7 @@ export default function ModelSelectorDemo() {
               disabled={!canSend()}
               aria-label="Send"
             >
-              <svg
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path d="m5 12 7-7 7 7" />
-                <path d="M12 19V5" />
-              </svg>
+              <IconPlaceholder lucide="ArrowUpIcon" solar="ArrowUpIcon" />
             </InputGroupButton>
           </InputGroupAddon>
         </InputGroup>

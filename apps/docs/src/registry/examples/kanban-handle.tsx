@@ -1,6 +1,5 @@
 import { createSignal, For } from "solid-js"
 
-import { Badge } from "~/registry/ui/badge"
 import {
   Kanban,
   KanbanColumn,
@@ -8,6 +7,8 @@ import {
   KanbanItem,
   KanbanList
 } from "~/registry/ui/kanban"
+
+type Issue = { id: string; title: string }
 
 const order = ["Backlog", "In review"] as const
 
@@ -28,33 +29,26 @@ export default function KanbanHandleExample() {
       getLabel={(issue) => issue.title}
       class="w-full max-w-lg"
     >
-      {(columns) => (
-        <For each={order}>
-          {(column) => (
-            <KanbanColumn>
-              <div class="flex items-center justify-between">
-                <h3 class="text-sm font-medium">{column}</h3>
-                <Badge variant="secondary">{columns()[column].length}</Badge>
-              </div>
-              <KanbanList value={column} aria-label={column}>
-                <For each={columns()[column]}>
-                  {(issue) => (
-                    <KanbanItem value={issue.id} class="gap-2">
-                      <KanbanHandle aria-label={`Move ${issue.title}`} />
-                      <a
-                        href={`#${issue.id}`}
-                        class="underline-offset-4 hover:underline"
-                      >
-                        {issue.title}
-                      </a>
-                    </KanbanItem>
-                  )}
-                </For>
-              </KanbanList>
-            </KanbanColumn>
-          )}
-        </For>
-      )}
+      <For each={order}>
+        {(column) => (
+          <KanbanColumn>
+            <h3 class="text-sm font-medium">{column}</h3>
+            <KanbanList value={column} aria-label={column}>
+              {(issue: Issue) => (
+                <KanbanItem value={issue.id} class="gap-2">
+                  <KanbanHandle aria-label={`Move ${issue.title}`} />
+                  <a
+                    href={`#${issue.id}`}
+                    class="underline-offset-4 hover:underline"
+                  >
+                    {issue.title}
+                  </a>
+                </KanbanItem>
+              )}
+            </KanbanList>
+          </KanbanColumn>
+        )}
+      </For>
     </Kanban>
   )
 }

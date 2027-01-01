@@ -14,16 +14,15 @@ This repository is a monorepo.
 
 ## Structure
 
-| Path                              | Purpose                                            |
-| --------------------------------- | -------------------------------------------------- |
-| `apps/docs`                       | Documentation site and component registry          |
-| `apps/docs/src/registry/ui`       | Component source                                   |
-| `apps/docs/src/registry/examples` | Live component examples                            |
-| `apps/docs/src/registry/styles`   | Theme CSS for every style                          |
-| `apps/docs/src/content/docs`      | MDX documentation                                  |
-| `packages/cli`                    | The `solidui-cli` package                          |
-| `packages/registry`               | Code the docs and CLI share                        |
-| `vendor/astro-solid`              | Pinned Astro Solid 2 integration until it releases |
+| Path                              | Purpose                                   |
+| --------------------------------- | ----------------------------------------- |
+| `apps/docs`                       | Documentation site and component registry |
+| `apps/docs/src/registry/ui`       | Component source                          |
+| `apps/docs/src/registry/examples` | Live component examples                   |
+| `apps/docs/src/registry/styles`   | Theme CSS for every style                 |
+| `apps/docs/src/content/docs`      | MDX documentation                         |
+| `packages/cli`                    | The `solidui-cli` package                 |
+| `packages/registry`               | Code the docs and CLI share               |
 
 [REGISTRY.md](./REGISTRY.md) describes the registry format, the shared package and the CLI.
 
@@ -31,7 +30,7 @@ This repository is a monorepo.
 
 ### Requirements
 
-The root `package.json` pins Node.js `24.22.0` and pnpm `12.14.0`. Install pnpm `12.14.0` (or run `pnpm self-update 12.14.0`); `pnpm install` downloads the pinned Node.js runtime for the repository scripts.
+The root `package.json` pins Node.js `24.24.0` and pnpm `12.31.0`. Install pnpm `12.31.0` (or run `pnpm self-update 12.31.0`); `pnpm install` downloads the pinned Node.js runtime for the repository scripts.
 
 ### Setup
 
@@ -63,12 +62,12 @@ The root `package.json` pins Node.js `24.22.0` and pnpm `12.14.0`. Install pnpm 
 
 ## Components
 
-Components target **Solid 2** (`solid-js` and `@solidjs/web` `2.0.5`). Solid 1 APIs and Solid 1-only libraries such as Kobalte or Corvu won't work. If you're new to Solid 2, read its [migration guide](https://github.com/solidjs/solid/blob/main/documentation/solid-2.0/MIGRATION.md) first.
+Components target **Solid 2** (`solid-js` and `@solidjs/web` `2.0.6`). Solid 1 APIs and Solid 1-only libraries such as Kobalte or Corvu won't work. If you're new to Solid 2, read its [migration guide](https://github.com/solidjs/solid/blob/main/documentation/solid-2.0/MIGRATION.md) first.
 
 When adding or updating a component:
 
-1. Import UI SDK parts by name with an `Sdk` alias (`Dialog as SdkDialog`) and compose them directly.
-2. Inline icons as SVG copied from [Lucide](https://lucide.dev), `aria-hidden="true"` unless the markup names them, and credit Lucide in the first line of the file.
+1. Import each UI SDK part module as a namespace (`import * as DialogPrimitive from "@ui-sdk/solid/dialog"`) and compose its parts directly (`DialogPrimitive.DialogTrigger`).
+2. Name icons for every icon library with `<IconPlaceholder lucide="ChevronDownIcon" solar="AltArrowDownIcon" />` instead of inlining SVG; see [Icons](./REGISTRY.md#icons).
 3. Edit theme styles in `apps/docs/src/registry/styles`, not in the component.
 4. Add examples to `apps/docs/src/registry/examples` and update the MDX docs.
 5. Run `pnpm validate`.
@@ -84,10 +83,6 @@ pnpm --filter solidui-cli build
 pnpm --filter docs dev
 SOLID_UI_REGISTRY_URL=http://localhost:4321 node <path-to-solid-ui>/packages/cli/dist/index.js init
 ```
-
-## Astro integration
-
-The docs use reproducible builds of Astro's official Solid 2 pull request. Read [vendor/astro-solid/README.md](./vendor/astro-solid/README.md) before changing it, add a failing regression test before a fix, and run `pnpm validate:full`.
 
 ## Testing
 

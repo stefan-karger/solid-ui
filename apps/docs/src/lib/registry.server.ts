@@ -1,3 +1,4 @@
+import { DEFAULT_ICON_LIBRARY } from "@solid-ui/registry/icons"
 import {
   registrySchema,
   type Registry,
@@ -32,7 +33,6 @@ const rawRegistryFiles = Object.fromEntries(
 const registryDocsMetaSchema = z
   .object({
     previewEntry: z.string().optional(),
-    clientOnly: z.boolean().optional(),
     blockPreview: z.boolean().optional()
   })
   .strict()
@@ -54,7 +54,6 @@ export type PreviewDescriptor = {
   type: "registry:example" | "registry:component" | "registry:block"
   moduleId: string
   filePath: string
-  clientOnly: boolean
   blockPreview: boolean
 }
 
@@ -105,11 +104,6 @@ export function validateRegistryCatalog(
     ) {
       throw new Error(
         `[registry] Item "${item.name}" meta.docs.previewEntry "${docsMeta.previewEntry}" is not a declared file`
-      )
-    }
-    if (docsMeta?.clientOnly !== undefined && !previewTypes.has(item.type)) {
-      throw new Error(
-        `[registry] Item "${item.name}" uses clientOnly but is not previewable`
       )
     }
     if (docsMeta?.blockPreview !== undefined && !previewTypes.has(item.type)) {
@@ -182,7 +176,6 @@ export function resolvePreview(name: string): PreviewDescriptor {
     type,
     moduleId: toRegistryModuleId(normalizedPath, name),
     filePath: file.path,
-    clientOnly: docsMeta?.clientOnly ?? false,
     blockPreview: type === "registry:block" || (docsMeta?.blockPreview ?? false)
   }
 }
@@ -235,7 +228,8 @@ export async function getRegistrySource(options: {
       registryPath: normalizeRegistryPath(selected.path, options.name),
       ...(selected.target ? { target: selected.target } : {}),
       styleName,
-      styleCss
+      styleCss,
+      iconLibrary: DEFAULT_ICON_LIBRARY
     })
   )
   preparedSourceCache.set(cacheKey, prepared)

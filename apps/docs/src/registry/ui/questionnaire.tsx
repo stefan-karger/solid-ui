@@ -1,14 +1,7 @@
-// Inline SVG icons from Lucide (https://lucide.dev), ISC License, Copyright (c) Lucide Icons and Contributors.
 import type { ComponentProps, JSX } from "@solidjs/web"
-import {
-  Checkbox as SdkCheckbox,
-  CheckboxGroup as SdkCheckboxGroup
-} from "@ui-sdk/solid/checkbox"
-import { Input as SdkInput } from "@ui-sdk/solid/input"
-import {
-  Radio as SdkRadio,
-  RadioGroup as SdkRadioGroup
-} from "@ui-sdk/solid/radio"
+import * as CheckboxPrimitive from "@ui-sdk/solid/checkbox"
+import * as InputPrimitive from "@ui-sdk/solid/input"
+import * as RadioPrimitive from "@ui-sdk/solid/radio"
 import {
   createContext,
   createMemo,
@@ -22,6 +15,7 @@ import {
 } from "solid-js"
 
 import { cn } from "~/lib/utils"
+import { IconPlaceholder } from "~/registry/icons/icon-placeholder"
 import { Button, type ButtonProps } from "~/registry/ui/button"
 
 export type QuestionnaireAnswers = Record<string, string | string[]>
@@ -272,7 +266,7 @@ export function QuestionnaireChoices(props: {
       <Show
         when={props.multiple}
         fallback={
-          <SdkRadioGroup
+          <RadioPrimitive.RadioGroup
             name={item.value}
             aria-labelledby={`${item.id}-title`}
             aria-describedby={`${item.id}-description`}
@@ -285,10 +279,10 @@ export function QuestionnaireChoices(props: {
             class={classes()}
           >
             {props.children}
-          </SdkRadioGroup>
+          </RadioPrimitive.RadioGroup>
         }
       >
-        <SdkCheckboxGroup
+        <CheckboxPrimitive.CheckboxGroup
           name={item.value}
           aria-labelledby={`${item.id}-title`}
           aria-describedby={`${item.id}-description`}
@@ -301,7 +295,7 @@ export function QuestionnaireChoices(props: {
           class={classes()}
         >
           {props.children}
-        </SdkCheckboxGroup>
+        </CheckboxPrimitive.CheckboxGroup>
       </Show>
     </ChoiceContext>
   )
@@ -332,14 +326,14 @@ export function QuestionnaireChoice(props: {
       data-disabled={props.disabled || undefined}
       data-shortcut={shortcut()}
       class={cn(
-        "cn-questionnaire-choice group/questionnaire-choice relative flex min-h-11 cursor-pointer items-start text-start outline-none select-none data-disabled:opacity-50",
+        "cn-questionnaire-choice group/questionnaire-choice relative flex min-h-11 cursor-pointer items-start text-start outline-none select-none has-[>button:focus-visible]:outline-hidden data-disabled:opacity-50",
         props.class
       )}
     >
       <Show
         when={multiple()}
         fallback={
-          <SdkRadio
+          <RadioPrimitive.Radio
             value={props.value}
             disabled={props.disabled ?? false}
             aria-keyshortcuts={shortcut()}
@@ -347,7 +341,7 @@ export function QuestionnaireChoice(props: {
           />
         }
       >
-        <SdkCheckbox
+        <CheckboxPrimitive.Checkbox
           value={props.value}
           disabled={props.disabled ?? false}
           aria-keyshortcuts={shortcut()}
@@ -361,23 +355,14 @@ export function QuestionnaireChoice(props: {
       >
         <span
           data-slot="questionnaire-choice-indicator-dot"
-          class="cn-questionnaire-choice-indicator-dot hidden rounded-full group-data-[type=checkbox]/questionnaire-choice:hidden group-data-checked/questionnaire-choice:block"
+          class="cn-questionnaire-choice-indicator-dot hidden rounded-full group-data-[type=checkbox]/questionnaire-choice:hidden group-data-checked/questionnaire-choice:block forced-colors:bg-[CanvasText]"
         />
-        <svg
-          width="24"
-          height="24"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
+        <IconPlaceholder
+          lucide="CheckIcon"
+          solar="CheckIcon"
           data-slot="questionnaire-choice-indicator-check"
           class="cn-questionnaire-choice-indicator-check hidden group-data-[type=radio]/questionnaire-choice:hidden group-data-checked/questionnaire-choice:block"
-        >
-          <path d="M20 6 9 17l-5-5" />
-        </svg>
+        />
       </span>
       <span class="cn-questionnaire-choice-label cn-questionnaire-choice-content flex min-w-0 flex-1 flex-col leading-snug">
         {props.children}
@@ -405,7 +390,7 @@ export function QuestionnaireChoiceDescription(props: ComponentProps<"span">) {
 }
 export function QuestionnaireInput(
   props: Omit<
-    ComponentProps<typeof SdkInput>,
+    ComponentProps<typeof InputPrimitive.Input>,
     "class" | "value" | "onValueChange"
   > & {
     class?: string
@@ -419,7 +404,7 @@ export function QuestionnaireInput(
       data-slot="questionnaire-input-wrapper"
       class="cn-questionnaire-input-wrapper group/questionnaire-input relative min-w-0"
     >
-      <SdkInput
+      <InputPrimitive.Input
         {...rest}
         name={item.value}
         aria-labelledby={`${item.id}-title`}

@@ -1,3 +1,4 @@
+import { IconPlaceholder } from "~/registry/icons/icon-placeholder"
 import { Button } from "~/registry/ui/button"
 import { Card, CardContent } from "~/registry/ui/card"
 import {
@@ -9,15 +10,13 @@ import {
   EmptyTitle
 } from "~/registry/ui/empty"
 
-import { ShowcaseIcon } from "./showcase-icon"
-
 export function EmptyDistributeTrack() {
   return (
     <Card>
       <CardContent>
         <Empty class="p-4">
           <EmptyMedia variant="icon">
-            <ShowcaseIcon name="Add01Icon" />
+            <IconPlaceholder lucide="PlusIcon" solar="AddIcon" />
           </EmptyMedia>
           <EmptyHeader>
             <EmptyTitle>Distribute Track</EmptyTitle>

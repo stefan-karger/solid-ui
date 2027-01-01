@@ -103,12 +103,15 @@ async function expectHydration(page: Page, paths: string[], baseURL: string) {
       `${path} hydrates every island`
     ).toHaveCount(0, { timeout: 30_000 })
     // Hydration has to claim the server's nodes, not render new ones. Avatar
-    // fallbacks do go away, once their image loads.
+    // fallbacks do go away, once their image loads, and a Token Input draws its
+    // tokens itself.
     const replaced = await page.evaluate(() =>
       (window as unknown as HydrationWindow).serverNodes
         .filter((node) => !node.isConnected)
         .map((node) => node.dataset.slot)
-        .filter((slot) => slot !== "avatar-fallback")
+        .filter(
+          (slot) => slot !== "avatar-fallback" && slot !== "token-input-host"
+        )
     )
     if (replaced.length)
       problems.push(`${path} replaced ${[...new Set(replaced)].join(", ")}`)

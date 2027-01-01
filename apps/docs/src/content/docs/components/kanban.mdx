@@ -31,7 +31,7 @@ npx solidui-cli@latest add kanban
 <Step>Install the following dependencies:</Step>
 
 ```bash
-npm install @ui-sdk/solid @ui-sdk/core
+npm install @ui-sdk/solid @ui-sdk/core @lucide/solid
 ```
 
 <Step>Copy and paste the following code into your project.</Step>
@@ -65,31 +65,27 @@ const [board, setBoard] = createSignal({
 })
 
 <Kanban value={board()} onValueChange={(next) => setBoard(next)}>
-  {(columns) => (
-    <For each={["Open", "Done"] as const}>
-      {(column) => (
-        <KanbanColumn>
-          <h3>{column}</h3>
-          <KanbanList value={column} aria-label={column}>
-            <For each={columns()[column]}>
-              {(task) => (
-                <KanbanItem value={task}>
-                  <KanbanHandle aria-label={`Move ${task}`} />
-                  {task}
-                </KanbanItem>
-              )}
-            </For>
-          </KanbanList>
-        </KanbanColumn>
-      )}
-    </For>
-  )}
+  <For each={["Open", "Done"] as const}>
+    {(column) => (
+      <KanbanColumn>
+        <h3>{column}</h3>
+        <KanbanList value={column} aria-label={column}>
+          {(task: string) => (
+            <KanbanItem value={task}>
+              <KanbanHandle aria-label={`Move ${task}`} />
+              {task}
+            </KanbanItem>
+          )}
+        </KanbanList>
+      </KanbanColumn>
+    )}
+  </For>
 </Kanban>
 ```
 
-The value holds the cards of each column. Render the board from `columns()`, which shows each step while a card moves. `onValueChange` runs once, when it's dropped.
+The value holds the cards of each column. `KanbanList` renders its cards like `<For>`, and shows each step while a card moves. `onValueChange` runs once, when it's dropped.
 
-To sort a single list, use [Sortable](/docs/components/sortable/).
+To sort a single list, use [Sortable](/docs/components/sortable).
 
 ## Composition
 
@@ -115,6 +111,18 @@ With a separate handle, links and buttons in a card keep working. On touch scree
 
 <ComponentPreview name="kanban-limit" />
 
+### Movable Columns
+
+Wrap the columns in a horizontal [Sortable](/docs/components/sortable) to reorder them too. The arrow keys move a card through the columns in the order of the keys in `value`, so keep that order in step with the screen.
+
+<ComponentPreview name="kanban-columns" />
+
+### Saving
+
+Show the move at once, and put the card back when saving fails.
+
+<ComponentPreview name="kanban-save" />
+
 ## Accessibility
 
 Each column holds a list. Name it with `aria-label`, and name every handle that has no text. Screen readers hear how to move a card, and its column and place after each step.
@@ -131,7 +139,7 @@ Each column holds a list. Name it with `aria-label`, and name every handle that 
 
 ### Kanban
 
-Holds the board, and has `data-moving` while a card moves. It also accepts the props of a `div`.
+Holds the board. It also accepts the props of a `div`.
 
 | Prop             | Type                                   | Default  |
 | ---------------- | -------------------------------------- | -------- |
@@ -141,8 +149,9 @@ Holds the board, and has `data-moving` while a card moves. It also accepts the p
 | `getLabel`       | `(item: T) => string`                  | Its text |
 | `getColumnLabel` | `(column: Column) => string`           | Its key  |
 | `accepts`        | `(item: T, column: Column) => boolean` | -        |
+| `message`        | `(message: TransferMessage) => string` | English  |
 
-Pass `getKey` when the cards are objects. It returns the same key as the `value` of the card's `KanbanItem`, and no two cards on the board can share one. `getLabel` and `getColumnLabel` are what screen readers hear as a card moves.
+Pass `getKey` when the cards are objects. It returns the same key as the `value` of the card's `KanbanItem`, and no two cards on the board can share one. `getLabel` and `getColumnLabel` are what screen readers hear as a card moves. `message` returns the whole sentence for each step, like in another language.
 
 ### KanbanColumn
 
@@ -150,7 +159,7 @@ The box around a column's heading and list.
 
 ### KanbanList
 
-Its `value` is the column's key.
+Its `value` is the column's key, and its child a function that renders a card. TypeScript needs the card's type there, like `(task: string) =>`.
 
 ### KanbanItem
 

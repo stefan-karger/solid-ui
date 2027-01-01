@@ -149,7 +149,10 @@ export function AttachmentAction(props: ButtonProps) {
       size="icon-xs"
       {...props}
       data-slot="attachment-action"
-      class={cn("cn-attachment-action", props.class)}
+      class={cn(
+        "cn-attachment-action group-data-[orientation=vertical]/attachment:bg-background group-data-[orientation=vertical]/attachment:hover:bg-muted",
+        props.class
+      )}
     />
   )
 }
