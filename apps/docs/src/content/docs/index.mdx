@@ -19,7 +19,7 @@ Solid UI is built around five principles.
 
 ## Open Code
 
-Solid UI hands you the source for each component. You can see how it renders, use it as a starting point, and change its styling or behavior alongside the rest of your app. For a concrete example, try editing your local copy of [Button](/docs/components/button/).
+Solid UI hands you the source for each component. You can see how it renders, use it as a starting point, and change its styling or behavior alongside the rest of your app. For a concrete example, try editing your local copy of [Button](/docs/components/button).
 
 <Accordion type="single" collapsible class="mt-6">
   <AccordionItem value="upstream-updates">
@@ -35,11 +35,11 @@ Solid UI hands you the source for each component. You can see how it renders, us
 
 ## Composition
 
-Components expose named parts you can assemble. UI SDK connects those parts and manages interactions like focus and dismissal. For example, you can combine a trigger, content, a title, and an optional description in [Dialog](/docs/components/dialog/).
+Components expose named parts you can assemble. UI SDK connects those parts and manages interactions like focus and dismissal. For example, you can combine a trigger, content, a title, and an optional description in [Dialog](/docs/components/dialog).
 
 ## Distribution
 
-The registry records the source and dependencies behind each component. The **Manual** installation tab shows the source for the selected style and the dependencies it needs. Try it from any page in the [component catalog](/docs/components/).
+The registry records the source and dependencies behind each component. The **Manual** installation tab shows the source for the selected style and the dependencies it needs. Try it from any page in the [component catalog](/docs/components).
 
 ## Beautiful Defaults
 
@@ -47,7 +47,7 @@ The components share a visual language so you can combine them in a form, menu, 
 
 ## Shared Styles
 
-`init` writes `solid-ui.css` from your preset: the theme tokens, fonts, dark mode and the shared utilities the components use, such as state variants, accordion animations, scroll fades and text shimmer. Run it again with `--force` to switch the preset, see [Switch the theme](/docs/cli/#switch-the-theme).
+`init` writes `solid-ui.css` from your preset: the theme tokens, fonts, dark mode and the shared utilities the components use, such as state variants, accordion animations, scroll fades and text shimmer. Run it again with `--force` to switch the preset, see [Switch the theme](/docs/cli#switch-the-theme).
 
 To set it up by hand, install the packages the stylesheet imports, save it next to your app stylesheet and import it right after Tailwind CSS. `@layer ui-sdk` comes first, so your styles and Tailwind utilities override UI SDK's own CSS.
 

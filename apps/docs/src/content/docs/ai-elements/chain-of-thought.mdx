@@ -11,7 +11,7 @@ Chain of Thought is built with `Trace` with a `TraceCollapsible` for the summary
 
 ## Installation
 
-Chain of Thought is built with the [Trace](/docs/components/trace/), [Code Block](/docs/components/code-block/) and [Badge](/docs/components/badge/) components.
+Chain of Thought is built with the [Trace](/docs/components/trace), [Code Block](/docs/components/code-block) and [Badge](/docs/components/badge) components.
 
 <CodeTabs>
 
@@ -127,7 +127,7 @@ When a step runs a web search, show the results as a `Badge` for each hostname i
 
 ## AI SDK
 
-Render each tool part as a step. `running` is true while tool parts stream and before the reply starts. Set the summary's status and title from the steps. The summary opens while the steps run, as in [Trace](/docs/components/trace/#open-state).
+Render each tool part as a step. `running` is true while tool parts stream and before the reply starts. Set the summary's status and title from the steps. The summary opens while the steps run, as in [Trace](/docs/components/trace#open-state).
 
 ```tsx showLineNumbers
 const [open, setOpen] = createSignal<boolean>()
@@ -154,7 +154,7 @@ const failed = () => steps().some((part) => part.state === "output-error")
 </TraceCollapsible>
 ```
 
-`StepLine` renders one tool part as a `TraceLine`, as in [Tool](/docs/ai-elements/tool/#states).
+`StepLine` renders one tool part as a `TraceLine`, as in [Tool](/docs/ai-elements/tool#states).
 
 ## Migrating from AI SDK Elements
 
@@ -180,4 +180,4 @@ Keep every export, with the same name and props, so the code that imports it kee
 
 ## API Reference
 
-See [Trace](/docs/components/trace/#api-reference).
+See [Trace](/docs/components/trace#api-reference).

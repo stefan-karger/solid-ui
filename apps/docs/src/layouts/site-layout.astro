@@ -30,7 +30,7 @@ const currentPath = Astro.url.pathname.replace(/\/$/, "") || "/"
 const isHome = currentPath === "/"
 // Absolute URLs for link previews on Discord, X and other sites. The image
 // URL carries a content hash, so a new image isn't hidden by their caches.
-const pageUrl = new URL(Astro.url.pathname, Astro.site).href
+const pageUrl = new URL(currentPath, Astro.site).href
 const imageUrl = new URL(ogImage.src, Astro.site).href
 // Chromium fetches a page's HTML while the pointer hovers over its link, so
 // the click finds it. Links to files (.md, .json) stay out.
@@ -108,7 +108,7 @@ const onComponentsPage =
             Home
           </a>
           <a
-            href="/docs/installation/"
+            href="/docs/installation"
             aria-current={
               currentPath === "/docs/installation" ? "page" : undefined
             }
@@ -122,7 +122,7 @@ const onComponentsPage =
             Docs
           </a>
           <a
-            href="/docs/components/"
+            href="/docs/components"
             aria-current={
               currentPath === "/docs/components" ? "page" : undefined
             }
@@ -134,7 +134,7 @@ const onComponentsPage =
             Components
           </a>
           <a
-            href="/create/"
+            href="/create"
             aria-current={currentPath === "/create" ? "page" : undefined}
             class="text-muted-foreground transition-colors hover:text-foreground aria-[current=page]:text-foreground"
           >

@@ -1,0 +1,14 @@
+{
+  "$schema": "https://unpkg.com/wrangler@4.177.0/config-schema.json",
+  // Has to match the Worker's name in the Cloudflare dashboard.
+  "name": "solid-ui",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  // Required by `wrangler preview`, even without settings of its own.
+  "previews": {},
+  "assets": {
+    "directory": "./dist",
+    // Serves /docs/x and redirects /docs/x/ to it, so links need no slash.
+    "html_handling": "drop-trailing-slash"
+  }
+}

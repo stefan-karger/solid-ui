@@ -5,11 +5,11 @@ description: A message field with attachments, mentions, commands and a send but
 
 <ComponentPreview name="ai-prompt-input-demo" previewClassName="h-auto" />
 
-Prompt Input is the field the person types into to message the agent. It is an [Input Group](/docs/components/input-group/) with a textarea, an attach button, the [Model Selector](/docs/ai-elements/model-selector/) menus and a send button. Attached files show as [Attachment](/docs/components/attachment/) chips above the text.
+Prompt Input is the field the person types into to message the agent. It is an [Input Group](/docs/components/input-group) with a textarea, an attach button, the [Model Selector](/docs/ai-elements/model-selector) menus and a send button. Attached files show as [Attachment](/docs/components/attachment) chips above the text.
 
 ## Installation
 
-Prompt Input is built with the [Input Group](/docs/components/input-group/), [Attachment](/docs/components/attachment/) and [Dropdown Menu](/docs/components/dropdown-menu/) components.
+Prompt Input is built with the [Input Group](/docs/components/input-group), [Attachment](/docs/components/attachment) and [Dropdown Menu](/docs/components/dropdown-menu) components.
 
 <CodeTabs>
 
@@ -94,11 +94,11 @@ import {
 
 ## Attachments
 
-The attach button opens a hidden file input, held in `fileInput` by its `ref`. Show each file as an [Attachment](/docs/components/attachment/) in an addon with `align="block-start"`, with a button to remove it.
+The attach button opens a hidden file input, held in `fileInput` by its `ref`. Show each file as an [Attachment](/docs/components/attachment) in an addon with `align="block-start"`, with a button to remove it.
 
 ## Model and Effort
 
-Put the two [Model Selector](/docs/ai-elements/model-selector/) menus in the `block-end` addon, between the attach and send buttons. Move `ml-auto` from the send button to the first menu trigger, so both menus sit next to the send button.
+Put the two [Model Selector](/docs/ai-elements/model-selector) menus in the `block-end` addon, between the attach and send buttons. Move `ml-auto` from the send button to the first menu trigger, so both menus sit next to the send button.
 
 ## Keyboard
 
@@ -121,7 +121,7 @@ import { isComposing } from "@ui-sdk/core"
 
 ## Mentions and Commands
 
-To suggest files after `@` and skills after `/`, replace the textarea with a [Token Input](/docs/components/token-input/). A chosen file or skill stays in one piece in the text.
+To suggest files after `@` and skills after `/`, replace the textarea with a [Token Input](/docs/components/token-input). A chosen file or skill stays in one piece in the text.
 
 <ComponentPreview name="ai-prompt-input-mentions" previewClassName="h-auto" />
 
@@ -147,7 +147,7 @@ npx solidui-cli@latest add input-group token-input
 - **Enter** chooses a suggestion while the menu is open, and sends otherwise. No key handler is needed.
 - **The value** is an array of text and tokens. Find the files with `value.filter((part) => typeof part !== "string" && part.type === "file")`, and send the text with `toLabel(value)`.
 - **Slow files.** Return a promise from the menu's `onSelect`, and the token is pending until it settles.
-- **Icons and remove buttons.** Pass `renderToken`, as in [Custom Tokens](/docs/components/token-input/#custom-tokens).
+- **Icons and remove buttons.** Pass `renderToken`, as in [Custom Tokens](/docs/components/token-input#custom-tokens).
 
 ## AI SDK
 

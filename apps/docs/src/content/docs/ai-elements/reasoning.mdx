@@ -11,7 +11,7 @@ Reasoning is built with `Trace` with a `TraceCollapsible` for the thinking.
 
 ## Installation
 
-Reasoning is built with the [Trace](/docs/components/trace/) component.
+Reasoning is built with the [Trace](/docs/components/trace) component.
 
 <CodeTabs>
 
@@ -99,7 +99,7 @@ The AI SDK does not time reasoning. Measure it on the server, send it as message
 
 ## AI SDK
 
-Render each `reasoning` part as a line. It starts as a plain `TraceLine` and becomes a `TraceCollapsible` once text arrives, so there is nothing to open before the model has written anything. It opens while the model thinks and closes when it finishes. If the person opens or closes it, their choice wins. See [Open State](/docs/components/trace/#open-state).
+Render each `reasoning` part as a line. It starts as a plain `TraceLine` and becomes a `TraceCollapsible` once text arrives, so there is nothing to open before the model has written anything. It opens while the model thinks and closes when it finishes. If the person opens or closes it, their choice wins. See [Open State](/docs/components/trace#open-state).
 
 ```tsx showLineNumbers
 function ReasoningLine(props: { text: string; running: boolean }) {
@@ -168,4 +168,4 @@ Keep every export, with the same name and props, so the code that imports it kee
 
 ## API Reference
 
-See [Trace](/docs/components/trace/#api-reference).
+See [Trace](/docs/components/trace#api-reference).

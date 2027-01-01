@@ -20,7 +20,9 @@ function loadItem(key: string) {
 
 // Shows each registry source in the page's style once an appearance event
 // reports it. The appearance control applies the saved style when it mounts,
-// which covers the first load. Returns the listener's cleanup.
+// which covers the first load. On a slow connection that can be before the
+// whole page has arrived, so the sources are checked again once it has. Returns
+// the listeners' cleanup.
 export function initializeSourceThemes() {
   const update = async () => {
     const style = document.documentElement.dataset.docsStyle
@@ -77,5 +79,9 @@ export function initializeSourceThemes() {
   }
   const listener = () => void update()
   window.addEventListener("solid-ui:appearance", listener)
-  return () => window.removeEventListener("solid-ui:appearance", listener)
+  document.addEventListener("DOMContentLoaded", listener)
+  return () => {
+    window.removeEventListener("solid-ui:appearance", listener)
+    document.removeEventListener("DOMContentLoaded", listener)
+  }
 }

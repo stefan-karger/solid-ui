@@ -1,0 +1,6 @@
+/*
+  Access-Control-Allow-Origin: *
+
+# Every file name here contains a content hash.
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable

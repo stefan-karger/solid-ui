@@ -64,7 +64,7 @@ Compare the diff and merge back your own edits. Components that were renamed or 
 
 ### Update your component usage
 
-The components follow UI SDK's API now. Update the places that use the props in [API changes](#api-changes), then check each page in the [components](/docs/components/) docs for its parts.
+The components follow UI SDK's API now. Update the places that use the props in [API changes](#api-changes), then check each page in the [components](/docs/components) docs for its parts.
 
 ### Remove the old packages
 
@@ -74,7 +74,7 @@ Uninstall the packages Solid UI 0.7 installed and nothing else uses:
 npm uninstall @kobalte/core @corvu/drawer @corvu/otp-field @corvu/resizable @ark-ui/solid cmdk-solid solid-sonner embla-carousel-solid chart.js tailwindcss-animate
 ```
 
-Keep `solid-sonner` if you add [Sonner](/docs/components/sonner/) again. It needs solid-sonner 1 for Solid 2, and `add sonner` offers to upgrade an older version.
+Keep `solid-sonner` if you add [Sonner](/docs/components/sonner) again. It needs solid-sonner 1 for Solid 2, and `add sonner` offers to upgrade an older version.
 
 </Steps>
 
@@ -96,14 +96,14 @@ Object values still work through `itemToValue` and `itemToLabel`.
 
 ## Renamed and removed components
 
-| solidui-cli 0.7                                              | Now                                                                                                           |
-| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------- |
-| `text-field`                                                 | [Input](/docs/components/input/), [Textarea](/docs/components/textarea/) and [Field](/docs/components/field/) |
-| `otp-field`                                                  | [Input OTP](/docs/components/input-otp/)                                                                      |
-| `sonner`                                                     | [Sonner](/docs/components/sonner/) on solid-sonner 1, or [Toast](/docs/components/toast/) built from UI SDK   |
-| `date-picker`                                                | [Date Picker](/docs/components/date-picker/), composed from Calendar and Popover                              |
-| `callout`                                                    | [Alert](/docs/components/alert/)                                                                              |
-| `number-field`                                               | [Number Field](/docs/components/number-field/)                                                                |
-| `timeline`                                                   | [Timeline](/docs/components/timeline/)                                                                        |
-| `charts`                                                     | Not available yet                                                                                             |
-| `badge-delta`, `bar-list`, `flex`, `grid`, `progress-circle` | Removed; use Tailwind CSS layouts or keep your copies                                                         |
+| solidui-cli 0.7                                              | Now                                                                                                        |
+| ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
+| `text-field`                                                 | [Input](/docs/components/input), [Textarea](/docs/components/textarea) and [Field](/docs/components/field) |
+| `otp-field`                                                  | [Input OTP](/docs/components/input-otp)                                                                    |
+| `sonner`                                                     | [Sonner](/docs/components/sonner) on solid-sonner 1, or [Toast](/docs/components/toast) built from UI SDK  |
+| `date-picker`                                                | [Date Picker](/docs/components/date-picker), composed from Calendar and Popover                            |
+| `callout`                                                    | [Alert](/docs/components/alert)                                                                            |
+| `number-field`                                               | [Number Field](/docs/components/number-field)                                                              |
+| `timeline`                                                   | [Timeline](/docs/components/timeline)                                                                      |
+| `charts`                                                     | Not available yet                                                                                          |
+| `badge-delta`, `bar-list`, `flex`, `grid`, `progress-circle` | Removed; use Tailwind CSS layouts or keep your copies                                                      |
