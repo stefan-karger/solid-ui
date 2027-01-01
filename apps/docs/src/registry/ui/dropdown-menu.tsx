@@ -28,7 +28,7 @@ const DropdownMenuContent = (props: DropdownMenuContentProps) => (
     <MenuPrimitive.MenuContent
       {...props}
       class={cn(
-        "cn-dropdown-menu-content cn-menu-target cn-menu-translucent z-50 max-h-(--available-height) min-w-32 origin-(--transform-origin) overflow-x-hidden overflow-y-auto outline-none data-closed:overflow-hidden",
+        "cn-dropdown-menu-content cn-menu-target cn-menu-translucent z-50 max-h-(--available-height) min-w-32 origin-(--transform-origin) overflow-x-hidden overflow-y-auto outline-hidden data-closed:overflow-hidden",
         props.class
       )}
     />
@@ -81,7 +81,7 @@ const DropdownMenuItem = (rawProps: DropdownMenuItemProps) => {
       data-inset={local.inset}
       data-variant={local.variant}
       class={cn(
-        "cn-dropdown-menu-item group/dropdown-menu-item relative flex cursor-default items-center outline-hidden select-none data-inset:pl-8 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+        "cn-dropdown-menu-item group/dropdown-menu-item relative flex cursor-default items-center outline-none select-none data-inset:pl-8 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
         local.class
       )}
       {...others}
@@ -106,7 +106,7 @@ const DropdownMenuSubTrigger = (props: DropdownMenuSubTriggerProps) => {
     <MenuPrimitive.MenuSubTrigger
       data-inset={props.inset}
       class={cn(
-        "cn-dropdown-menu-sub-trigger flex cursor-default items-center outline-hidden select-none data-inset:pl-8 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+        "cn-dropdown-menu-sub-trigger flex cursor-default items-center outline-none select-none data-inset:pl-8 [&_svg]:pointer-events-none [&_svg]:shrink-0",
         props.class
       )}
       {...others}
@@ -131,7 +131,7 @@ const DropdownMenuSubContent = (props: DropdownMenuSubContentProps) => (
     <MenuPrimitive.MenuSubContent
       {...props}
       class={cn(
-        "cn-dropdown-menu-sub-content cn-menu-target cn-menu-translucent z-50 max-h-(--available-height) min-w-32 origin-(--transform-origin) overflow-x-hidden overflow-y-auto outline-none data-closed:overflow-hidden",
+        "cn-dropdown-menu-sub-content cn-menu-target cn-menu-translucent z-50 max-h-(--available-height) min-w-32 origin-(--transform-origin) overflow-x-hidden overflow-y-auto outline-hidden data-closed:overflow-hidden",
         props.class
       )}
     />
@@ -152,7 +152,7 @@ const DropdownMenuCheckboxItem = (props: DropdownMenuCheckboxItemProps) => {
     <MenuPrimitive.MenuCheckboxItem
       value={props.value ?? value}
       class={cn(
-        "cn-dropdown-menu-checkbox-item relative flex cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+        "cn-dropdown-menu-checkbox-item relative flex cursor-default items-center outline-none select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
         props.class
       )}
       {...others}
@@ -186,7 +186,7 @@ const DropdownMenuRadioItem = (props: DropdownMenuRadioItemProps) => {
   return (
     <MenuPrimitive.MenuRadioItem
       class={cn(
-        "cn-dropdown-menu-radio-item relative flex cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+        "cn-dropdown-menu-radio-item relative flex cursor-default items-center outline-none select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
         props.class
       )}
       {...others}

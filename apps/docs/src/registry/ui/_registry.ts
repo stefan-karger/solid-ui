@@ -78,8 +78,8 @@ export const ui: Registry["items"] = [
   {
     name: "phone-input",
     type: "registry:ui",
-    dependencies: ["libphonenumber-js"],
-    registryDependencies: ["combobox", "input-group"],
+    dependencies: ["@ui-sdk/solid", "@ui-sdk/core", "libphonenumber-js"],
+    registryDependencies: ["input-group", "select"],
     files: [{ path: "ui/phone-input.tsx", type: "registry:ui" }]
   },
   {
@@ -686,10 +686,10 @@ export const ui: Registry["items"] = [
     ]
   },
   {
-    registryDependencies: [],
     name: "select",
     type: "registry:ui",
     dependencies: ["@ui-sdk/solid", "@ui-sdk/core"],
+    registryDependencies: ["input-group"],
     files: [
       {
         path: "ui/select.tsx",

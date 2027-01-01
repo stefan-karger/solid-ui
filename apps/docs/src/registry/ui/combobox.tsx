@@ -110,7 +110,7 @@ const ComboboxContent = (
     align="start"
     {...props}
     class={cn(
-      "cn-combobox-content cn-menu-target cn-menu-translucent group/combobox-content relative z-50 max-h-(--available-height) w-(--anchor-width) max-w-(--available-width) min-w-[calc(var(--anchor-width)+--spacing(7))] origin-(--transform-origin) [--list-height:var(--available-height)] [[data-slot=combobox-chips]~&]:min-w-(--anchor-width)",
+      "cn-combobox-content cn-menu-target cn-menu-translucent group/combobox-content relative z-50 max-h-(--available-height) w-(--anchor-width) max-w-(--available-width) min-w-[calc(var(--anchor-width)+--spacing(7))] origin-(--transform-origin) outline-hidden [--list-height:var(--available-height)] [[data-slot=combobox-chips]~&]:min-w-(--anchor-width)",
       props.class
     )}
   />
@@ -133,7 +133,7 @@ const ComboboxList = (
   />
 )
 const itemClass =
-  "cn-combobox-item relative flex w-full cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0"
+  "cn-combobox-item relative flex w-full cursor-default items-center outline-none select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0"
 const ComboboxItem = (
   props: Omit<
     ComponentProps<typeof ComboboxPrimitive.ComboboxItem>,

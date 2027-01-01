@@ -33,7 +33,6 @@ const rawRegistryFiles = Object.fromEntries(
 const registryDocsMetaSchema = z
   .object({
     previewEntry: z.string().optional(),
-    clientOnly: z.boolean().optional(),
     blockPreview: z.boolean().optional()
   })
   .strict()
@@ -55,7 +54,6 @@ export type PreviewDescriptor = {
   type: "registry:example" | "registry:component" | "registry:block"
   moduleId: string
   filePath: string
-  clientOnly: boolean
   blockPreview: boolean
 }
 
@@ -106,11 +104,6 @@ export function validateRegistryCatalog(
     ) {
       throw new Error(
         `[registry] Item "${item.name}" meta.docs.previewEntry "${docsMeta.previewEntry}" is not a declared file`
-      )
-    }
-    if (docsMeta?.clientOnly !== undefined && !previewTypes.has(item.type)) {
-      throw new Error(
-        `[registry] Item "${item.name}" uses clientOnly but is not previewable`
       )
     }
     if (docsMeta?.blockPreview !== undefined && !previewTypes.has(item.type)) {
@@ -183,7 +176,6 @@ export function resolvePreview(name: string): PreviewDescriptor {
     type,
     moduleId: toRegistryModuleId(normalizedPath, name),
     filePath: file.path,
-    clientOnly: docsMeta?.clientOnly ?? false,
     blockPreview: type === "registry:block" || (docsMeta?.blockPreview ?? false)
   }
 }

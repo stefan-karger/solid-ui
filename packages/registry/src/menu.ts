@@ -14,7 +14,10 @@ export const MENU_MARKERS = ["cn-menu-target", "cn-menu-translucent"] as const
 export const MENU_TRANSLUCENT_CLASSES =
   "relative animate-none! bg-popover/70 before:pointer-events-none before:absolute before:inset-0 before:-z-1 before:rounded-[inherit] before:backdrop-blur-2xl before:backdrop-saturate-150 [&_*]:data-[slot$=-item]:focus:bg-foreground/10 [&_*]:data-[slot$=-item]:data-highlighted:bg-foreground/10 [&_*]:data-[slot$=-separator]:bg-foreground/5 [&_*]:data-[slot$=-trigger]:focus:bg-foreground/10 [&_*]:data-[slot$=-trigger]:aria-expanded:bg-foreground/10! [&_*]:data-[variant=destructive]:[&_*]:text-accent-foreground! [&_*]:data-[variant=destructive]:text-accent-foreground! [&_*]:data-[variant=destructive]:focus:bg-foreground/10!"
 
-const STRING_LITERAL = /(["'`])(?:\\.|(?!\1)[\s\S])*?\1/g
+// Quoted strings end on their line, so an apostrophe in a comment can't pair
+// with one further down.
+export const STRING_LITERAL =
+  /(["'])(?:\\.|(?!\1)[^\\\n])*\1|`(?:\\.|[^\\`])*`/g
 const MARKER = /(?:^|\s)cn-menu-(?:target|translucent)(?=\s|$)/
 
 // Resolves the markers for a menu color: an inverted menu takes the `dark`
@@ -24,7 +27,8 @@ export function transformMenu(source: string, menuColor: MenuColor): string {
   const inverted = menuColor.startsWith("inverted")
   const translucent = menuColor.endsWith("translucent")
 
-  return source.replace(STRING_LITERAL, (literal, quote: string) => {
+  return source.replace(STRING_LITERAL, (literal) => {
+    const quote = literal[0]
     const value = literal.slice(1, -1)
     if (!MARKER.test(value)) return literal
     if (quote === "`" && value.includes("${")) {

@@ -22,11 +22,14 @@ const DeltaBar = (rawProps: DeltaBarProps) => {
   }
   const indicatorToneClass = () =>
     tone() === "positive"
-      ? "bg-green-500 dark:bg-green-400"
-      : "bg-red-500 dark:bg-red-400"
+      ? "bg-green-500 dark:bg-green-400 forced-colors:bg-[Highlight]!"
+      : "bg-red-500 dark:bg-red-400 forced-colors:bg-[Highlight]!"
   return (
     <div
-      class={cn("cn-delta-bar relative flex w-full items-center", local.class)}
+      class={cn(
+        "cn-delta-bar relative flex w-full items-center forced-colors:outline",
+        local.class
+      )}
       data-slot="delta-bar"
       role="meter"
       {...others}
@@ -48,7 +51,9 @@ const DeltaBar = (rawProps: DeltaBarProps) => {
       <div
         class={cn(
           "cn-delta-bar-marker z-10",
-          value() === 0 ? "bg-muted" : indicatorToneClass()
+          value() === 0
+            ? "bg-muted forced-colors:bg-[CanvasText]"
+            : indicatorToneClass()
         )}
         data-slot="delta-bar-marker"
         data-tone={tone()}

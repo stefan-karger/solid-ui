@@ -1,5 +1,29 @@
 # docs
 
+## 1.10.0
+
+### Minor Changes
+
+- [#320](https://github.com/stefan-karger/solid-ui/pull/320) [`ee34fdc`](https://github.com/stefan-karger/solid-ui/commit/ee34fdc9eccdcdd365ccb33b79ba07c78194d79c) Thanks [@stefan-karger](https://github.com/stefan-karger)! - **Select** can filter a long list: pass a `SelectInput` and a `SelectEmpty` to `search` on `SelectContent`. Items show icons and other markup again, not only their text.
+
+  **Phone Input** builds its country list on that Select. Enter picks the first match, and in Safari the number field takes focus after choosing a country.
+
+### Patch Changes
+
+- [#328](https://github.com/stefan-karger/solid-ui/pull/328) [`2ff5e06`](https://github.com/stefan-karger/solid-ui/commit/2ff5e065a1e2c86581a85c330f0cf23f97d330fc) Thanks [@stefan-karger](https://github.com/stefan-karger)! - Keyboard focus and the highlighted item of menus and lists stay visible with forced colors (Windows high contrast). The rule is in `solid-ui.css`: run `npx solidui-cli init --force` to update it in an existing project.
+
+  The choices of a **Questionnaire** show their focus ring.
+
+- [#330](https://github.com/stefan-karger/solid-ui/pull/330) [`cb83d8a`](https://github.com/stefan-karger/solid-ui/commit/cb83d8af397912314b9fee2dac801c1ee3ad0eba) Thanks [@stefan-karger](https://github.com/stefan-karger)! - Forced colors (Windows high contrast) show the remaining parts that vanished: the edge of dialogs, menus, tooltips and **Card**, the lines of **Separator**, **Resizable**, **Stepper** and **Timeline**, the bars of **Scroll Area**, **Delta Bar** and **Gantt**, and the current item of **Pagination**, **Stepper**, **Tree** and **Sidebar**. Menu items no longer have an outline each, only the highlighted one.
+
+- [#329](https://github.com/stefan-karger/solid-ui/pull/329) [`9f7978f`](https://github.com/stefan-karger/solid-ui/commit/9f7978f303a4205641357052b56d6b570e9d64e8) Thanks [@stefan-karger](https://github.com/stefan-karger)! - Forced colors (Windows high contrast) keep showing what is chosen and how far something is: the dot of a **Radio Group** and **Questionnaire**, the bar of **Progress**, **Slider** and **Switch**, and the chosen item of **Tabs**, **Toggle**, **Toggle Group** and **Calendar**.
+
+- [#327](https://github.com/stefan-karger/solid-ui/pull/327) [`137714a`](https://github.com/stefan-karger/solid-ui/commit/137714aefed714c2675a99cb4705d4fbd7d9c50b) Thanks [@stefan-karger](https://github.com/stefan-karger)! - Invalid controls show keyboard focus again: the ring takes the focus color while the border stays red. This covers **Input**, **Textarea**, **Select**, **Native Select**, **Checkbox**, **Radio Group**, **Switch**, **Button**, **Combobox**, **Input Group**, **Questionnaire** and **Signature Pad** in every style, in light and dark mode.
+
+- [#326](https://github.com/stefan-karger/solid-ui/pull/326) [`55c4c1b`](https://github.com/stefan-karger/solid-ui/commit/55c4c1bca4acb2fd4ae6ebe45e01d226313c189f) Thanks [@stefan-karger](https://github.com/stefan-karger)! - Installed components no longer carry conflicting classes. **Autocomplete** and the search field of a **Select** show one focus ring instead of two, and the month and year menus of **Calendar** have the right corners in Lyra and Sera.
+
+- [#322](https://github.com/stefan-karger/solid-ui/pull/322) [`6b7e68d`](https://github.com/stefan-karger/solid-ui/commit/6b7e68d7e06cf26c039ab7a756b810ea5625acbe) Thanks [@stefan-karger](https://github.com/stefan-karger)! - The first **Button Group** and **Dialog** examples render on the server like all others. The Button Group example on the Button page no longer fails to load now and then.
+
 ## 1.9.0
 
 ### Minor Changes

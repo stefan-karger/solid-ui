@@ -390,7 +390,7 @@ const StepperSeparator = (props: StepperSeparatorProps) => (
     data-slot="stepper-separator"
     {...props}
     class={cn(
-      "cn-stepper-separator bg-border transition-colors group-last/stepper-item:hidden group-data-completed/stepper-item:bg-primary group-data-[orientation=horizontal]/stepper-item:h-px group-data-[orientation=horizontal]/stepper-item:min-w-4 group-data-[orientation=horizontal]/stepper-item:flex-1 group-data-[orientation=vertical]/stepper-item:absolute group-data-[orientation=vertical]/stepper-item:w-px",
+      "cn-stepper-separator bg-border transition-colors group-last/stepper-item:hidden group-data-completed/stepper-item:bg-primary group-data-[orientation=horizontal]/stepper-item:h-px group-data-[orientation=horizontal]/stepper-item:min-w-4 group-data-[orientation=horizontal]/stepper-item:flex-1 group-data-[orientation=vertical]/stepper-item:absolute group-data-[orientation=vertical]/stepper-item:w-px forced-colors:bg-[CanvasText]!",
       props.class
     )}
   />

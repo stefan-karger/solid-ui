@@ -6,7 +6,7 @@ const Skeleton = (props: ComponentProps<"div">) => (
   <div
     data-slot="skeleton"
     {...props}
-    class={cn("cn-skeleton animate-pulse", props.class)}
+    class={cn("cn-skeleton animate-pulse forced-colors:outline", props.class)}
   />
 )
 

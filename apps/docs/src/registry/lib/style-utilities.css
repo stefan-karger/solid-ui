@@ -30,6 +30,29 @@
 @custom-variant data-horizontal (&:where([data-orientation="horizontal"]));
 @custom-variant data-vertical (&:where([data-orientation="vertical"]));
 
+/* Forced colors (Windows high contrast) drop the shadows that draw focus rings
+   and the backgrounds that mark a highlighted or chosen item. */
+@layer base {
+  @media (forced-colors: active) {
+    :focus-visible,
+    [data-highlighted] {
+      outline: 2px solid Highlight !important;
+    }
+    [role="tab"][aria-selected="true"],
+    [aria-pressed="true"],
+    [data-slot="pagination-link"][aria-current="page"],
+    [data-slot="stepper-indicator"][data-current],
+    [data-slot="tree-label"]:is([data-selected], [data-current]),
+    [data-slot^="sidebar-menu"][data-active],
+    [data-slot="calendar-day"][aria-selected="true"] {
+      forced-color-adjust: none;
+      background: Highlight !important;
+      color: HighlightText !important;
+      outline-color: CanvasText !important;
+    }
+  }
+}
+
 @theme inline {
   --animate-accordion-down: solid-accordion-down var(--tw-duration, 0.2s)
     ease-out;

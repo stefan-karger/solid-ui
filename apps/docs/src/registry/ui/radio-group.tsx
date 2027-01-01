@@ -29,7 +29,7 @@ const RadioGroupItem = (props: RadioGroupItemProps) => (
     )}
   >
     <RadioPrimitive.RadioIndicator class="cn-radio-group-indicator">
-      <span class="cn-radio-group-indicator-icon" />
+      <span class="cn-radio-group-indicator-icon forced-colors:bg-[CanvasText]" />
     </RadioPrimitive.RadioIndicator>
   </RadioPrimitive.Radio>
 )

@@ -97,7 +97,7 @@ const TokenInputMenu = <T = string,>(props: TokenInputMenuProps<T>) => {
         sideOffset={6}
         align="start"
         class={cn(
-          "cn-token-input-menu cn-menu-target cn-menu-translucent group/token-input-menu relative z-50 max-h-(--available-height) max-w-(--available-width) origin-(--transform-origin) [--list-height:var(--available-height)]",
+          "cn-token-input-menu cn-menu-target cn-menu-translucent group/token-input-menu relative z-50 max-h-(--available-height) max-w-(--available-width) origin-(--transform-origin) outline-hidden [--list-height:var(--available-height)]",
           props.class
         )}
       >
@@ -172,7 +172,7 @@ const TokenInputMenuItem = <T = string,>(props: TokenInputMenuItemProps<T>) => (
   <TriggerMenuPrimitive.TriggerMenuItem
     {...props}
     class={cn(
-      "cn-token-input-menu-item relative flex w-full cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+      "cn-token-input-menu-item relative flex w-full cursor-default items-center outline-none select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
       props.class
     )}
   />

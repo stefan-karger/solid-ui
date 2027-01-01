@@ -1,5 +1,6 @@
 import { expect, test, type Locator, type Page } from "@playwright/test"
 
+import { styles } from "../packages/registry/src/styles"
 import { switchAppearance } from "./appearance"
 
 // What the registry components add to UI SDK, which tests its own keyboard,
@@ -512,12 +513,95 @@ test("combobox popup searches right away and leaves the focus where you click", 
   await expect(other).toBeFocused()
 })
 
+test("a select finds and shows items by their text", async ({ page }) => {
+  const preview = await example(page, "select", "select-search")
+  const trigger = preview.getByRole("combobox", {
+    name: "Language",
+    exact: true
+  })
+  await trigger.click()
+  await page.keyboard.type("ger")
+  await expect(page.getByRole("option")).toHaveText(["German"])
+  await page.keyboard.press("Enter")
+  await expect(trigger).toHaveText("German")
+})
+
+test("an invalid select shows its focus in every style", async ({ page }) => {
+  await page.goto("/docs/components/select/")
+  const trigger = page.locator('[data-slot="select-trigger"][aria-invalid]')
+  // Sera changes its border, the other styles their ring.
+  const look = () =>
+    trigger.evaluate((element) => {
+      element.style.transition = "none"
+      const { borderColor, boxShadow } = getComputedStyle(element)
+      return `${borderColor} ${boxShadow}`
+    })
+
+  for (const style of styles)
+    for (const mode of ["light", "dark"] as const) {
+      await switchAppearance(page, style, mode)
+      await trigger.blur()
+      const atRest = await look()
+      await trigger.focus()
+      expect(await look(), `${style} ${mode}`).not.toBe(atRest)
+    }
+})
+
+test("forced colors outline the focused control and the highlighted item", async ({
+  page
+}) => {
+  await page.emulateMedia({ forcedColors: "active" })
+  const select = await example(page, "select")
+  const trigger = select.locator('[data-slot="select-trigger"]')
+  await expect(trigger).toHaveCSS("outline-style", "none")
+  await trigger.press("Enter")
+  await page.keyboard.press("ArrowDown")
+  const color = (item: Locator) =>
+    item.first().evaluate((element) => getComputedStyle(element).outlineColor)
+  const items = page.getByRole("option")
+  expect(await color(items.and(page.locator("[data-highlighted]")))).not.toBe(
+    await color(items.and(page.locator(":not([data-highlighted])")))
+  )
+  await page.keyboard.press("Escape")
+  await expect(trigger).toHaveCSS("outline-style", "solid")
+
+  // The focused button of a choice is invisible, so the choice shows it.
+  const form = await example(page, "questionnaire")
+  const choice = form.locator('[data-slot="questionnaire-choice"]').first()
+  await choice.getByRole("radio").focus()
+  await expect(choice).toHaveCSS("outline-style", "solid")
+})
+
+test("forced colors mark what is chosen", async ({ page }) => {
+  await page.emulateMedia({ forcedColors: "active" })
+  const background = (element: Locator) =>
+    element.first().evaluate((node) => getComputedStyle(node).backgroundColor)
+
+  const calendar = await example(page, "calendar")
+  const day = calendar.locator('[data-slot="calendar-day"]')
+  expect(await background(day.and(page.locator("[data-selected]")))).not.toBe(
+    await background(day.and(page.locator(":not([data-selected])")))
+  )
+
+  const radios = await example(page, "radio-group")
+  const radio = radios.getByRole("radio", { checked: true })
+  expect(
+    await background(radio.locator('[data-slot="radio-indicator"] > span'))
+  ).not.toBe(await background(radio))
+
+  const pagination = await example(page, "pagination")
+  const link = pagination.locator('[data-slot="pagination-link"]')
+  expect(await background(link.and(page.locator("[aria-current]")))).not.toBe(
+    await background(link.and(page.locator(":not([aria-current])")))
+  )
+})
+
 test("phone input formats a number and follows its country", async ({
   page
 }) => {
   const preview = await example(page, "phone-input", "phone-input-demo")
   const number = preview.getByLabel("Phone", { exact: true })
-  const country = preview.getByRole("button", { name: /^Country: / })
+  const country = preview.getByRole("combobox", { name: /^Country: / })
   const saved = preview.locator('[data-slot="field-description"]')
 
   // The bracket and dash of the format don't stop deleting.
@@ -538,12 +622,15 @@ test("phone input formats a number and follows its country", async ({
   await expect(country).toHaveAccessibleName("Country: Germany")
   await country.click()
   await page.keyboard.type("+43")
-  await page.getByRole("option", { name: "Austria" }).click()
+  await expect(page.getByRole("option")).toContainText("Austria+43")
+  await page.keyboard.press("Enter")
   await expect(number).toBeFocused()
   await expect(saved).toHaveText("Saved as +4315123456789")
 
-  await country.click()
+  // The search is emptied once the list has closed.
   const list = page.getByRole("listbox")
+  await expect(list).toBeHidden()
+  await country.click()
   await list.hover()
   await page.mouse.wheel(0, 400)
   await expect

@@ -23,7 +23,7 @@ const Switch = (props: SwitchProps) => {
     >
       <SwitchPrimitive.SwitchThumb
         class={cn(
-          "cn-switch-thumb pointer-events-none block rounded-[inherit] ring-0 transition-transform"
+          "cn-switch-thumb pointer-events-none block rounded-[inherit] ring-0 transition-transform forced-colors:bg-[CanvasText]!"
         )}
       />
     </SwitchPrimitive.Switch>

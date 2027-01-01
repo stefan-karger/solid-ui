@@ -29,14 +29,14 @@ const Slider = (props: SliderProps) => {
       )}
     >
       <SliderPrimitive.SliderControl class="cn-slider relative flex w-full touch-none items-center select-none data-[orientation=vertical]:h-full data-[orientation=vertical]:w-auto data-[orientation=vertical]:flex-col data-disabled:opacity-50">
-        <SliderPrimitive.SliderTrack class="cn-slider-track relative grow select-none">
-          <SliderPrimitive.SliderIndicator class="cn-slider-range data-[orientation=horizontal]:h-full data-[orientation=vertical]:w-full" />
+        <SliderPrimitive.SliderTrack class="cn-slider-track relative grow select-none forced-colors:outline">
+          <SliderPrimitive.SliderIndicator class="cn-slider-range data-[orientation=horizontal]:h-full data-[orientation=vertical]:w-full forced-colors:bg-[Highlight]" />
           <For each={Array.from({ length: thumbCount() }, (_, index) => index)}>
             {(index) => (
               <SliderPrimitive.SliderThumb
                 index={index}
                 aria-label={props.thumbLabels?.[index] ?? `Value ${index + 1}`}
-                class="cn-slider-thumb block shrink-0 select-none disabled:pointer-events-none disabled:opacity-50"
+                class="cn-slider-thumb block shrink-0 select-none disabled:pointer-events-none disabled:opacity-50 forced-colors:bg-[CanvasText]"
               />
             )}
           </For>
