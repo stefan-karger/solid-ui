@@ -31,7 +31,7 @@ const ContextMenuContent = (props: ContextMenuContentProps) => (
     <MenuPrimitive.MenuContent
       {...props}
       class={cn(
-        "cn-context-menu-content cn-menu-target cn-menu-translucent z-50 max-h-(--available-height) origin-(--transform-origin) overflow-x-hidden overflow-y-auto outline-none",
+        "cn-context-menu-content cn-menu-target cn-menu-translucent z-50 max-h-(--available-height) origin-(--transform-origin) overflow-x-hidden overflow-y-auto outline-hidden",
         props.class
       )}
     />
@@ -82,7 +82,7 @@ const ContextMenuItem = (rawProps: ContextMenuItemProps) => {
   return (
     <MenuPrimitive.MenuItem
       class={cn(
-        "group/context-menu-item cn-context-menu-item relative flex cursor-default items-center outline-hidden select-none data-inset:pl-8 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+        "group/context-menu-item cn-context-menu-item relative flex cursor-default items-center outline-none select-none data-inset:pl-8 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
         local.class
       )}
       data-inset={local.inset}
@@ -108,7 +108,7 @@ const ContextMenuSubTrigger = (props: ContextMenuSubTriggerProps) => {
   return (
     <MenuPrimitive.MenuSubTrigger
       class={cn(
-        "cn-context-menu-sub-trigger flex cursor-default items-center outline-hidden select-none data-inset:pl-8 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+        "cn-context-menu-sub-trigger flex cursor-default items-center outline-none select-none data-inset:pl-8 [&_svg]:pointer-events-none [&_svg]:shrink-0",
         props.class
       )}
       data-inset={props.inset}
@@ -143,7 +143,7 @@ const ContextMenuSubContent = (props: ContextMenuSubContentProps) => (
     <MenuPrimitive.MenuSubContent
       {...props}
       class={cn(
-        "cn-context-menu-content cn-context-menu-sub-content cn-context-menu-subcontent cn-menu-target cn-menu-translucent z-50 max-h-(--available-height) origin-(--transform-origin) overflow-x-hidden overflow-y-auto outline-none",
+        "cn-context-menu-content cn-context-menu-sub-content cn-context-menu-subcontent cn-menu-target cn-menu-translucent z-50 max-h-(--available-height) origin-(--transform-origin) overflow-x-hidden overflow-y-auto outline-hidden",
         props.class
       )}
     />
@@ -164,7 +164,7 @@ const ContextMenuCheckboxItem = (props: ContextMenuCheckboxItemProps) => {
     <MenuPrimitive.MenuCheckboxItem
       value={props.value ?? value}
       class={cn(
-        "cn-context-menu-checkbox-item relative flex cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+        "cn-context-menu-checkbox-item relative flex cursor-default items-center outline-none select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
         props.class
       )}
       {...others}
@@ -210,7 +210,7 @@ const ContextMenuRadioItem = (props: ContextMenuRadioItemProps) => {
   return (
     <MenuPrimitive.MenuRadioItem
       class={cn(
-        "cn-context-menu-radio-item relative flex cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+        "cn-context-menu-radio-item relative flex cursor-default items-center outline-none select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
         props.class
       )}
       {...others}

@@ -978,7 +978,7 @@ const GanttContent = <T extends GanttTask>(props: GanttContentProps<T>) => {
               }
             >
               <span
-                class="absolute inset-y-0 w-0.5 -translate-x-1/2 bg-destructive rtl:translate-x-1/2"
+                class="absolute inset-y-0 w-0.5 -translate-x-1/2 bg-destructive rtl:translate-x-1/2 forced-colors:bg-[CanvasText]"
                 style={{
                   "inset-inline-start": percent(
                     daysBetween(start(), gantt.today()!) + 0.5
@@ -1285,7 +1285,7 @@ const GanttBar = (props: {
       fallback={
         <span
           data-slot="gantt-summary"
-          class="absolute top-1/2 h-2 min-w-2 -translate-y-1/2 overflow-hidden rounded-full bg-[color-mix(in_oklab,var(--gantt-color)_30%,var(--background))] [--gantt-color:var(--primary)]"
+          class="absolute top-1/2 h-2 min-w-2 -translate-y-1/2 overflow-hidden rounded-full bg-[color-mix(in_oklab,var(--gantt-color)_30%,var(--background))] [--gantt-color:var(--primary)] forced-colors:outline"
           style={{
             ...color(),
             "inset-inline-start": props.start,
@@ -1294,7 +1294,7 @@ const GanttBar = (props: {
           }}
         >
           <span
-            class="block h-full bg-(--gantt-color)"
+            class="block h-full bg-(--gantt-color) forced-colors:bg-[CanvasText]"
             style={{ width: done() }}
           />
         </span>
@@ -1352,16 +1352,16 @@ const GanttBar = (props: {
           "inset-inline-start": props.start,
           width: width()
         }}
-        class="cn-gantt-bar group/bar pointer-events-auto absolute inset-y-1 flex scroll-ms-[calc(var(--gantt-pane)+1rem)] items-center overflow-clip bg-[color-mix(in_oklab,var(--gantt-color)_25%,var(--background))] text-start outline-none [--gantt-color:var(--primary)] focus-visible:ring-2 focus-visible:ring-ring data-action:z-10 data-baseline:bottom-2 data-milestone:justify-center data-milestone:overflow-visible data-milestone:bg-transparent data-refused:cursor-not-allowed data-refused:opacity-60 data-refused:ring-destructive data-refused:not-data-milestone:ring-2 data-[action=move]:shadow-lg"
+        class="cn-gantt-bar group/bar pointer-events-auto absolute inset-y-1 flex scroll-ms-[calc(var(--gantt-pane)+1rem)] items-center overflow-clip bg-[color-mix(in_oklab,var(--gantt-color)_25%,var(--background))] text-start outline-none [--gantt-color:var(--primary)] focus-visible:ring-2 focus-visible:ring-ring data-action:z-10 data-baseline:bottom-2 data-milestone:justify-center data-milestone:overflow-visible data-milestone:bg-transparent data-refused:cursor-not-allowed data-refused:opacity-60 data-refused:ring-destructive data-refused:not-data-milestone:ring-2 data-[action=move]:shadow-lg forced-colors:not-data-milestone:border"
       >
         <Show
           when={!isMilestone(props.task)}
           fallback={
-            <span class="size-3.5 shrink-0 rotate-45 rounded-[2px] bg-(--gantt-color) group-data-refused/bar:ring-2 group-data-refused/bar:ring-destructive" />
+            <span class="size-3.5 shrink-0 rotate-45 rounded-[2px] bg-(--gantt-color) group-data-refused/bar:ring-2 group-data-refused/bar:ring-destructive forced-colors:bg-[CanvasText]" />
           }
         >
           <span
-            class="absolute inset-y-0 start-0 bg-[color-mix(in_oklab,var(--gantt-color)_35%,transparent)]"
+            class="absolute inset-y-0 start-0 bg-[color-mix(in_oklab,var(--gantt-color)_35%,transparent)] forced-colors:bg-[Highlight]"
             style={{ width: done() }}
           />
           <Show when={!isOutside()}>

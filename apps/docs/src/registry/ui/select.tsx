@@ -100,7 +100,7 @@ const SelectContent = (
       align="center"
       {...rest}
       class={cn(
-        "cn-menu-target cn-menu-translucent relative z-50 w-(--anchor-width) origin-(--transform-origin)",
+        "cn-menu-target cn-menu-translucent relative z-50 w-(--anchor-width) origin-(--transform-origin) outline-hidden",
         isSearchable
           ? "cn-combobox-content [--list-height:var(--available-height)]"
           : "cn-select-content max-h-(--available-height) overflow-x-hidden overflow-y-auto",
@@ -160,7 +160,7 @@ const SelectItem = (
     <SelectPrimitive.SelectItem
       {...rest}
       class={cn(
-        "cn-select-item relative flex w-full cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+        "cn-select-item relative flex w-full cursor-default items-center outline-none select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
         props.class
       )}
     >

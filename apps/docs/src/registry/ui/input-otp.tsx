@@ -47,7 +47,7 @@ export function InputOTPSlot(
     <OTPInputPrimitive.OTPInputSlot
       {...props}
       class={cn(
-        "cn-input-otp-slot relative flex items-center justify-center data-fake-caret:after:absolute data-fake-caret:after:h-4 data-fake-caret:after:w-px data-fake-caret:after:animate-caret-blink data-fake-caret:after:bg-current data-active:z-10",
+        "cn-input-otp-slot relative flex items-center justify-center data-fake-caret:after:absolute data-fake-caret:after:h-4 data-fake-caret:after:w-px data-fake-caret:after:animate-caret-blink data-fake-caret:after:bg-current forced-colors:data-fake-caret:after:bg-[CanvasText] data-active:z-10 forced-colors:data-active:outline-2 forced-colors:data-active:outline-solid",
         props.class
       )}
     />

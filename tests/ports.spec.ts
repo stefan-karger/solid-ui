@@ -588,6 +588,12 @@ test("forced colors mark what is chosen", async ({ page }) => {
   expect(
     await background(radio.locator('[data-slot="radio-indicator"] > span'))
   ).not.toBe(await background(radio))
+
+  const pagination = await example(page, "pagination")
+  const link = pagination.locator('[data-slot="pagination-link"]')
+  expect(await background(link.and(page.locator("[aria-current]")))).not.toBe(
+    await background(link.and(page.locator(":not([aria-current])")))
+  )
 })
 
 test("phone input formats a number and follows its country", async ({

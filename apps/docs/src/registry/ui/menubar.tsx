@@ -38,7 +38,7 @@ const MenubarTrigger = (props: MenubarTriggerProps) => (
   <DropdownMenuTrigger
     {...props}
     class={cn(
-      "cn-menubar-trigger flex items-center outline-hidden select-none",
+      "cn-menubar-trigger flex items-center outline-none select-none",
       props.class
     )}
   />
@@ -76,7 +76,7 @@ const MenubarCheckboxItem = (props: MenubarCheckboxItemProps) => {
     <MenuPrimitive.MenuCheckboxItem
       value={props.value ?? value}
       class={cn(
-        "cn-menubar-checkbox-item relative flex cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+        "cn-menubar-checkbox-item relative flex cursor-default items-center outline-none select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
         props.class
       )}
       {...others}
@@ -120,7 +120,7 @@ const MenubarRadioItem = (props: MenubarRadioItemProps) => {
   return (
     <MenuPrimitive.MenuRadioItem
       class={cn(
-        "cn-menubar-radio-item relative flex cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+        "cn-menubar-radio-item relative flex cursor-default items-center outline-none select-none data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
         props.class
       )}
       {...others}
