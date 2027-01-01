@@ -355,7 +355,7 @@ export function QuestionnaireChoice(props: {
       >
         <span
           data-slot="questionnaire-choice-indicator-dot"
-          class="cn-questionnaire-choice-indicator-dot hidden rounded-full group-data-[type=checkbox]/questionnaire-choice:hidden group-data-checked/questionnaire-choice:block"
+          class="cn-questionnaire-choice-indicator-dot hidden rounded-full group-data-[type=checkbox]/questionnaire-choice:hidden group-data-checked/questionnaire-choice:block forced-colors:bg-[CanvasText]"
         />
         <svg
           width="24"

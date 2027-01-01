@@ -572,6 +572,24 @@ test("forced colors outline the focused control and the highlighted item", async
   await expect(choice).toHaveCSS("outline-style", "solid")
 })
 
+test("forced colors mark what is chosen", async ({ page }) => {
+  await page.emulateMedia({ forcedColors: "active" })
+  const background = (element: Locator) =>
+    element.first().evaluate((node) => getComputedStyle(node).backgroundColor)
+
+  const calendar = await example(page, "calendar")
+  const day = calendar.locator('[data-slot="calendar-day"]')
+  expect(await background(day.and(page.locator("[data-selected]")))).not.toBe(
+    await background(day.and(page.locator(":not([data-selected])")))
+  )
+
+  const radios = await example(page, "radio-group")
+  const radio = radios.getByRole("radio", { checked: true })
+  expect(
+    await background(radio.locator('[data-slot="radio-indicator"] > span'))
+  ).not.toBe(await background(radio))
+})
+
 test("phone input formats a number and follows its country", async ({
   page
 }) => {
