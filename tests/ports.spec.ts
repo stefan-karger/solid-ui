@@ -547,6 +547,31 @@ test("an invalid select shows its focus in every style", async ({ page }) => {
     }
 })
 
+test("forced colors outline the focused control and the highlighted item", async ({
+  page
+}) => {
+  await page.emulateMedia({ forcedColors: "active" })
+  const select = await example(page, "select")
+  const trigger = select.locator('[data-slot="select-trigger"]')
+  await expect(trigger).toHaveCSS("outline-style", "none")
+  await trigger.press("Enter")
+  await page.keyboard.press("ArrowDown")
+  const color = (item: Locator) =>
+    item.first().evaluate((element) => getComputedStyle(element).outlineColor)
+  const items = page.getByRole("option")
+  expect(await color(items.and(page.locator("[data-highlighted]")))).not.toBe(
+    await color(items.and(page.locator(":not([data-highlighted])")))
+  )
+  await page.keyboard.press("Escape")
+  await expect(trigger).toHaveCSS("outline-style", "solid")
+
+  // The focused button of a choice is invisible, so the choice shows it.
+  const form = await example(page, "questionnaire")
+  const choice = form.locator('[data-slot="questionnaire-choice"]').first()
+  await choice.getByRole("radio").focus()
+  await expect(choice).toHaveCSS("outline-style", "solid")
+})
+
 test("phone input formats a number and follows its country", async ({
   page
 }) => {
