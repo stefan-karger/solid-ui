@@ -15,7 +15,7 @@ import {
   LEGACY_CLI_VERSION,
   MIGRATION_URL
 } from "~/constants"
-import { findTailwindStylesheets } from "~/project/css"
+import { findTailwindStylesheets, importsTailwind } from "~/project/css"
 import { declaredRange, readPackageJson } from "~/project/package-json"
 import { findAppTsConfig, type TsConfigFile } from "~/project/tsconfig"
 import {
@@ -190,8 +190,15 @@ export function runInitPreflight(
   // Tailwind CSS 4 entry stylesheet.
   let tailwindCss: string | undefined
   if (options.css) {
-    if (existsSync(path.resolve(cwd, options.css))) tailwindCss = options.css
-    else error("missing-css", `${options.css} does not exist.`)
+    const file = path.resolve(cwd, options.css)
+    if (!existsSync(file))
+      error("missing-css", `${options.css} does not exist.`)
+    else if (!importsTailwind(readFileSync(file, "utf8")))
+      error(
+        "no-tailwind-css",
+        `${options.css} doesn't import Tailwind CSS. Add \`@import "tailwindcss";\` to it, or pass the stylesheet that has it.`
+      )
+    else tailwindCss = options.css
   } else {
     const stylesheets = findTailwindStylesheets(cwd)
     if (stylesheets.length === 1) tailwindCss = stylesheets[0]

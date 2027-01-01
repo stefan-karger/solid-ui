@@ -1,3 +1,5 @@
+import { CliError } from "~/utils/errors"
+
 // The app stylesheet needs two lines and keeps everything else:
 // - `@layer ui-sdk;` first, so app styles win over UI SDK's own CSS. A layer
 //   statement must come before the @import rules, hence the top of the file.
@@ -19,7 +21,10 @@ export function patchAppCss(css: string, file = "solid-ui.css") {
   )
   if (!importPattern.test(output)) {
     const match = TAILWIND_IMPORT.exec(output)
-    if (!match) throw new Error('The stylesheet has no @import "tailwindcss".')
+    if (!match)
+      throw new CliError(
+        'init needs `@import "tailwindcss";` on its own line in the app stylesheet, with the semicolon.'
+      )
     const end = match.index + match[0].length
     const separator = match[0].endsWith("\n") ? "" : eol
     output = `${output.slice(0, end)}${separator}${solidUiImport(file)}${eol}${output.slice(end)}`

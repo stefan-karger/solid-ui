@@ -13,6 +13,7 @@ Choose your icon library: Lucide, through its Solid 2 package `@lucide/solid`, o
 **init**
 
 - Asks which icon library to use after a named preset, saves it as `iconLibrary` in `components.json` and installs it. A preset code from the Create page carries its icon library.
+- Explains what is missing when the `--css` file doesn't import Tailwind CSS, instead of crashing after the dependencies are installed.
 
 **add**
 
