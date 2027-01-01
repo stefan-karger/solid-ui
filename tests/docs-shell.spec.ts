@@ -1,3 +1,4 @@
+import { existsSync, readdirSync } from "node:fs"
 import { readFile } from "node:fs/promises"
 
 import { expect, test, type Locator } from "@playwright/test"
@@ -76,6 +77,24 @@ test("gives pages a link preview image that exists @smoke", async ({
   const image = /<meta property="og:image" content="([^"]*)"/.exec(html)?.[1]
   expect(image).toMatch(/^https:\/\/www\.solid-ui\.com\/.+\.png$/)
   expect((await request.get(new URL(image!).pathname)).ok()).toBe(true)
+})
+
+// Cloudflare redirects a page URL that ends with a slash.
+test("links pages without a trailing slash", async () => {
+  const dist = "apps/docs/dist"
+  const pages = readdirSync(dist, { recursive: true, encoding: "utf8" })
+    .filter((file) => file.endsWith(".html"))
+    .map((file) => file.replaceAll("\\", "/"))
+  const slashed = new Set<string>()
+  for (const file of pages) {
+    const html = await readFile(`${dist}/${file}`, "utf8")
+    for (const [, url] of html.matchAll(
+      /\b(?:href|src|content)="(?:https:\/\/www\.solid-ui\.com)?(\/[^"#?]+)\/[#?"]/g
+    ))
+      if (existsSync(`${dist}${url}/index.html`))
+        slashed.add(`${url}/ in /${file}`)
+  }
+  expect([...slashed]).toEqual([])
 })
 
 test("copies a page and serves its Markdown with the source code", async ({

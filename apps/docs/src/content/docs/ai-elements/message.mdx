@@ -5,11 +5,11 @@ description: One turn. The person's message, and the agent's reply with its acti
 
 <ComponentPreview name="ai-message-pattern" previewClassName="h-auto" />
 
-Use Message for one turn in a thread. The person's text is a [Bubble](/docs/components/bubble/) on a [Message](/docs/components/message/) with `align="end"`. The agent's reply is markdown on a Message, with actions under it. A thread of these turns is [Chat](/docs/ai-elements/chat/).
+Use Message for one turn in a thread. The person's text is a [Bubble](/docs/components/bubble) on a [Message](/docs/components/message) with `align="end"`. The agent's reply is markdown on a Message, with actions under it. A thread of these turns is [Chat](/docs/ai-elements/chat).
 
 ## Installation
 
-Message is built with the [Message](/docs/components/message/), [Bubble](/docs/components/bubble/), and [Tooltip](/docs/components/tooltip/) components.
+Message is built with the [Message](/docs/components/message), [Bubble](/docs/components/bubble), and [Tooltip](/docs/components/tooltip) components.
 
 <CodeTabs>
 
@@ -75,7 +75,7 @@ import { Message, MessageContent, MessageFooter } from "~/components/ui/message"
 </Message>
 ```
 
-See [Message](/docs/components/message/).
+See [Message](/docs/components/message).
 
 ## Actions
 
@@ -88,7 +88,7 @@ Put actions in `MessageFooter`. It follows the message alignment, so on the pers
 
 ## Mentions
 
-If people mention files in the [Prompt Input](/docs/ai-elements/prompt-input/#mentions-and-commands), render the sent value part by part, with each mention highlighted in the bubble.
+If people mention files in the [Prompt Input](/docs/ai-elements/prompt-input#mentions-and-commands), render the sent value part by part, with each mention highlighted in the bubble.
 
 ```tsx showLineNumbers
 <For each={value}>
@@ -104,7 +104,7 @@ If people mention files in the [Prompt Input](/docs/ai-elements/prompt-input/#me
 
 ## Markdown
 
-The reply streams as markdown. Route fenced code to a [Code Block](/docs/components/code-block/#markdown), so code in the reply gets line numbers and a copy button.
+The reply streams as markdown. Route fenced code to a [Code Block](/docs/components/code-block#markdown), so code in the reply gets line numbers and a copy button.
 
 ## AI SDK
 

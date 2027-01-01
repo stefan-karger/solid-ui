@@ -28,6 +28,15 @@ A higher `minShareCount` trades requests for bytes: 3 gives the fewest
 requests, 10 the least extra JS, and 30 (measured earlier) loads less JS than
 the default at about 35 requests. All 986 islands hydrate in every variant.
 
+Keep the group on a host without a request limit too. Measured on 2027-01-01
+over HTTP/2 with six pages, the time until every visible island is hydrated:
+
+| Variant                    | Requests | Cable, first / next page | 4G phone, first / next page |
+| -------------------------- | -------- | ------------------------ | --------------------------- |
+| Rolldown default           | 103      | 764 / 481 ms             | 2.61 / 1.57 s               |
+| `minShareCount: 30`        | 33       | 672 / 460 ms             | 2.64 / 1.49 s               |
+| `minShareCount: 10` (used) | 23       | 679 / 421 ms             | 2.44 / 1.38 s               |
+
 The docs start with 10. If Vercel's edge requests still run short, switch the
 group in `astro.config.ts` to one of the other favourites:
 

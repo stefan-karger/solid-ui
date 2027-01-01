@@ -81,8 +81,14 @@ name. Package dependencies come from the component imports with the ranges in
 belong to the project and are never listed. Missing files and dependency
 cycles fail the prebuild.
 
-Use `apps/docs` as the Vercel project root. It runs `pnpm build` and publishes
-`dist`, so the registry always matches the docs from the same checkout.
+Use `apps/docs` as the project root at the host. It runs `pnpm build` and
+publishes `dist`, so the registry always matches the docs from the same
+checkout. `vercel.json` configures Vercel. `wrangler.jsonc` and
+`public/_headers` configure Cloudflare Workers, which serves 20,000 files of up
+to 25 MiB each on the free plan. An item takes one file per style.
+
+Cloudflare redirects page URLs that end with a slash, so link to
+`/docs/components/button`, not `/docs/components/button/`.
 
 `apps/docs/public/registry` holds the v1 registry from the `v1-final` tag as
 committed static files for `solidui-cli` 0.7.2 (Solid 1, Kobalte, Tailwind CSS
