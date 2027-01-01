@@ -243,9 +243,16 @@ test("persists style and color mode and offers matching registry source @smoke",
   await expect(root).toHaveClass(/dark/)
   await expect(toggle).toHaveAttribute("aria-pressed", "true")
   // The saved style reaches the source when the appearance control mounts.
-  await expect(
-    page.locator('[data-registry-path="ui/button.tsx"]')
-  ).toHaveAttribute("data-source-style", "lyra")
+  const source = page.locator('[data-registry-path="ui/button.tsx"]')
+  await expect(source).toHaveAttribute("data-source-style", "lyra")
+
+  // On a slow connection a source can arrive after that, in the default style.
+  await source.evaluate((figure) => {
+    figure.dataset.sourceStyle = "rhea"
+    document.dispatchEvent(new Event("DOMContentLoaded"))
+  })
+  await expect(source).toHaveAttribute("data-source-style", "lyra")
+  await expect(source.locator("[data-copy-button]")).toBeEnabled()
 })
 
 test("loads only the chosen style's stylesheet, before the first paint @smoke", async ({
