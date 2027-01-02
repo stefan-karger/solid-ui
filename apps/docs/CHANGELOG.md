@@ -1,5 +1,11 @@
 # docs
 
+## 1.11.1
+
+### Patch Changes
+
+- [#334](https://github.com/stefan-karger/solid-ui/pull/334) [`4abfc42`](https://github.com/stefan-karger/solid-ui/commit/4abfc42722bfa665238043f21b42390971676ec4) Thanks [@stefan-karger](https://github.com/stefan-karger)! - **Calendar** and **Tabs** write their selected styles as `data-selected:`, so Tailwind CSS IntelliSense no longer suggests shorter class names for them.
+
 ## 1.11.0
 
 ### Minor Changes
